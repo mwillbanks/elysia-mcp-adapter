@@ -2,6 +2,7 @@ import { describe, expect, mock, spyOn, test } from 'bun:test'
 import { Elysia } from 'elysia'
 import {
   getMcpInvocationContext,
+  getMcpRegistry,
   MCP_FILES_EXTENSION_ID,
   MCP_FILES_REVISION,
   mcp,
@@ -154,6 +155,48 @@ describe('Files draft on modern MCP', () => {
         extensions: { files: {} }
       })
     ).toThrow('Files require MCP 2026-07-28')
+  })
+
+  test('leaves room for base64 data and its minimum modern request envelope', async () => {
+    const body = JSON.stringify({
+      jsonrpc: '2.0',
+      id: 1,
+      method: 'tools/call',
+      params: {
+        name: 'a',
+        arguments: { id: 'a', mimeType: 'a/b', size: 4, data: 'YWJjZA==' },
+        _meta: {
+          'io.modelcontextprotocol/protocolVersion': '2026-07-28',
+          [capabilityKey]: {}
+        }
+      }
+    })
+    const minimum = Buffer.byteLength(body)
+    for (const maxRequestBytes of [8, minimum - 1]) {
+      expect(() => mcp({ extensions: { files: { maxInlineBytes: 4, maxRequestBytes } } })).toThrow(
+        'must fit the base64 inline limit'
+      )
+    }
+    const app = new Elysia()
+      .use(mcp({ extensions: { files: { maxInlineBytes: 4, maxRequestBytes: minimum } } }))
+      .mcpTool('a', () => 'received', { inputSchema: schema.properties.file })
+    const response = await app.handle(
+      new Request('http://localhost/mcp', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          accept: 'application/json, text/event-stream',
+          'mcp-protocol-version': '2026-07-28',
+          'mcp-method': 'tools/call',
+          'mcp-name': 'a'
+        },
+        body
+      })
+    )
+    expect(response.status).toBe(200)
+    expect(await response.json()).toMatchObject({
+      result: { content: [{ type: 'text', text: 'received' }] }
+    })
   })
 
   test('limits encoded request bytes while a chunked body is still arriving', async () => {
@@ -456,6 +499,27 @@ describe('Files draft on modern MCP', () => {
       const extra = await call(app, { arguments: { entry: [], extra: true } })
       expect(extra.body.result.isError).toBeTrue()
     }
+  })
+
+  test('rejects an unproductive reference cycle in file argument validation', async () => {
+    const handler = mock(() => 'unexpected')
+    const app = new Elysia().use(mcp({ extensions: { files: {} } })).mcpTool('read-file', handler, {
+      inputSchema: {
+        ...schema,
+        $ref: '#',
+        properties: {
+          ...schema.properties,
+          entries: {
+            type: 'array',
+            contains: { type: 'string' },
+            unevaluatedItems: false
+          }
+        }
+      }
+    })
+    const result = await call(app, { arguments: { file: { ...file, size: 0 }, entries: ['note'] } })
+    expect(result.body.result.isError).toBeTrue()
+    expect(handler).not.toHaveBeenCalled()
   })
 
   test('matches branches using their resource and ignores annotations under not', async () => {
@@ -877,6 +941,37 @@ describe('Files draft on modern MCP', () => {
     const result = await call(app, { requestState: initial.body.result.requestState })
     expect(result.body.error.code).toBe(-32021)
     expect(save).toHaveBeenCalledTimes(1)
+  })
+
+  test('rejects download-only tool registration without Files', () => {
+    const explicit = new Elysia()
+      .use(mcp())
+      .mcpTool('download-explicit', () => downloadResult, { fileDownloads: 'required' })
+    const route = new Elysia().use(mcp()).get('/download-route', () => downloadResult, {
+      mcp: { name: 'download-route', fileDownloads: 'required' }
+    })
+    expect(() => getMcpRegistry(explicit)).toThrow(/download-explicit.*Files/)
+    expect(() => getMcpRegistry(route)).toThrow(/download-route.*Files/)
+  })
+
+  test('rejects a download target at expiration and accepts it before expiration', async () => {
+    const clock = spyOn(Date, 'now').mockReturnValue(fixedClock)
+    try {
+      const target = { ...downloads[0]!, expiresAt: new Date(fixedClock + 1).toISOString() }
+      const app = new Elysia().use(mcp({ extensions: { files: {} } })).mcpTool('read-file', () => ({
+        ...downloadResult,
+        _meta: { [MCP_FILES_EXTENSION_ID]: { downloads: [target] } }
+      }))
+      const params = { arguments: {}, _meta: caps({ download: {} }) }
+      const ready = await call(app, params)
+      expect(ready.body.result._meta[MCP_FILES_EXTENSION_ID].downloads).toEqual([target])
+      clock.mockReturnValue(fixedClock + 1)
+      const expired = await call(app, params)
+      expect(expired.body.result.isError).toBeTrue()
+      expect(expired.body.result._meta?.[MCP_FILES_EXTENSION_ID]).toBeUndefined()
+    } finally {
+      clock.mockRestore()
+    }
   })
 
   test('rejects download-only calls before dispatch when download was not declared', async () => {

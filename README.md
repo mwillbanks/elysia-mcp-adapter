@@ -246,7 +246,7 @@ The repository includes tested, package-root examples for every extension:
 
 Server Cards are a finalized MCP extension. They publish advisory discovery metadata at `GET /mcp/server-card`. They use `application/mcp-server-card+json`, CORS, ETags, and conditional caching. Use HTTPS in production. Loopback HTTP is development-only. Cards must not contain credentials, private topology, or primitive catalogs. Clients decide whether and when to fetch them.
 
-`MCP_EXTENSION_SUPPORT` reports Beta maturity for Tasks, Skills over MCP, and Server Cards. The approved Server Cards wire revision still reports `status: 'stable'` under Final SEP-2127.
+`MCP_EXTENSION_SUPPORT` reports Beta maturity for Events, Tasks, Skills over MCP, and Server Cards. The approved Server Cards wire revision still reports `status: 'stable'` under Final SEP-2127.
 
 ### Experimental extension policy
 
@@ -258,7 +258,7 @@ Legacy server variants bind discovery, selection, cursors, registries, subscript
 
 Action metadata describes destinations, sources, sensitivity, outcome, and review needs. Trust result metadata distinguishes an absent boolean from `false`. Evidence references are bounded descriptors; the adapter does not fetch them. Hosts own approval, union-strengthening, consent, evidence retrieval, and unavailable functionality. Behavioral annotations never grant authorization.
 
-Events require MCP `2026-07-28`. The accepted SEP-3415 is retained at [f77a5fe](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/f77a5fe31b91c052dbfc2a37add98b9e84662b34/seps/3415-events-extension.md); the `current` selector uses the published [Beta Events specification](https://github.com/modelcontextprotocol/ext-events/blob/c77b84395eff0ae32f53b0516c2214fe276ed050/specification/beta/events/events.mdx). The adapter supports authorized discovery, replay polling, event-only SSE with negotiated idle heartbeats, and durable webhook subscriptions. Clients own replay cursors. Webhook providers atomically preserve ownership, verification, secrets, expiry, and status, then reauthorize every delivery. The runnable example performs real signed TLS subscription, rotation, restart recovery, and unsubscribe operations through the adapter.
+Events require MCP `2026-07-28`. The accepted SEP-3415 is retained at [f77a5fe](https://github.com/pja-ant/modelcontextprotocol/blob/f77a5fe31b91c052dbfc2a37add98b9e84662b34/seps/3415-events-extension.md); the `current` selector uses the published [Beta Events specification](https://github.com/modelcontextprotocol/ext-events/blob/c77b84395eff0ae32f53b0516c2214fe276ed050/specification/beta/events/events.mdx). The adapter supports authorized discovery, replay polling, event-only SSE with negotiated idle heartbeats, and durable webhook subscriptions. Clients own replay cursors. Webhook providers atomically preserve ownership, verification, secrets, expiry, and status, then reauthorize every delivery. The runnable example performs real signed TLS subscription, rotation, restart recovery, and unsubscribe operations through the adapter.
 
 Client support changes independently of this package. Consult the canonical [MCP Extension Support Matrix](https://modelcontextprotocol.io/extensions/client-matrix).
 

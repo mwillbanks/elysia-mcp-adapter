@@ -151,58 +151,68 @@ describe('Events Beta mirrored subscription headers', () => {
     }
   })
 
-  test('removes the authenticated subscription when its catalog fails', async () => {
-    vi.useFakeTimers()
-    const invocation = context()
-    const principal = eventPrincipalKey(invocation.authorization)!
-    const url = 'https://receiver.example.test/events'
-    const identity = deriveWebhookSubscriptionIdentity(
-      principal,
-      url,
-      definition.name,
-      args,
-      signingKey
-    )
-    const record: McpWebhookSubscriptionRecord = {
-      ...identity,
-      principal,
-      name: definition.name,
-      arguments: args,
-      url,
-      secret: 'stored-secret',
-      refreshBefore: null,
-      verified: true,
-      active: false,
-      createdAt: '2026-11-30T00:00:00.000Z',
-      updatedAt: '2026-11-30T00:00:00.000Z'
+  test.each(['unavailable', 'invalid header schema'])(
+    'removes the authenticated subscription when its catalog is %s',
+    async (failure) => {
+      vi.useFakeTimers()
+      const invocation = context()
+      const principal = eventPrincipalKey(invocation.authorization)!
+      const url = 'https://receiver.example.test/events'
+      const identity = deriveWebhookSubscriptionIdentity(
+        principal,
+        url,
+        definition.name,
+        args,
+        signingKey
+      )
+      const record: McpWebhookSubscriptionRecord = {
+        ...identity,
+        principal,
+        name: definition.name,
+        arguments: args,
+        url,
+        secret: 'stored-secret',
+        refreshBefore: null,
+        verified: true,
+        active: false,
+        createdAt: '2026-11-30T00:00:00.000Z',
+        updatedAt: '2026-11-30T00:00:00.000Z'
+      }
+      const config = options()
+      const provisioned = config.extensions.events!
+      const webhook = provisioned.webhook!
+      provisioned.provider = {
+        list: () => ({ events: [] }),
+        get: () => {
+          if (failure === 'unavailable') throw new Error('Catalog unavailable')
+          return {
+            ...definition,
+            inputSchema: {
+              type: 'object',
+              properties: { region: { type: 'object', 'x-mcp-header': 'Region' } }
+            }
+          }
+        },
+        poll: () => ({ events: [], cursor: null })
+      }
+      const records = new Map([[record.key, record]])
+      webhook.provider = {
+        ...provider,
+        get: (key) => records.get(key) ?? null,
+        delete: (key) => records.delete(key)
+      }
+      const request = { ...params, delivery: { url } }
+      const outsider = context({}, 'another-principal')
+      await expect(
+        unsubscribeEventsWebhook(new Elysia(), request, config, outsider)
+      ).rejects.toMatchObject({ code: -32023 })
+      expect(records.has(record.key)).toBeTrue()
+      await expect(
+        unsubscribeEventsWebhook(new Elysia(), request, config, invocation)
+      ).resolves.toEqual({ resultType: 'complete' })
+      expect(records.has(record.key)).toBeFalse()
     }
-    const config = options()
-    const provisioned = config.extensions.events!
-    const webhook = provisioned.webhook!
-    provisioned.provider = {
-      list: () => ({ events: [] }),
-      get: () => {
-        throw new Error('Catalog unavailable')
-      },
-      poll: () => ({ events: [], cursor: null })
-    }
-    const records = new Map([[record.key, record]])
-    webhook.provider = {
-      ...provider,
-      get: (key) => records.get(key) ?? null,
-      delete: (key) => records.delete(key)
-    }
-    const request = { ...params, delivery: { url } }
-    const outsider = context({}, 'another-principal')
-    await expect(
-      unsubscribeEventsWebhook(new Elysia(), request, config, outsider)
-    ).rejects.toMatchObject({ code: -32023 })
-    expect(records.has(record.key)).toBeTrue()
-    await expect(
-      unsubscribeEventsWebhook(new Elysia(), request, config, invocation)
-    ).resolves.toEqual({ resultType: 'complete' })
-    expect(records.has(record.key)).toBeFalse()
-  })
+  )
 
   test('returns HeaderMismatch over HTTP and accepts encoded strings and false or zero values', async () => {
     vi.useFakeTimers()

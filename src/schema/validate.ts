@@ -52,10 +52,12 @@ export function useInputValidator(
   validate: (input: unknown) => SchemaValidationResult
 ): void {
   inputValidators.set(schema, (input) => {
-    const compiled = validateSchema(input, () => getValidator(schema))
-    // Preserve native schema compilation errors. Assertion results come from the same
-    // evaluation that supplies the Files annotations.
-    if (compiled.issues?.some(({ keyword }) => keyword === 'schema')) return compiled
+    try {
+      // Check compilation before using the evaluation that supplies Files annotations.
+      getValidator(schema)
+    } catch (error) {
+      return schemaFailure(error)
+    }
     return validate(input)
   })
 }
@@ -121,16 +123,20 @@ function validateSchema(
       }))
     }
   } catch (error) {
-    return {
-      ok: false,
-      issues: [
-        {
-          path: '/',
-          message: error instanceof Error ? error.message : 'schema validation failed',
-          keyword: 'schema'
-        }
-      ]
-    }
+    return schemaFailure(error)
+  }
+}
+
+function schemaFailure(error: unknown): SchemaValidationResult {
+  return {
+    ok: false,
+    issues: [
+      {
+        path: '/',
+        message: error instanceof Error ? error.message : 'schema validation failed',
+        keyword: 'schema'
+      }
+    ]
   }
 }
 

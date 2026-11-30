@@ -199,6 +199,7 @@ type Key = string | number
 interface Evaluation {
   keys: Set<Key>
   children: Evaluation[]
+  pending?: boolean
   file?: { descriptor: unknown; value: unknown }
 }
 
@@ -220,16 +221,22 @@ function visit(schema: unknown, value: unknown, walk: SchemaWalk, outerScope: Sc
   const values = schemas.get(schema) ?? new Map()
   schemas.set(schema, values)
   const cached = values.get(value)
-  if (cached) return cached
-  const evaluation: Evaluation = { keys: new Set(), children: [] }
+  if (cached) return completedEvaluation(cached, walk.annotateItems)
+  const evaluation: Evaluation = { keys: new Set(), children: [], pending: true }
   values.set(value, evaluation)
   try {
     evaluateNode(schema, value, walk, scope, evaluation)
+    evaluation.pending = false
     return evaluation
   } catch (error) {
     values.delete(value)
     throw error
   }
+}
+
+function completedEvaluation(evaluation: Evaluation, validating: boolean): Evaluation {
+  if (validating && evaluation.pending) throw new TypeError('Cyclic file schema evaluation')
+  return evaluation
 }
 
 function evaluateNode(

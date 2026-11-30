@@ -41,8 +41,9 @@ const fileArgument = {
 Use `fileArgument` in a tool input schema. Read validated bytes from `context.files?.inline` by file
 ID. Route-backed tool handlers can get the same context with `getMcpInvocationContext(request)`.
 Inline transfers default to zero bytes. Set `maxRequestBytes` to bound the encoded MCP POST body.
-It defaults to 1 MiB plus space for base64-encoded inline data. If you lower it, the POST limit can
-reduce the effective inline payload below `maxInlineBytes` because JSON and base64 add overhead. Supply an `inspectInline` implementation when the tool
+The default reserves 1 MiB for the request in addition to the base64-encoded inline limit.
+An explicit body limit must fit the encoded inline limit and a minimal JSON-RPC call. Allow extra
+space for your tool name, file metadata, and other arguments. Supply an `inspectInline` implementation when the tool
 restricts content types. Report the media type or dot-prefixed extension identified from the bytes.
 
 ## Staged uploads
@@ -62,12 +63,13 @@ outcome is unknown, ask the host to check the original operation before sending 
 
 ## Download targets
 
-Set `fileDownloads: 'required'` on a download-only tool to reject calls without download capability
-before dispatch. Return user-facing text in `content` and ready `McpFileDownloadTarget` objects in
-`_meta['io.modelcontextprotocol/files'].downloads`. The adapter removes this metadata when the
-original client omitted download capability. Keep target URLs, headers, and credentials out of
-tool content and diagnostics. Serve path targets from the MCP application's own routes. Use
-short-lived authorization scoped to each file and principal.
+Enable `extensions.files` before registering a tool with `fileDownloads: 'required'`.
+Calls to that tool require the client's download capability. Return user-facing text in `content`
+and ready `McpFileDownloadTarget` objects in `_meta['io.modelcontextprotocol/files'].downloads`.
+The adapter removes this metadata when the original client omitted download capability. The adapter
+rejects expired download targets. Keep target URLs, headers, and credentials out of tool content and
+diagnostics. Serve path targets from the MCP application's own routes. Use short-lived authorization
+scoped to each file and principal.
 
 A Tasks provider that executes tools in its own worker receives confirmed storage references and
 the original client's download setting in `execution.fileTransfers`. If the staged call has

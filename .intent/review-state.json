@@ -3,9 +3,9 @@
   "baseline": "32721f89f69c642946a6ec0e37f57f95dd8e8351",
   "items": {
     "skill:skills/elysia-mcp-adapter/SKILL.md": {
-      "fingerprint": "0185bd0cdd39962c6aaf9b87cd006c2eaa381614fb26c66f0024416235778560",
+      "fingerprint": "896feb7ed39d07c5840957eb5b978b376edbe7252d9c8b0370fbd182bba6207c",
       "snapshot": {
-        "README.md": "274e1bfb389b46b75030368660b6a17dc7476dd7e69de29eb1645595f4649561",
+        "README.md": "4243684c76f1c14fe3a977b14e5628ede4bce631fd9e7a265637efef83a43439",
         "skills/elysia-mcp-adapter/SKILL.md": "bf9af39a22ca22b5af8264a2e93e4cea8289e90c162b15b9075cebdbf26a8fdd",
         "skills/elysia-mcp-adapter/references/elysia-migration.md": "77a819efbae0d2b01b3e5fc682e83ffec1a34bae6fae3ad98c88d7f575464d66",
         "skills/elysia-mcp-adapter/references/extensions.md": "1dfbb682ec58c1e2f77b833db498271fb1c853013b6a5b7aa75638d63c3322ed",
@@ -18,25 +18,21 @@
         "website/content/docs/core-concepts/specification-notices.mdx": "f2b4cc4bd45baca28299aeee06bc6447dec33debbf7a496d59b6f7175d50f766",
         "website/content/docs/core-concepts/transportation.mdx": "8849f7b3f526f402cbe4c754be63a6438d4a94e3475dcdc033b08481135129ff",
         "website/content/docs/extensions/authorization/configuration.mdx": "03b0a31096b2f2240f5029c03765c9fb6132dfca4a3de23b46e4b42e9ffdab36",
-        "website/content/docs/extensions/files.mdx": "bbc35d81396f94352ad09dc119bcd3dd56d8df6ee4424631e32c9f0b0df180e8",
+        "website/content/docs/extensions/files.mdx": "c1d954232741c458da5284f48c2c55925d18b9e602b5a01c9c607f469f5d050b",
         "website/content/docs/extensions/index.mdx": "4f0dd3c83d60f81ba55e1d7a18d0e7515cf72e1e2f64f7743ad65f9e49ab3b9e",
         "website/content/docs/extensions/specification-inventory.mdx": "66dd2617b026c7c1885fd28d2cc49fb774c76a2e4993a9ea03e458d87e6f322b",
         "website/content/docs/extensions/versioning.mdx": "8c8b3690248ee90322f9fcfd8934371c0c280593b1a227b166aa9cf2679a716a",
         "website/content/docs/getting-started/migration-elysia-2.mdx": "8a6146dc4fb438b731d89f2231edca7aded1af70818ad2c23c511b56f383360d"
       },
-      "head": "0d0a6cef7979a42bc056d8290fa65059d1a3c76c",
+      "head": "ca2df292fe384a456e0f8a34b8132b2f9d5c792e",
       "outcome": "no-change",
-      "reason": "The skill already describes the Files integration workflow; these fixes clarify README and website contracts without changing skill behavior.",
-      "evidence": [
-        "skills/elysia-mcp-adapter/references/extensions.md",
-        "README.md",
-        "website/content/docs/extensions/files.mdx"
-      ]
+      "reason": "The existing extension guidance covers enabling Files and choosing the encoded request and decoded inline limits. The linked guide now documents the registration and boundary checks.",
+      "evidence": ["website/content/docs/extensions/files.mdx"]
     },
     "planning:_artifacts": {
-      "fingerprint": "cc2ab2685243cff1d629014a12f0e3391657742d125fa9bd6252457f8222456c",
+      "fingerprint": "62b65ab1215f1655d7c925c50a66386c3342649814f97a1b42a65db2e10af88b",
       "snapshot": {
-        "README.md": "274e1bfb389b46b75030368660b6a17dc7476dd7e69de29eb1645595f4649561",
+        "README.md": "4243684c76f1c14fe3a977b14e5628ede4bce631fd9e7a265637efef83a43439",
         "_artifacts/domain_map.yaml": "dbb5cdc3591471f1173fc450bedeafb9eea1970c2a23c6b868506b5ad41bfb8a",
         "_artifacts/skill_spec.md": "f1327a2223272e832fdfe658f08ff5aedd9002031f079ab995b6924ea939791b",
         "_artifacts/skill_tree.yaml": "38758eb209e16257c05df4dd83d4b17f86a5640045f7ec4c4d765e4331624649",
@@ -52,30 +48,25 @@
         "website/content/docs/core-concepts/specification-notices.mdx": "f2b4cc4bd45baca28299aeee06bc6447dec33debbf7a496d59b6f7175d50f766",
         "website/content/docs/core-concepts/transportation.mdx": "8849f7b3f526f402cbe4c754be63a6438d4a94e3475dcdc033b08481135129ff",
         "website/content/docs/extensions/authorization/configuration.mdx": "03b0a31096b2f2240f5029c03765c9fb6132dfca4a3de23b46e4b42e9ffdab36",
-        "website/content/docs/extensions/files.mdx": "bbc35d81396f94352ad09dc119bcd3dd56d8df6ee4424631e32c9f0b0df180e8",
+        "website/content/docs/extensions/files.mdx": "c1d954232741c458da5284f48c2c55925d18b9e602b5a01c9c607f469f5d050b",
         "website/content/docs/extensions/index.mdx": "4f0dd3c83d60f81ba55e1d7a18d0e7515cf72e1e2f64f7743ad65f9e49ab3b9e",
         "website/content/docs/extensions/specification-inventory.mdx": "66dd2617b026c7c1885fd28d2cc49fb774c76a2e4993a9ea03e458d87e6f322b",
         "website/content/docs/extensions/versioning.mdx": "8c8b3690248ee90322f9fcfd8934371c0c280593b1a227b166aa9cf2679a716a",
         "website/content/docs/getting-started/migration-elysia-2.mdx": "8a6146dc4fb438b731d89f2231edca7aded1af70818ad2c23c511b56f383360d"
       },
-      "head": "0d0a6cef7979a42bc056d8290fa65059d1a3c76c",
+      "head": "ca2df292fe384a456e0f8a34b8132b2f9d5c792e",
       "outcome": "no-change",
-      "reason": "The documentation fixes do not alter the planned skill domain, implementation scope, or artifact structure.",
-      "evidence": [
-        "_artifacts/skill_tree.yaml",
-        "_artifacts/skill_spec.md",
-        "README.md",
-        "website/content/docs/extensions/index.mdx"
-      ]
+      "reason": "The Files safeguards and Events listing changes do not change the skill domain, navigation, or planning responsibilities.",
+      "evidence": ["website/content/docs/extensions/files.mdx"]
     },
     "source:examples/events/README.md": {
-      "fingerprint": "4d346957416064ae578b401699a71875d5cd14fca0e63bc80df8cbc87814ee9b",
+      "fingerprint": "46889c63ed023df14bc29ce56f8bd5bbabbeafeb4758a932ae89f3b1ddbb1876",
       "snapshot": {
-        "examples/events/README.md": "e131551c1a328121a24f1c498881032e23b0b608bda9592a3f31e316ee93ff7c"
+        "examples/events/README.md": "bf9359465d1d8cb9ba358194c37f521dc18d27d658923b45b9a934845f3fd471"
       },
-      "head": "0d0a6cef7979a42bc056d8290fa65059d1a3c76c",
+      "head": "ca2df292fe384a456e0f8a34b8132b2f9d5c792e",
       "outcome": "no-change",
-      "reason": "Verified the example selects the published Beta Events profile and retains the accepted proposal as background. The existing guidance covers cursor ownership and webhook delivery.",
+      "reason": "The accepted Events baseline link now names the inventory source repository and keeps the reviewed revision.",
       "evidence": ["examples/events/README.md"]
     },
     "source:examples/tasks/README.md": {
@@ -167,17 +158,14 @@
       "evidence": ["website/src/lib/extension-docs.test.ts", "website/scripts/verify-build.ts"]
     },
     "source:website/content/docs/extensions/experimental/index.mdx": {
-      "fingerprint": "fee434c291a942026ba3b9aaaf07fe104cbf9a2fd49fe57c31232a1e2bb32bd8",
+      "fingerprint": "b89c6cddf5032d7b179ba8290cfbc39209b37596e01f91b1fba7b705e7078db4",
       "snapshot": {
-        "website/content/docs/extensions/experimental/index.mdx": "b22c0f245195e12bd6192f85d1d91fbdb3b0a7049e6f691d211742dc1d28acd3"
+        "website/content/docs/extensions/experimental/index.mdx": "b4f99db6ab1b351a085bbe7318d9a234b176b38d694c684e5961e7c1720ec6b9"
       },
-      "head": "c4c55392af08d6adf300a25479e7fa502be74abf",
+      "head": "ca2df292fe384a456e0f8a34b8132b2f9d5c792e",
       "outcome": "no-change",
-      "reason": "Reviewed Events Beta navigation and migration against the bundled extension-selection guidance.",
-      "evidence": [
-        "website/content/docs/extensions/experimental/index.mdx",
-        "skills/elysia-mcp-adapter/references/extensions.md"
-      ]
+      "reason": "The overview links directly to the Events Beta guide and retains the example link.",
+      "evidence": ["website/content/docs/extensions/experimental/index.mdx"]
     },
     "source:website/content/docs/extensions/experimental/interceptors.mdx": {
       "fingerprint": "c5cb8ea73c8d4d44ce4529d8b2f0eb060a9b680c2550c3cd30ee0ba3ba214ca9",
@@ -352,13 +340,13 @@
       "evidence": ["website/src/lib/extension-docs.test.ts", "website/scripts/verify-build.ts"]
     },
     "source:website/content/docs/extensions/experimental/events/configuration.mdx": {
-      "fingerprint": "d3d7260c79e5c02e55ed8e90cf4a367bc8509841287dffaa1576eddc3469bcd0",
+      "fingerprint": "6ba69e1e7a9bed0070bc64e536bbc01db3340c7ae17c71ed9354a9bb7c282c6a",
       "snapshot": {
-        "website/content/docs/extensions/experimental/events/configuration.mdx": "bd42baa8436ce2a95b8de20f8600141cbec2c9c57881411dad6ad9b9dcc94234"
+        "website/content/docs/extensions/experimental/events/configuration.mdx": "c6b87f14c080de2add7a7d0ca49b653afd3a1673592c499dff2136a894829ebe"
       },
-      "head": "5da0f316dd5d6340b4e46e4f146cea6dd4d037ef",
+      "head": "ca2df292fe384a456e0f8a34b8132b2f9d5c792e",
       "outcome": "no-change",
-      "reason": "The Events page explains authenticated removal when the catalog is unavailable.",
+      "reason": "The guide explains unsubscribe behavior when the catalog cannot supply a valid header schema.",
       "evidence": ["website/content/docs/extensions/experimental/events/configuration.mdx"]
     },
     "source:website/content/docs/extensions/experimental/events/examples.mdx": {

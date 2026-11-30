@@ -527,6 +527,9 @@ function addTool(
   tool: McpToolDefinition,
   options: NormalizedMcpPluginOptions
 ): void {
+  if (tool.fileDownloads === 'required' && !options.extensions.files) {
+    throw new TypeError(`MCP tool ${tool.name} requires the Files extension for downloads`)
+  }
   const name = uniqueName(tool.name, registry.tools, options)
   registry.tools.set(name, name === tool.name ? tool : { ...tool, name })
 }

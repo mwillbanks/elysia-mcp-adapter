@@ -32,11 +32,12 @@ export function fileCapabilities(capabilities: Record<string, unknown> | undefin
 function validTransferTarget(
   input: unknown,
   request: Request,
-  allowed: ReadonlySet<string>
+  allowed: ReadonlySet<string>,
+  now?: number
 ): input is Record<string, unknown> {
   if (!isRecord(input) || !onlyKeys(input, allowed)) return false
   const { url, path, credentials, headers, expiresAt, _meta } = input
-  if (!validTargetOptions(credentials, expiresAt, _meta)) return false
+  if (!validTargetOptions(credentials, expiresAt, _meta, now)) return false
   if (
     headers !== undefined &&
     !validHeaders(headers, path !== undefined || credentials === 'include')
@@ -47,10 +48,15 @@ function validTransferTarget(
   return validUrlTarget(url, endpoint, credentials === 'include')
 }
 
-function validTargetOptions(credentials: unknown, expiresAt: unknown, meta: unknown): boolean {
+function validTargetOptions(
+  credentials: unknown,
+  expiresAt: unknown,
+  meta: unknown,
+  now = -Infinity
+): boolean {
   return (
     (credentials === 'include' || credentials === 'omit') &&
-    (expiresAt === undefined || expiration(expiresAt) !== undefined) &&
+    (expiresAt === undefined || (expiration(expiresAt) ?? -Infinity) > now) &&
     (meta === undefined || isRecord(meta))
   )
 }
@@ -189,11 +195,12 @@ export function sanitizeFileDownloads(
   }
   const { [MCP_FILES_EXTENSION_ID]: files, ...meta } = result._meta
   if (!allowed) return { ...result, _meta: meta }
+  const now = Date.now()
   if (
     !isRecord(files) ||
     !Array.isArray(files.downloads) ||
     files.downloads.length === 0 ||
-    !files.downloads.every((target: unknown) => validDownloadTarget(target, request)) ||
+    !files.downloads.every((target: unknown) => validDownloadTarget(target, request, now)) ||
     !Array.isArray(result.content) ||
     result.content.length === 0
   ) {
@@ -205,9 +212,9 @@ export function sanitizeFileDownloads(
   return result
 }
 
-function validDownloadTarget(value: unknown, request: Request): boolean {
+function validDownloadTarget(value: unknown, request: Request, now: number): boolean {
   return (
-    validTransferTarget(value, request, DOWNLOAD_KEYS) &&
+    validTransferTarget(value, request, DOWNLOAD_KEYS, now) &&
     (value.name === undefined || typeof value.name === 'string') &&
     isMediaType(value.mimeType) &&
     isSize(value.size) &&
