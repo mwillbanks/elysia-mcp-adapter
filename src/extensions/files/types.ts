@@ -128,6 +128,8 @@ export interface McpFileContinuationStore {
 export interface McpFilesOptions {
   version?: typeof MCP_FILES_REVISION | 'current'
   maxInlineBytes?: number
+  /** Maximum encoded MCP POST body size. */
+  maxRequestBytes?: number
   upload?: McpFileUploadOptions
   /** Inspect inline bytes when a tool restricts their type. */
   inspectInline?: (

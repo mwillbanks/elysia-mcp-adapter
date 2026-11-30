@@ -22,6 +22,7 @@ export interface McpFileUploadOptions {
 export interface NormalizedMcpFilesOptions extends McpFilesOptions {
   version: typeof MCP_FILES_REVISION
   maxInlineBytes: number
+  maxRequestBytes: number
   upload?: McpFileUploadOptions & { ttlMs: number }
 }
 
@@ -39,6 +40,12 @@ export function normalizeFiles(
 
   const maxInlineBytes = files.maxInlineBytes ?? 0
   assertNonNegativeInteger(maxInlineBytes, 'Files maxInlineBytes')
+  const maxRequestBytes =
+    files.maxRequestBytes ??
+    Math.min(Number.MAX_SAFE_INTEGER, 4 * Math.ceil(maxInlineBytes / 3) + 1_048_576)
+  if (!Number.isSafeInteger(maxRequestBytes) || maxRequestBytes <= 0) {
+    throw new TypeError('Files maxRequestBytes must be a positive safe integer')
+  }
 
   const upload = files.upload
   if (upload) {
@@ -52,6 +59,7 @@ export function normalizeFiles(
     ...files,
     version: MCP_FILES_REVISION,
     maxInlineBytes,
+    maxRequestBytes,
     upload: upload && { ...upload, ttlMs: upload.ttlMs ?? DEFAULT_UPLOAD_TTL_MS }
   }
 }

@@ -3,12 +3,12 @@
   "baseline": "32721f89f69c642946a6ec0e37f57f95dd8e8351",
   "items": {
     "skill:skills/elysia-mcp-adapter/SKILL.md": {
-      "fingerprint": "a5be65f3ff93fac22a96ce63e1567045e7fa8e69fa0ba310e6df08abbea1c564",
+      "fingerprint": "c40c844a371ecdaf41f767d002973fccdd67253d01c13af5abdf0ee45c0a6ca2",
       "snapshot": {
-        "README.md": "7177e904e87b2fbd6bd8b58472abfbda58691a42fc72144afe7216ca29b2cf97",
+        "README.md": "63b70e7d64cdeb320573b2ee57552b9968419f9dafc2216e51a5ea74d2555302",
         "skills/elysia-mcp-adapter/SKILL.md": "bf9af39a22ca22b5af8264a2e93e4cea8289e90c162b15b9075cebdbf26a8fdd",
         "skills/elysia-mcp-adapter/references/elysia-migration.md": "77a819efbae0d2b01b3e5fc682e83ffec1a34bae6fae3ad98c88d7f575464d66",
-        "skills/elysia-mcp-adapter/references/extensions.md": "8b736e3bfcb95d142804a0a0c9eac409afec96f9d1c5794ee92456b24cf36b59",
+        "skills/elysia-mcp-adapter/references/extensions.md": "1dfbb682ec58c1e2f77b833db498271fb1c853013b6a5b7aa75638d63c3322ed",
         "skills/elysia-mcp-adapter/references/route-exposure.md": "78187ac7dfe8eda0ca799b2bc910f129c58a4124e287c74277e2db4103d57a3f",
         "skills/elysia-mcp-adapter/references/standalone-primitives.md": "34e459510623a98fa6c259acd71c22672aced9962bb025cd2bc9c39d450ff785",
         "skills/elysia-mcp-adapter/references/transport-authorization.md": "591bb2d1a79487ce9b625db530cb6eba0a7b325c7e3627246c1fd3f1938f03d5",
@@ -18,31 +18,30 @@
         "website/content/docs/core-concepts/specification-notices.mdx": "f2b4cc4bd45baca28299aeee06bc6447dec33debbf7a496d59b6f7175d50f766",
         "website/content/docs/core-concepts/transportation.mdx": "8849f7b3f526f402cbe4c754be63a6438d4a94e3475dcdc033b08481135129ff",
         "website/content/docs/extensions/authorization/configuration.mdx": "03b0a31096b2f2240f5029c03765c9fb6132dfca4a3de23b46e4b42e9ffdab36",
-        "website/content/docs/extensions/files.mdx": "86bb3c02529cf5febf167b21bb117066585fc321040864e2de634483789aa239",
+        "website/content/docs/extensions/files.mdx": "13145e1c864bad457bacf13a361fbe4dc30941b8cefc79116225015be17ca78f",
         "website/content/docs/extensions/index.mdx": "3dc59e74135cb760872caa954955a52884ced1a33f42fa41aef6ab169f55ef04",
         "website/content/docs/extensions/specification-inventory.mdx": "66dd2617b026c7c1885fd28d2cc49fb774c76a2e4993a9ea03e458d87e6f322b",
         "website/content/docs/extensions/versioning.mdx": "6d482dbe9ce7faee550b5ea8f447f38b51e264f5e91dfbc187085feddf85cdc6",
         "website/content/docs/getting-started/migration-elysia-2.mdx": "8a6146dc4fb438b731d89f2231edca7aded1af70818ad2c23c511b56f383360d"
       },
-      "head": "c4c55392af08d6adf300a25479e7fa502be74abf",
+      "head": "5da0f316dd5d6340b4e46e4f146cea6dd4d037ef",
       "outcome": "updated",
-      "reason": "Updated the bundled guidance for Files, Events Beta, and Elysia 2 qualification.",
+      "reason": "Updated the Files guidance for encoded body limits and trusted task continuation state.",
       "evidence": [
-        "skills/elysia-mcp-adapter/SKILL.md",
         "skills/elysia-mcp-adapter/references/extensions.md",
-        "skills/elysia-mcp-adapter/references/elysia-migration.md"
+        "website/content/docs/extensions/files.mdx"
       ]
     },
     "planning:_artifacts": {
-      "fingerprint": "ac23cb7ca31015fa7fabe41c6b9f346d9784010cd54586b898ffa02f84864343",
+      "fingerprint": "4f8ce3608816dab643de85fefc39c01476f0074cd78b1c88ac2c1cfc50f32657",
       "snapshot": {
-        "README.md": "7177e904e87b2fbd6bd8b58472abfbda58691a42fc72144afe7216ca29b2cf97",
+        "README.md": "63b70e7d64cdeb320573b2ee57552b9968419f9dafc2216e51a5ea74d2555302",
         "_artifacts/domain_map.yaml": "dbb5cdc3591471f1173fc450bedeafb9eea1970c2a23c6b868506b5ad41bfb8a",
         "_artifacts/skill_spec.md": "f1327a2223272e832fdfe658f08ff5aedd9002031f079ab995b6924ea939791b",
         "_artifacts/skill_tree.yaml": "38758eb209e16257c05df4dd83d4b17f86a5640045f7ec4c4d765e4331624649",
         "skills/elysia-mcp-adapter/SKILL.md": "bf9af39a22ca22b5af8264a2e93e4cea8289e90c162b15b9075cebdbf26a8fdd",
         "skills/elysia-mcp-adapter/references/elysia-migration.md": "77a819efbae0d2b01b3e5fc682e83ffec1a34bae6fae3ad98c88d7f575464d66",
-        "skills/elysia-mcp-adapter/references/extensions.md": "8b736e3bfcb95d142804a0a0c9eac409afec96f9d1c5794ee92456b24cf36b59",
+        "skills/elysia-mcp-adapter/references/extensions.md": "1dfbb682ec58c1e2f77b833db498271fb1c853013b6a5b7aa75638d63c3322ed",
         "skills/elysia-mcp-adapter/references/route-exposure.md": "78187ac7dfe8eda0ca799b2bc910f129c58a4124e287c74277e2db4103d57a3f",
         "skills/elysia-mcp-adapter/references/standalone-primitives.md": "34e459510623a98fa6c259acd71c22672aced9962bb025cd2bc9c39d450ff785",
         "skills/elysia-mcp-adapter/references/transport-authorization.md": "591bb2d1a79487ce9b625db530cb6eba0a7b325c7e3627246c1fd3f1938f03d5",
@@ -52,19 +51,18 @@
         "website/content/docs/core-concepts/specification-notices.mdx": "f2b4cc4bd45baca28299aeee06bc6447dec33debbf7a496d59b6f7175d50f766",
         "website/content/docs/core-concepts/transportation.mdx": "8849f7b3f526f402cbe4c754be63a6438d4a94e3475dcdc033b08481135129ff",
         "website/content/docs/extensions/authorization/configuration.mdx": "03b0a31096b2f2240f5029c03765c9fb6132dfca4a3de23b46e4b42e9ffdab36",
-        "website/content/docs/extensions/files.mdx": "86bb3c02529cf5febf167b21bb117066585fc321040864e2de634483789aa239",
+        "website/content/docs/extensions/files.mdx": "13145e1c864bad457bacf13a361fbe4dc30941b8cefc79116225015be17ca78f",
         "website/content/docs/extensions/index.mdx": "3dc59e74135cb760872caa954955a52884ced1a33f42fa41aef6ab169f55ef04",
         "website/content/docs/extensions/specification-inventory.mdx": "66dd2617b026c7c1885fd28d2cc49fb774c76a2e4993a9ea03e458d87e6f322b",
         "website/content/docs/extensions/versioning.mdx": "6d482dbe9ce7faee550b5ea8f447f38b51e264f5e91dfbc187085feddf85cdc6",
         "website/content/docs/getting-started/migration-elysia-2.mdx": "8a6146dc4fb438b731d89f2231edca7aded1af70818ad2c23c511b56f383360d"
       },
-      "head": "c4c55392af08d6adf300a25479e7fa502be74abf",
-      "outcome": "updated",
-      "reason": "Mapped the Files guide into the existing extension-selection planning scope.",
+      "head": "5da0f316dd5d6340b4e46e4f146cea6dd4d037ef",
+      "outcome": "no-change",
+      "reason": "The request limit and durable state changes fit the existing Files and Tasks guidance scope.",
       "evidence": [
         "_artifacts/skill_tree.yaml",
-        "skills/elysia-mcp-adapter/SKILL.md",
-        "website/content/docs/extensions/files.mdx"
+        "skills/elysia-mcp-adapter/references/extensions.md"
       ]
     },
     "source:examples/events/README.md": {
@@ -230,17 +228,14 @@
       ]
     },
     "source:examples/auth/README.md": {
-      "fingerprint": "c2f266ab839338b7b9cad661dacbf562c1fd6a89472d4b65b580a70d538cee1b",
+      "fingerprint": "8f5d28898f919e194832f30afa9d5e1b45c2410b9e0643873af90da98f5d557e",
       "snapshot": {
-        "examples/auth/README.md": "ab7e4384e33f2f9719b256ecb1f812676d23fe92e0e686838ee5df8169a5fc2a"
+        "examples/auth/README.md": "cc5d6c38a67fcd5227db02b9208033a6fe6254179feeb8186e44e5ec263c86d5"
       },
-      "head": "c4c55392af08d6adf300a25479e7fa502be74abf",
+      "head": "5da0f316dd5d6340b4e46e4f146cea6dd4d037ef",
       "outcome": "no-change",
-      "reason": "Reviewed the example’s Elysia qualification pin and runnable commands against the bundled migration guidance.",
-      "evidence": [
-        "examples/auth/README.md",
-        "skills/elysia-mcp-adapter/references/elysia-migration.md"
-      ]
+      "reason": "Corrected the documented Better Auth version to match the existing example pins.",
+      "evidence": ["examples/auth/README.md", "examples/auth/package.json"]
     },
     "source:website/content/docs/extensions/experimental/server-card.mdx": {
       "fingerprint": "195bf967efa0cd1219ef03eaa28b49eb97a08fcbc16bb6bc356a80504bddca49",
@@ -366,17 +361,14 @@
       "evidence": ["website/src/lib/extension-docs.test.ts", "website/scripts/verify-build.ts"]
     },
     "source:website/content/docs/extensions/experimental/events/configuration.mdx": {
-      "fingerprint": "3443b6f39e090b58eec31856dbef079c64dbc9cacf7e0e2f1610d1f2feebc685",
+      "fingerprint": "d3d7260c79e5c02e55ed8e90cf4a367bc8509841287dffaa1576eddc3469bcd0",
       "snapshot": {
-        "website/content/docs/extensions/experimental/events/configuration.mdx": "7fecdc4e8cd9400099e3dbda632eb55cd735fc5104666a15c16f34919aeafcfd"
+        "website/content/docs/extensions/experimental/events/configuration.mdx": "bd42baa8436ce2a95b8de20f8600141cbec2c9c57881411dad6ad9b9dcc94234"
       },
-      "head": "c4c55392af08d6adf300a25479e7fa502be74abf",
+      "head": "5da0f316dd5d6340b4e46e4f146cea6dd4d037ef",
       "outcome": "no-change",
-      "reason": "Reviewed Events Beta navigation and migration against the bundled extension-selection guidance.",
-      "evidence": [
-        "website/content/docs/extensions/experimental/events/configuration.mdx",
-        "skills/elysia-mcp-adapter/references/extensions.md"
-      ]
+      "reason": "The Events page explains authenticated removal when the catalog is unavailable.",
+      "evidence": ["website/content/docs/extensions/experimental/events/configuration.mdx"]
     },
     "source:website/content/docs/extensions/experimental/events/examples.mdx": {
       "fingerprint": "5b3615e2ca687a7e890f147045d4d45ba525b6f153b773f97572ea9e6f1eabe7",

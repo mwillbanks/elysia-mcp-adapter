@@ -54,7 +54,10 @@ function assertTaskExecutionDescriptor(
 
 function validTaskFileTransfers(value: unknown): boolean {
   if (!isRecord(value) || typeof value.download !== 'boolean') return false
-  const { uploads } = value
+  const { uploads, handlerState } = value
+  if (handlerState !== undefined && (typeof handlerState !== 'string' || !isRecord(uploads))) {
+    return false
+  }
   return (
     uploads === undefined ||
     (isRecord(uploads) &&

@@ -147,6 +147,34 @@ describe('Files draft on modern MCP', () => {
     ])
   })
 
+  test('requires modern configuration even with duplicate legacy versions', () => {
+    expect(() =>
+      mcp({
+        transport: { protocolVersions: ['2025-11-25', '2025-11-25'] },
+        extensions: { files: {} }
+      })
+    ).toThrow('Files require MCP 2026-07-28')
+  })
+
+  test('limits encoded request bytes while a chunked body is still arriving', async () => {
+    const app = new Elysia().use(mcp({ extensions: { files: { maxRequestBytes: 7 } } }))
+    const cancel = mock(() => {})
+    const chunks = ['["é', 'éé', 'unexpected']
+    const pull = mock((controller: ReadableStreamDefaultController<Uint8Array>) => {
+      controller.enqueue(new TextEncoder().encode(chunks.shift()))
+    })
+    const response = await app.handle(
+      new Request('http://localhost/mcp', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'content-length': '1' },
+        body: new ReadableStream({ pull, cancel }, { highWaterMark: 0 })
+      })
+    )
+    expect(response.status).toBe(413)
+    expect(pull).toHaveBeenCalledTimes(2)
+    expect(cancel).toHaveBeenCalledTimes(1)
+  })
+
   test('validates inline bytes and calls the Elysia route with its local hook', async () => {
     const beforeHandle = mock(() => {})
     const app = new Elysia()
@@ -261,6 +289,169 @@ describe('Files draft on modern MCP', () => {
       _meta: {}
     })
     expect(invalid.body.result.isError).toBeTrue()
+  })
+
+  test('collects only unevaluated properties and items', async () => {
+    const marker = schema.properties.file
+    const app = new Elysia().use(mcp({ allowedRoutes: [], extensions: { files: {} } })).mcpTool(
+      'read-file',
+      (_args, context) =>
+        Array.from(context.files?.inline.keys() ?? [])
+          .sort()
+          .join(','),
+      {
+        inputSchema: {
+          type: 'object',
+          allOf: [{ properties: { label: { type: 'string' } } }],
+          properties: {
+            entries: {
+              type: 'array',
+              allOf: [{ prefixItems: [{ type: 'number' }] }],
+              contains: { type: 'string' },
+              unevaluatedItems: {
+                ...marker,
+                properties: { ...marker.properties, id: { const: 'in' } }
+              }
+            }
+          },
+          unevaluatedProperties: marker
+        }
+      }
+    )
+    const hidden = await modernRpc(app, 'tools/list')
+    expect(hidden.body.result.tools).toEqual([])
+    const empty = { ...file, size: 0 }
+    const result = await call(app, {
+      arguments: {
+        label: 'caption',
+        entries: [1, 'caption', empty],
+        extra: { ...empty, id: 'extra' }
+      }
+    })
+    expect(result.body.result.content).toEqual([{ type: 'text', text: 'extra,in' }])
+    const invalid = await call(app, {
+      arguments: { entries: [1, 'caption', { ...empty, id: 'other' }] }
+    })
+    expect(invalid.body.result.isError).toBeTrue()
+  })
+
+  test('discards annotations from an array branch with invalid unevaluated items', async () => {
+    const marker = schema.properties.file
+    const app = new Elysia()
+      .use(mcp({ extensions: { files: {} } }))
+      .mcpTool(
+        'read-file',
+        (_args, context) => [...(context.files?.inline.keys() ?? [])].join(','),
+        {
+          inputSchema: {
+            type: 'object',
+            properties: { file: marker },
+            anyOf: [
+              {
+                properties: {
+                  ignored: marker,
+                  entries: { type: 'array', contains: { type: 'string' }, unevaluatedItems: marker }
+                }
+              },
+              { properties: { entries: { type: 'array', items: { type: ['string', 'number'] } } } }
+            ]
+          }
+        }
+      )
+    const empty = { ...file, size: 0 }
+    const result = await call(app, {
+      arguments: { file: empty, ignored: { ...empty, id: 'ignored' }, entries: ['caption', 42] }
+    })
+    expect(result.body.result.content).toEqual([{ type: 'text', text: 'in' }])
+  })
+
+  test('validates the conditional arm selected after checking unevaluated items', async () => {
+    const app = new Elysia()
+      .use(mcp({ extensions: { files: {} } }))
+      .mcpTool('read-file', () => 'accepted', {
+        inputSchema: {
+          type: 'object',
+          properties: { file: schema.properties.file },
+          if: {
+            properties: {
+              entries: {
+                type: 'array',
+                contains: { type: 'string' },
+                unevaluatedItems: { type: 'object' }
+              }
+            }
+          },
+          then: {},
+          else: { required: ['approved'] }
+        }
+      })
+    const args = { file: { ...file, size: 0 }, entries: ['caption', 42] }
+    const invalid = await call(app, { arguments: args })
+    expect(invalid.body.result.isError).toBeTrue()
+    const valid = await call(app, { arguments: { ...args, approved: true } })
+    expect(valid.body.result.content).toEqual([{ type: 'text', text: 'accepted' }])
+  })
+
+  test('matches branches using their resource and ignores annotations under not', async () => {
+    const marker = schema.properties.file
+    const app = new Elysia()
+      .use(mcp({ extensions: { files: {} } }))
+      .mcpTool(
+        'read-file',
+        (_args, context) => [...(context.files?.inline.keys() ?? [])].join(','),
+        {
+          inputSchema: {
+            type: 'object',
+            properties: { template: { const: 'file' } },
+            anyOf: [
+              { properties: { kind: { $ref: '#/properties/template' }, value: marker } },
+              { properties: { kind: { const: 'text' }, value: { type: 'string' } } }
+            ],
+            not: { properties: { forbidden: { 'x-mcp-file': {} } }, required: ['forbidden'] }
+          }
+        }
+      )
+    const text = await call(app, { arguments: { kind: 'text', value: 'ordinary' } })
+    expect(text.body.result.content).toEqual([{ type: 'text', text: '' }])
+    const annotated = await call(app, { arguments: { kind: 'file', value: { ...file, size: 0 } } })
+    expect(annotated.body.result.content).toEqual([{ type: 'text', text: 'in' }])
+    const forbidden = await call(app, {
+      arguments: { kind: 'text', value: 'ordinary', forbidden: 0 }
+    })
+    expect(forbidden.body.result.isError).toBeTrue()
+  })
+
+  test('resolves a recursive dynamic reference in the outer resource', async () => {
+    const app = new Elysia()
+      .use(mcp({ extensions: { files: {} } }))
+      .mcpTool(
+        'read-file',
+        (_args, context) => [...(context.files?.inline.keys() ?? [])].join(','),
+        {
+          inputSchema: {
+            type: 'object',
+            properties: { tree: { $ref: '#/$defs/strict' } },
+            $defs: {
+              base: {
+                $id: 'https://schemas.example.test/base',
+                $dynamicAnchor: 'node',
+                type: 'object',
+                properties: { child: { anyOf: [{ $dynamicRef: '#node' }, { type: 'string' }] } }
+              },
+              strict: {
+                $id: 'https://schemas.example.test/strict',
+                $dynamicAnchor: 'node',
+                $ref: 'base',
+                properties: { file: schema.properties.file }
+              }
+            }
+          }
+        }
+      )
+    const result = await call(app, {
+      arguments: { tree: { child: { file: { ...file, size: 0 } } } }
+    })
+    expect(result.body.result.content).toEqual([{ type: 'text', text: 'in' }])
   })
 
   test('publishes the required FileInput shape for an annotated schema', async () => {
@@ -452,6 +643,51 @@ describe('Files draft on modern MCP', () => {
     }
   })
 
+  test('does not return targets or state that expired while saving a continuation', async () => {
+    const clock = spyOn(Date, 'now').mockReturnValue(fixedClock)
+    try {
+      for (const phase of ['target', 'upload', 'input'] as const) {
+        clock.mockReturnValue(fixedClock)
+        const { upload, issue } = storage()
+        upload.ttlMs = 1000
+        if (phase === 'target') {
+          const originalIssue = issue.getMockImplementation()!
+          issue.mockImplementation(async (files, context) =>
+            (await originalIssue(files, context)).map(({ reference, target }) => ({
+              reference,
+              target: { ...target, expiresAt: new Date(fixedClock + 500).toISOString() }
+            }))
+          )
+        }
+        const save = upload.continuations.save
+        upload.continuations.save = async (token, state) => {
+          await save(token, state)
+          if (state.phase === 'input' || phase !== 'input') {
+            clock.mockReturnValue(fixedClock + (phase === 'target' ? 500 : 1000))
+          }
+        }
+        const app = new Elysia()
+          .use(mcp({ extensions: { files: { upload } } }))
+          .mcpTool(
+            'read-file',
+            () => ({ resultType: 'input_required' as const, requestState: 'state' }),
+            {
+              inputSchema: schema
+            }
+          )
+        const first = await call(app)
+        const result =
+          phase === 'input'
+            ? await call(app, { requestState: first.body.result.requestState })
+            : first
+        expect(result.body.result.isError).toBeTrue()
+        expect(result.body.result).not.toHaveProperty('requestState')
+      }
+    } finally {
+      clock.mockRestore()
+    }
+  })
+
   test('checks negotiation, authorization and storage before dispatching', async () => {
     const provider = storage()
     const handler = mock(() => 'ran')
@@ -491,7 +727,8 @@ describe('Files draft on modern MCP', () => {
             return {
               resultType: 'input_required' as const,
               requestState: 'handler-state',
-              inputRequests: approvalRequests
+              inputRequests: approvalRequests,
+              _meta: downloadResult._meta
             }
           }
           return {
@@ -506,7 +743,8 @@ describe('Files draft on modern MCP', () => {
     const first = await call(app, { _meta })
     const uploaded = await call(app, { requestState: first.body.result.requestState, _meta })
     expect(uploaded.body.result.resultType).toBe('input_required')
-    expect(uploaded.body.result.requestState).not.toBe('handler-state')
+    expect(uploaded.body.result.requestState).toMatch(/^mcp-file\./u)
+    expect(uploaded.body.result._meta).not.toHaveProperty(MCP_FILES_EXTENSION_ID)
     const complete = await call(app, {
       requestState: uploaded.body.result.requestState,
       inputResponses: { approval: { action: 'accept', content: {} } },
@@ -563,7 +801,8 @@ describe('Files draft on modern MCP', () => {
     const create: TaskProvider['create'] = async ({ execution }, _owner, scheduler) => {
       expect(execution.fileTransfers).toEqual({
         download: records.size === 0,
-        uploads: { in: 'verified-file' }
+        uploads: { in: 'verified-file' },
+        handlerState: 'approved-state'
       })
       expect(execution.params).not.toHaveProperty('requestState')
       const record: DetailedTask = {
@@ -588,13 +827,19 @@ describe('Files draft on modern MCP', () => {
       .use(mcp({ extensions: { tasks: { provider: tasks }, files: { upload: provider.upload } } }))
       .mcpTool('read-file', () => downloadResult, {
         inputSchema: schema,
-        taskExecution: 'required'
+        taskExecution: 'required',
+        beforeTask: (_args, context) =>
+          context.requestState === undefined
+            ? { resultType: 'input_required' as const, requestState: 'approved-state' }
+            : undefined
       })
     for (const download of [true, false]) {
       const _meta = caps({ upload: {}, ...(download && { download: {} }) }, {}, true)
       const first = await call(app, { _meta })
       expect(records.size).toBe(download ? 0 : 1)
-      const started = await call(app, { _meta, requestState: first.body.result.requestState })
+      const preflight = await call(app, { _meta, requestState: first.body.result.requestState })
+      expect(preflight.body.result.resultType).toBe('input_required')
+      const started = await call(app, { _meta, requestState: preflight.body.result.requestState })
       expect(started.body.result.resultType).toBe('task')
       const retrieved = await modernRpc(app, 'tasks/get', {
         taskId: started.body.result.taskId,

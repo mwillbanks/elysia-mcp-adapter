@@ -26,6 +26,7 @@ function createCompiler() {
 
 const ajv = createCompiler()
 const cache = new WeakMap<object, ValidateFunction>()
+const referenceCompilers = new WeakMap<JsonSchema, InstanceType<typeof Ajv2020>>()
 const transientCache = new Map<string, ValidateFunction>()
 const MAX_TRANSIENT_VALIDATORS = 128
 const MAX_TRANSIENT_SCHEMA_LENGTH = 16_384
@@ -51,13 +52,48 @@ export function validateTransientJsonSchema(
   return validateSchema(input, () => getTransientValidator(schema))
 }
 
+export function validateSchemaReference(
+  document: JsonSchema,
+  rootUri: string,
+  reference: string,
+  input: unknown,
+  anchors: ReadonlyMap<string, string>
+): SchemaValidationResult {
+  try {
+    let compiler = referenceCompilers.get(document)
+    if (!compiler) {
+      compiler = createCompiler()
+      compiler.addSchema(document, rootUri)
+      referenceCompilers.set(document, compiler)
+    }
+    const validate = referenceValidator(compiler, reference)
+    const dynamicAnchors = Object.fromEntries(
+      Array.from(anchors, ([name, uri]) => [name, referenceValidator(compiler, uri)])
+    )
+    // Ajv's root may be scalar and has no parent during fragment validation.
+    const context = { instancePath: '', rootData: input, dynamicAnchors }
+    return validateSchema(input, () => validate, context as Parameters<ValidateFunction>[1])
+  } catch {
+    return { ok: false }
+  }
+}
+
+function referenceValidator(compiler: InstanceType<typeof Ajv2020>, uri: string): ValidateFunction {
+  const validate = compiler.getSchema(uri) ?? compileSync(compiler, { $ref: uri })
+  if ('$async' in validate && validate.$async) {
+    throw new TypeError('Asynchronous JSON Schema validation is unsupported')
+  }
+  return validate
+}
+
 function validateSchema(
   input: unknown,
-  getValidator: () => ValidateFunction
+  getValidator: () => ValidateFunction,
+  context?: Parameters<ValidateFunction>[1]
 ): SchemaValidationResult {
   try {
     const validate = getValidator()
-    const ok = validate(input)
+    const ok = validate(input, context)
 
     if (ok) return { ok: true }
 

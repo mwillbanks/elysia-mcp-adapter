@@ -8,8 +8,11 @@ import {
 } from '../src/extensions/events/runtime.js'
 import type {
   McpEventDefinition,
-  McpWebhookSubscriptionProvider
+  McpWebhookSubscriptionProvider,
+  McpWebhookSubscriptionRecord
 } from '../src/extensions/events/types.js'
+import { eventPrincipalKey } from '../src/extensions/events/cursor.js'
+import { deriveWebhookSubscriptionIdentity } from '../src/extensions/events/webhook.js'
 import { MCP_EVENTS_REVISION, mcp, type McpEventsRevision } from '../src/index.js'
 import { normalizeOptions } from '../src/options.js'
 import type { McpInvocationContext } from '../src/types.js'
@@ -60,14 +63,17 @@ function options(version: McpEventsRevision = MCP_EVENTS_REVISION) {
   })
 }
 
-function context(headers: Record<string, string> = {}): McpInvocationContext {
+function context(
+  headers: Record<string, string> = {},
+  subject = 'events-header-test'
+): McpInvocationContext {
   return {
     request: eventRequest('events/poll', params, { headers }),
     protocolVersion: '2026-07-28',
     authorization: {
       principal: {
         tokenType: 'access_token',
-        subject: 'events-header-test',
+        subject,
         audience: 'http://localhost/mcp',
         expiresAt: 2_208_988_800,
         scopes: []
@@ -111,6 +117,59 @@ describe('Events Beta mirrored subscription headers', () => {
         await expect(operation()).rejects.toMatchObject({ code: -32020, status: 400 })
       }
     }
+  })
+
+  test('removes the authenticated subscription when its catalog fails', async () => {
+    vi.useFakeTimers()
+    const invocation = context()
+    const principal = eventPrincipalKey(invocation.authorization)!
+    const url = 'https://receiver.example.test/events'
+    const identity = deriveWebhookSubscriptionIdentity(
+      principal,
+      url,
+      definition.name,
+      args,
+      signingKey
+    )
+    const record: McpWebhookSubscriptionRecord = {
+      ...identity,
+      principal,
+      name: definition.name,
+      arguments: args,
+      url,
+      secret: 'stored-secret',
+      refreshBefore: null,
+      verified: true,
+      active: false,
+      createdAt: '2026-11-30T00:00:00.000Z',
+      updatedAt: '2026-11-30T00:00:00.000Z'
+    }
+    const config = options()
+    const provisioned = config.extensions.events!
+    const webhook = provisioned.webhook!
+    provisioned.provider = {
+      list: () => ({ events: [] }),
+      get: () => {
+        throw new Error('Catalog unavailable')
+      },
+      poll: () => ({ events: [], cursor: null })
+    }
+    const records = new Map([[record.key, record]])
+    webhook.provider = {
+      ...provider,
+      get: (key) => records.get(key) ?? null,
+      delete: (key) => records.delete(key)
+    }
+    const request = { ...params, delivery: { url } }
+    const outsider = context({}, 'another-principal')
+    await expect(
+      unsubscribeEventsWebhook(new Elysia(), request, config, outsider)
+    ).rejects.toMatchObject({ code: -32023 })
+    expect(records.has(record.key)).toBeTrue()
+    await expect(
+      unsubscribeEventsWebhook(new Elysia(), request, config, invocation)
+    ).resolves.toEqual({ resultType: 'complete' })
+    expect(records.has(record.key)).toBeFalse()
   })
 
   test('returns HeaderMismatch over HTTP and accepts encoded strings and false or zero values', async () => {

@@ -2127,9 +2127,9 @@ async function assertUnsubscribeHeaders(
   let source: EventSource
   try {
     source = await resolveEventSource(app, tuple.name, context, options)
-  } catch (error) {
-    if (error instanceof McpEventProtocolError && error.code === -32023) return
-    throw error
+  } catch {
+    // The persisted tuple and principal still authorize removal when the catalog is unavailable.
+    return
   }
   assertEventHeaders(source.definition, tuple.arguments, eventOptions(options), context)
 }

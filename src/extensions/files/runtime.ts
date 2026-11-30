@@ -1,4 +1,5 @@
 import { randomBytes } from 'node:crypto'
+import { isRecord } from '../../internal.js'
 import { validateJsonSchema } from '../../schema/validate.js'
 import {
   assertInputRequiredPayload,
@@ -135,7 +136,17 @@ export async function runFileCall(call: FileCall): Promise<unknown> {
     hasFileSchema(tool.inputSchema) || call.resume
       ? await runMarkedFileCall(call, peer?.upload === true)
       : await invoke()
-  return sanitizeFileDownloads(result, canDownload, invocation.request)
+  const output = sanitizeFileDownloads(result, canDownload, invocation.request)
+  if (
+    output !== result &&
+    !canDownload &&
+    isRecord(output) &&
+    isRecord(result) &&
+    isManagedFileResult(result)
+  ) {
+    managedResults.add(output)
+  }
+  return output
 }
 
 async function runMarkedFileCall(call: FileCall, canUpload: boolean): Promise<unknown> {
@@ -192,6 +203,7 @@ async function runStagedFileCall(
     handlerState: result.requestState,
     inputResponses: invocation.inputResponses
   })
+  if (expiresAt <= Date.now()) return fileFailure('The file continuation expired')
   const output = { ...result, requestState: token }
   managedResults.add(output)
   return output
@@ -286,12 +298,26 @@ async function issueUpload(
       handlerState: context.invocation.requestState,
       inputResponses: context.invocation.inputResponses
     })
+    if (!activeUploadTargets(uploads, context)) {
+      return fileFailure('The server could not issue file uploads')
+    }
     const output: McpFileUploadResult = { resultType: 'upload_required', uploads, requestState }
     managedResults.add(output)
     return output
   } catch {
     return fileFailure('The server could not issue file uploads')
   }
+}
+
+function activeUploadTargets(
+  uploads: readonly McpFileUploadTarget[],
+  { expiresAt, invocation }: McpFileTransferContext
+): boolean {
+  const now = Date.now()
+  return (
+    expiresAt > now &&
+    uploads.every((target) => validUploadTarget(target, invocation.request, expiresAt, now))
+  )
 }
 
 async function confirmUpload(

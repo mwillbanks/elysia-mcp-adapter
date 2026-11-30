@@ -1,7 +1,6 @@
 import { createHash } from 'node:crypto'
 import { isRecord } from '../../internal.js'
 import { mapSchemaChild } from '../../schema/resources.js'
-import { validateTransientJsonSchema } from '../../schema/validate.js'
 import type { JsonSchema } from '../../types.js'
 import { schemaReferences, type SchemaReferences } from './schema-references.js'
 import type { McpFileDescriptor, McpFileDigest, McpFileInput } from './types.js'
@@ -31,9 +30,11 @@ export function requireFileInputShape(schema: JsonSchema): JsonSchema {
   const composed = Object.fromEntries(
     Object.entries(schema).map(([key, value]) => [
       key,
-      mapSchemaChild(key, value, (child) =>
-        isRecord(child) ? requireFileInputShape(child) : child
-      )
+      key === 'not'
+        ? value
+        : mapSchemaChild(key, value, (child) =>
+            isRecord(child) ? requireFileInputShape(child) : child
+          )
     ])
   )
   if (FILE_SCHEMA_KEYWORD in schema) {
@@ -49,165 +50,294 @@ interface FileArgument {
 }
 
 export function hasFileSchema(schema: JsonSchema): boolean {
-  return visit(
-    schema,
-    undefined,
-    schemaReferences(schema),
-    new Map(),
-    (node) => FILE_SCHEMA_KEYWORD in node,
-    true
-  )
+  const references = schemaReferences(schema)
+  const seen = new Map<Scope, Set<JsonSchema>>()
+  function discover(node: unknown, outerScope: Scope): boolean {
+    if (!isRecord(node)) return false
+    const scope = references.extendScope(node, outerScope)
+    const schemas = seen.get(scope) ?? new Set()
+    if (schemas.has(node)) return false
+    schemas.add(node)
+    seen.set(scope, schemas)
+    if (FILE_SCHEMA_KEYWORD in node) return true
+    const descend = (child: unknown) => discover(child, scope)
+    if (referencedBranches(node, references, scope).some(descend)) return true
+    for (const [key, value] of Object.entries(node)) {
+      if (!DISCOVERY_APPLICATORS.has(key)) continue
+      let found = false
+      mapSchemaChild(key, value, (child) => {
+        found ||= descend(child)
+        return child
+      })
+      if (found) return true
+    }
+    return false
+  }
+  return discover(schema, [])
 }
+
+const DISCOVERY_APPLICATORS = new Set([
+  'allOf',
+  'anyOf',
+  'oneOf',
+  'if',
+  'then',
+  'else',
+  'dependentSchemas',
+  'properties',
+  'patternProperties',
+  'additionalProperties',
+  'unevaluatedProperties',
+  'prefixItems',
+  'items',
+  'contains',
+  'unevaluatedItems'
+])
 
 export function readFileArguments(schema: JsonSchema, args: unknown): FileArgument[] {
   const files = new Map<unknown, FileArgument>()
   const identifiers = new Set<string>()
-  visit(schema, args, schemaReferences(schema), new Map(), (node, value) => {
-    if (!(FILE_SCHEMA_KEYWORD in node)) return false
-    const descriptor = readDescriptor(node[FILE_SCHEMA_KEYWORD])
-    const existing = files.get(value)
+  const root = visit(
+    schema,
+    args,
+    { references: schemaReferences(schema), evaluated: new Map() },
+    []
+  )
+  for (const annotation of fileAnnotations(root)) {
+    const descriptor = readDescriptor(annotation.descriptor)
+    const existing = files.get(annotation.value)
     if (existing) {
       existing.descriptors.push(descriptor)
-      return false
+      continue
     }
-    const file = readFile(value)
+    const file = readFile(annotation.value)
     if (identifiers.has(file.id)) throw new TypeError('File identifiers must be unique')
     identifiers.add(file.id)
-    files.set(value, { file, descriptors: [descriptor] })
-    return false
-  })
+    files.set(annotation.value, { file, descriptors: [descriptor] })
+  }
   return [...files.values()]
 }
 
-type SchemaVisitor = (schema: unknown, value: unknown) => boolean
+function* fileAnnotations(root: Evaluation) {
+  const visited = new Set<Evaluation>()
+  const pending = [root]
+  for (let evaluation = pending.pop(); evaluation; evaluation = pending.pop()) {
+    if (visited.has(evaluation)) continue
+    visited.add(evaluation)
+    if (evaluation.file) yield evaluation.file
+    for (let i = evaluation.children.length - 1; i >= 0; i--) {
+      pending.push(evaluation.children[i]!)
+    }
+  }
+}
 
-function visit(
-  schema: unknown,
+type Scope = ReturnType<SchemaReferences['extendScope']>
+type Visit = (schema: unknown, value: unknown) => Evaluation
+type Match = (schema: unknown, value: unknown) => Evaluation | undefined
+type Key = string | number
+
+interface Evaluation {
+  keys: Set<Key>
+  children: Evaluation[]
+  file?: { descriptor: unknown; value: unknown }
+}
+
+const EMPTY: Evaluation = { keys: new Set(), children: [] }
+const INVALID_EVALUATION = Symbol('Invalid file schema evaluation')
+
+interface SchemaWalk {
+  references: SchemaReferences
+  evaluated: Map<Scope, Map<JsonSchema, Map<unknown, Evaluation>>>
+}
+
+function visit(schema: unknown, value: unknown, walk: SchemaWalk, outerScope: Scope): Evaluation {
+  if (!isRecord(schema)) return EMPTY
+  const scope = walk.references.extendScope(schema, outerScope)
+  const schemas = walk.evaluated.get(scope) ?? new Map()
+  walk.evaluated.set(scope, schemas)
+  const values = schemas.get(schema) ?? new Map()
+  schemas.set(schema, values)
+  const cached = values.get(value)
+  if (cached) return cached
+  const evaluation: Evaluation = { keys: new Set(), children: [] }
+  values.set(value, evaluation)
+  try {
+    evaluateNode(schema, value, walk, scope, evaluation)
+    return evaluation
+  } catch (error) {
+    values.delete(value)
+    throw error
+  }
+}
+
+function evaluateNode(
+  schema: JsonSchema,
   value: unknown,
-  references: SchemaReferences,
-  seen: Map<JsonSchema, Set<unknown>>,
-  check: (schema: JsonSchema, value: unknown) => boolean,
-  discovery = false
-): boolean {
-  if (!isRecord(schema)) return false
-  const values = seen.get(schema) ?? new Set()
-  if (values.has(value)) return false
-  values.add(value)
-  seen.set(schema, values)
-
-  const next: SchemaVisitor = (child, input) =>
-    visit(child, input, references, seen, check, discovery)
-  return (
-    check(schema, value) ||
-    schemaBranches(schema, value, references, discovery).some((branch) => next(branch, value)) ||
-    visitProperties(schema, value, next, discovery) ||
-    visitItems(schema, value, references.resource(schema), next, discovery)
-  )
+  walk: SchemaWalk,
+  scope: Scope,
+  evaluation: Evaluation
+): void {
+  const next: Visit = (child, input) => visit(child, input, walk, scope)
+  const match: Match = (branch, input) => {
+    if (!walk.references.matches(branch, input, scope)) return undefined
+    try {
+      return next(branch, input)
+    } catch (error) {
+      if (error === INVALID_EVALUATION) return undefined
+      throw error
+    }
+  }
+  if (FILE_SCHEMA_KEYWORD in schema) {
+    evaluation.file = { descriptor: schema[FILE_SCHEMA_KEYWORD], value }
+  }
+  const branches = schemaBranches(schema, value, next, match)
+  for (const reference of referencedBranches(schema, walk.references, scope)) {
+    branches.push(next(reference, value))
+  }
+  for (const branch of branches) {
+    evaluation.children.push(branch)
+    for (const key of branch.keys) evaluation.keys.add(key)
+  }
+  if (Array.isArray(value)) visitItems(schema, value, next, match, evaluation)
+  else if (isRecord(value)) visitProperties(schema, value, next, evaluation)
 }
 
 function schemaBranches(
   schema: JsonSchema,
   value: unknown,
-  references: SchemaReferences,
-  discovery: boolean
-): unknown[] {
-  const variants = [schema.anyOf, schema.oneOf]
-    .flatMap((branch) => (Array.isArray(branch) ? branch : []))
-    .filter((branch) => discovery || validBranch(branch, value, references.resource(schema)))
-  return [
-    ...variants,
-    ...conditionalBranches(schema, value, references.resource(schema), discovery),
-    ...dependentBranches(schema.dependentSchemas, value, discovery),
-    ...referencedBranches(schema, references)
+  next: Visit,
+  match: Match
+): Evaluation[] {
+  const branches = [
+    ...matchingAlternatives(schema.anyOf, value, match, false),
+    ...matchingAlternatives(schema.oneOf, value, match, true)
   ]
-}
-
-function conditionalBranches(
-  schema: JsonSchema,
-  value: unknown,
-  root: JsonSchema,
-  discovery: boolean
-): unknown[] {
-  const branches = Array.isArray(schema.allOf) ? [...schema.allOf] : []
-  if ('if' in schema) {
-    if (discovery) branches.push(schema.then, schema.else)
-    else branches.push(validBranch(schema.if, value, root) ? schema.then : schema.else)
+  if (Array.isArray(schema.allOf)) {
+    for (const branch of schema.allOf) branches.push(next(branch, value))
+  }
+  branches.push(...conditionalBranches(schema, value, match))
+  for (const branch of triggeredDependencies(schema.dependentSchemas, value)) {
+    branches.push(next(branch, value))
   }
   return branches
 }
 
-function dependentBranches(
-  dependentSchemas: unknown,
+function conditionalBranches(schema: JsonSchema, value: unknown, match: Match): Evaluation[] {
+  if (!('if' in schema)) return []
+  const condition = match(schema.if, value)
+  const branches = condition ? [condition] : []
+  const selected = condition ? schema.then : schema.else
+  if (selected === undefined) return branches
+  const outcome = match(selected, value)
+  if (!outcome) throw INVALID_EVALUATION
+  return [...branches, outcome]
+}
+
+function matchingAlternatives(
+  alternatives: unknown,
   value: unknown,
-  discovery: boolean
-): unknown[] {
-  if (!isRecord(dependentSchemas)) return []
-  if (discovery) return Object.values(dependentSchemas)
-  if (!isRecord(value)) return []
-  return Object.entries(dependentSchemas)
+  match: Match,
+  exclusive: boolean
+): Evaluation[] {
+  if (!Array.isArray(alternatives)) return []
+  const matches = alternatives.flatMap((branch) => match(branch, value) ?? [])
+  if (matches.length === 0 || (exclusive && matches.length !== 1)) throw INVALID_EVALUATION
+  return matches
+}
+
+function triggeredDependencies(dependencies: unknown, value: unknown): unknown[] {
+  if (!isRecord(dependencies) || !isRecord(value)) return []
+  return Object.entries(dependencies)
     .filter(([key]) => Object.hasOwn(value, key))
     .map(([, branch]) => branch)
 }
 
-function referencedBranches(schema: JsonSchema, references: SchemaReferences): unknown[] {
-  return [schema.$ref, schema.$dynamicRef]
-    .filter((reference): reference is string => typeof reference === 'string')
-    .map((reference) => references.resolve(schema, reference))
-}
-
-function validBranch(branch: unknown, value: unknown, root: JsonSchema): boolean {
-  if (!isRecord(branch)) return branch === true
-  const result = validateTransientJsonSchema(
-    { $defs: root.$defs, definitions: root.definitions, ...branch },
-    value
-  )
-  return result.ok || Boolean(result.issues?.some(({ keyword }) => keyword === 'schema'))
+function referencedBranches(
+  schema: JsonSchema,
+  references: SchemaReferences,
+  scope: Scope
+): unknown[] {
+  const branches = []
+  if (typeof schema.$ref === 'string') branches.push(references.resolve(schema, schema.$ref))
+  if (typeof schema.$dynamicRef === 'string') {
+    branches.push(references.resolve(schema, schema.$dynamicRef, scope))
+  }
+  return branches
 }
 
 function visitProperties(
   schema: JsonSchema,
-  value: unknown,
-  next: SchemaVisitor,
-  discovery: boolean
-): boolean {
+  value: Record<string, unknown>,
+  next: Visit,
+  evaluated: Evaluation
+): void {
   const properties = isRecord(schema.properties) ? schema.properties : {}
   const patterns = isRecord(schema.patternProperties) ? schema.patternProperties : {}
-  if (discovery) {
-    return [
-      ...Object.values(properties),
-      ...Object.values(patterns),
-      schema.additionalProperties
-    ].some((child) => next(child, undefined))
-  }
-  if (!isRecord(value)) return false
   const patternEntries = Object.entries(patterns).map(([pattern, child]) => ({
     regex: new RegExp(pattern, 'u'),
     child
   }))
-  return Object.entries(value).some(([key, input]) => {
+  for (const [key, input] of Object.entries(value)) {
     const fixed = Object.hasOwn(properties, key)
-    if (fixed && next(properties[key], input)) return true
     const matched = patternEntries.filter(({ regex }) => regex.test(key))
-    if (matched.length > 0) return matched.some(({ child }) => next(child, input))
-    return !fixed && next(schema.additionalProperties, input)
-  })
+    if (fixed) applyChild(properties[key], key, input, next, evaluated)
+    for (const { child } of matched) applyChild(child, key, input, next, evaluated)
+    if (!fixed && matched.length === 0) {
+      applyChild(schema.additionalProperties, key, input, next, evaluated)
+    }
+    if (!evaluated.keys.has(key)) {
+      applyChild(schema.unevaluatedProperties, key, input, next, evaluated)
+    }
+  }
+}
+
+function applyChild(
+  schema: unknown,
+  key: Key,
+  value: unknown,
+  next: Visit,
+  evaluated: Evaluation
+): void {
+  if (schema !== undefined) recordChild(next(schema, value), key, evaluated)
+}
+
+function recordChild(child: Evaluation, key: Key, evaluated: Evaluation): void {
+  if (child !== EMPTY) evaluated.children.push(child)
+  evaluated.keys.add(key)
 }
 
 function visitItems(
   schema: JsonSchema,
-  value: unknown,
-  root: JsonSchema,
-  next: SchemaVisitor,
-  discovery: boolean
-): boolean {
+  value: unknown[],
+  next: Visit,
+  match: Match,
+  evaluated: Evaluation
+): void {
   const prefix = Array.isArray(schema.prefixItems) ? schema.prefixItems : []
-  const { items, contains } = schema
-  if (discovery) return [...prefix, items, contains].some((child) => next(child, undefined))
-  if (!Array.isArray(value)) return false
-  return value.some((item, i) => {
-    if (next(prefix[i] ?? items, item)) return true
-    return contains !== undefined && validBranch(contains, item, root) && next(contains, item)
-  })
+  const { items, contains, unevaluatedItems } = schema
+  let contained = 0
+  for (const [index, item] of value.entries()) {
+    applyChild(prefix[index] ?? items, index, item, next, evaluated)
+    const matching = match(contains, item)
+    if (matching) {
+      recordChild(matching, index, evaluated)
+      contained++
+    }
+    if (evaluated.keys.has(index) || unevaluatedItems === undefined) continue
+    // Ajv can treat all items as evaluated by contains. Validate the remainder here.
+    const remainder = match(unevaluatedItems, item)
+    if (!remainder) throw INVALID_EVALUATION
+    recordChild(remainder, index, evaluated)
+  }
+  checkContainsCount(schema, contained)
+}
+
+function checkContainsCount(schema: JsonSchema, count: number): void {
+  if (schema.contains === undefined) return
+  const min = typeof schema.minContains === 'number' ? schema.minContains : 1
+  if (count < min || (typeof schema.maxContains === 'number' && count > schema.maxContains)) {
+    throw INVALID_EVALUATION
+  }
 }
 
 function readDescriptor(value: unknown): McpFileDescriptor {

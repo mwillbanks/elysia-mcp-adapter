@@ -160,11 +160,15 @@ function allocateResourceCopy(scope: ResourceScope, reserved: Set<string>, index
 export function mapSchemaChild(
   key: string,
   child: unknown,
-  embed: (value: unknown) => unknown
+  embed: (value: unknown, path: readonly string[]) => unknown
 ): unknown {
-  if (schemaArrays.has(key) && Array.isArray(child)) return child.map(embed)
-  if (schemaMaps.has(key) && isRecord(child)) {
-    return Object.fromEntries(Object.entries(child).map(([name, value]) => [name, embed(value)]))
+  if (schemaArrays.has(key) && Array.isArray(child)) {
+    return child.map((value, index) => embed(value, [key, String(index)]))
   }
-  return schemaValues.has(key) ? embed(child) : child
+  if (schemaMaps.has(key) && isRecord(child)) {
+    return Object.fromEntries(
+      Object.entries(child).map(([name, value]) => [name, embed(value, [key, name])])
+    )
+  }
+  return schemaValues.has(key) ? embed(child, [key]) : child
 }

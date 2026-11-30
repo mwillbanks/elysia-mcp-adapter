@@ -11,7 +11,8 @@ receive download targets. The working group has yet to review the draft download
 ## File arguments
 
 Add `x-mcp-file` to the object schema for a file argument. The adapter adds the draft's file shape
-to the schema. Use `accept` for type restrictions and `maxSize` for a per-file byte limit. For example:
+to the schema. Annotations inside `not` do not identify file arguments or change the negated schema.
+Use `accept` for type restrictions and `maxSize` for a per-file byte limit. For example:
 
 ```ts
 import { MCP_FILES_REVISION, mcp } from "@mwillbanks/elysia-mcp-adapter";
@@ -39,7 +40,8 @@ const fileArgument = {
 
 Use `fileArgument` in a tool input schema. Read validated bytes from `context.files?.inline` by file
 ID. Route-backed tool handlers can get the same context with `getMcpInvocationContext(request)`.
-Inline transfers default to zero bytes. Supply an `inspectInline` implementation when the tool
+Inline transfers default to zero bytes. Set `maxRequestBytes` to bound the encoded MCP POST body.
+It defaults to 1 MiB plus space for base64-encoded inline data. Supply an `inspectInline` implementation when the tool
 restricts content types. Report the media type or dot-prefixed extension identified from the bytes.
 
 ## Staged uploads
@@ -67,7 +69,10 @@ tool content and diagnostics. Serve path targets from the MCP application's own 
 short-lived authorization scoped to each file and principal.
 
 A Tasks provider that executes tools in its own worker receives confirmed storage references and
-the original client's download setting in `execution.fileTransfers`. Apply that setting before
+the original client's download setting in `execution.fileTransfers`. If the staged call has
+approved tool state, the same descriptor carries it as `handlerState`. Restore that value as
+the handler's request state in trusted workers and protect it together with the storage references.
+Apply the download setting before
 persisting any task result that contains download metadata.
 
 [Pinned File Uploads and Downloads draft](https://github.com/modelcontextprotocol/experimental-ext-file-uploads/blob/8a859b8f268926fe4beb84d78565e7cc6f9fa617/specification/draft/file-uploads.md)

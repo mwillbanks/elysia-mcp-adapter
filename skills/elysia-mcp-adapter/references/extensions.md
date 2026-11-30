@@ -8,7 +8,7 @@
 
 For Events, prefer the published Beta pin. Enable the accepted SEP-3415 draft pin for clients that still require it. Read `heartbeatMs` from each `notifications/events/active` message and use the granted idle interval to monitor the stream.
 
-For File Uploads and Downloads, enable `extensions.files` only for modern MCP. Configure limits for inline transfer and shared continuation storage for staged uploads. Keep transfer credentials out of tool content and logs. See the [Files guide](https://mwillbanks.github.io/elysia-mcp-adapter/docs/extensions/files).
+For File Uploads and Downloads, enable `extensions.files` only for modern MCP. Configure `maxInlineBytes` for decoded files and `maxRequestBytes` for the encoded MCP POST body. Use shared continuation storage for staged uploads. Restore approved handler state from `execution.fileTransfers.handlerState` in trusted Tasks workers. Keep transfer credentials out of tool content and logs. See the [Files guide](https://mwillbanks.github.io/elysia-mcp-adapter/docs/extensions/files).
 
 Use Skills over MCP when the application serves skills through its MCP endpoint. Use the package's Intent skill for agent guidance while developing the application.
 

@@ -213,7 +213,7 @@ async function handleAuthorizedHttpRequest(
     return handleAuxiliaryHttpRequest(app, request, options, authorization)
   }
   if (request.method !== 'POST') return methodNotAllowedResponse()
-  const parsed = await readRequestPayload(request)
+  const parsed = await readRequestPayload(request, options.extensions.files?.maxRequestBytes)
   if (parsed instanceof Response) return parsed
   if (!options.core.language) {
     return handlePostPayload(app, parsed.payload, request, options, authorization)
@@ -262,11 +262,44 @@ function resolvePostLanguage(
   return language
 }
 
-async function readRequestPayload(request: Request): Promise<{ payload: unknown } | Response> {
+async function readRequestPayload(
+  request: Request,
+  maxBytes?: number
+): Promise<{ payload: unknown } | Response> {
   try {
-    return { payload: await request.json() }
+    if (maxBytes === undefined) return { payload: await request.json() }
+    const body = await readBoundedBody(request, maxBytes)
+    if (body === undefined) {
+      return jsonResponse(
+        createErrorResponse(undefined, -32600, 'MCP request body is too large'),
+        413
+      )
+    }
+    return { payload: JSON.parse(body) }
   } catch (error) {
     return parseErrorResponse(request, error)
+  }
+}
+
+async function readBoundedBody(request: Request, maxBytes: number): Promise<string | undefined> {
+  const reader = request.body?.getReader()
+  if (!reader) return ''
+  const decoder = new TextDecoder()
+  const parts: string[] = []
+  let length = 0
+  try {
+    while (true) {
+      const { value, done } = await reader.read()
+      if (done) return parts.join('') + decoder.decode()
+      length += value.byteLength
+      if (length > maxBytes) {
+        void reader.cancel().catch(() => {})
+        return undefined
+      }
+      parts.push(decoder.decode(value, { stream: true }))
+    }
+  } finally {
+    reader.releaseLock()
   }
 }
 
@@ -1188,7 +1221,10 @@ function taskFileTransfers(enabled: boolean, invocation: McpHandlerContext) {
   const uploads = invocation.files?.uploads
   return {
     download: fileCapabilities(invocation.clientCapabilities)?.download === true,
-    ...(uploads?.size && { uploads: Object.fromEntries(uploads) })
+    ...(uploads?.size && {
+      uploads: Object.fromEntries(uploads),
+      ...(invocation.requestState !== undefined && { handlerState: invocation.requestState })
+    })
   }
 }
 

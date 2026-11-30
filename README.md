@@ -34,7 +34,7 @@ Elysia peer versions are `^1.4.0 || ^2.0.0-rc.5`.
 The Node.js floor increases from 20.11 for both Elysia versions.
 One package and import preserve all existing MCP APIs and extension options.
 
-Pin `elysia@1.4.32` for Elysia 1, or `elysia@2.0.0-rc.5` for the qualified Elysia 2 RC.
+Pin `elysia@1.4.32` for Elysia 1, or `elysia@2.0.0-rc.6` for the qualified Elysia 2 RC.
 Elysia 2 routes use `.get(path, options, handler)`; Elysia 1 uses `.get(path, handler, options)`.
 See the [migration guide](https://mwillbanks.github.io/elysia-mcp-adapter/docs/getting-started/migration-elysia-2/) for versioned examples, companion plugin pins, and verification.
 
