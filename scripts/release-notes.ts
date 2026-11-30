@@ -33,7 +33,11 @@ for (const section of sections) {
 
   const day = new Date(date)
   const body = lines.join('\n').trim()
-  if (day.toISOString().slice(0, 10) !== date || !/^- \S/m.test(body)) {
+  if (
+    Number.isNaN(day.getTime()) ||
+    day.toISOString().slice(0, 10) !== date ||
+    !/^- \S/m.test(body)
+  ) {
     throw new Error('Add a valid date and reviewed notes for ' + release)
   }
 

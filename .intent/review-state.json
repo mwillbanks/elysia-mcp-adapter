@@ -659,14 +659,14 @@
       "evidence": ["examples/skills/README.md"]
     },
     "source:release-please-config.json": {
-      "fingerprint": "af8aadeb526f8123472bee7aa291035a6bddaf9a0b1051ead328c979c858508b",
+      "fingerprint": "eb10553c22688d55a3fd8a523b95322651f19ca144b78851cf7b262e0258db4f",
       "snapshot": {
-        "release-please-config.json": "b0774694d96427197cedb7b9e21e6ca25921eca7e1382a4e0a4ba0116503aada"
+        "release-please-config.json": "e377edca586f1855e22a519589ec9dce6d25ca89fc02280a365a800140ef2335"
       },
-      "head": "7d3b4f3d40f97a458387b61bd94d927bbd2203cd",
+      "head": "73e415832cf0d968e15839b83ce182dabb960b6e",
       "outcome": "updated",
-      "reason": "Reviewed the release candidate configuration. Release Please updates version metadata and stages a draft while the workflow verifies and publishes the authored notes.",
-      "evidence": ["release-please-config.json"]
+      "reason": "Reviewed the candidate guidance and the workflow rule that protects an open release PR from regeneration.",
+      "evidence": ["release-please-config.json", ".github/workflows/release.yml"]
     },
     "source:website/content/docs/core-concepts/messaging.mdx": {
       "fingerprint": "5098ae1bea9ac1ba707e65369364d26c836df0616024bec2441fecfd528fa355",
@@ -815,8 +815,8 @@
       },
       "head": "7d3b4f3d40f97a458387b61bd94d927bbd2203cd",
       "outcome": "updated",
-      "reason": "Reviewed this version's release notes against the tagged change history and the corresponding changelog section.",
-      "evidence": ["website/content/docs/releases/0.2.0.mdx"]
+      "reason": "Verified that the versioned page matches its section in CHANGELOG.md.",
+      "evidence": ["website/content/docs/releases/0.2.0.mdx", "CHANGELOG.md"]
     },
     "source:website/content/docs/releases/0.3.0.mdx": {
       "fingerprint": "2e880a58e42d2a62e4ae694442c2375102528eda554a3763f22840656722f97c",
@@ -825,8 +825,8 @@
       },
       "head": "7d3b4f3d40f97a458387b61bd94d927bbd2203cd",
       "outcome": "updated",
-      "reason": "Reviewed this version's release notes against the tagged change history and the corresponding changelog section.",
-      "evidence": ["website/content/docs/releases/0.3.0.mdx"]
+      "reason": "Verified that the versioned page matches its section in CHANGELOG.md.",
+      "evidence": ["website/content/docs/releases/0.3.0.mdx", "CHANGELOG.md"]
     },
     "source:website/content/docs/releases/0.4.0.mdx": {
       "fingerprint": "1381a2284f38591749c5f98f203ad3c7fc9d0e726f632d671bb43176d7175728",
@@ -835,8 +835,8 @@
       },
       "head": "7d3b4f3d40f97a458387b61bd94d927bbd2203cd",
       "outcome": "updated",
-      "reason": "Reviewed this version's release notes against the tagged change history and the corresponding changelog section.",
-      "evidence": ["website/content/docs/releases/0.4.0.mdx"]
+      "reason": "Verified that the versioned page matches its section in CHANGELOG.md.",
+      "evidence": ["website/content/docs/releases/0.4.0.mdx", "CHANGELOG.md"]
     },
     "source:website/content/docs/releases/0.5.0.mdx": {
       "fingerprint": "a84b528c625dfd23d10d8a70f5753b6b8043eda4291d075b4b977c494e13829b",
@@ -845,8 +845,8 @@
       },
       "head": "7d3b4f3d40f97a458387b61bd94d927bbd2203cd",
       "outcome": "updated",
-      "reason": "Reviewed this version's release notes against the tagged change history and the corresponding changelog section.",
-      "evidence": ["website/content/docs/releases/0.5.0.mdx"]
+      "reason": "Verified that the versioned page matches its section in CHANGELOG.md.",
+      "evidence": ["website/content/docs/releases/0.5.0.mdx", "CHANGELOG.md"]
     },
     "source:website/content/docs/releases/0.6.0.mdx": {
       "fingerprint": "13d1401e6ecfa6953f6d30c4c6f7e84c436f68149d2913529f0a4eec530e8553",
@@ -855,8 +855,8 @@
       },
       "head": "7d3b4f3d40f97a458387b61bd94d927bbd2203cd",
       "outcome": "updated",
-      "reason": "Reviewed this version's release notes against the tagged change history and the corresponding changelog section.",
-      "evidence": ["website/content/docs/releases/0.6.0.mdx"]
+      "reason": "Verified that the versioned page matches its section in CHANGELOG.md.",
+      "evidence": ["website/content/docs/releases/0.6.0.mdx", "CHANGELOG.md"]
     },
     "source:website/content/docs/releases/0.6.1.mdx": {
       "fingerprint": "490197c7d2e9b6d94a58baf58f462064539b940a5c59201389b95f6aa4946b86",
@@ -865,8 +865,8 @@
       },
       "head": "7d3b4f3d40f97a458387b61bd94d927bbd2203cd",
       "outcome": "updated",
-      "reason": "Reviewed this version's release notes against the tagged change history and the corresponding changelog section.",
-      "evidence": ["website/content/docs/releases/0.6.1.mdx"]
+      "reason": "Verified that the versioned page matches its section in CHANGELOG.md.",
+      "evidence": ["website/content/docs/releases/0.6.1.mdx", "CHANGELOG.md"]
     },
     "source:website/content/docs/releases/0.7.0.mdx": {
       "fingerprint": "e286a19bbbf2c53ce4d43eed017dc7cb6576d23895b1bb0f0a809d3d6d1ab525",
@@ -875,8 +875,8 @@
       },
       "head": "7d3b4f3d40f97a458387b61bd94d927bbd2203cd",
       "outcome": "updated",
-      "reason": "Reviewed this version's release notes against the tagged change history and the corresponding changelog section.",
-      "evidence": ["website/content/docs/releases/0.7.0.mdx"]
+      "reason": "Verified that the versioned page matches its section in CHANGELOG.md.",
+      "evidence": ["website/content/docs/releases/0.7.0.mdx", "CHANGELOG.md"]
     },
     "source:website/content/docs/releases/index.mdx": {
       "fingerprint": "646191f0a1629f9219688208f4ba23ddad567412bfced5d066f7a308b988c725",
