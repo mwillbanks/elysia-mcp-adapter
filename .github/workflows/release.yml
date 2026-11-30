@@ -15,21 +15,72 @@ permissions: {}
 jobs:
   release:
     if: ${{ github.event_name != 'workflow_dispatch' }}
+    concurrency:
+      group: release-please-${{ github.ref }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
       pull-requests: write
     outputs:
       release_created: ${{ steps.release.outputs.release_created }}
+      tag_name: ${{ steps.release.outputs.tag_name }}
     steps:
+      - name: Check for an open release candidate
+        id: candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          candidate_branch="release-please--branches--${GITHUB_REF_NAME}--components--elysia-mcp-adapter"
+          candidate_open="$(gh api --method GET "repos/$GITHUB_REPOSITORY/pulls" \
+            -f state=open -f base="$GITHUB_REF_NAME" \
+            -f head="$GITHUB_REPOSITORY_OWNER:$candidate_branch" -F per_page=1 --jq 'length > 0')"
+          printf 'open=%s\n' "$candidate_open" >> "$GITHUB_OUTPUT"
       - uses: googleapis/release-please-action@v5.0.0
         id: release
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
+          skip-github-pull-request: ${{ steps.candidate.outputs.open }}
+
+  finalize-notes:
+    needs: release
+    if: ${{ needs.release.outputs.release_created == 'true' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      commit: ${{ steps.notes.outputs.commit }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ format('refs/tags/{0}', needs.release.outputs.tag_name) }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2.2.0
+        with:
+          bun-version: 1.4.5
+      - name: Render reviewed release notes from the tag
+        env:
+          RELEASE_TAG: ${{ needs.release.outputs.tag_name }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$(git rev-parse "refs/tags/$RELEASE_TAG^{commit}")"
+          git merge-base --is-ancestor HEAD refs/remotes/origin/main
+          bun scripts/release-notes.ts render "$RELEASE_TAG" > "$RUNNER_TEMP/release-notes.md"
+      - name: Publish reviewed release notes
+        id: notes
+        env:
+          RELEASE_TAG: ${{ needs.release.outputs.tag_name }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release edit "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --draft=false --notes-file "$RUNNER_TEMP/release-notes.md"
+          test "$(cat "$RUNNER_TEMP/release-notes.md")" = "$(gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json body,isDraft --jq 'select(.isDraft == false) | .body')"
+          printf 'commit=%s\n' "$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
   publish:
-    needs: release
-    if: ${{ always() && (github.event_name == 'workflow_dispatch' || needs.release.outputs.release_created == 'true') }}
+    needs: finalize-notes
+    if: ${{ always() && (github.event_name == 'workflow_dispatch' || needs.finalize-notes.result == 'success') }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -37,7 +88,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
         with:
-          ref: ${{ github.event_name == 'workflow_dispatch' && format('refs/tags/{0}', inputs.release_tag) || github.sha }}
+          ref: ${{ github.event_name == 'workflow_dispatch' && format('refs/tags/{0}', inputs.release_tag) || needs.finalize-notes.outputs.commit }}
+          fetch-depth: ${{ github.event_name == 'workflow_dispatch' && '0' || '1' }}
+          persist-credentials: false
       - uses: oven-sh/setup-bun@v2.2.0
         with:
           bun-version: 1.4.5
@@ -46,6 +99,14 @@ jobs:
           node-version: 26.13.1
           registry-url: https://registry.npmjs.org
           package-manager-cache: false
+      - name: Verify the manual release tag is in main history
+        if: ${{ github.event_name == 'workflow_dispatch' }}
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$(git rev-parse "refs/tags/$RELEASE_TAG^{commit}")"
+          git merge-base --is-ancestor HEAD refs/remotes/origin/main
       - name: Verify existing release for manual publication
         if: ${{ github.event_name == 'workflow_dispatch' }}
         env:

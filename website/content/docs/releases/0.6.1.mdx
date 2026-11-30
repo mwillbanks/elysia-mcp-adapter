@@ -1,0 +1,13 @@
+---
+title: Elysia MCP Adapter 0.6.1
+description: Restored negotiation for classic MCP clients.
+---
+
+Published November 12, 2026.
+
+## Fixed
+
+- Restore initialization for classic MCP clients that omit the protocol version header on their first request. Clients can negotiate MCP `2025-11-25` through the classic initialization flow.
+- Preserve modern version selection for clients that explicitly request the modern protocol. See the [classic transport fix](https://github.com/mwillbanks/elysia-mcp-adapter/pull/18).
+
+[GitHub release](https://github.com/mwillbanks/elysia-mcp-adapter/releases/tag/elysia-mcp-adapter-v0.6.1) · [Compare with 0.6.0](https://github.com/mwillbanks/elysia-mcp-adapter/compare/elysia-mcp-adapter-v0.6.0...elysia-mcp-adapter-v0.6.1)

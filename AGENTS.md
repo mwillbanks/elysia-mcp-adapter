@@ -31,8 +31,7 @@ peer checks on demand. The process timeout regression is local-only
 (`bun scripts/check-run-bun-timeout.ts`).
 
 Commits are validated by husky: `commit-msg` runs commitlint (Conventional Commits) and
-`pre-commit` runs bun fmt on staged files. Releases are automated by release-please
-(`.github/workflows/release.yml`) from Conventional Commit history.
+`pre-commit` runs bun fmt on staged files. Release Please proposes releases from Conventional Commit history. Follow the release checklist below.
 
 ## Source map
 
@@ -84,6 +83,12 @@ Do not bypass those layers by invoking the route handler directly.
 - Avoid silently exposing hidden/docs/admin routes.
 
 ## Release checklist
+
+- Record user-facing changes in `CHANGELOG.md` under `[Unreleased]` as part of the change.
+- On the release PR, curate those entries under the proposed version and date. Release Please leaves the candidate branch in place while the PR is open. Merge `main` into the candidate when it needs newer changes.
+- Add a versioned page under `website/content/docs/releases/`. After the frontmatter, start with `Published <Month D, YYYY>.` Copy the version's changelog body, changing `###` headings to `##`. Link the page in `index.mdx` and list it in `meta.json` in changelog order.
+- Run `bun scripts/release-notes.ts check` on the release candidate. Keep the exact Intent review gate and do not configure Release Please to rewrite reviewed sources.
+- Release Please opens the version PR and creates the tag and draft GitHub release. CI publishes the reviewed notes from the tag before publishing the npm package.
 
 - Update `README.md` when changing public APIs.
 - Keep package name as `@mwillbanks/elysia-mcp-adapter`.
