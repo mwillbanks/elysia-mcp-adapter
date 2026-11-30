@@ -502,23 +502,27 @@ describe('Files draft on modern MCP', () => {
   })
 
   test('rejects an unproductive reference cycle in file argument validation', async () => {
-    const handler = mock(() => 'unexpected')
-    const app = new Elysia().use(mcp({ extensions: { files: {} } })).mcpTool('read-file', handler, {
-      inputSchema: {
-        ...schema,
-        $ref: '#',
-        properties: {
-          ...schema.properties,
-          entries: {
-            type: 'array',
-            contains: { type: 'string' },
-            unevaluatedItems: false
-          }
+    const inputSchema = {
+      ...schema,
+      properties: {
+        ...schema.properties,
+        entries: {
+          type: 'array',
+          contains: { type: 'string' },
+          unevaluatedItems: false
         }
       }
-    })
-    const result = await call(app, { arguments: { file: { ...file, size: 0 }, entries: ['note'] } })
-    expect(result.body.result.isError).toBeTrue()
+    }
+    const handler = mock(() => 'unexpected')
+    const app = new Elysia()
+      .use(mcp({ extensions: { files: {} } }))
+      .mcpTool('acyclic-file', () => 'accepted', { inputSchema })
+      .mcpTool('read-file', handler, { inputSchema: { ...inputSchema, $ref: '#' } })
+    const args = { file: { ...file, size: 0 }, entries: ['note'] }
+    const acyclic = await call(app, { name: 'acyclic-file', arguments: args })
+    expect(acyclic.body.result.content).toEqual([{ type: 'text', text: 'accepted' }])
+    const cyclic = await call(app, { arguments: args })
+    expect(cyclic.body.result.isError).toBeTrue()
     expect(handler).not.toHaveBeenCalled()
   })
 
