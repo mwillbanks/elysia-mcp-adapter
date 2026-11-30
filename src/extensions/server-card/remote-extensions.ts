@@ -1,5 +1,5 @@
 import { isRecord } from '../../internal.js'
-import { MCP_SERVER_CARD_DRAFT_REVISION, type McpServerCardRevision } from './types.js'
+import { MCP_SERVER_CARD_REVISION, type McpServerCardRevision } from './types.js'
 
 const EXTENSION_ID =
   /^[a-z](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z](?:[a-z0-9-]*[a-z0-9])?)*\/[a-z0-9](?:[a-z0-9_.-]*[a-z0-9])?$/iu
@@ -10,11 +10,17 @@ export function assertRemoteExtensions(
   revision: McpServerCardRevision
 ): void {
   for (const remote of remotes ?? []) {
-    if (!isRecord(remote) || remote.extensions === undefined) continue
-    if (revision !== MCP_SERVER_CARD_DRAFT_REVISION) {
-      throw new TypeError('Server card remote extensions require the explicit draft revision')
+    if (!isRecord(remote)) continue
+    if (remote.extensions !== undefined) {
+      throw new TypeError(
+        'Use remotes[].extensionsInfo with the current approved Server Card revision'
+      )
     }
-    assertExtensionMap(remote.extensions)
+    if (remote.extensionsInfo === undefined) continue
+    if (revision !== MCP_SERVER_CARD_REVISION) {
+      throw new TypeError('Server card remote extensions require the current approved revision')
+    }
+    assertExtensionMap(remote.extensionsInfo)
   }
 }
 

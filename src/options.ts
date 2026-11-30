@@ -51,6 +51,13 @@ function assertExtensionTransport(normalized: NormalizedMcpPluginOptions): void 
   if (normalized.extensions.variants && !legacyOnly) {
     throw new TypeError('Server variants require legacy-only protocol configuration')
   }
+  if (legacyOnly && normalized.extensions.files) {
+    throw new TypeError('Files require MCP 2026-07-28. Enable it in transport.protocolVersions.')
+  }
+  assertEventsTransport(normalized)
+}
+
+function assertEventsTransport(normalized: NormalizedMcpPluginOptions): void {
   const events = normalized.extensions.events
   if (!events) return
   if (!normalized.transport.protocolVersions.includes(DEFAULT_PROTOCOL_VERSION)) {

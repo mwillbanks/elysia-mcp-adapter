@@ -52,7 +52,7 @@ function configuration(version: McpEventsRevision, provider?: McpEventProvider) 
 }
 
 describe('Events revision error boundaries', () => {
-  test('selects the pinned accepted proposal for current', () => {
+  test('selects the published Beta contract for current', () => {
     expect(
       normalizeOptions({
         ...configuration(MCP_EVENTS_REVISION),

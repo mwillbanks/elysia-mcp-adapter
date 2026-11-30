@@ -6,7 +6,7 @@ import { exampleGates, exampleProjects, repository } from './example-workspaces'
 import { runBun as run } from './run-bun'
 
 const adapter = '@mwillbanks/elysia-mcp-adapter'
-const elysiaVersion = '2.0.0-rc.5'
+const elysiaVersion = '2.0.0-rc.6'
 
 interface Manifest {
   dependencies?: Record<string, string>
@@ -81,7 +81,7 @@ async function stageWorkspace(
         private: true,
         type: 'module',
         workspaces: selected.map((project) => `examples/${project}`),
-        devDependencies: { '@types/bun': '1.4.4', typescript: '7.0.2' }
+        devDependencies: { '@types/bun': '1.4.5', typescript: '7.0.2' }
       },
       null,
       2

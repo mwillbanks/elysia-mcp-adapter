@@ -227,12 +227,11 @@ export class BullMqTaskProvider implements TaskProvider, AsyncDisposable {
     const accepted = new Set(acceptedTaskIds)
     const subscriber = this.connection.duplicate()
     let closed = false
-    let resolveDone!: () => void
-    let rejectDone!: (error: unknown) => void
-    const done = new Promise<void>((resolve, reject) => {
-      resolveDone = resolve
-      rejectDone = reject
-    })
+    const {
+      promise: done,
+      resolve: resolveDone,
+      reject: rejectDone
+    } = Promise.withResolvers<void>()
     void done.catch(() => undefined)
     const close = async (cause?: unknown): Promise<void> => {
       if (closed) return

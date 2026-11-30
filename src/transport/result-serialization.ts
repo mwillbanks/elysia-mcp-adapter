@@ -1,4 +1,5 @@
 import { assertTrustResultMetadata } from '../extensions/annotations/index.js'
+import { isManagedFileResult } from '../extensions/files/runtime.js'
 import {
   reportInputRequestNotices,
   reportToolAnnotationNotices
@@ -48,7 +49,8 @@ function modernMetadata(
 ): Record<string, unknown> {
   return {
     ...result,
-    resultType: result.resultType === 'task' ? 'task' : 'complete',
+    resultType:
+      result.resultType === 'task' || isManagedFileResult(result) ? result.resultType : 'complete',
     _meta: {
       ...modernResultMeta(options),
       ...(isRecord(result._meta) ? result._meta : {})
@@ -74,6 +76,9 @@ async function addCachePolicy(
   options: NormalizedMcpPluginOptions
 ): Promise<Record<string, unknown>> {
   if (!CACHEABLE_METHODS.has(method)) return result
+  if (method === 'tools/list' && options.extensions.files) {
+    return { ...result, ttlMs: 0, cacheScope: 'private' }
+  }
   if (params.inputResponses !== undefined || params.requestState !== undefined) return result
   return { ...result, ...(await cachePolicy(method, context, options)) }
 }
@@ -85,7 +90,14 @@ async function serializeModernResult(
   context: McpInvocationContext,
   options: NormalizedMcpPluginOptions
 ): Promise<Record<string, unknown>> {
-  const prepared = prepareInputRequiredResult(result, method, params, context, options)
+  const prepared = prepareInputRequiredResult(
+    result,
+    method,
+    params,
+    context,
+    options,
+    !isManagedFileResult(result)
+  )
   if (isInputRequiredResult(prepared)) return inputRequiredMetadata(prepared, options)
   return addCachePolicy(method, modernMetadata(result, options), params, context, options)
 }

@@ -21,7 +21,7 @@ const exampleAuthorization: McpAuthorizationContext = {
   attributes: {}
 }
 
-export interface WebhookFixtureAuthentication {
+interface WebhookFixtureAuthentication {
   accessToken: string
   authorizeDelivery: (storedPrincipal: string, authorization: McpAuthorizationContext) => boolean
 }

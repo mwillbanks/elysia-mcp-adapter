@@ -1,7 +1,7 @@
 {
   "name": "@mwillbanks/elysia-mcp-adapter",
   "version": "0.6.1",
-  "packageManager": "bun@1.4.4",
+  "packageManager": "bun@1.4.5",
   "description": "Expose Elysia HTTP routes, prompts, and resources through a native-feeling MCP adapter.",
   "type": "module",
   "workspaces": [
@@ -89,15 +89,15 @@
     }
   },
   "devDependencies": {
-    "@commitlint/cli": "^21.2.4",
-    "@commitlint/config-conventional": "^21.2.4",
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
     "@modelcontextprotocol/client": "2.4.0",
     "@modelcontextprotocol/ext-apps": "2.0.4",
     "@sinclair/typebox": "^0.34.52",
     "@tanstack/intent": "0.5.6",
-    "@types/bun": "^1.4.4",
+    "@types/bun": "^1.4.5",
     "elysia": "^1.4.32",
-    "fallow": "^3.42.0",
+    "fallow": "^3.51.0",
     "husky": "^9.1.7",
     "typescript": "^7.0.2",
     "zod": "^4.6.7"

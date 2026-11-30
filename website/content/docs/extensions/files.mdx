@@ -1,0 +1,73 @@
+---
+title: File uploads and downloads
+description: Accept file arguments and return download targets from modern MCP tools.
+---
+
+Enable `extensions.files` with `MCP_FILES_REVISION` to use the reviewed File Uploads and
+Downloads draft on MCP `2026-07-28`. Clients advertise `io.modelcontextprotocol/files` when listing
+tools with file arguments. They add `upload` for out-of-band upload targets and `download` to
+receive download targets. The working group has yet to review the draft download shape.
+
+## File arguments
+
+Add `x-mcp-file` to the object schema for a file argument. The adapter adds the draft's file shape
+to the schema. Use `accept` for type restrictions and `maxSize` for a per-file byte limit. For example:
+
+```ts
+import { MCP_FILES_REVISION, mcp } from "@mwillbanks/elysia-mcp-adapter";
+
+const plugin = mcp({
+  extensions: {
+    files: { version: MCP_FILES_REVISION, maxInlineBytes: 64 * 1024 },
+  },
+});
+
+const fileArgument = {
+  type: "object",
+  "x-mcp-file": { maxSize: 64 * 1024 },
+  properties: {
+    id: { type: "string", minLength: 1, maxLength: 128 },
+    name: { type: "string" },
+    mimeType: { type: "string" },
+    size: { type: "integer", minimum: 0 },
+    data: { type: "string" },
+  },
+  required: ["id", "mimeType", "size"],
+  additionalProperties: false,
+};
+```
+
+Use `fileArgument` in a tool input schema. Read validated bytes from `context.files?.inline` by file
+ID. Route-backed tool handlers can get the same context with `getMcpInvocationContext(request)`.
+Inline transfers default to zero bytes. Supply an `inspectInline` implementation when the tool
+restricts content types. Report the media type or dot-prefixed extension identified from the bytes.
+
+## Staged uploads
+
+Configure `extensions.files.upload` with an application-owned `provider` and shared
+`continuations` store. The provider authorizes each destination and quota before issuing targets.
+Give each target its own short-lived authorization and set its `expiresAt`. Enforce the declared
+size while staging. Return proofs based on completed bytes from storage the upload can no longer
+modify. Finalize the batch after the adapter consumes the continuation. Clean up partial
+finalization if the batch fails. Keep confirmed references available
+for later input round trips, and remove abandoned staging data when the continuation expires.
+
+The client sends file metadata to `tools/call`, transfers bytes to the returned targets, and
+retries with the same arguments and the opaque `requestState`. The tool reads confirmed storage
+references from `context.files?.uploads`. A retry with invalid or consumed state fails. When the
+outcome is unknown, ask the host to check the original operation before sending a new call.
+
+## Download targets
+
+Set `fileDownloads: 'required'` on a download-only tool to reject calls without download capability
+before dispatch. Return user-facing text in `content` and ready `McpFileDownloadTarget` objects in
+`_meta['io.modelcontextprotocol/files'].downloads`. The adapter removes this metadata when the
+original client omitted download capability. Keep target URLs, headers, and credentials out of
+tool content and diagnostics. Serve path targets from the MCP application's own routes. Use
+short-lived authorization scoped to each file and principal.
+
+A Tasks provider that executes tools in its own worker receives confirmed storage references and
+the original client's download setting in `execution.fileTransfers`. Apply that setting before
+persisting any task result that contains download metadata.
+
+[Pinned File Uploads and Downloads draft](https://github.com/modelcontextprotocol/experimental-ext-file-uploads/blob/8a859b8f268926fe4beb84d78565e7cc6f9fa617/specification/draft/file-uploads.md)

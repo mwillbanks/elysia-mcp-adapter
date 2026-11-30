@@ -215,17 +215,21 @@ See the [messaging guide](https://mwillbanks.github.io/elysia-mcp-adapter/docs/c
 
 `core.maxToolInputElements` optionally rejects oversized nested tool inputs before route handlers or task providers run. It counts object members and array elements and leaves input unlimited when omitted. `transport.allowedOrigins` accepts exact serialized origins and explicit non-HTTP scheme patterns such as `chrome-extension://*`. HTTP, HTTPS, and global wildcards remain forbidden.
 
-The MCP client SDK `2.4.0` interoperates with modern discovery, progress SSE, prompts, and task reads
-and cancellation. It rejects valid task-creation responses after creating the task because its decoder
-does not accept `resultType: 'task'`. Use the minimal Tasks clients for creation and avoid blind retries.
+### Client compatibility
 
-Requests without a version header or version metadata use classic `2025-11-25` when enabled. Modern clients send the full `2026-07-28` envelope. Classic clients should send the negotiated `MCP-Protocol-Version` on requests after initialization. Hosts approve and fulfill elicitation, sampling, and roots requests before retrying the original operation.
+Reviewed on November 30, 2026. Modern clients use `2026-07-28` and send protocol metadata on each request. Classic clients can use `2025-11-25` when the endpoint enables it. Classic clients send the negotiated `MCP-Protocol-Version` after initialization.
+
+The repository's TypeScript SDK `2.4.0` tests cover modern discovery, progress SSE, prompts, and task reads and cancellation. The SDK rejects `resultType: 'task'` after the server creates the task. Use the minimal Tasks clients for creation. A decoder error can leave a running task, so check its status before trying again.
+
+The MCP project publishes host-reported extension coverage. It lists ChatGPT as webhook-only for Events and OpenCode as push-only. Many entries describe draft-era implementations, so confirm protocol and delivery support for the host version you use. [MCP Extension Support Matrix](https://modelcontextprotocol.io/extensions/client-matrix)
+
+[Files](https://mwillbanks.github.io/elysia-mcp-adapter/docs/extensions/files/) is an opt-in modern draft for inline uploads, staged uploads, and download targets.
 
 The exported `MCP_EXTENSION_LATEST_REVIEWED` manifest records reviewed upstream sources for planning. It does not advertise adapter support.
 
 Run the existing projects for Elysia 1. Run `bun run examples:elysia2` for every Elysia 2 project,
 or `bun run examples:elysia2 -- core` for one project. The runner stages an isolated workspace,
-applies [version-specific sources](./examples/elysia-2/), and uses the packed adapter with Elysia `2.0.0-rc.5`.
+applies [version-specific sources](./examples/elysia-2/), and uses the packed adapter with Elysia `2.0.0-rc.6`.
 Clients, providers, UI assets, and tests remain shared. The Tasks subprocess worker is version-specific and uses the Elysia 2 overlay.
 
 The repository includes tested, package-root examples for every extension:

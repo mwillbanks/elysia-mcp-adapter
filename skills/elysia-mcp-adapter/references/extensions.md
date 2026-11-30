@@ -6,7 +6,9 @@
 4. Enable supported draft behavior explicitly and plan a client check on each adapter update. A patch may replace the draft pin and wire contract. If an exact pin becomes obsolete, follow the adapter's migration guidance and verify the replacement with the client. Retire use of deprecated selectors before their documented removal.
 5. Verify capability discovery with the extension enabled and disabled. Exercise the advertised method with the client's revision and confirm that an obsolete or unsupported selector fails at configuration.
 
-For Events, use the accepted SEP-3415 pin. Read `heartbeatMs` from each `notifications/events/active` message and use the granted idle interval to monitor the stream. The configured server interval supplies the default and ceiling.
+For Events, prefer the published Beta pin. Enable the accepted SEP-3415 draft pin for clients that still require it. Read `heartbeatMs` from each `notifications/events/active` message and use the granted idle interval to monitor the stream.
+
+For File Uploads and Downloads, enable `extensions.files` only for modern MCP. Configure limits for inline transfer and shared continuation storage for staged uploads. Keep transfer credentials out of tool content and logs. See the [Files guide](https://mwillbanks.github.io/elysia-mcp-adapter/docs/extensions/files).
 
 Use Skills over MCP when the application serves skills through its MCP endpoint. Use the package's Intent skill for agent guidance while developing the application.
 

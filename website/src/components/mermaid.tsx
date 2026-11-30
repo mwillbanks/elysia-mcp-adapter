@@ -2,7 +2,7 @@
 import { renderMermaidSVG } from "beautiful-mermaid";
 import { CodeBlock, Pre } from "fumadocs-ui/components/codeblock";
 
-export interface MermaidProps {
+interface MermaidProps {
   chart: string;
   title: string;
 }

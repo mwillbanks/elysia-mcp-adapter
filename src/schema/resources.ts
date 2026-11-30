@@ -2,7 +2,7 @@ import { isRecord } from '../internal.js'
 import type { JsonSchema } from '../types.js'
 import { needsSchemaReferenceScope } from './normalize.js'
 
-const embeddedSchemaBase = 'https://elysia.internal/mcp/flat-input/'
+export const EMBEDDED_SCHEMA_BASE = 'https://elysia.internal/mcp/flat-input/'
 
 export function embedSchemaResource(schema: JsonSchema, scope: string): JsonSchema {
   if (typeof schema.$id === 'string' || !needsSchemaReferenceScope(schema)) return schema
@@ -52,7 +52,7 @@ function createScope(url: URL, parent?: ResourceScope): ResourceScope {
 
 export function isolateSchemaResources(schema: JsonSchema): JsonSchema {
   if (!needsSchemaReferenceScope(schema)) return schema
-  const root = createScope(new URL(embeddedSchemaBase))
+  const root = createScope(new URL(EMBEDDED_SCHEMA_BASE))
   const resources = new Map<JsonSchema, ResourceScope>()
   collectResources(schema, root, resources)
   const reserved = new Set(Array.from(resources.values(), ({ key }) => key))
@@ -157,7 +157,11 @@ function allocateResourceCopy(scope: ResourceScope, reserved: Set<string>, index
   return id.search
 }
 
-function mapSchemaChild(key: string, child: unknown, embed: (value: unknown) => unknown): unknown {
+export function mapSchemaChild(
+  key: string,
+  child: unknown,
+  embed: (value: unknown) => unknown
+): unknown {
   if (schemaArrays.has(key) && Array.isArray(child)) return child.map(embed)
   if (schemaMaps.has(key) && isRecord(child)) {
     return Object.fromEntries(Object.entries(child).map(([name, value]) => [name, embed(value)]))

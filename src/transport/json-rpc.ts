@@ -33,6 +33,13 @@ import {
   unsubscribeEventsWebhook
 } from '../extensions/events/index.js'
 import {
+  canDiscoverFileTool,
+  fileInputResponses,
+  loadFileContinuation,
+  runFileCall
+} from '../extensions/files/runtime.js'
+import { fileCapabilities, sanitizeFileDownloads } from '../extensions/files/targets.js'
+import {
   interceptorMatches,
   invokeInterceptor,
   McpInterceptorExecutionError,
@@ -912,6 +919,14 @@ function listTools(
     .filter((tool) => variantAllows(context.activeVariant, 'tools', tool.name))
     .filter((tool) => isAuthorized(tool.authorization, context.authorization))
     .filter((tool) => isToolVisible(tool, context))
+    .filter((tool) =>
+      canDiscoverFileTool(
+        tool,
+        context.protocol.modern,
+        options.extensions.files,
+        context.protocol.clientCapabilities
+      )
+    )
     .map((tool) => {
       if (context.protocol.modern) assertValidMirroredHeaderSchema(tool)
       return serializeTool(tool, options)
@@ -930,7 +945,25 @@ async function callTool(
 
   const args = 'arguments' in params ? params.arguments : {}
   assertToolInputElementLimit(args, options)
-  const invocation = await invocationContext(request, 'tools/call', params, context, options)
+  const files = context.protocol.modern ? options.extensions.files : undefined
+  const principal = files?.upload
+    ? taskRequestContext(request, params, context).principalKey
+    : undefined
+  const resume = await loadFileContinuation(
+    files,
+    params,
+    principal,
+    context.protocol.clientCapabilities,
+    request
+  )
+  const invocation = resume
+    ? invocationContextBase(request, params, {
+        ...context,
+        inputResponses: fileInputResponses(params, resume),
+        requestState: resume.state.handlerState,
+        signedState: true
+      })
+    : await invocationContext(request, 'tools/call', params, context, options)
   const policy = options.extensions.auth?.structuredDenials
   if (policy) {
     const denial = await toolAuthorizationPreflight(
@@ -944,10 +977,18 @@ async function callTool(
     )
     if (denial !== undefined) return denial
   }
-  if (!toolTaskDecision(tool, params, context, options)) {
-    return invokeToolWithinInputLimit(tool, args, invocation, options)
-  }
-  return createToolTask(tool, args, invocation, params, request, context, options)
+  return runFileCall({
+    files,
+    tool,
+    params,
+    invocation,
+    principal,
+    resume,
+    invoke: () =>
+      toolTaskDecision(tool, params, context, options)
+        ? createToolTask(tool, args, invocation, params, request, context, options)
+        : invokeToolWithinInputLimit(tool, args, invocation, options)
+  })
 }
 
 function requireCallableTool(
@@ -1099,6 +1140,8 @@ async function createToolTask(
   const preflight = await checkTaskPreflight(tool, args, invocation)
   if (preflight !== undefined) return preflight
   const controller = taskController(options)
+  const transfers = taskFileTransfers(options.extensions.files !== undefined, invocation)
+  const executionParams = taskToolParams(params, transfers)
   invocation.task = controller
   setTaskController(request, controller)
   const created = await controller.create(
@@ -1108,11 +1151,12 @@ async function createToolTask(
       pollIntervalMs: tasks.pollInterval,
       execution: {
         method: 'tools/call',
-        params,
+        params: executionParams,
+        ...(transfers && { fileTransfers: transfers }),
         invoke: async (signal, taskExecution) => {
           const execution = taskExecutionRequest(request, signal ?? taskExecution?.signal)
           setTaskController(execution.request, controller)
-          return (await invokeToolWithinInputLimit(
+          const result = await invokeToolWithinInputLimit(
             tool,
             args,
             {
@@ -1125,13 +1169,36 @@ async function createToolTask(
               taskExecution
             },
             options
-          )) as unknown as Record<string, unknown>
+          )
+          return sanitizeFileDownloads(
+            result,
+            transfers?.download === true,
+            execution.request
+          ) as Record<string, unknown>
         }
       }
     },
     taskRequestContext(request, params, context)
   )
   return markTaskCreationResult(created)
+}
+
+function taskFileTransfers(enabled: boolean, invocation: McpHandlerContext) {
+  if (!enabled) return undefined
+  const uploads = invocation.files?.uploads
+  return {
+    download: fileCapabilities(invocation.clientCapabilities)?.download === true,
+    ...(uploads?.size && { uploads: Object.fromEntries(uploads) })
+  }
+}
+
+function taskToolParams(
+  params: Record<string, unknown>,
+  transfers: ReturnType<typeof taskFileTransfers>
+) {
+  if (!transfers?.uploads) return params
+  const { requestState: _state, ...execution } = params
+  return execution
 }
 
 function assertToolInputElementLimit(args: unknown, options: NormalizedMcpPluginOptions): void {

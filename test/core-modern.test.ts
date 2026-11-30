@@ -872,7 +872,7 @@ describe('modern core utilities', () => {
       new URL('./fixtures/core-2026-07-28.schema.json', import.meta.url)
     ).arrayBuffer()
     expect(createHash('sha256').update(Buffer.from(fixtureBytes)).digest('hex')).toBe(
-      'edbb197ed0f92e90d658866e23cf76f107df0caac5ce25c2b9e64e1ca9a6314a'
+      '2e3a8972df2154523045cd33e388f8856b3505cbcd7d38d048f3cd3cf6c5d937'
     )
     const app = new Elysia().use(mcp())
     const complete = await modernRpc(app, 'tools/list')

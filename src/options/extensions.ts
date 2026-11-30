@@ -1,6 +1,7 @@
 import { normalizeDpopOptions, resolveAuthVersion } from '../extensions/auth/index.js'
 import { normalizeStructuredAuthorizationDenials } from '../extensions/auth/structured-denials.js'
 import { resolveEventRevision } from '../extensions/events/types.js'
+import { normalizeFiles } from '../extensions/files/options.js'
 import { MCP_EXTENSION_SUPPORT, resolvePinnedVersion } from '../extensions/manifest.js'
 import { resolveGovernedDraftRevision } from '../extensions/revision-policy.js'
 import { normalizeServerCardOptions } from '../extensions/server-card/index.js'
@@ -293,6 +294,7 @@ export function normalizeExtensions(
         }
       : undefined,
     variants: normalizeVariants(extensions?.variants),
-    events: normalizeEvents(extensions?.events)
+    events: normalizeEvents(extensions?.events),
+    files: normalizeFiles(extensions?.files)
   }
 }

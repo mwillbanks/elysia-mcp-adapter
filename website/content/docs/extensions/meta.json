@@ -8,6 +8,8 @@
     "authorization",
     "apps",
     "skills",
+    "experimental/events",
+    "files",
     "experimental",
     "security"
   ]

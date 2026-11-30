@@ -1,6 +1,11 @@
 import { DEFAULT_PROTOCOL_VERSION } from '../../constants.js'
 import { ensureMcpState } from '../../state.js'
 import { decodeCursor, encodeCursor } from '../../transport/core.js'
+import {
+  assertMirroredToolHeaders,
+  assertValidMirroredHeaderSchema
+} from '../../transport/mirrored-headers.js'
+import { McpProtocolError } from '../../transport/protocol-error.js'
 import { createSseCapacity } from '../../transport/sse-capacity.js'
 import type { AnyElysiaApp, McpInvocationContext, NormalizedMcpPluginOptions } from '../../types.js'
 import { missingRequiredScopes } from '../auth/index.js'
@@ -16,7 +21,7 @@ import {
   webhookWorkers,
   withWebhookLifecycleLock
 } from './runtime-state.js'
-import { MCP_EVENT_SUBSCRIPTION_META_KEY } from './types.js'
+import { MCP_EVENTS_REVISION, MCP_EVENT_SUBSCRIPTION_META_KEY } from './types.js'
 import type {
   McpEventDefinition,
   McpEventDescriptor,
@@ -1045,6 +1050,7 @@ export async function unsubscribeEventsWebhook(
   return eventOperation(async () => {
     const { config, webhook, principal } = webhookRequestEnvironment(options, context)
     const tuple = parseWebhookUnsubscribeTuple(params)
+    await assertUnsubscribeHeaders(app, tuple, options, context)
     const identity = deriveWebhookSubscriptionIdentity(
       principal,
       tuple.url,
@@ -1837,6 +1843,7 @@ async function prepareEventRequest(
   await authorizeExtension(config, context)
   const parsed = parseEventRequestParameters(params, config)
   const source = await resolveEventSource(app, parsed.name, context, options)
+  assertEventHeaders(source.definition, parsed.arguments, config, context)
   if (!source.definition.delivery.includes(mode)) throw unsupported('deliveryMode', mode)
   try {
     assertEventArguments(source.definition, parsed.arguments)
@@ -2025,6 +2032,7 @@ function configuredEventDescriptor(
   options: NormalizedMcpEventsOptions
 ): McpEventDescriptor | undefined {
   const descriptor = eventDescriptor(definition)
+  if (options.version === MCP_EVENTS_REVISION) assertValidMirroredHeaderSchema(definition)
   descriptor.delivery = descriptor.delivery.filter(
     (mode) => mode !== 'webhook' || options.webhook !== undefined
   )
@@ -2109,11 +2117,40 @@ function eventError(error: McpEventError): McpEventProtocolError {
   return new McpEventProtocolError(error.code, error.message, error.data)
 }
 
+async function assertUnsubscribeHeaders(
+  app: AnyElysiaApp,
+  tuple: WebhookUnsubscribeTuple,
+  options: NormalizedMcpPluginOptions,
+  context: McpInvocationContext
+): Promise<void> {
+  if (eventOptions(options).version !== MCP_EVENTS_REVISION) return
+  let source: EventSource
+  try {
+    source = await resolveEventSource(app, tuple.name, context, options)
+  } catch (error) {
+    if (error instanceof McpEventProtocolError && error.code === -32023) return
+    throw error
+  }
+  assertEventHeaders(source.definition, tuple.arguments, eventOptions(options), context)
+}
+
+function assertEventHeaders(
+  definition: McpEventDefinition,
+  arguments_: Record<string, unknown>,
+  config: NormalizedMcpEventsOptions,
+  context: McpInvocationContext
+): void {
+  if (config.version !== MCP_EVENTS_REVISION) return
+  assertMirroredToolHeaders(context.request, definition, arguments_)
+}
+
 async function eventOperation<T>(operation: () => Promise<T>): Promise<T> {
   try {
     return await operation()
   } catch (error) {
     if (error instanceof McpEventProtocolError) throw error
+    if (error instanceof McpProtocolError)
+      throw new McpEventProtocolError(error.code, error.message, undefined, error.status)
     throw internalError('UpstreamError')
   }
 }

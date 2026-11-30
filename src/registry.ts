@@ -1,4 +1,5 @@
 import { assertToolAnnotationExtensions } from './extensions/annotations/index.js'
+import { requireFileInputShape } from './extensions/files/schema.js'
 import {
   assertCompatibleSkillDefinitions,
   buildSkillDefinition
@@ -232,7 +233,8 @@ function createExplicitTool(
   options: NormalizedMcpPluginOptions
 ): McpToolDefinition {
   assertToolAnnotationExtensions(registration.options.annotations)
-  const inputSchema = composeExplicitInputSchema(registration.options.inputSchema, 'tool', options)
+  const composed = composeExplicitInputSchema(registration.options.inputSchema, 'tool', options)
+  const inputSchema = options.extensions.files ? requireFileInputShape(composed) : composed
   const outputSchema = composeExplicitOutputSchema(
     registration.options.outputSchema,
     'tool',
@@ -250,6 +252,7 @@ function createExplicitTool(
     icons: registration.options.icons,
     authorization: registration.options.authorization,
     taskExecution: registration.options.taskExecution ?? 'optional',
+    fileDownloads: registration.options.fileDownloads,
     beforeTask: registration.options.beforeTask,
     app: registration.options.app,
     prompt: registration.options.prompt,
@@ -368,7 +371,8 @@ function createRouteTool(
   options: NormalizedMcpPluginOptions
 ): McpToolDefinition {
   const routeMcp = routeMcpOptions(operation)
-  const inputSchema = composeRouteInputSchema(operation, 'tool', options)
+  const composed = composeRouteInputSchema(operation, 'tool', options)
+  const inputSchema = options.extensions.files ? requireFileInputShape(composed) : composed
   const outputSchema = composeRouteOutputSchema(operation, 'tool', options)
   const name = sanitizeMcpName(
     firstDefined(routeMcp.name, options.operationNameResolver(operation))
@@ -391,6 +395,7 @@ function createRouteTool(
     icons: routeMcp.icons,
     authorization: routeMcp.authorization,
     taskExecution: firstDefined(routeMcp.taskExecution, 'optional'),
+    fileDownloads: routeMcp.fileDownloads,
     app: routeMcp.app,
     prompt: routeMcp.prompt?.render ? routeMcp.prompt : undefined,
     invoke: (args, context) => invokeRouteTool(operation, args ?? {}, inputSchema, context, options)

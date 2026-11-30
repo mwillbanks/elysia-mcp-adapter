@@ -32,16 +32,18 @@ describe("extension documentation", () => {
         expect(existsSync(resolve(extensionsRoot, extension, `${page}.mdx`))).toBe(true);
       }
     }
-    const experiments = [
-      "events",
-      "interceptors",
-      "server-variants",
-      "action-metadata",
-      "trust-annotations",
-    ];
+    const navigation = JSON.parse(read("meta.json")).pages;
+    expect(navigation).toContain("experimental/events");
+    expect(navigation).toContain("files");
+    expect(navigation.indexOf("experimental/events")).toBeLessThan(
+      navigation.indexOf("experimental"),
+    );
+    expect(navigation.indexOf("files")).toBeLessThan(navigation.indexOf("experimental"));
+    expect(existsSync(resolve(extensionsRoot, "files.mdx"))).toBe(true);
+    const experiments = ["interceptors", "server-variants", "action-metadata", "trust-annotations"];
     const experimentalMeta = JSON.parse(read("experimental/meta.json"));
     expect(experimentalMeta.pages).toEqual(["index", ...experiments]);
-    for (const extension of experiments) {
+    for (const extension of ["events", ...experiments]) {
       expect(JSON.parse(read(`experimental/${extension}/meta.json`)).pages).toEqual(standard);
       for (const page of standard) {
         expect(existsSync(resolve(extensionsRoot, "experimental", extension, `${page}.mdx`))).toBe(
@@ -73,9 +75,9 @@ describe("extension documentation", () => {
   });
 
   test("documents current revisions and undefined experiments without implementation claims", () => {
-    expect(read("specification-inventory.mdx")).toContain("2026-10-22");
+    expect(read("specification-inventory.mdx")).toContain("Reviewed on **2026-11-30**");
     expect(read("specification-inventory.mdx")).toContain(
-      "File Uploads is eligible for implementation. Filesystems remains an undefined experiment.",
+      "File Uploads is implemented through explicit opt-in. Filesystems remains an undefined experiment.",
     );
     expect(read("experimental/interceptors/configuration.mdx")).toContain("interceptor-service.ts");
     expect(read("experimental/events/configuration.mdx")).toContain("-32027");

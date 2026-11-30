@@ -15,7 +15,7 @@ bun run --cwd examples/skills test
 bun run --cwd examples/skills smoke
 ```
 
-Run the same project with Elysia `2.0.0-rc.5`:
+Run the same project with Elysia `2.0.0-rc.6`:
 
 ```sh
 bun run examples:elysia2 -- skills

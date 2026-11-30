@@ -2,7 +2,7 @@
   "name": "@examples/experimental",
   "private": true,
   "type": "module",
-  "packageManager": "bun@1.4.4",
+  "packageManager": "bun@1.4.5",
   "scripts": {
     "build": "bun build server.ts client.ts smoke.ts interceptor-service.ts remote-interceptor.ts --outdir dist --target bun",
     "typecheck": "bun check",
@@ -14,7 +14,7 @@
     "elysia": "1.4.32"
   },
   "devDependencies": {
-    "@types/bun": "1.4.4",
+    "@types/bun": "1.4.5",
     "typescript": "7.0.2"
   }
 }

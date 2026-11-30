@@ -10,6 +10,7 @@ export * from './extensions/annotations/index.js'
 export * from './extensions/apps/index.js'
 export * from './extensions/auth/index.js'
 export * from './extensions/events/index.js'
+export * from './extensions/files/index.js'
 export * from './extensions/interceptors/index.js'
 export type {
   McpExtensionMaturity,

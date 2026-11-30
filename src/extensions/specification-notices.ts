@@ -77,6 +77,7 @@ const FEATURE_IDS: Partial<Record<SpecificationFeature, string>> = {
   serverCardExtensions: MCP_EXTENSION_SUPPORT.serverCard.identifier,
   interceptors: MCP_EXTENSION_SUPPORT.interceptors.identifier,
   events: MCP_EXTENSION_SUPPORT.events.identifier,
+  fileUploads: MCP_EXTENSION_SUPPORT.files.identifier,
   actionMetadata: MCP_ACTION_METADATA_ID,
   trustAnnotations: MCP_TRUST_ANNOTATIONS_ID,
   language: 'io.modelcontextprotocol/acceptLanguage',
@@ -137,7 +138,8 @@ export function reportConfiguredSpecificationNotices(
   report: SpecificationNoticeReporter
 ): void {
   const { core, extensions } = options
-  const { tasks, skills, serverCard, events, interceptors, auth, variants, apps } = extensions
+  const { tasks, skills, serverCard, events, files, interceptors, auth, variants, apps } =
+    extensions
   const configured: [SpecificationFeature, unknown][] = [
     [tasks?.version === MCP_EXTENSION_SUPPORT.tasks.draft ? 'tasksDraft' : 'tasks', tasks],
     [
@@ -145,12 +147,13 @@ export function reportConfiguredSpecificationNotices(
       skills
     ],
     [
-      serverCard?.version === MCP_EXTENSION_SUPPORT.serverCard.draft
+      serverCard?.version === MCP_EXTENSION_SUPPORT.serverCard.current
         ? 'serverCardExtensions'
         : 'serverCard',
       serverCard
     ],
     ['events', events],
+    ['fileUploads', files],
     ['interceptors', interceptors],
     ['dpop', auth?.dpop],
     ['structuredAuthorizationDenials', auth?.structuredDenials],

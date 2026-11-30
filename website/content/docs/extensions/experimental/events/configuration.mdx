@@ -1,11 +1,11 @@
 ---
 title: Events configuration
-description: Configure experimental event discovery, polling, streams, cursors, and webhooks.
+description: Configure Beta event discovery, polling, streams, cursors, and webhooks.
 ---
 
 ## Configuration and protocol behavior
 
-Events are opt-in and require MCP `2026-07-28`. The adapter implements the accepted Events proposal, [SEP-3415](https://github.com/modelcontextprotocol/modelcontextprotocol/pull/3415), as an experimental opt-in extension.
+Events are opt-in and require MCP `2026-07-28`. The adapter implements the published Beta Events extension under Final SEP-3415. [Events specification](https://github.com/modelcontextprotocol/ext-events/blob/c77b84395eff0ae32f53b0516c2214fe276ed050/specification/beta/events/events.mdx).
 
 ```ts
 mcp({
@@ -23,6 +23,8 @@ mcp({
 ```
 
 Discover Events at `server/discover` under `capabilities.extensions["io.modelcontextprotocol/events"]`. Send the modern request headers and body metadata. Include the event name in `Mcp-Name` for `events/poll`, `events/stream`, `events/subscribe`, and `events/unsubscribe`. Send `events/list` without that header. Successful results carry `resultType: "complete"`.
+
+In the Beta profile, properties marked with `x-mcp-header` in the event's `inputSchema` require matching `Mcp-Param-{Name}` headers. The core tool encoding and schema restrictions apply to polling, streams, webhook subscriptions, refreshes, and unsubscribe requests. A missing or mismatched header returns HTTP 400 with `HeaderMismatch` (`-32020`). Refresh `events/list` before retrying with updated headers. Avoid annotating sensitive arguments.
 
 Set `listChanged: true` and configure a core subscriptions provider to advertise list-change delivery. A client requests `notifications.eventsListChanged` on `subscriptions/listen`. It may also declare the Events extension in its per-request capabilities. The adapter echoes accepted filters before it sends notifications. Local event registrations emit changes automatically. External providers can call `notifyMcpEventListChanged(app)` after changing their catalog.
 
@@ -42,7 +44,7 @@ Timer-backed intervals and deadlines—`heartbeatMs`, `pollIntervalMs`, `pollLea
 
 The adapter verifies callbacks through an authenticated HTTPS challenge, signs exact body bytes with Standard Webhooks HMAC headers, supports bounded dual signatures during secret rotation, validates addresses again at delivery time, rejects redirects, bypasses ambient proxies, limits response bytes and retries, and enforces deadlines. DNS resolution has a process-wide limit of 32 outstanding lookups and rejects new work at capacity without queuing. Custom `resolveAddresses(hostname, signal)` callbacks should stop work when the optional signal aborts; existing one-argument callbacks remain supported. Receivers must verify the signature over the prefix bytes plus the original body bytes before parsing the challenge. Valid duplicate retries should receive 2xx while application processing runs once. The example's bounded deduplication cache is process-local; clustered receivers need shared durable deduplication. Production deployments keep private addresses denied. Isolated local fixtures must set both `environment: 'development'` and `allowPrivateAddresses: true`.
 
-Hosts own subscription approval, callback allowlists, secret custody, replay recovery, and presentation of termination errors. The adapter signs with the accepted proposal's required HMAC profile.
+Hosts own subscription approval, callback allowlists, secret custody, replay recovery, and presentation of termination errors. The adapter signs with the required Standard Webhooks `v1` HMAC profile. Optional asymmetric server identity signing requires application integration. Server Cards publish optional webhook identity and egress information in `remotes[].extensionsInfo["io.modelcontextprotocol/events"].webhooks`.
 
 Only one adapter instance may actively own a recovered subscription. The example demonstrates sequential process restart. Applications that share a durable provider across processes must supply external single-owner routing or leadership; the provider contract does not define distributed leases or compare-and-swap fencing.
 
@@ -50,7 +52,7 @@ See [`examples/events`](https://github.com/mwillbanks/elysia-mcp-adapter/tree/ma
 
 ## Revision compatibility
 
-`current` selects `f77a5fe31b91c052dbfc2a37add98b9e84662b34`. Polling, streams, and webhooks use these codes.
+`current` selects the Beta revision `c77b84395eff0ae32f53b0516c2214fe276ed050`. The approved baseline `f77a5fe31b91c052dbfc2a37add98b9e84662b34` remains supported by exact pin. That baseline retains its original header behavior. To migrate, send mirrored headers for annotated arguments before selecting `current`. Polling, streams, and webhooks use these codes.
 
 | Meaning                 | Code     |
 | ----------------------- | -------- |

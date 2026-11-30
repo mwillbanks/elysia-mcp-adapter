@@ -15,7 +15,7 @@ bun run --cwd examples/core test
 bun run --cwd examples/core smoke
 ```
 
-Run the same project with Elysia `2.0.0-rc.5`:
+Run the same project with Elysia `2.0.0-rc.6`:
 
 ```sh
 bun run examples:elysia2 -- core

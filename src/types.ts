@@ -19,6 +19,8 @@ import type {
   McpEventsOptions,
   NormalizedMcpEventsOptions
 } from './extensions/events/index.js'
+import type { NormalizedMcpFilesOptions } from './extensions/files/options.js'
+import type { McpFilesOptions, McpResolvedFiles } from './extensions/files/types.js'
 import type {
   McpInterceptorRegistration,
   McpInterceptorsOptions
@@ -82,6 +84,7 @@ export interface McpExtensionOptions {
   interceptors?: McpInterceptorsOptions
   variants?: McpVariantsOptions
   events?: McpEventsOptions
+  files?: McpFilesOptions
 }
 
 export interface McpClientInfo {
@@ -390,6 +393,7 @@ export type McpRouteOptions =
       icons?: McpIcon[]
       authorization?: McpAuthorizationOptions
       taskExecution?: TaskExecutionMode
+      fileDownloads?: 'required'
       app?: McpAppToolOptions
       resource?: McpRouteResourceOptions
       prompt?: McpRoutePromptOptions | McpCompanionPromptOptions
@@ -472,6 +476,7 @@ export interface NormalizedMcpPluginOptions extends Required<
       discoveryLimit: number
     }
     events?: NormalizedMcpEventsOptions
+    files?: NormalizedMcpFilesOptions
   }
   core: {
     logging: boolean
@@ -529,6 +534,7 @@ export interface McpInvocationContext {
   clientInfo?: McpClientInfo
   inputResponses?: McpInputResponses
   requestState?: string
+  files?: McpResolvedFiles
   notify?: McpInvocationNotify
   input?: McpInvocationInput
   reportProgress?: (progress: number, options?: { total?: number; message?: string }) => void
@@ -620,6 +626,7 @@ export interface McpToolDefinition {
   taskExecution?: TaskExecutionMode
   app?: McpAppToolOptions
   prompt?: McpCompanionPromptOptions
+  fileDownloads?: 'required'
   beforeTask?: McpBeforeTaskHandler
   invoke: (args: unknown, context: McpInvocationContext) => Promise<McpToolHandlerResult>
 }
@@ -774,6 +781,7 @@ export interface McpToolOptions<Input = unknown> {
   taskExecution?: TaskExecutionMode
   app?: McpAppToolOptions
   prompt?: McpCompanionPromptOptions
+  fileDownloads?: 'required'
 }
 
 export interface McpResourceOptions {

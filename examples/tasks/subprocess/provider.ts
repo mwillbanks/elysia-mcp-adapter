@@ -270,12 +270,11 @@ export class SqliteSubprocessTaskProvider implements TaskProvider, AsyncDisposab
   ): TaskSubscription {
     let closed = false
     let running = false
-    let resolveDone!: () => void
-    let rejectDone!: (error: unknown) => void
-    const done = new Promise<void>((resolve, reject) => {
-      resolveDone = resolve
-      rejectDone = reject
-    })
+    const {
+      promise: done,
+      resolve: resolveDone,
+      reject: rejectDone
+    } = Promise.withResolvers<void>()
     void done.catch(() => undefined)
     const acceptedTaskIds = taskIds.filter((taskId) => {
       const row = this.database

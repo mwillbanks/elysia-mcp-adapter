@@ -55,7 +55,7 @@ describe('MCP specification authority', () => {
       isMcpServerSpecificationEligible(MCP_SPECIFICATION_INVENTORY.structuredAuthorizationDenials)
     ).toBe(true)
     expect(isMcpServerSpecificationEligible(fileUploads)).toBe(true)
-    expect(fileUploads.disposition).toBe('planned')
+    expect(fileUploads.disposition).toBe('implemented')
     expect(events.approval).toBe('accepted')
     expect(isMcpServerSpecificationEligible(workloadIdentity)).toBe(false)
   })

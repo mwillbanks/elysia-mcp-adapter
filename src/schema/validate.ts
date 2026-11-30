@@ -16,6 +16,7 @@ function createCompiler() {
     allowUnionTypes: true
   })
   addFormats(compiler)
+  compiler.addKeyword({ keyword: 'x-mcp-file', schemaType: 'object' })
   compiler.addFormat('numeric', true)
   compiler.addFormat('boolean', true)
   compiler.addFormat('ObjectString', true)

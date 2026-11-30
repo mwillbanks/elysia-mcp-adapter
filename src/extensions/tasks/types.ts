@@ -80,6 +80,8 @@ export interface TaskInputResponses {
 export interface TaskExecutionDescriptor {
   method: string
   params: Record<string, unknown>
+  /** Confirmed storage references and the original client's download authorization. */
+  fileTransfers?: { uploads?: Record<string, string>; download: boolean }
 }
 
 export interface WorkingTask extends Task {
@@ -178,9 +180,9 @@ export interface TaskExecutionScheduler<
  * Adapter-side execution state. This shape never crosses the durable provider
  * boundary; `TaskDurableCreateRequest` is the persistent representation.
  */
-export interface TaskExecution<TResult extends Record<string, unknown> = Record<string, unknown>> {
-  method: string
-  params: Record<string, unknown>
+export interface TaskExecution<
+  TResult extends Record<string, unknown> = Record<string, unknown>
+> extends TaskExecutionDescriptor {
   invoke: TaskInvoke<TResult>
 }
 

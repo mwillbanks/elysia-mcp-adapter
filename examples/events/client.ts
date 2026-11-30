@@ -64,7 +64,7 @@ export function parseEventStream(text: string) {
     .map((line) => JSON.parse(line.slice(6)) as { method: EventStreamMethod; params: unknown })
 }
 
-export interface WebhookTuple {
+interface WebhookTuple {
   name: string
   arguments: Record<string, unknown>
   url: string

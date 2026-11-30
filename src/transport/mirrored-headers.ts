@@ -13,7 +13,7 @@ const JSON_NUMBER = /^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?$/u
 
 export function assertMirroredToolHeaders(
   request: Request,
-  tool: McpToolDefinition,
+  tool: Pick<McpToolDefinition, 'inputSchema'>,
   argumentsValue: unknown
 ): void {
   const plan = mirroredHeaderPlan(tool.inputSchema)
@@ -35,7 +35,9 @@ export function assertMirroredToolHeaders(
   }
 }
 
-export function assertValidMirroredHeaderSchema(tool: McpToolDefinition): void {
+export function assertValidMirroredHeaderSchema(
+  tool: Pick<McpToolDefinition, 'inputSchema'>
+): void {
   mirroredHeaderPlan(tool.inputSchema)
 }
 
