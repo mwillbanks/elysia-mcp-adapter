@@ -1,8 +1,14 @@
 {
   "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "pull-request-title-pattern": "chore: release elysia-mcp-adapter ${version}",
+  "pull-request-header": "## Elysia MCP Adapter release candidate",
+  "pull-request-footer": "Before merging, curate the version section in CHANGELOG.md and update the versioned release notes and navigation in the documentation.",
   "packages": {
     ".": {
-      "release-type": "node"
+      "release-type": "node",
+      "skip-changelog": true,
+      "draft": true,
+      "force-tag-creation": true
     }
   }
 }

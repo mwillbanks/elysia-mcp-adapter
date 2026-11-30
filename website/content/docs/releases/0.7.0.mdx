@@ -1,0 +1,24 @@
+---
+title: Elysia MCP Adapter 0.7.0
+description: Elysia 2 support, draft file transfers, and the Events Beta contract.
+---
+
+Published November 30, 2026.
+
+## Elysia 2 and runtime compatibility
+
+- Use the same adapter import and MCP API on Elysia 1.4 and Elysia 2 RC. This release qualifies Elysia `1.4.32` and `2.0.0-rc.6`. Route-backed tools still run through Elysia validation, hooks, and authorization.
+- Upgrade to Node.js `22.18` or later if you run the adapter on Node. When moving to Elysia 2, use the matching companion plugins and route registration syntax. See the [Elysia 2 migration guide](https://mwillbanks.github.io/elysia-mcp-adapter/docs/getting-started/migration-elysia-2).
+
+## Files, Events, and Server Cards
+
+- Enable `extensions.files` to transfer files with modern MCP clients that declare the draft extension. Use `x-mcp-file` to mark tool arguments. Inline file bytes are disabled by default. Staged uploads require an application provider and shared continuation storage. The adapter validates and confirms staged files before it runs a tool or creates a task. Download metadata is available only to clients that declare download support. See the [Files guide](https://mwillbanks.github.io/elysia-mcp-adapter/docs/extensions/files).
+- Events now defaults to the published Beta contract, with replay polling, event streams, and durable webhook subscriptions. Clients using the earlier accepted draft can select its retained revision. Review the [Events configuration](https://mwillbanks.github.io/elysia-mcp-adapter/docs/extensions/experimental/events/configuration) for mirrored headers and delivery requirements.
+- Replace the draft Server Card `remotes[].extensions` map with `remotes[].extensionsInfo` and remove the retired draft revision selector. See the [Server Cards guide](https://mwillbanks.github.io/elysia-mcp-adapter/docs/extensions/server-card).
+
+## MCP interoperability
+
+- MCP `2026-07-28` remains the modern default. Classic `2025-11-25` negotiation remains available.
+- The updated [client compatibility guidance](https://mwillbanks.github.io/elysia-mcp-adapter/docs/getting-started/limitations) covers partial Events delivery and the TypeScript SDK limitation on retrieving Tasks results. Check host support before enabling extension-dependent workflows.
+
+[GitHub release](https://github.com/mwillbanks/elysia-mcp-adapter/releases/tag/elysia-mcp-adapter-v0.7.0) · [Compare with 0.6.1](https://github.com/mwillbanks/elysia-mcp-adapter/compare/elysia-mcp-adapter-v0.6.1...elysia-mcp-adapter-v0.7.0)

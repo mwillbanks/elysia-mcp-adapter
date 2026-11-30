@@ -1,0 +1,19 @@
+---
+title: Elysia MCP Adapter 0.6.0
+description: Typed client input, messaging, companion prompts, and governed extension support.
+---
+
+Published November 5, 2026.
+
+## Client interaction and Tasks
+
+- Handlers can send progress and request client input with typed helpers for elicitation, sampling, and roots. Subscription providers deliver resource and list changes. Durable Tasks can request input and resume work through a task provider.
+- Tools and App launch tools can register companion prompts. These prompts guide the host through a normal tool call with the tool's existing authorization and validation. See the [messaging and companion prompts changes](https://github.com/mwillbanks/elysia-mcp-adapter/pull/12).
+
+## Authorization and extension support
+
+- Add opt-in structured authorization denials and DPoP-bound requests. Add request language preferences for supported protocol flows.
+- Advance the Events and Interceptors draft contracts and add draft Server Card extension metadata. Report specification lifecycle notices, including retirement of superseded drafts.
+- Ship the adapter's integration skill with the npm package and publish a specification inventory that documents supported revisions. See the [extension governance changes](https://github.com/mwillbanks/elysia-mcp-adapter/pull/14).
+
+[GitHub release](https://github.com/mwillbanks/elysia-mcp-adapter/releases/tag/elysia-mcp-adapter-v0.6.0) · [Compare with 0.5.0](https://github.com/mwillbanks/elysia-mcp-adapter/compare/elysia-mcp-adapter-v0.5.0...elysia-mcp-adapter-v0.6.0)

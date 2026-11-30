@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { MCP_EXTENSION_SUPPORT } from "../../src/extensions/manifest";
+import releaseNavigation from "../content/docs/releases/meta.json";
 
 const publicRoot = resolve(import.meta.dirname, "../.output/public");
 const configuredBase = process.env.VITE_BASE_PATH ?? "/";
@@ -35,6 +36,8 @@ const integrationPages = [
   "getting-started/limitations",
   "extensions/experimental",
   "extensions/experimental/annotations",
+  "releases",
+  ...releaseNavigation.pages.slice(1).map((version) => `releases/${version}`),
   ...experimentalPages,
 ];
 
@@ -57,6 +60,13 @@ const overviewHtml = required("docs/extensions/index.html");
 const overviewMarkdown = required("docs/extensions.md");
 const llms = required("llms.txt");
 const llmsFull = required("llms-full.txt");
+for (const version of releaseNavigation.pages.slice(1)) {
+  const title = `Elysia MCP Adapter ${version}`;
+  if (!llms.includes(`${base}/docs/releases/${version}`) || !llmsFull.includes(title)) {
+    throw new Error(`Generated LLM documentation is missing release notes for ${version}`);
+  }
+}
+
 const migrationMarkdown = required("docs/getting-started/migration-elysia-2.md");
 const quickStartMarkdown = required("docs/getting-started/quick-start.md");
 for (const content of [migrationMarkdown, quickStartMarkdown, llmsFull]) {

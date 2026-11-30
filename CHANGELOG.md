@@ -1,87 +1,92 @@
 # Changelog
 
-## [0.7.0](https://github.com/mwillbanks/elysia-mcp-adapter/compare/elysia-mcp-adapter-v0.6.1...elysia-mcp-adapter-v0.7.0) (2026-11-30)
+Notable changes to the Elysia MCP Adapter are documented here. Each published version has [release notes](https://mwillbanks.github.io/elysia-mcp-adapter/docs/releases) with upgrade guidance where applicable.
 
+## [Unreleased]
 
-### Features
+## [0.7.0] - 2026-11-30
 
-* **compatibility:** support Elysia 2 alongside Elysia 1 ([#20](https://github.com/mwillbanks/elysia-mcp-adapter/issues/20)) ([c4c5539](https://github.com/mwillbanks/elysia-mcp-adapter/commit/c4c55392af08d6adf300a25479e7fa502be74abf))
-* **mcp:** refresh specs and file transfers ([#22](https://github.com/mwillbanks/elysia-mcp-adapter/issues/22)) ([bb78d29](https://github.com/mwillbanks/elysia-mcp-adapter/commit/bb78d29871370b430a2fc909235f1b06977e0e96))
+### Elysia 2 and runtime compatibility
 
-## [0.6.1](https://github.com/mwillbanks/elysia-mcp-adapter/compare/elysia-mcp-adapter-v0.6.0...elysia-mcp-adapter-v0.6.1) (2026-11-12)
+- Use the same adapter import and MCP API on Elysia 1.4 and Elysia 2 RC. This release qualifies Elysia `1.4.32` and `2.0.0-rc.6`. Route-backed tools still run through Elysia validation, hooks, and authorization.
+- Upgrade to Node.js `22.18` or later if you run the adapter on Node. When moving to Elysia 2, use the matching companion plugins and route registration syntax. See the [Elysia 2 migration guide](https://mwillbanks.github.io/elysia-mcp-adapter/docs/getting-started/migration-elysia-2).
 
+### Files, Events, and Server Cards
 
-### Bug Fixes
+- Enable `extensions.files` to transfer files with modern MCP clients that declare the draft extension. Use `x-mcp-file` to mark tool arguments. Inline file bytes are disabled by default. Staged uploads require an application provider and shared continuation storage. The adapter validates and confirms staged files before it runs a tool or creates a task. Download metadata is available only to clients that declare download support. See the [Files guide](https://mwillbanks.github.io/elysia-mcp-adapter/docs/extensions/files).
+- Events now defaults to the published Beta contract, with replay polling, event streams, and durable webhook subscriptions. Clients using the earlier accepted draft can select its retained revision. Review the [Events configuration](https://mwillbanks.github.io/elysia-mcp-adapter/docs/extensions/experimental/events/configuration) for mirrored headers and delivery requirements.
+- Replace the draft Server Card `remotes[].extensions` map with `remotes[].extensionsInfo` and remove the retired draft revision selector. See the [Server Cards guide](https://mwillbanks.github.io/elysia-mcp-adapter/docs/extensions/server-card).
 
-* **17:** restore classic MCP compatibility ([4c63dc6](https://github.com/mwillbanks/elysia-mcp-adapter/commit/4c63dc64e055d4858c9632a6505a2b3a469a05a2))
+### MCP interoperability
 
-## [0.6.0](https://github.com/mwillbanks/elysia-mcp-adapter/compare/elysia-mcp-adapter-v0.5.0...elysia-mcp-adapter-v0.6.0) (2026-11-05)
+- MCP `2026-07-28` remains the modern default. Classic `2025-11-25` negotiation remains available.
+- The updated [client compatibility guidance](https://mwillbanks.github.io/elysia-mcp-adapter/docs/getting-started/limitations) covers partial Events delivery and the TypeScript SDK limitation on retrieving Tasks results. Check host support before enabling extension-dependent workflows.
 
+[GitHub release](https://github.com/mwillbanks/elysia-mcp-adapter/releases/tag/elysia-mcp-adapter-v0.7.0) · [Compare with 0.6.1](https://github.com/mwillbanks/elysia-mcp-adapter/compare/elysia-mcp-adapter-v0.6.1...elysia-mcp-adapter-v0.7.0)
 
-### Features
+## [0.6.1] - 2026-11-12
 
-* add structured authorization denials ([3d47637](https://github.com/mwillbanks/elysia-mcp-adapter/commit/3d476379304b6f1fbc9db526662407379d27b282))
-* advance the governed Interceptors draft ([c50bee7](https://github.com/mwillbanks/elysia-mcp-adapter/commit/c50bee7cee4fafe3059c0562fd7a708cdb1edc35))
-* align Events with the modern draft ([9c7947f](https://github.com/mwillbanks/elysia-mcp-adapter/commit/9c7947f961cccd35ad18e7e4fae20f7b98cd501f))
-* align MCP core and official extensions ([72f0eb8](https://github.com/mwillbanks/elysia-mcp-adapter/commit/72f0eb882af5111b9beea73c1a58d4d244a55720))
-* enforce governed draft retirement ([eaeee65](https://github.com/mwillbanks/elysia-mcp-adapter/commit/eaeee654cedd408924228089ae0ee47c16ed810d))
-* **mcp:** add messaging and companion prompts ([#12](https://github.com/mwillbanks/elysia-mcp-adapter/issues/12)) ([32721f8](https://github.com/mwillbanks/elysia-mcp-adapter/commit/32721f89f69c642946a6ec0e37f57f95dd8e8351))
-* **mcp:** govern specification support and ship Agent Skills ([125d234](https://github.com/mwillbanks/elysia-mcp-adapter/commit/125d23479cb68493aaa60f4d6abacf6466fea289))
-* report MCP specification lifecycle notices ([3d380f9](https://github.com/mwillbanks/elysia-mcp-adapter/commit/3d380f9d82192d2c19a5d8a5d3697b9b5b6a160d))
-* ship adapter guidance with TanStack Intent ([95184b2](https://github.com/mwillbanks/elysia-mcp-adapter/commit/95184b293d9f1ea6aac593fa40ee636ae8efbe81))
-* support DPoP-bound MCP requests ([18dd5fa](https://github.com/mwillbanks/elysia-mcp-adapter/commit/18dd5fa9df9967642508feed007e13aa1d138c3c))
-* support draft Server Card extension metadata ([fb1c8e2](https://github.com/mwillbanks/elysia-mcp-adapter/commit/fb1c8e288b2595f71846198169b2065f8713cdc2))
-* support request language preferences ([800558f](https://github.com/mwillbanks/elysia-mcp-adapter/commit/800558f687645ff05cd4028a2158eb805d2bd1a3))
+### Fixed
 
+- Restore initialization for classic MCP clients that omit the protocol version header on their first request. Clients can negotiate MCP `2025-11-25` through the classic initialization flow.
+- Preserve modern version selection for clients that explicitly request the modern protocol. See the [classic transport fix](https://github.com/mwillbanks/elysia-mcp-adapter/pull/18).
 
-### Bug Fixes
+[GitHub release](https://github.com/mwillbanks/elysia-mcp-adapter/releases/tag/elysia-mcp-adapter-v0.6.1) · [Compare with 0.6.0](https://github.com/mwillbanks/elysia-mcp-adapter/compare/elysia-mcp-adapter-v0.6.0...elysia-mcp-adapter-v0.6.1)
 
-* exclude generated release files from Intent ([fe1b16c](https://github.com/mwillbanks/elysia-mcp-adapter/commit/fe1b16c8fa3ec7b8a0d83174177b09e57dd032ef))
-* **release:** exclude generated files from Intent review ([6af18e7](https://github.com/mwillbanks/elysia-mcp-adapter/commit/6af18e74b9860ed58406c020ea083bc2235f0510))
+## [0.6.0] - 2026-11-05
 
-## [0.5.0](https://github.com/mwillbanks/elysia-mcp-adapter/compare/elysia-mcp-adapter-v0.4.0...elysia-mcp-adapter-v0.5.0) (2026-10-22)
+### Client interaction and Tasks
 
+- Handlers can send progress and request client input with typed helpers for elicitation, sampling, and roots. Subscription providers deliver resource and list changes. Durable Tasks can request input and resume work through a task provider.
+- Tools and App launch tools can register companion prompts. These prompts guide the host through a normal tool call with the tool's existing authorization and validation. See the [messaging and companion prompts changes](https://github.com/mwillbanks/elysia-mcp-adapter/pull/12).
 
-### Features
+### Authorization and extension support
 
-* align interceptors with latest proposal ([2227a04](https://github.com/mwillbanks/elysia-mcp-adapter/commit/2227a0483b777a144e75888499863e160b825360))
-* **mcp:** update extensions and Bun tooling ([aaf4af2](https://github.com/mwillbanks/elysia-mcp-adapter/commit/aaf4af279d313dabcb5dd698b0b7782a46f3762b))
-* reconcile MCP extension conformance ([eaef190](https://github.com/mwillbanks/elysia-mcp-adapter/commit/eaef1906a77d8975a5934fe8978438fb1f45fef5))
-* update experimental Events error codes ([c04470f](https://github.com/mwillbanks/elysia-mcp-adapter/commit/c04470f13d5b7c4b81ea0ffebf128bf2946e9590))
-* update Skills extension metadata support ([2bc3062](https://github.com/mwillbanks/elysia-mcp-adapter/commit/2bc30629d753e81327ab3b795c330b26fbdbcfdc))
+- Add opt-in structured authorization denials and DPoP-bound requests. Add request language preferences for supported protocol flows.
+- Advance the Events and Interceptors draft contracts and add draft Server Card extension metadata. Report specification lifecycle notices, including retirement of superseded drafts.
+- Ship the adapter's integration skill with the npm package and publish a specification inventory that documents supported revisions. See the [extension governance changes](https://github.com/mwillbanks/elysia-mcp-adapter/pull/14).
 
-## [0.4.0](https://github.com/mwillbanks/elysia-mcp-adapter/compare/elysia-mcp-adapter-v0.3.0...elysia-mcp-adapter-v0.4.0) (2026-10-08)
+[GitHub release](https://github.com/mwillbanks/elysia-mcp-adapter/releases/tag/elysia-mcp-adapter-v0.6.0) · [Compare with 0.5.0](https://github.com/mwillbanks/elysia-mcp-adapter/compare/elysia-mcp-adapter-v0.5.0...elysia-mcp-adapter-v0.6.0)
 
-### Features
+## [0.5.0] - 2026-10-22
 
-- **mcp:** update protocol and extension support ([#6](https://github.com/mwillbanks/elysia-mcp-adapter/issues/6)) ([191049f](https://github.com/mwillbanks/elysia-mcp-adapter/commit/191049f7f4909ba15a96959de27d9af34468d07e))
+### Extension compatibility
 
-## [0.3.0](https://github.com/mwillbanks/elysia-mcp-adapter/compare/elysia-mcp-adapter-v0.2.0...elysia-mcp-adapter-v0.3.0) (2026-07-31)
+- Align experimental Interceptors with the reviewed proposal. Check the selected client and server revision together before enabling the extension.
+- Update experimental Events error codes and Skills metadata. Clients with custom handling for either extension should review the new wire contract when upgrading.
+- Refresh the extension guides and runnable examples as part of a broader dependency and Bun tooling update. See the [extension reconciliation changes](https://github.com/mwillbanks/elysia-mcp-adapter/pull/9).
 
-### Features
+[GitHub release](https://github.com/mwillbanks/elysia-mcp-adapter/releases/tag/elysia-mcp-adapter-v0.5.0) · [Compare with 0.4.0](https://github.com/mwillbanks/elysia-mcp-adapter/compare/elysia-mcp-adapter-v0.4.0...elysia-mcp-adapter-v0.5.0)
 
-- add extension examples and guides ([4055f02](https://github.com/mwillbanks/elysia-mcp-adapter/commit/4055f023e6aaaf893b27c8f0bb6194effe6f8c15))
-- add MCP extensions support ([b9a3214](https://github.com/mwillbanks/elysia-mcp-adapter/commit/b9a3214f2da1d6b64fd7b1928de897ec50d0e619))
+## [0.4.0] - 2026-10-08
 
-### Bug Fixes
+### Modern MCP
 
-- add inline fallow suppression for Bun.file unresolved-import findings ([71127fe](https://github.com/mwillbanks/elysia-mcp-adapter/commit/71127fe0bc33de07929006b22cb4b58e01ec8e95))
-- align MCP extension wire contracts ([2d7ec14](https://github.com/mwillbanks/elysia-mcp-adapter/commit/2d7ec14506b2864f30170cc4e6bf5d6bfc0eeee1))
-- harden extension examples ([9a95c76](https://github.com/mwillbanks/elysia-mcp-adapter/commit/9a95c761cee6d2cbcbfca646b9b6bc383305f651))
-- harden MCP extension contracts ([8410b85](https://github.com/mwillbanks/elysia-mcp-adapter/commit/8410b85892807d9186a8be5f7ea43e188ffe5157))
-- make task input handling safe ([637fd80](https://github.com/mwillbanks/elysia-mcp-adapter/commit/637fd80b60379bdf0305b862f3438020a8f055c0))
-- make task transitions atomic ([4b3be95](https://github.com/mwillbanks/elysia-mcp-adapter/commit/4b3be954bf9f15d39a63d3bd2b63eeeb421fb6d9))
-- run examples:build before examples:test to generate dist/index.html ([fae65d0](https://github.com/mwillbanks/elysia-mcp-adapter/commit/fae65d056fa3cc87d7829b6d0ac31b33706312d1))
-- set SQLite busy_timeout to avoid SQLITE_BUSY race in subprocess provider ([d73e6c0](https://github.com/mwillbanks/elysia-mcp-adapter/commit/d73e6c0f0618adc9fa24171b8799a77a0758115a))
+- Add typed input-required results and continuation flows. Add completion callbacks, pagination, configurable caching, subscriptions, progress, and cancellation for supported operations.
+- Add Skills registration and providers with byte-level integrity checks and authorized resource access.
 
-## [0.2.0](https://github.com/mwillbanks/elysia-mcp-adapter/compare/elysia-mcp-adapter-v0.1.0...elysia-mcp-adapter-v0.2.0) (2026-07-20)
+### Experimental extensions
 
-### Features
+- Add configured Server Cards, local Interceptor chains, ranked Server Variants, Action Metadata, and Trust Annotations.
+- Add Events discovery, polling, event streams, and durable webhook subscriptions. The webhook implementation supports callback verification, signed delivery, replay limits, secret rotation, and recovery.
+- Keep classic support available and execute route-backed tools through Elysia. See the [protocol and extension update](https://github.com/mwillbanks/elysia-mcp-adapter/pull/6).
 
-- elysia mcp adapter ([c78b670](https://github.com/mwillbanks/elysia-mcp-adapter/commit/c78b670edbc137402d2832041e3538764d93da22))
-- initial release, npm trusted publishing, test fixes ([1895aac](https://github.com/mwillbanks/elysia-mcp-adapter/commit/1895aacb5f45bf098f157f0b444012088d8786d6))
+[GitHub release](https://github.com/mwillbanks/elysia-mcp-adapter/releases/tag/elysia-mcp-adapter-v0.4.0) · [Compare with 0.3.0](https://github.com/mwillbanks/elysia-mcp-adapter/compare/elysia-mcp-adapter-v0.3.0...elysia-mcp-adapter-v0.4.0)
 
-### Bug Fixes
+## [0.3.0] - 2026-07-31
 
-- ci tests ([67a2714](https://github.com/mwillbanks/elysia-mcp-adapter/commit/67a27144560540458e17145e1c113342d08b357d))
-- remove stale references ([878894c](https://github.com/mwillbanks/elysia-mcp-adapter/commit/878894c4e800bb20bdac9ad53ba1b4f71d905bd2))
+### Extensions and examples
+
+- Add opt-in MCP Apps, Tasks, and authorization support. Include runnable examples for host-facing UIs, background work, and OAuth integration.
+- Align extension messages with their wire contracts and improve Task input handling. Make task transitions atomic in the example providers and improve SQLite subprocess behavior under concurrent access.
+
+[GitHub release](https://github.com/mwillbanks/elysia-mcp-adapter/releases/tag/elysia-mcp-adapter-v0.3.0) · [Compare with 0.2.0](https://github.com/mwillbanks/elysia-mcp-adapter/compare/elysia-mcp-adapter-v0.2.0...elysia-mcp-adapter-v0.3.0)
+
+## [0.2.0] - 2026-07-20
+
+### Initial release
+
+- Expose eligible Elysia routes as MCP tools and register standalone tools, resources, and prompts. Route-backed calls retain Elysia validation, hooks, and response mapping.
+- Publish the adapter to npm as `@mwillbanks/elysia-mcp-adapter` with trusted publishing. Include setup documentation and tests for the core adapter.
+
+[GitHub release](https://github.com/mwillbanks/elysia-mcp-adapter/releases/tag/elysia-mcp-adapter-v0.2.0)
