@@ -271,7 +271,7 @@ async function readRequestPayload(
     const body = await readBoundedBody(request, maxBytes)
     if (body === undefined) {
       return jsonResponse(
-        createErrorResponse(undefined, -32600, 'MCP request body is too large'),
+        createErrorResponse(errorIdForRequest(request), -32600, 'MCP request body is too large'),
         413
       )
     }

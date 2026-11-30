@@ -26,6 +26,7 @@ function createCompiler() {
 
 const ajv = createCompiler()
 const cache = new WeakMap<object, ValidateFunction>()
+const inputValidators = new WeakMap<JsonSchema, (input: unknown) => SchemaValidationResult>()
 const referenceCompilers = new WeakMap<JsonSchema, InstanceType<typeof Ajv2020>>()
 const transientCache = new Map<string, ValidateFunction>()
 const MAX_TRANSIENT_VALIDATORS = 128
@@ -42,7 +43,21 @@ export interface SchemaValidationResult {
 }
 
 export function validateJsonSchema(schema: JsonSchema, input: unknown): SchemaValidationResult {
-  return validateSchema(input, () => getValidator(schema))
+  const validate = inputValidators.get(schema)
+  return validate ? validate(input) : validateSchema(input, () => getValidator(schema))
+}
+
+export function useInputValidator(
+  schema: JsonSchema,
+  validate: (input: unknown) => SchemaValidationResult
+): void {
+  inputValidators.set(schema, (input) => {
+    const compiled = validateSchema(input, () => getValidator(schema))
+    // Preserve native schema compilation errors. Assertion results come from the same
+    // evaluation that supplies the Files annotations.
+    if (compiled.issues?.some(({ keyword }) => keyword === 'schema')) return compiled
+    return validate(input)
+  })
 }
 
 export function validateTransientJsonSchema(

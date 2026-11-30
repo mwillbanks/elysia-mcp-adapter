@@ -39,7 +39,7 @@ export class SchemaReferences {
     const fragment = target.hash
     target.hash = ''
     const resource = this.#resources.get(target.href)
-    if (anchor) return resolveAnchor(anchor, resource, dynamicScope)
+    if (anchor) return resolveAnchor(anchor, resource, fragment, dynamicScope)
     if (!resource || !fragment) return resource?.root
     return pointer(resource.root, fragment)
   }
@@ -88,10 +88,17 @@ export class SchemaReferences {
 function resolveAnchor(
   anchor: JsonSchema,
   resource: Resource | undefined,
+  fragment: string,
   scope: readonly Resource[] = []
 ): JsonSchema {
   const name = anchor.$dynamicAnchor
-  if (typeof name !== 'string' || resource?.dynamicAnchors.get(name) !== anchor) return anchor
+  if (
+    typeof name !== 'string' ||
+    fragment !== `#${name}` ||
+    resource?.dynamicAnchors.get(name) !== anchor
+  ) {
+    return anchor
+  }
   for (const outer of scope) {
     const binding = outer.dynamicAnchors.get(name)
     if (binding) return binding

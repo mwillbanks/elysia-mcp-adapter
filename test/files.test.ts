@@ -392,6 +392,48 @@ describe('Files draft on modern MCP', () => {
     expect(valid.body.result.content).toEqual([{ type: 'text', text: 'accepted' }])
   })
 
+  test('accounts for zero-minimum contains before selecting a file or string branch', async () => {
+    for (const keyword of ['anyOf', 'oneOf']) {
+      const app = new Elysia()
+        .use(mcp({ extensions: { files: {} } }))
+        .mcpTool(
+          'read-file',
+          (_args, context) => [...(context.files?.inline.keys() ?? [])].join(','),
+          {
+            inputSchema: {
+              type: 'object',
+              properties: {
+                entry: {
+                  [keyword]: [
+                    {
+                      type: 'array',
+                      contains: schema.properties.file,
+                      minContains: 0,
+                      unevaluatedItems: false
+                    },
+                    { type: 'string' }
+                  ]
+                }
+              },
+              required: ['entry'],
+              additionalProperties: false
+            }
+          }
+        )
+      const supplied = { ...file, size: 0 }
+      const matched = await call(app, { arguments: { entry: [supplied] } })
+      expect(matched.body.result.content).toEqual([{ type: 'text', text: 'in' }])
+      const empty = await call(app, { arguments: { entry: [] } })
+      expect(empty.body.result.content).toEqual([{ type: 'text', text: '' }])
+      const text = await call(app, { arguments: { entry: 'caption' } })
+      expect(text.body.result.content).toEqual([{ type: 'text', text: '' }])
+      const unmatched = await call(app, { arguments: { entry: [supplied, 42] } })
+      expect(unmatched.body.result.isError).toBeTrue()
+      const extra = await call(app, { arguments: { entry: [], extra: true } })
+      expect(extra.body.result.isError).toBeTrue()
+    }
+  })
+
   test('matches branches using their resource and ignores annotations under not', async () => {
     const marker = schema.properties.file
     const app = new Elysia()

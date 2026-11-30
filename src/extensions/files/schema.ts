@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import { isRecord } from '../../internal.js'
 import { mapSchemaChild } from '../../schema/resources.js'
+import { useInputValidator, validateJsonSchema } from '../../schema/validate.js'
 import type { JsonSchema } from '../../types.js'
 import { schemaReferences, type SchemaReferences } from './schema-references.js'
 import type { McpFileDescriptor, McpFileDigest, McpFileInput } from './types.js'
@@ -27,13 +28,31 @@ const FILE_INPUT_SHAPE = {
 }
 
 export function requireFileInputShape(schema: JsonSchema): JsonSchema {
+  const composed = composeFileInputShape(schema)
+  if (hasFileSchema(composed) && needsItemAnnotations(composed)) {
+    useInputValidator(composed, (input) => {
+      try {
+        evaluateSchema(composed, input)
+        return { ok: true }
+      } catch {
+        return {
+          ok: false,
+          issues: [{ path: '/', keyword: 'schema', message: 'Invalid file tool arguments' }]
+        }
+      }
+    })
+  }
+  return composed
+}
+
+function composeFileInputShape(schema: JsonSchema): JsonSchema {
   const composed = Object.fromEntries(
     Object.entries(schema).map(([key, value]) => [
       key,
       key === 'not'
         ? value
         : mapSchemaChild(key, value, (child) =>
-            isRecord(child) ? requireFileInputShape(child) : child
+            isRecord(child) ? composeFileInputShape(child) : child
           )
     ])
   )
@@ -47,6 +66,12 @@ export function requireFileInputShape(schema: JsonSchema): JsonSchema {
 interface FileArgument {
   file: McpFileInput
   descriptors: McpFileDescriptor[]
+}
+
+function isApplicableDiscoveryKeyword(key: string, node: Record<string, unknown>): boolean {
+  if (!DISCOVERY_APPLICATORS.has(key)) return false
+  if (key === 'then' || key === 'else') return 'if' in node
+  return true
 }
 
 export function hasFileSchema(schema: JsonSchema): boolean {
@@ -63,7 +88,7 @@ export function hasFileSchema(schema: JsonSchema): boolean {
     const descend = (child: unknown) => discover(child, scope)
     if (referencedBranches(node, references, scope).some(descend)) return true
     for (const [key, value] of Object.entries(node)) {
-      if (!DISCOVERY_APPLICATORS.has(key)) continue
+      if (!isApplicableDiscoveryKeyword(key, node)) continue
       let found = false
       mapSchemaChild(key, value, (child) => {
         found ||= descend(child)
@@ -97,12 +122,7 @@ const DISCOVERY_APPLICATORS = new Set([
 export function readFileArguments(schema: JsonSchema, args: unknown): FileArgument[] {
   const files = new Map<unknown, FileArgument>()
   const identifiers = new Set<string>()
-  const root = visit(
-    schema,
-    args,
-    { references: schemaReferences(schema), evaluated: new Map() },
-    []
-  )
+  const root = evaluateSchema(schema, args)
   for (const annotation of fileAnnotations(root)) {
     const descriptor = readDescriptor(annotation.descriptor)
     const existing = files.get(annotation.value)
@@ -131,6 +151,43 @@ function* fileAnnotations(root: Evaluation) {
   }
 }
 
+function evaluateSchema(schema: JsonSchema, input: unknown): Evaluation {
+  return visit(
+    schema,
+    input,
+    {
+      references: schemaReferences(schema),
+      evaluated: new Map(),
+      annotateItems: needsItemAnnotations(schema)
+    },
+    []
+  )
+}
+
+const itemAnnotationCache = new WeakMap<JsonSchema, boolean>()
+
+function needsItemAnnotations(schema: JsonSchema): boolean {
+  const cached = itemAnnotationCache.get(schema)
+  if (cached !== undefined) return cached
+  let contains = false
+  let unevaluated = false
+  function scan(node: JsonSchema): void {
+    contains ||= node.contains !== undefined
+    unevaluated ||= node.unevaluatedItems !== undefined
+    if (contains && unevaluated) return
+    for (const [key, value] of Object.entries(node)) {
+      mapSchemaChild(key, value, (child) => {
+        if (isRecord(child)) scan(child)
+        return child
+      })
+    }
+  }
+  scan(schema)
+  const needed = contains && unevaluated
+  itemAnnotationCache.set(schema, needed)
+  return needed
+}
+
 type Scope = ReturnType<SchemaReferences['extendScope']>
 type Visit = (schema: unknown, value: unknown) => Evaluation
 type Match = (schema: unknown, value: unknown) => Evaluation | undefined
@@ -148,9 +205,11 @@ const INVALID_EVALUATION = Symbol('Invalid file schema evaluation')
 interface SchemaWalk {
   references: SchemaReferences
   evaluated: Map<Scope, Map<JsonSchema, Map<unknown, Evaluation>>>
+  annotateItems: boolean
 }
 
 function visit(schema: unknown, value: unknown, walk: SchemaWalk, outerScope: Scope): Evaluation {
+  if (walk.annotateItems && schema === false) throw INVALID_EVALUATION
   if (!isRecord(schema)) return EMPTY
   const scope = walk.references.extendScope(schema, outerScope)
   const schemas = walk.evaluated.get(scope) ?? new Map()
@@ -178,8 +237,26 @@ function evaluateNode(
   evaluation: Evaluation
 ): void {
   const next: Visit = (child, input) => visit(child, input, walk, scope)
-  const match: Match = (branch, input) => {
-    if (!walk.references.matches(branch, input, scope)) return undefined
+  const match = branchMatcher(walk, scope, next)
+  if (walk.annotateItems) assertNode(schema, value, match)
+  if (FILE_SCHEMA_KEYWORD in schema) {
+    evaluation.file = { descriptor: schema[FILE_SCHEMA_KEYWORD], value }
+  }
+  const branches = schemaBranches(schema, value, next, match)
+  if (walk.annotateItems) branches.push(...legacyDependencies(schema.dependencies, value, next))
+  branches.push(...evaluateReferences(schema, value, walk, scope, next))
+  for (const branch of branches) {
+    evaluation.children.push(branch)
+    for (const key of branch.keys) evaluation.keys.add(key)
+  }
+  if (Array.isArray(value)) visitItems(schema, value, next, match, evaluation)
+  else if (isRecord(value)) visitProperties(schema, value, next, evaluation)
+}
+
+function branchMatcher(walk: SchemaWalk, scope: Scope, next: Visit): Match {
+  return (branch, input) => {
+    if (branch === undefined) return undefined
+    if (!walk.annotateItems && !walk.references.matches(branch, input, scope)) return undefined
     try {
       return next(branch, input)
     } catch (error) {
@@ -187,19 +264,70 @@ function evaluateNode(
       throw error
     }
   }
-  if (FILE_SCHEMA_KEYWORD in schema) {
-    evaluation.file = { descriptor: schema[FILE_SCHEMA_KEYWORD], value }
+}
+
+function assertNode(schema: JsonSchema, value: unknown, match: Match): void {
+  if (!validateJsonSchema(localAssertions(schema), value).ok || match(schema.not, value)) {
+    throw INVALID_EVALUATION
   }
-  const branches = schemaBranches(schema, value, next, match)
-  for (const reference of referencedBranches(schema, walk.references, scope)) {
-    branches.push(next(reference, value))
+  if (schema.propertyNames !== undefined && isRecord(value)) {
+    for (const key of Object.keys(value)) {
+      if (!match(schema.propertyNames, key)) throw INVALID_EVALUATION
+    }
   }
-  for (const branch of branches) {
-    evaluation.children.push(branch)
-    for (const key of branch.keys) evaluation.keys.add(key)
+}
+
+function evaluateReferences(
+  schema: JsonSchema,
+  value: unknown,
+  walk: SchemaWalk,
+  scope: Scope,
+  next: Visit
+): Evaluation[] {
+  return referencedBranches(schema, walk.references, scope).map((reference) => {
+    if (reference === undefined && walk.annotateItems) {
+      throw new TypeError('Unresolved file schema reference')
+    }
+    return next(reference, value)
+  })
+}
+
+function legacyDependencies(dependencies: unknown, value: unknown, next: Visit): Evaluation[] {
+  if (!isRecord(dependencies) || !isRecord(value)) return []
+  const branches = []
+  for (const [name, branch] of Object.entries(dependencies)) {
+    if (!Object.hasOwn(value, name)) continue
+    if (!Array.isArray(branch)) branches.push(next(branch, value))
+    else if (branch.some((key) => !Object.hasOwn(value, key))) throw INVALID_EVALUATION
   }
-  if (Array.isArray(value)) visitItems(schema, value, next, match, evaluation)
-  else if (isRecord(value)) visitProperties(schema, value, next, evaluation)
+  return branches
+}
+
+const ASSERTION_EXCLUSIONS = new Set([
+  ...DISCOVERY_APPLICATORS,
+  '$id',
+  '$ref',
+  '$dynamicRef',
+  '$anchor',
+  '$dynamicAnchor',
+  '$defs',
+  'definitions',
+  'not',
+  'propertyNames',
+  'minContains',
+  'maxContains',
+  'dependencies'
+])
+const assertionCache = new WeakMap<JsonSchema, JsonSchema>()
+
+function localAssertions(schema: JsonSchema): JsonSchema {
+  const existing = assertionCache.get(schema)
+  if (existing) return existing
+  const assertions = Object.fromEntries(
+    Object.entries(schema).filter(([keyword]) => !ASSERTION_EXCLUSIONS.has(keyword))
+  )
+  assertionCache.set(schema, assertions)
+  return assertions
 }
 
 function schemaBranches(
