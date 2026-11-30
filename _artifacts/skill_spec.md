@@ -16,6 +16,10 @@ Use the installed Intent 0.5.6 CLI from the package root. Run
 and inspect the pending items. Keep the resolved outcomes in
 `.intent/review-state.json` with the reviewed changes. CI runs
 `bun run intent:check`.
+
+Update `metadata.library_version` when you verify the guidance for a new adapter
+version. Record the review after updating the skill. Release Please leaves the
+reviewed skill files unchanged.
 Use `node node_modules/@tanstack/intent/dist/cli.mjs stale skills` to inspect
 version drift. Compare the mapped source and guidance before deciding whether
 a release requires an update.

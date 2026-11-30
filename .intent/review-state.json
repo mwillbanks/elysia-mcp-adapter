@@ -3,10 +3,10 @@
   "baseline": "32721f89f69c642946a6ec0e37f57f95dd8e8351",
   "items": {
     "skill:skills/elysia-mcp-adapter/SKILL.md": {
-      "fingerprint": "896feb7ed39d07c5840957eb5b978b376edbe7252d9c8b0370fbd182bba6207c",
+      "fingerprint": "377bb9c5ec421d5f5681106d99cbe8f17d370819cd89664bdfe6376331fd0a4c",
       "snapshot": {
         "README.md": "4243684c76f1c14fe3a977b14e5628ede4bce631fd9e7a265637efef83a43439",
-        "skills/elysia-mcp-adapter/SKILL.md": "bf9af39a22ca22b5af8264a2e93e4cea8289e90c162b15b9075cebdbf26a8fdd",
+        "skills/elysia-mcp-adapter/SKILL.md": "ffd5a9d414b53662e7a8a472e9e08441cba2fd48f4a586ad354682c94c01e720",
         "skills/elysia-mcp-adapter/references/elysia-migration.md": "77a819efbae0d2b01b3e5fc682e83ffec1a34bae6fae3ad98c88d7f575464d66",
         "skills/elysia-mcp-adapter/references/extensions.md": "1dfbb682ec58c1e2f77b833db498271fb1c853013b6a5b7aa75638d63c3322ed",
         "skills/elysia-mcp-adapter/references/route-exposure.md": "78187ac7dfe8eda0ca799b2bc910f129c58a4124e287c74277e2db4103d57a3f",
@@ -24,19 +24,19 @@
         "website/content/docs/extensions/versioning.mdx": "8c8b3690248ee90322f9fcfd8934371c0c280593b1a227b166aa9cf2679a716a",
         "website/content/docs/getting-started/migration-elysia-2.mdx": "8a6146dc4fb438b731d89f2231edca7aded1af70818ad2c23c511b56f383360d"
       },
-      "head": "ca2df292fe384a456e0f8a34b8132b2f9d5c792e",
-      "outcome": "no-change",
-      "reason": "The existing extension guidance covers enabling Files and choosing the encoded request and decoded inline limits. The linked guide now documents the registration and boundary checks.",
-      "evidence": ["website/content/docs/extensions/files.mdx"]
+      "head": "e66554a17f257fb0beb7c0ecec2eb3949886b97d",
+      "outcome": "updated",
+      "reason": "Reviewed the adapter integration guidance for 0.7.0. The version is recorded in the skill and future releases leave the reviewed file unchanged.",
+      "evidence": ["skills/elysia-mcp-adapter/SKILL.md"]
     },
     "planning:_artifacts": {
-      "fingerprint": "62b65ab1215f1655d7c925c50a66386c3342649814f97a1b42a65db2e10af88b",
+      "fingerprint": "359bb08a48eae933e0c5b763700ceaabdbddead282fdc1fa9c45c09d282a67bb",
       "snapshot": {
         "README.md": "4243684c76f1c14fe3a977b14e5628ede4bce631fd9e7a265637efef83a43439",
         "_artifacts/domain_map.yaml": "dbb5cdc3591471f1173fc450bedeafb9eea1970c2a23c6b868506b5ad41bfb8a",
-        "_artifacts/skill_spec.md": "f1327a2223272e832fdfe658f08ff5aedd9002031f079ab995b6924ea939791b",
+        "_artifacts/skill_spec.md": "9610a4f791ca20d1804cd8dcb9633c8c65d84f958ae7fef15c5db8609c87ef87",
         "_artifacts/skill_tree.yaml": "38758eb209e16257c05df4dd83d4b17f86a5640045f7ec4c4d765e4331624649",
-        "skills/elysia-mcp-adapter/SKILL.md": "bf9af39a22ca22b5af8264a2e93e4cea8289e90c162b15b9075cebdbf26a8fdd",
+        "skills/elysia-mcp-adapter/SKILL.md": "ffd5a9d414b53662e7a8a472e9e08441cba2fd48f4a586ad354682c94c01e720",
         "skills/elysia-mcp-adapter/references/elysia-migration.md": "77a819efbae0d2b01b3e5fc682e83ffec1a34bae6fae3ad98c88d7f575464d66",
         "skills/elysia-mcp-adapter/references/extensions.md": "1dfbb682ec58c1e2f77b833db498271fb1c853013b6a5b7aa75638d63c3322ed",
         "skills/elysia-mcp-adapter/references/route-exposure.md": "78187ac7dfe8eda0ca799b2bc910f129c58a4124e287c74277e2db4103d57a3f",
@@ -54,10 +54,10 @@
         "website/content/docs/extensions/versioning.mdx": "8c8b3690248ee90322f9fcfd8934371c0c280593b1a227b166aa9cf2679a716a",
         "website/content/docs/getting-started/migration-elysia-2.mdx": "8a6146dc4fb438b731d89f2231edca7aded1af70818ad2c23c511b56f383360d"
       },
-      "head": "ca2df292fe384a456e0f8a34b8132b2f9d5c792e",
-      "outcome": "no-change",
-      "reason": "The Files safeguards and Events listing changes do not change the skill domain, navigation, or planning responsibilities.",
-      "evidence": ["website/content/docs/extensions/files.mdx"]
+      "head": "e66554a17f257fb0beb7c0ecec2eb3949886b97d",
+      "outcome": "updated",
+      "reason": "Documented when to update the skill version and record the exact reviewed files. Release Please continues to update generated release files.",
+      "evidence": ["_artifacts/skill_spec.md", "skills/elysia-mcp-adapter/SKILL.md"]
     },
     "source:examples/events/README.md": {
       "fingerprint": "46889c63ed023df14bc29ce56f8bd5bbabbeafeb4758a932ae89f3b1ddbb1876",
