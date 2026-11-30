@@ -38,7 +38,7 @@ Run `bun --bun run test`, `bun --bun run smoke`, and `bun --bun run build` here.
 
 These experiments are disabled unless configured. Pin each revision shown in `server.ts` before production evaluation.
 
-Use Bun 1.4.4. `interceptor-service.ts` hosts only interceptors. `remote-interceptor.ts` starts
+Use Bun 1.4.5. `interceptor-service.ts` hosts only interceptors. `remote-interceptor.ts` starts
 that service, discovers it through HTTP, sends timestamp, trace, span, and session context,
 and checks supplied configuration, omitted defaults, and invalid configuration rejection.
 The child process terminates after each run. Local chain helpers are adapter utilities,

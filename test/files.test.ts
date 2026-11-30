@@ -392,6 +392,30 @@ describe('Files draft on modern MCP', () => {
     expect(valid.body.result.content).toEqual([{ type: 'text', text: 'accepted' }])
   })
 
+  test('discovers and prepares file arguments in a schema dependency', async () => {
+    const app = new Elysia()
+      .use(mcp({ extensions: { files: {} } }))
+      .mcpTool(
+        'read-file',
+        (_args, context) => [...(context.files?.inline.keys() ?? [])].join(','),
+        {
+          inputSchema: {
+            type: 'object',
+            properties: { includeFile: { type: 'boolean' } },
+            dependencies: { includeFile: schema }
+          }
+        }
+      )
+    const hidden = await modernRpc(app, 'tools/list', {})
+    expect(hidden.body.result.tools).toEqual([])
+    const listed = await modernRpc(app, 'tools/list', { _meta: caps({}) })
+    expect(listed.body.result.tools).toHaveLength(1)
+    const supplied = await call(app, {
+      arguments: { includeFile: true, file: { ...file, size: 0 } }
+    })
+    expect(supplied.body.result.content).toEqual([{ type: 'text', text: 'in' }])
+  })
+
   test('accounts for zero-minimum contains before selecting a file or string branch', async () => {
     for (const keyword of ['anyOf', 'oneOf']) {
       const app = new Elysia()
@@ -583,6 +607,15 @@ describe('Files draft on modern MCP', () => {
       value: 'ungWv48Bz-pBQUDeXa4iI7ADYaOWF3qctBD_YfIAFa0'
     }
     const named = { ...file, name: 'upload.pdf', digest }
+    const noncanonical = await call(app, {
+      arguments: {
+        file: { ...named, digest: { ...digest, value: digest.value.slice(0, -1) + '1' } }
+      }
+    })
+    expect(noncanonical.body.result).toMatchObject({
+      isError: true,
+      content: [{ type: 'text', text: 'Invalid file tool arguments' }]
+    })
     const inline = await call(app, { arguments: { file: { ...named, data: 'YWJj' } } })
     expect(inline.body.result.isError).toBeTrue()
 
@@ -751,6 +784,30 @@ describe('Files draft on modern MCP', () => {
     expect(bad.body.result.isError).toBeTrue()
     expect(JSON.stringify(bad.body)).not.toContain('private target credential')
     expect(handler).not.toHaveBeenCalled()
+  })
+
+  test('reports continuation save failures as sanitized protocol errors', async () => {
+    const clock = spyOn(Date, 'now').mockReturnValue(fixedClock)
+    try {
+      const { upload } = storage()
+      upload.continuations.save = () => {
+        throw new Error('private storage credential')
+      }
+      const handler = mock(() => 'ran')
+      const app = new Elysia()
+        .use(mcp({ extensions: { files: { upload } } }))
+        .mcpTool('read-file', handler, { inputSchema: schema })
+      const response = await call(app)
+      expect(response.status).toBe(500)
+      expect(response.body.error).toMatchObject({
+        code: -32603,
+        message: 'File continuation storage is unavailable'
+      })
+      expect(JSON.stringify(response.body)).not.toContain('private storage credential')
+      expect(handler).not.toHaveBeenCalled()
+    } finally {
+      clock.mockRestore()
+    }
   })
 
   test('carries confirmed uploads through a later input-required round trip', async () => {

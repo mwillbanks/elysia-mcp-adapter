@@ -3,9 +3,9 @@
   "baseline": "32721f89f69c642946a6ec0e37f57f95dd8e8351",
   "items": {
     "skill:skills/elysia-mcp-adapter/SKILL.md": {
-      "fingerprint": "c40c844a371ecdaf41f767d002973fccdd67253d01c13af5abdf0ee45c0a6ca2",
+      "fingerprint": "0185bd0cdd39962c6aaf9b87cd006c2eaa381614fb26c66f0024416235778560",
       "snapshot": {
-        "README.md": "63b70e7d64cdeb320573b2ee57552b9968419f9dafc2216e51a5ea74d2555302",
+        "README.md": "274e1bfb389b46b75030368660b6a17dc7476dd7e69de29eb1645595f4649561",
         "skills/elysia-mcp-adapter/SKILL.md": "bf9af39a22ca22b5af8264a2e93e4cea8289e90c162b15b9075cebdbf26a8fdd",
         "skills/elysia-mcp-adapter/references/elysia-migration.md": "77a819efbae0d2b01b3e5fc682e83ffec1a34bae6fae3ad98c88d7f575464d66",
         "skills/elysia-mcp-adapter/references/extensions.md": "1dfbb682ec58c1e2f77b833db498271fb1c853013b6a5b7aa75638d63c3322ed",
@@ -18,24 +18,25 @@
         "website/content/docs/core-concepts/specification-notices.mdx": "f2b4cc4bd45baca28299aeee06bc6447dec33debbf7a496d59b6f7175d50f766",
         "website/content/docs/core-concepts/transportation.mdx": "8849f7b3f526f402cbe4c754be63a6438d4a94e3475dcdc033b08481135129ff",
         "website/content/docs/extensions/authorization/configuration.mdx": "03b0a31096b2f2240f5029c03765c9fb6132dfca4a3de23b46e4b42e9ffdab36",
-        "website/content/docs/extensions/files.mdx": "13145e1c864bad457bacf13a361fbe4dc30941b8cefc79116225015be17ca78f",
-        "website/content/docs/extensions/index.mdx": "3dc59e74135cb760872caa954955a52884ced1a33f42fa41aef6ab169f55ef04",
+        "website/content/docs/extensions/files.mdx": "bbc35d81396f94352ad09dc119bcd3dd56d8df6ee4424631e32c9f0b0df180e8",
+        "website/content/docs/extensions/index.mdx": "4f0dd3c83d60f81ba55e1d7a18d0e7515cf72e1e2f64f7743ad65f9e49ab3b9e",
         "website/content/docs/extensions/specification-inventory.mdx": "66dd2617b026c7c1885fd28d2cc49fb774c76a2e4993a9ea03e458d87e6f322b",
-        "website/content/docs/extensions/versioning.mdx": "6d482dbe9ce7faee550b5ea8f447f38b51e264f5e91dfbc187085feddf85cdc6",
+        "website/content/docs/extensions/versioning.mdx": "8c8b3690248ee90322f9fcfd8934371c0c280593b1a227b166aa9cf2679a716a",
         "website/content/docs/getting-started/migration-elysia-2.mdx": "8a6146dc4fb438b731d89f2231edca7aded1af70818ad2c23c511b56f383360d"
       },
-      "head": "5da0f316dd5d6340b4e46e4f146cea6dd4d037ef",
-      "outcome": "updated",
-      "reason": "Updated the Files guidance for encoded body limits and trusted task continuation state.",
+      "head": "0d0a6cef7979a42bc056d8290fa65059d1a3c76c",
+      "outcome": "no-change",
+      "reason": "The skill already describes the Files integration workflow; these fixes clarify README and website contracts without changing skill behavior.",
       "evidence": [
         "skills/elysia-mcp-adapter/references/extensions.md",
+        "README.md",
         "website/content/docs/extensions/files.mdx"
       ]
     },
     "planning:_artifacts": {
-      "fingerprint": "4f8ce3608816dab643de85fefc39c01476f0074cd78b1c88ac2c1cfc50f32657",
+      "fingerprint": "cc2ab2685243cff1d629014a12f0e3391657742d125fa9bd6252457f8222456c",
       "snapshot": {
-        "README.md": "63b70e7d64cdeb320573b2ee57552b9968419f9dafc2216e51a5ea74d2555302",
+        "README.md": "274e1bfb389b46b75030368660b6a17dc7476dd7e69de29eb1645595f4649561",
         "_artifacts/domain_map.yaml": "dbb5cdc3591471f1173fc450bedeafb9eea1970c2a23c6b868506b5ad41bfb8a",
         "_artifacts/skill_spec.md": "f1327a2223272e832fdfe658f08ff5aedd9002031f079ab995b6924ea939791b",
         "_artifacts/skill_tree.yaml": "38758eb209e16257c05df4dd83d4b17f86a5640045f7ec4c4d765e4331624649",
@@ -51,45 +52,41 @@
         "website/content/docs/core-concepts/specification-notices.mdx": "f2b4cc4bd45baca28299aeee06bc6447dec33debbf7a496d59b6f7175d50f766",
         "website/content/docs/core-concepts/transportation.mdx": "8849f7b3f526f402cbe4c754be63a6438d4a94e3475dcdc033b08481135129ff",
         "website/content/docs/extensions/authorization/configuration.mdx": "03b0a31096b2f2240f5029c03765c9fb6132dfca4a3de23b46e4b42e9ffdab36",
-        "website/content/docs/extensions/files.mdx": "13145e1c864bad457bacf13a361fbe4dc30941b8cefc79116225015be17ca78f",
-        "website/content/docs/extensions/index.mdx": "3dc59e74135cb760872caa954955a52884ced1a33f42fa41aef6ab169f55ef04",
+        "website/content/docs/extensions/files.mdx": "bbc35d81396f94352ad09dc119bcd3dd56d8df6ee4424631e32c9f0b0df180e8",
+        "website/content/docs/extensions/index.mdx": "4f0dd3c83d60f81ba55e1d7a18d0e7515cf72e1e2f64f7743ad65f9e49ab3b9e",
         "website/content/docs/extensions/specification-inventory.mdx": "66dd2617b026c7c1885fd28d2cc49fb774c76a2e4993a9ea03e458d87e6f322b",
-        "website/content/docs/extensions/versioning.mdx": "6d482dbe9ce7faee550b5ea8f447f38b51e264f5e91dfbc187085feddf85cdc6",
+        "website/content/docs/extensions/versioning.mdx": "8c8b3690248ee90322f9fcfd8934371c0c280593b1a227b166aa9cf2679a716a",
         "website/content/docs/getting-started/migration-elysia-2.mdx": "8a6146dc4fb438b731d89f2231edca7aded1af70818ad2c23c511b56f383360d"
       },
-      "head": "5da0f316dd5d6340b4e46e4f146cea6dd4d037ef",
+      "head": "0d0a6cef7979a42bc056d8290fa65059d1a3c76c",
       "outcome": "no-change",
-      "reason": "The request limit and durable state changes fit the existing Files and Tasks guidance scope.",
+      "reason": "The documentation fixes do not alter the planned skill domain, implementation scope, or artifact structure.",
       "evidence": [
         "_artifacts/skill_tree.yaml",
-        "skills/elysia-mcp-adapter/references/extensions.md"
+        "_artifacts/skill_spec.md",
+        "README.md",
+        "website/content/docs/extensions/index.mdx"
       ]
     },
     "source:examples/events/README.md": {
-      "fingerprint": "26c6cf7b32630f862556236a393985e38f3dab9508f849eede1f7ecdbb961ae5",
+      "fingerprint": "4d346957416064ae578b401699a71875d5cd14fca0e63bc80df8cbc87814ee9b",
       "snapshot": {
-        "examples/events/README.md": "fb44890c56323b27d22b4af0688ba0ce9ffe913871079ef3db4fd4fe8b6a7577"
+        "examples/events/README.md": "e131551c1a328121a24f1c498881032e23b0b608bda9592a3f31e316ee93ff7c"
       },
-      "head": "c4c55392af08d6adf300a25479e7fa502be74abf",
+      "head": "0d0a6cef7979a42bc056d8290fa65059d1a3c76c",
       "outcome": "no-change",
-      "reason": "Reviewed the example’s Elysia qualification pin and runnable commands against the bundled migration guidance.",
-      "evidence": [
-        "examples/events/README.md",
-        "skills/elysia-mcp-adapter/references/elysia-migration.md"
-      ]
+      "reason": "Verified the example selects the published Beta Events profile and retains the accepted proposal as background. The existing guidance covers cursor ownership and webhook delivery.",
+      "evidence": ["examples/events/README.md"]
     },
     "source:examples/tasks/README.md": {
-      "fingerprint": "70c053d5fc33417f43f8aa6afb03ceb6229399b1d49d80c89b116a4272fb86fb",
+      "fingerprint": "94d0cac664a451dab1b3f45b9faea74c5d9e955d82c2f58462ee47ea6ea9d2e2",
       "snapshot": {
-        "examples/tasks/README.md": "6d3ef84d2c57a338f834bbbbed2ed0d0d2a4271a8336e51b1d3d6be16bda751a"
+        "examples/tasks/README.md": "630879df83286e97c04b084b018563755d3dab07a814f5e13a9dba0aa01edbc6"
       },
-      "head": "c4c55392af08d6adf300a25479e7fa502be74abf",
+      "head": "0d0a6cef7979a42bc056d8290fa65059d1a3c76c",
       "outcome": "no-change",
-      "reason": "Reviewed the example’s Elysia qualification pin and runnable commands against the bundled migration guidance.",
-      "evidence": [
-        "examples/tasks/README.md",
-        "skills/elysia-mcp-adapter/references/elysia-migration.md"
-      ]
+      "reason": "Verified the Bun qualification pin for the existing subprocess and Redis-backed Tasks examples.",
+      "evidence": ["examples/tasks/README.md"]
     },
     "source:website/content/docs/core-concepts/language-preference.mdx": {
       "fingerprint": "436a2dde15941394af4fb18dce0e667d167001b4e849533b004d36d7ab2cb734",
@@ -203,17 +200,14 @@
       "evidence": ["website/src/lib/extension-docs.test.ts", "website/scripts/verify-build.ts"]
     },
     "source:website/content/docs/extensions/server-card.mdx": {
-      "fingerprint": "ab2cdbe0b811daf46dff0481f3d56a8ef0d67961a13766944530138162dc683c",
+      "fingerprint": "8a8f06d4f385fd29c9ec6ce9d41662b9f5687d399f8b0e6ce026569016c8e514",
       "snapshot": {
-        "website/content/docs/extensions/server-card.mdx": "50940a96e95ca5887e64737392718d5301c016db2819f1146533b35955ff7be1"
+        "website/content/docs/extensions/server-card.mdx": "3c9f82a6de5f9264606a42784ff02b05fc646bf2431e2a0d496d040e4e6b371e"
       },
-      "head": "c4c55392af08d6adf300a25479e7fa502be74abf",
+      "head": "0d0a6cef7979a42bc056d8290fa65059d1a3c76c",
       "outcome": "no-change",
-      "reason": "Reviewed the merged remote extension field and migration against the extension-selection guidance.",
-      "evidence": [
-        "website/content/docs/extensions/server-card.mdx",
-        "website/content/docs/extensions/specification-inventory.mdx"
-      ]
+      "reason": "Verified the wording distinguishes the current approved Server Card revision from the earlier baseline profile.",
+      "evidence": ["website/content/docs/extensions/server-card.mdx"]
     },
     "source:website/content/docs/extensions/tasks/configuration.mdx": {
       "fingerprint": "c3aca5f37cfba0226867d2751ea9c9df5a095cee643dc0d6820d869c34e82891",
@@ -228,14 +222,14 @@
       ]
     },
     "source:examples/auth/README.md": {
-      "fingerprint": "8f5d28898f919e194832f30afa9d5e1b45c2410b9e0643873af90da98f5d557e",
+      "fingerprint": "b7901d553ed2ed5776c8831c31631e159c50926db2d89d45d20ef935ec82c49b",
       "snapshot": {
-        "examples/auth/README.md": "cc5d6c38a67fcd5227db02b9208033a6fe6254179feeb8186e44e5ec263c86d5"
+        "examples/auth/README.md": "65bedac25a223fd25266cafd0d6a4db3fe355e3a332ccd66f4671227341c12f1"
       },
-      "head": "5da0f316dd5d6340b4e46e4f146cea6dd4d037ef",
+      "head": "0d0a6cef7979a42bc056d8290fa65059d1a3c76c",
       "outcome": "no-change",
-      "reason": "Corrected the documented Better Auth version to match the existing example pins.",
-      "evidence": ["examples/auth/README.md", "examples/auth/package.json"]
+      "reason": "Verified the Bun qualification pin and the Better Auth fixture requirements. The existing authorization guidance covers issuer, audience, and token verification.",
+      "evidence": ["examples/auth/README.md"]
     },
     "source:website/content/docs/extensions/experimental/server-card.mdx": {
       "fingerprint": "195bf967efa0cd1219ef03eaa28b49eb97a08fcbc16bb6bc356a80504bddca49",
@@ -248,17 +242,14 @@
       "evidence": ["website/src/lib/extension-docs.test.ts", "website/scripts/verify-build.ts"]
     },
     "source:examples/core/README.md": {
-      "fingerprint": "c6d2725541f2071b121569b8c82bc65813b62af417d2a04c3b64bcac8a1569ff",
+      "fingerprint": "366882c31e2ed5b732fe5022f1fc96a7928071cfddfbbd0e35a3af0bf72e9ad5",
       "snapshot": {
-        "examples/core/README.md": "ab6c808e8e53f67d0db891009bfa6270aea8b206a67ac8a6c144c5882dec0ea7"
+        "examples/core/README.md": "5043d4d38e008bf9f2ac221888159f870e99e2e8d6f42fe75eea4037211a8295"
       },
-      "head": "c4c55392af08d6adf300a25479e7fa502be74abf",
+      "head": "0d0a6cef7979a42bc056d8290fa65059d1a3c76c",
       "outcome": "no-change",
-      "reason": "Reviewed the example’s Elysia qualification pin and runnable commands against the bundled migration guidance.",
-      "evidence": [
-        "examples/core/README.md",
-        "skills/elysia-mcp-adapter/references/elysia-migration.md"
-      ]
+      "reason": "Verified the Bun qualification pin. The guide already covers the modern profile and legacy transport used by the example.",
+      "evidence": ["examples/core/README.md"]
     },
     "source:website/content/docs/core-concepts/modern-core.mdx": {
       "fingerprint": "b8fb3086724c3b971a5e268d05cdde55e72b2009cb10f8e0d2694cd9f68d6f4a",
@@ -586,18 +577,14 @@
       "evidence": ["website/src/lib/extension-docs.test.ts", "website/scripts/verify-build.ts"]
     },
     "source:website/content/docs/index.mdx": {
-      "fingerprint": "cbdd0d3aa32d550558aeda3b4cee1f97c7dcde09b7db9144eb0bd7a0b99be22d",
+      "fingerprint": "6ccc9a3406d44d1f124f1a0222b9233bc34bc050fc8a9bee69642c25660f4a5c",
       "snapshot": {
-        "website/content/docs/index.mdx": "aa9b5ec63e63b53fd9ebeca1c8e2afb4bbbf70a6ad4b6e7ddb54672ffd65b5be"
+        "website/content/docs/index.mdx": "bd53143a1af64c25cee70587a09a4e3085c13a21528d759ab532b4b9013ee0cf"
       },
-      "head": "4c79ea79239cec064b7bb22be82cb746f1e0cbdc",
-      "outcome": "updated",
-      "reason": "Reviewed the classified surface and documentation artifact coverage for both deployment paths.",
-      "evidence": [
-        "website/content/docs/index.mdx",
-        "website/src/lib/extension-docs.test.ts",
-        "website/scripts/verify-build.ts"
-      ]
+      "head": "0d0a6cef7979a42bc056d8290fa65059d1a3c76c",
+      "outcome": "no-change",
+      "reason": "Verified the overview lists Events as Beta and links to its existing documentation route.",
+      "evidence": ["website/content/docs/index.mdx"]
     },
     "source:website/scripts/verify-build.ts": {
       "fingerprint": "059fee71dce2214c4d4677597566575e2c5916a15e8694b0105ac78ea2686fe7",
@@ -634,69 +621,54 @@
       "evidence": [".fallowrc.json", "package.json"]
     },
     "source:examples/apps-react/README.md": {
-      "fingerprint": "cf569c2ec672ea0ef3eee1cc04562594c804f7539cef1e36a917c3a39d7123cd",
+      "fingerprint": "047f93fa546039c15108fb37bf897057580cd2292d28cfd6257d091930091221",
       "snapshot": {
-        "examples/apps-react/README.md": "3d738ff61775f8f36f4cd365303262b8b4393370a2a31d0236f2dbdca50ae93c"
+        "examples/apps-react/README.md": "45603b4492d4f6bfb49a29c84d3773fd5d5bbb1abb5000c646b232a3b107cbb7"
       },
-      "head": "c4c55392af08d6adf300a25479e7fa502be74abf",
-      "outcome": "no-change",
-      "reason": "Reviewed the example’s Elysia qualification pin and runnable commands against the bundled migration guidance.",
-      "evidence": [
-        "examples/apps-react/README.md",
-        "skills/elysia-mcp-adapter/references/elysia-migration.md"
-      ]
+      "head": "0d0a6cef7979a42bc056d8290fa65059d1a3c76c",
+      "outcome": "updated",
+      "reason": "Updated the documented Bun baseline to 1.4.5 to match the package manager and CI toolchain.",
+      "evidence": ["examples/apps-react/README.md", "package.json"]
     },
     "source:examples/apps-vanilla/README.md": {
-      "fingerprint": "56183c458ed299f7b26bdcb3218afeb321b2b21a6114dc420b9735e6bc23390d",
+      "fingerprint": "6d0d5c61be40e317e5b28cbca4fd0ff20ea3cf04c05b20b94668e29bba6ff444",
       "snapshot": {
-        "examples/apps-vanilla/README.md": "c60e8d7d01eb0d7bbb08b54631630c76a478abe395d91ba8ac0b785037ba552c"
+        "examples/apps-vanilla/README.md": "5ea5bf3b62c088a3ac89b52501db846892f714e7f611f77617b4497a88c2bd3b"
       },
-      "head": "c4c55392af08d6adf300a25479e7fa502be74abf",
-      "outcome": "no-change",
-      "reason": "Reviewed the example’s Elysia qualification pin and runnable commands against the bundled migration guidance.",
-      "evidence": [
-        "examples/apps-vanilla/README.md",
-        "skills/elysia-mcp-adapter/references/elysia-migration.md"
-      ]
+      "head": "0d0a6cef7979a42bc056d8290fa65059d1a3c76c",
+      "outcome": "updated",
+      "reason": "Updated the documented Bun baseline to 1.4.5 to match the root toolchain.",
+      "evidence": ["examples/apps-vanilla/README.md", "package.json"]
     },
     "source:examples/elysia-2/README.md": {
-      "fingerprint": "e12406a0cd6cd1c7d52b10d3d0b8a8b8d21faf7ff9dc6442049ded4a759fb6c2",
+      "fingerprint": "71cba7369f0a7858910c238918386d157cd2d164abb63ea9087fc262f4dadb12",
       "snapshot": {
-        "examples/elysia-2/README.md": "7cba297c60c86355b87a3aed44a82fa5207511d50334b14d600f612c927ad668"
+        "examples/elysia-2/README.md": "1830fc5580b09ab80df2aeedbf9bd2aef4a7d5d5ec32cc34ee044abcc36c43a6"
       },
-      "head": "c4c55392af08d6adf300a25479e7fa502be74abf",
+      "head": "0d0a6cef7979a42bc056d8290fa65059d1a3c76c",
       "outcome": "no-change",
-      "reason": "Reviewed the example’s Elysia qualification pin and runnable commands against the bundled migration guidance.",
-      "evidence": [
-        "examples/elysia-2/README.md",
-        "skills/elysia-mcp-adapter/references/elysia-migration.md"
-      ]
+      "reason": "Verified Bun 1.4.5 and the packed Elysia 2 prerelease. The existing migration guidance covers the unchanged Elysia and Node constraints.",
+      "evidence": ["examples/elysia-2/README.md"]
     },
     "source:examples/experimental/README.md": {
-      "fingerprint": "6cf0a5601d93c51f916c3635a77f571dd0e62913fc2a57b534e8ba0c6a6762c1",
+      "fingerprint": "8ddfb7574bb8226f2daa0d27456446194d4cce305fd487cd9c0e07e9003507f4",
       "snapshot": {
-        "examples/experimental/README.md": "b4067d496d3d9283588f2d496f4be466172a4590a02b5b15f3f280372deda684"
+        "examples/experimental/README.md": "7398d38ddb1450abe7e58760bc64c86f3acd07b779d45d1a962df34dbc9d0399"
       },
-      "head": "c4c55392af08d6adf300a25479e7fa502be74abf",
+      "head": "0d0a6cef7979a42bc056d8290fa65059d1a3c76c",
       "outcome": "no-change",
-      "reason": "Reviewed the example’s Elysia qualification pin and runnable commands against the bundled migration guidance.",
-      "evidence": [
-        "examples/experimental/README.md",
-        "skills/elysia-mcp-adapter/references/elysia-migration.md"
-      ]
+      "reason": "Verified the new Bun qualification pin for the existing remote interceptor and experimental fixtures.",
+      "evidence": ["examples/experimental/README.md"]
     },
     "source:examples/skills/README.md": {
-      "fingerprint": "9e389bd49fce87d1debf346ef6d3902f1839bca87929ea6b1fe7e86b657beeb0",
+      "fingerprint": "6bb1929d7d447ec0ad3570b07700b77ef16f68f1a356bef0398ac3d39d154ce8",
       "snapshot": {
-        "examples/skills/README.md": "cad6415f865148db69575013916c501a76f9c863b0559ee724473bb2f0e1c23c"
+        "examples/skills/README.md": "58522875eb552c37134ca483a86758bd6a963f0a3b014ec21fee9ae1602cb9ee"
       },
-      "head": "c4c55392af08d6adf300a25479e7fa502be74abf",
+      "head": "0d0a6cef7979a42bc056d8290fa65059d1a3c76c",
       "outcome": "no-change",
-      "reason": "Reviewed the example’s Elysia qualification pin and runnable commands against the bundled migration guidance.",
-      "evidence": [
-        "examples/skills/README.md",
-        "skills/elysia-mcp-adapter/references/elysia-migration.md"
-      ]
+      "reason": "Verified the Bun qualification pin used by the metadata, discovery, and digest examples.",
+      "evidence": ["examples/skills/README.md"]
     },
     "source:release-please-config.json": {
       "fingerprint": "c862a9ad7e8cc56dbbd7340059a1ec4f6e4eea6788b0587c537a35b3c4b9bee6",
@@ -764,9 +736,9 @@
       "snapshot": {
         "website/content/docs/getting-started/installation.mdx": "3a66ceb0deaa8e8b51ef61d9c000e528d3869a9ccf54962346099c1010e41365"
       },
-      "head": "c4c55392af08d6adf300a25479e7fa502be74abf",
-      "outcome": "no-change",
-      "reason": "Reviewed runtime and prerelease compatibility against the bundled migration guidance.",
+      "head": "5da0f316dd5d6340b4e46e4f146cea6dd4d037ef",
+      "outcome": "updated",
+      "reason": "Updated the Elysia 2 installation command to the qualified rc.6 peer.",
       "evidence": [
         "website/content/docs/getting-started/installation.mdx",
         "skills/elysia-mcp-adapter/references/elysia-migration.md"

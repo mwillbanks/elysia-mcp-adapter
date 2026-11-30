@@ -271,12 +271,37 @@ async function issueUpload(
   context: McpFileTransferContext,
   binding: string
 ): Promise<McpFileUploadResult | ReturnType<typeof fileFailure>> {
+  const staged = await stageUpload(options, pending, context)
+  if ('isError' in staged) return staged
+  const { references, uploads } = staged
+  if (context.expiresAt <= Date.now()) return fileFailure('The server could not issue file uploads')
+  const requestState = await saveState(options, {
+    binding,
+    expiresAt: context.expiresAt,
+    references: Object.fromEntries(references),
+    phase: 'upload',
+    handlerState: context.invocation.requestState,
+    inputResponses: context.invocation.inputResponses
+  })
+  if (!activeUploadTargets(uploads, context)) {
+    return fileFailure('The server could not issue file uploads')
+  }
+  const output: McpFileUploadResult = { resultType: 'upload_required', uploads, requestState }
+  managedResults.add(output)
+  return output
+}
+
+async function stageUpload(
+  options: UploadOptions,
+  pending: McpFileUploadRequest[],
+  context: McpFileTransferContext
+) {
+  const references = new Map<string, string>()
+  const uploads: McpFileUploadTarget[] = []
   try {
     if (!(await options.provider.authorize(pending, context)))
       return fileFailure('File upload denied')
     const staged = await options.provider.issue(pending, context)
-    const references = new Map<string, string>()
-    const uploads: McpFileUploadTarget[] = []
     const expected = new Set(pending.map(({ file }) => file.id))
     for (const { reference, target } of staged) {
       if (
@@ -290,20 +315,7 @@ async function issueUpload(
       uploads.push(target)
     }
     if (expected.size !== 0) return fileFailure('The server could not issue file uploads')
-    const requestState = await saveState(options, {
-      binding,
-      expiresAt: context.expiresAt,
-      references: Object.fromEntries(references),
-      phase: 'upload',
-      handlerState: context.invocation.requestState,
-      inputResponses: context.invocation.inputResponses
-    })
-    if (!activeUploadTargets(uploads, context)) {
-      return fileFailure('The server could not issue file uploads')
-    }
-    const output: McpFileUploadResult = { resultType: 'upload_required', uploads, requestState }
-    managedResults.add(output)
-    return output
+    return { references, uploads }
   } catch {
     return fileFailure('The server could not issue file uploads')
   }

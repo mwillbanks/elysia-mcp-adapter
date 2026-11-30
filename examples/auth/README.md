@@ -53,7 +53,7 @@ Tests generate a one-day IdP certificate and private key with local `openssl` in
 
 ## Run
 
-Use Bun 1.4.4 and OpenSSL, then run from the repository root:
+Use Bun 1.4.5 and OpenSSL, then run from the repository root:
 
 ```bash
 bun run examples:setup
@@ -65,4 +65,4 @@ bun run --cwd examples/auth smoke
 
 For manual configuration, copy `.env.example`, generate a random Better Auth secret of at least 32 characters, and provide the IdP's PEM certificate. The examples use `http://localhost:43101` and `http://localhost:43102` as logical issuer and resource identifiers. Tests and smoke checks use `app.handle()` and the co-located JWKS API without opening listening sockets. Each verifier caches keys within its own application instance. The in-memory test database closes after each suite or smoke check.
 
-Use Bun 1.4.4. Client Credentials and Enterprise-Managed Authorization default to their approved profiles. Token verification, audience binding, and credential redaction remain required.
+Use Bun 1.4.5. Client Credentials and Enterprise-Managed Authorization default to their approved profiles. Token verification, audience binding, and credential redaction remain required.

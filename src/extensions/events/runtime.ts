@@ -203,8 +203,9 @@ function addVisibleDescriptor(
   config: NormalizedMcpEventsOptions,
   context: McpInvocationContext
 ): void {
+  if (!hasScopes(definition.authorization, context)) return
   const descriptor = configuredEventDescriptor(definition, config)
-  if (descriptor && hasScopes(definition.authorization, context)) output.push(descriptor)
+  if (descriptor) output.push(descriptor)
 }
 
 export async function pollEvents(

@@ -58,6 +58,7 @@ import {
   TaskController,
   TaskProtocolError
 } from '../extensions/tasks/index.js'
+import type { TaskExecutionDescriptor } from '../extensions/tasks/types.js'
 import { MCP_SERVER_VARIANT_META_KEY, type McpServerVariant } from '../extensions/variants/index.js'
 import { isRecord } from '../internal.js'
 import { findResourceReader, getMcpRegistry } from '../registry.js'
@@ -1216,15 +1217,18 @@ async function createToolTask(
   return markTaskCreationResult(created)
 }
 
-function taskFileTransfers(enabled: boolean, invocation: McpHandlerContext) {
+function taskFileTransfers(
+  enabled: boolean,
+  invocation: McpHandlerContext
+): TaskExecutionDescriptor['fileTransfers'] {
   if (!enabled) return undefined
   const uploads = invocation.files?.uploads
+  const download = fileCapabilities(invocation.clientCapabilities)?.download === true
+  if (!uploads?.size) return { download }
   return {
-    download: fileCapabilities(invocation.clientCapabilities)?.download === true,
-    ...(uploads?.size && {
-      uploads: Object.fromEntries(uploads),
-      ...(invocation.requestState !== undefined && { handlerState: invocation.requestState })
-    })
+    download,
+    uploads: Object.fromEntries(uploads),
+    ...(invocation.requestState !== undefined && { handlerState: invocation.requestState })
   }
 }
 

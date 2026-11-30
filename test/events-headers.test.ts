@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, test, vi } from 'bun:test'
 import { Elysia } from 'elysia'
 import {
+  listEvents,
   pollEvents,
   streamEvents,
   subscribeEventsWebhook,
@@ -91,12 +92,43 @@ function application() {
 }
 
 afterEach(() => {
-  vi.clearAllTimers()
-  expect(vi.getTimerCount()).toBe(0)
-  vi.useRealTimers()
+  try {
+    vi.clearAllTimers()
+  } finally {
+    vi.useRealTimers()
+  }
 })
 
 describe('Events Beta mirrored subscription headers', () => {
+  test('filters provider events before validating mirrored header annotations', async () => {
+    vi.useFakeTimers()
+    const config = options()
+    config.extensions.events!.provider = {
+      list: () => ({
+        events: [
+          {
+            ...definition,
+            authorization: { requiredScopes: ['events:read'] },
+            inputSchema: {
+              type: 'object',
+              properties: { region: { type: 'object', 'x-mcp-header': 'Region' } }
+            }
+          }
+        ]
+      }),
+      get: () => null,
+      poll: () => ({ events: [], cursor: null })
+    }
+    const app = new Elysia().use(
+      mcp({ allowedRoutes: [], extensions: { events: { cursor: { signingKey } } } })
+    )
+
+    await expect(
+      listEvents(app, {}, eventRequest('events/list'), config, context())
+    ).resolves.toMatchObject({ events: [] })
+    expect(vi.getTimerCount()).toBe(0)
+  })
+
   test('rejects missing and mismatched headers before polling or subscription work', async () => {
     vi.useFakeTimers()
     const app = application()

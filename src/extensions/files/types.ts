@@ -7,6 +7,7 @@ export const MCP_FILES_REVISION = MCP_EXTENSION_SUPPORT.files.current
 
 export interface McpFileDigest {
   algorithm: 'sha-256'
+  /** The SHA-256 digest in unpadded base64url. */
   value: string
 }
 
@@ -16,6 +17,7 @@ export interface McpFileInput {
   mimeType: string
   size: number
   digest?: McpFileDigest
+  /** Inline bytes encoded as standard RFC 4648 base64. */
   data?: string
 }
 
@@ -36,9 +38,13 @@ export type McpFileTransferTarget = (
 export type McpFileUploadTarget = McpFileTransferTarget & {
   fileId: string
   expiresAt: string
-  method?: 'PUT' | 'POST'
-  form?: { fields: Array<{ name: string; value: string }>; fileField: string }
-}
+} & (
+    | { method?: 'PUT'; form?: never }
+    | {
+        method: 'POST'
+        form?: { fields: Array<{ name: string; value: string }>; fileField: string }
+      }
+  )
 
 export type McpFileDownloadTarget = McpFileTransferTarget & {
   name?: string

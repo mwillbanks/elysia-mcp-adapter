@@ -81,12 +81,14 @@ export interface TaskExecutionDescriptor {
   method: string
   params: Record<string, unknown>
   /** Confirmed storage references and the original client's download authorization. */
-  fileTransfers?: {
-    uploads?: Record<string, string>
-    /** Adapter-approved tool state for the trusted execution worker. */
-    handlerState?: string
-    download: boolean
-  }
+  fileTransfers?: { download: boolean } & (
+    | { uploads?: never; handlerState?: never }
+    | {
+        uploads: Record<string, string>
+        /** Adapter-approved tool state for the trusted execution worker. */
+        handlerState?: string
+      }
+  )
 }
 
 export interface WorkingTask extends Task {

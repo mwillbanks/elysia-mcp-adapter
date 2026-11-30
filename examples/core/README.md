@@ -47,4 +47,4 @@ completion checks. Production applications must load continuation and cursor sig
 from secure configuration. A host remains responsible for approving elicitation, sampling,
 roots access, and any action requested by a skill or tool.
 
-Use Bun 1.4.4. Modern MCP uses per-request metadata and server/discover; legacy initialization remains supported. Route calls preserve Elysia handling and Origin checks.
+Use Bun 1.4.5. Modern MCP uses per-request metadata and server/discover; legacy initialization remains supported. Route calls preserve Elysia handling and Origin checks.

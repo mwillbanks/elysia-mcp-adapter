@@ -7,6 +7,8 @@ import { schemaReferences, type SchemaReferences } from './schema-references.js'
 import type { McpFileDescriptor, McpFileDigest, McpFileInput } from './types.js'
 
 const FILE_SCHEMA_KEYWORD = 'x-mcp-file'
+// A SHA-256 digest has two unused bits in the last base64url character. Both must be zero.
+const SHA256_BASE64URL = /^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$/u
 const FILE_INPUT_SHAPE = {
   type: 'object',
   properties: {
@@ -18,7 +20,7 @@ const FILE_INPUT_SHAPE = {
       type: 'object',
       properties: {
         algorithm: { const: 'sha-256' },
-        value: { type: 'string', pattern: '^[A-Za-z0-9_-]{43}$' }
+        value: { type: 'string', pattern: SHA256_BASE64URL.source }
       },
       required: ['algorithm', 'value']
     },
@@ -109,6 +111,7 @@ const DISCOVERY_APPLICATORS = new Set([
   'then',
   'else',
   'dependentSchemas',
+  'dependencies',
   'properties',
   'patternProperties',
   'additionalProperties',
@@ -243,7 +246,7 @@ function evaluateNode(
     evaluation.file = { descriptor: schema[FILE_SCHEMA_KEYWORD], value }
   }
   const branches = schemaBranches(schema, value, next, match)
-  if (walk.annotateItems) branches.push(...legacyDependencies(schema.dependencies, value, next))
+  branches.push(...legacyDependencies(schema.dependencies, value, next, walk.annotateItems))
   branches.push(...evaluateReferences(schema, value, walk, scope, next))
   for (const branch of branches) {
     evaluation.children.push(branch)
@@ -292,13 +295,18 @@ function evaluateReferences(
   })
 }
 
-function legacyDependencies(dependencies: unknown, value: unknown, next: Visit): Evaluation[] {
+function legacyDependencies(
+  dependencies: unknown,
+  value: unknown,
+  next: Visit,
+  validate: boolean
+): Evaluation[] {
   if (!isRecord(dependencies) || !isRecord(value)) return []
   const branches = []
   for (const [name, branch] of Object.entries(dependencies)) {
     if (!Object.hasOwn(value, name)) continue
     if (!Array.isArray(branch)) branches.push(next(branch, value))
-    else if (branch.some((key) => !Object.hasOwn(value, key))) throw INVALID_EVALUATION
+    else if (validate && branch.some((key) => !Object.hasOwn(value, key))) throw INVALID_EVALUATION
   }
   return branches
 }
@@ -315,8 +323,7 @@ const ASSERTION_EXCLUSIONS = new Set([
   'not',
   'propertyNames',
   'minContains',
-  'maxContains',
-  'dependencies'
+  'maxContains'
 ])
 const assertionCache = new WeakMap<JsonSchema, JsonSchema>()
 
@@ -513,8 +520,7 @@ export function isDigest(value: unknown): value is McpFileDigest {
     isRecord(value) &&
     value.algorithm === 'sha-256' &&
     typeof value.value === 'string' &&
-    /^[A-Za-z0-9_-]{43}$/.test(value.value) &&
-    Buffer.from(value.value, 'base64url').toString('base64url') === value.value
+    SHA256_BASE64URL.test(value.value)
   )
 }
 

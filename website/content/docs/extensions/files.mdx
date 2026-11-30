@@ -41,7 +41,8 @@ const fileArgument = {
 Use `fileArgument` in a tool input schema. Read validated bytes from `context.files?.inline` by file
 ID. Route-backed tool handlers can get the same context with `getMcpInvocationContext(request)`.
 Inline transfers default to zero bytes. Set `maxRequestBytes` to bound the encoded MCP POST body.
-It defaults to 1 MiB plus space for base64-encoded inline data. Supply an `inspectInline` implementation when the tool
+It defaults to 1 MiB plus space for base64-encoded inline data. If you lower it, the POST limit can
+reduce the effective inline payload below `maxInlineBytes` because JSON and base64 add overhead. Supply an `inspectInline` implementation when the tool
 restricts content types. Report the media type or dot-prefixed extension identified from the bytes.
 
 ## Staged uploads
