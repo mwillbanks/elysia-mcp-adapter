@@ -114,8 +114,8 @@ for (const dependency of await declaredRegistryDependencies(packageManifestPaths
   await compareDeclaredPackage(dependency)
 for (const [repository, version] of await declaredActions())
   await compareGithubRelease(repository, version)
-await compareGithubRelease('oven-sh/bun', 'bun-v1.4.4')
-await compareRedisRelease('8.10.3')
+await compareGithubRelease('oven-sh/bun', 'bun-v1.4.5')
+await compareRedisRelease('8.12.0')
 
 const report = [
   '## MCP extension upstream drift report',
@@ -143,11 +143,11 @@ if (output) {
 if (drift.length > 0) process.exitCode = 1
 
 async function compareProposal(proposal: (typeof MCP_SPECIFICATION_PROPOSAL_HEADS)[number]) {
-  const { repository, number, pin, accepted } = proposal
+  const { repository, number, pin } = proposal
   const label = `${repository}#${number}`
   try {
     const metadata = await githubJson(`https://api.github.com/repos/${repository}/pulls/${number}`)
-    if (proposalStatusChanged(metadata, accepted))
+    if (proposalStatusChanged(metadata, proposal))
       drift.push(`Proposal ${label} changed state or approval and needs review.`)
     if (await sourceChangedAt(pin, proposalRevision(metadata)))
       drift.push(`Proposal ${label} changed its specification bytes.`)
@@ -156,10 +156,18 @@ async function compareProposal(proposal: (typeof MCP_SPECIFICATION_PROPOSAL_HEAD
   }
 }
 
-function proposalStatusChanged(metadata: Record<string, unknown>, accepted: boolean): boolean {
-  const hasApproval =
-    Array.isArray(metadata.labels) && metadata.labels.some((item) => item?.name === 'accepted')
-  return metadata.state !== 'open' || hasApproval !== accepted
+function proposalStatusChanged(
+  metadata: Record<string, unknown>,
+  proposal: (typeof MCP_SPECIFICATION_PROPOSAL_HEADS)[number]
+): boolean {
+  const hasApproval = metadata.merged === true || hasApprovedLabel(metadata.labels)
+  const state = 'state' in proposal ? proposal.state : 'open'
+  return metadata.state !== state || hasApproval !== proposal.accepted
+}
+
+function hasApprovedLabel(labels: unknown): boolean {
+  if (!Array.isArray(labels)) return false
+  return labels.some((item) => item?.name === 'accepted' || item?.name === 'final')
 }
 
 function proposalRevision(metadata: Record<string, unknown>): string {

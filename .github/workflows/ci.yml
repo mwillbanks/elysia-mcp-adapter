@@ -15,7 +15,7 @@ jobs:
       TASKS_TEST_REDIS_URL: redis://127.0.0.1:6379
     services:
       redis:
-        image: redis:8.10.3-alpine
+        image: redis:8.12.0-alpine
         ports:
           - 6379:6379
         options: >-
@@ -33,7 +33,7 @@ jobs:
           package-manager-cache: false
       - uses: oven-sh/setup-bun@v2.2.0
         with:
-          bun-version: 1.4.4
+          bun-version: 1.4.5
       - run: bun link
       - run: bun ci
       - run: bun ci --cwd website

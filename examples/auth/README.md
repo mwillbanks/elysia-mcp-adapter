@@ -15,7 +15,7 @@ bun run --cwd examples/auth test
 bun run --cwd examples/auth smoke
 ```
 
-Run the same project with Elysia `2.0.0-rc.5`:
+Run the same project with Elysia `2.0.0-rc.6`:
 
 ```sh
 bun run examples:elysia2 -- auth
@@ -30,7 +30,7 @@ This independent Bun package contains two runnable integrations. Both use Bun SQ
 
 ## OAuth 2.1 (`oauth/`)
 
-The OAuth example uses Better Auth 1.7.21 and `@better-auth/oauth-provider` 1.7.21. Its tests execute both supported MCP client patterns against Better Auth's real endpoints:
+The OAuth example uses Better Auth 1.7.29 and `@better-auth/oauth-provider` 1.7.29. Its tests execute both supported MCP client patterns against Better Auth's real endpoints:
 
 - an authorization-code flow for a public native client with an S256 PKCE verifier;
 - a `client_credentials` flow for a confidential workload.
@@ -43,7 +43,7 @@ operator-managed client and scope authorization.
 
 ## Enterprise (`enterprise/`)
 
-The enterprise example combines `@better-auth/sso` 1.7.21 SAML with `@better-auth/oauth-provider` 1.7.21. It intentionally does not use the deprecated `oidcProvider` plugin. SAML is the interactive identity boundary; MCP still accepts only a final OAuth access token.
+The enterprise example combines `@better-auth/sso` 1.7.29 SAML with `@better-auth/oauth-provider` 1.7.29. It intentionally does not use the deprecated `oidcProvider` plugin. SAML is the interactive identity boundary; MCP still accepts only a final OAuth access token.
 
 The checked-in test IdP endpoint is deterministic and deliberately stops before login. The integration test proves that Better Auth publishes SP metadata, creates an AuthnRequest, routes it to that configured endpoint, and rejects an unsigned/unrelated response at its ACS. A real deployment replaces `TEST_IDP_ENTRY_POINT` and supplies its IdP certificate through `SAML_IDP_CERT`. The SAML configuration requires correlated SP-initiated responses, signed assertions, timestamps, and non-deprecated algorithms. Direct SAML assertions and ID-JAG strings are rejected at the MCP bearer boundary.
 
@@ -53,7 +53,7 @@ Tests generate a one-day IdP certificate and private key with local `openssl` in
 
 ## Run
 
-Use Bun 1.4.4 and OpenSSL, then run from the repository root:
+Use Bun 1.4.5 and OpenSSL, then run from the repository root:
 
 ```bash
 bun run examples:setup
@@ -65,4 +65,4 @@ bun run --cwd examples/auth smoke
 
 For manual configuration, copy `.env.example`, generate a random Better Auth secret of at least 32 characters, and provide the IdP's PEM certificate. The examples use `http://localhost:43101` and `http://localhost:43102` as logical issuer and resource identifiers. Tests and smoke checks use `app.handle()` and the co-located JWKS API without opening listening sockets. Each verifier caches keys within its own application instance. The in-memory test database closes after each suite or smoke check.
 
-Use Bun 1.4.4. Client Credentials and Enterprise-Managed Authorization default to their approved profiles. Token verification, audience binding, and credential redaction remain required.
+Use Bun 1.4.5. Client Credentials and Enterprise-Managed Authorization default to their approved profiles. Token verification, audience binding, and credential redaction remain required.

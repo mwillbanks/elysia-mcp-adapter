@@ -2,7 +2,9 @@ import { describe, expect, test } from 'bun:test'
 import { Elysia } from 'elysia'
 import {
   assertServerCard,
+  MCP_SERVER_CARD_BASELINE_REVISION,
   MCP_SERVER_CARD_DRAFT_REVISION,
+  MCP_SERVER_CARD_REVISION,
   MCP_SERVER_CARD_SCHEMA,
   type McpServerCardExtensionInfo,
   mcp
@@ -23,12 +25,45 @@ function cardWith(extensions: unknown) {
     name: 'example-org/with-extensions',
     description: 'Public MCP metadata',
     version: '1.0.0',
-    remotes: [{ type: 'streamable-http', url: 'https://mcp.example.com/mcp', extensions }]
+    remotes: [
+      { type: 'streamable-http', url: 'https://mcp.example.com/mcp', extensionsInfo: extensions }
+    ]
   }
 }
 
-describe('Server Card remote extension draft', () => {
-  test('serves public draft metadata only after selecting the exact revision', async () => {
+describe('Server Card remote extension information', () => {
+  test('rejects the retired draft selector and field with migration guidance', () => {
+    const card = cardWith(undefined)
+    expect(() =>
+      assertServerCard(
+        {
+          ...card,
+          remotes: [
+            {
+              type: 'streamable-http',
+              url: 'https://mcp.example.com/mcp',
+              extensions: { [events]: {} }
+            }
+          ]
+        },
+        'production'
+      )
+    ).toThrow('Use remotes[].extensionsInfo')
+    expect(() =>
+      mcp({
+        extensions: {
+          serverCard: {
+            version: MCP_SERVER_CARD_DRAFT_REVISION as typeof MCP_SERVER_CARD_REVISION,
+            card: { ...card, remotes: [] }
+          }
+        }
+      })
+    ).toThrow('Select "current"')
+    expect(() =>
+      assertServerCard(card, 'production', MCP_SERVER_CARD_BASELINE_REVISION)
+    ).not.toThrow()
+  })
+  test('serves public metadata under the current approved revision', async () => {
     const extensions = {
       [events]: {
         webhooks: { signingKeys: { keys: [publicKey] } },
@@ -39,13 +74,19 @@ describe('Server Card remote extension draft', () => {
     const card = {
       ...cardWith(extensions),
       remotes: [
-        { type: 'streamable-http' as const, url: 'https://mcp.example.com/mcp', extensions }
+        {
+          type: 'streamable-http' as const,
+          url: 'https://mcp.example.com/mcp',
+          extensionsInfo: extensions
+        }
       ]
     }
-    expect(() => assertServerCard(card, 'production')).toThrow('explicit draft revision')
+    expect(() => assertServerCard(card, 'production', MCP_SERVER_CARD_BASELINE_REVISION)).toThrow(
+      'current approved revision'
+    )
     const app = new Elysia().use(
       mcp({
-        extensions: { serverCard: { version: MCP_SERVER_CARD_DRAFT_REVISION, card } }
+        extensions: { serverCard: { version: MCP_SERVER_CARD_REVISION, card } }
       })
     )
     const response = await app.handle(new Request(endpoint))
@@ -64,9 +105,9 @@ describe('Server Card remote extension draft', () => {
     { extensions: { [events]: { key: { d: 'private' } } }, error: 'private key' },
     { extensions: { [events]: { key: { k: 'private' } } }, error: 'private key' },
     { extensions: { [events]: { secret: 'private' } }, error: 'credentials or tokens' }
-  ])('rejects draft metadata with $error', ({ extensions, error }) => {
+  ])('rejects extension metadata with $error', ({ extensions, error }) => {
     expect(() =>
-      assertServerCard(cardWith(extensions), 'production', MCP_SERVER_CARD_DRAFT_REVISION)
+      assertServerCard(cardWith(extensions), 'production', MCP_SERVER_CARD_REVISION)
     ).toThrow(error)
   })
 
@@ -74,7 +115,7 @@ describe('Server Card remote extension draft', () => {
     const data: Record<string, unknown> = {}
     data.self = data
     expect(() =>
-      assertServerCard(cardWith({ [events]: data }), 'production', MCP_SERVER_CARD_DRAFT_REVISION)
+      assertServerCard(cardWith({ [events]: data }), 'production', MCP_SERVER_CARD_REVISION)
     ).toThrow('must be acyclic')
   })
 })

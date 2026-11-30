@@ -3,10 +3,10 @@ title: Server Cards
 description: Publish finalized, cacheable advisory server metadata with strict disclosure boundaries.
 ---
 
-MCP lists Server Cards as Beta. Final SEP-2127 establishes the approved wire baseline.
+MCP lists Server Cards as Beta. Final SEP-2127 establishes the approved wire revision.
 The adapter preserves the approved schema and requires explicit opt-in.
 
-`MCP_EXTENSION_SUPPORT.serverCard.current` selects the approved baseline. Its version record
+`MCP_EXTENSION_SUPPORT.serverCard.current` selects the current approved revision. Its version record
 reports `status: 'stable'` for compatibility with existing consumers.
 
 ```ts
@@ -33,10 +33,13 @@ mcp({
 });
 ```
 
-## Draft remote extension information
+## Remote extension information
 
-Set `extensions.serverCard.version` to `MCP_SERVER_CARD_DRAFT_REVISION` to publish the
-`remotes[].extensions` map from the [pinned draft](https://github.com/modelcontextprotocol/ext-server-card/pull/55).
+Select `current` or `MCP_SERVER_CARD_REVISION` to publish the
+`remotes[].extensionsInfo` map from [merged PR 55](https://github.com/modelcontextprotocol/ext-server-card/pull/55).
+The former draft `remotes[].extensions` field and `MCP_SERVER_CARD_DRAFT_REVISION` selector are retired.
+Rename the field and select the current approved revision. `MCP_SERVER_CARD_BASELINE_REVISION`
+retains the earlier approved profile without extension information.
 Each key is a prefixed extension identifier. Each value is a JSON object of public connection
 information. The pinned schema permits nested objects, arrays, strings, integers, and booleans.
 Publish only public data, such as public webhook verification keys. Private keys and embedded

@@ -1,6 +1,6 @@
 import { createHmac, timingSafeEqual } from 'node:crypto'
 
-export type WebhookVerification =
+type WebhookVerification =
   { accepted: true; duplicate: boolean } | { accepted: false; duplicate: false }
 
 export class StandardWebhookReceiver {

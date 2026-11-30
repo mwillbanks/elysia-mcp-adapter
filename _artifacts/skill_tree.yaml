@@ -20,6 +20,7 @@ skills:
       - website/content/docs/core-concepts/transportation.mdx
       - website/content/docs/extensions/authorization/configuration.mdx
       - website/content/docs/extensions/index.mdx
+      - website/content/docs/extensions/files.mdx
       - website/content/docs/extensions/specification-inventory.mdx
       - website/content/docs/extensions/versioning.mdx
     requires: []

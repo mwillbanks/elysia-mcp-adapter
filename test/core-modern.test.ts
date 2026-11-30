@@ -19,6 +19,42 @@ const Ajv2020 = (Ajv2020Import as any).default ?? Ajv2020Import
 const addFormats = (addFormatsImport as any).default ?? addFormatsImport
 
 describe('modern core MRTR', () => {
+  test('uses protocol-specific ids for oversized request bodies', async () => {
+    const app = new Elysia().use(
+      mcp({
+        allowedRoutes: [],
+        extensions: { files: { maxRequestBytes: 1 } }
+      })
+    )
+    const body = JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'ping' })
+
+    for (const [version, expectedId] of [
+      ['2025-11-25', null],
+      ['2026-07-28', undefined]
+    ] as const) {
+      const response = await app.handle(
+        new Request('http://localhost/mcp', {
+          method: 'POST',
+          headers: {
+            'content-type': 'application/json',
+            'mcp-protocol-version': version,
+            ...(version === '2026-07-28' && {
+              accept: 'application/json, text/event-stream'
+            })
+          },
+          body
+        })
+      )
+      expect(response.status).toBe(413)
+      const payload = await response.json()
+      if (expectedId === undefined) {
+        expect(payload).not.toHaveProperty('id')
+      } else {
+        expect(payload.id).toBe(expectedId)
+      }
+    }
+  })
+
   test('preserves typed input-required results and retries with protected state', async () => {
     const app = new Elysia()
       .use(
@@ -872,7 +908,7 @@ describe('modern core utilities', () => {
       new URL('./fixtures/core-2026-07-28.schema.json', import.meta.url)
     ).arrayBuffer()
     expect(createHash('sha256').update(Buffer.from(fixtureBytes)).digest('hex')).toBe(
-      'edbb197ed0f92e90d658866e23cf76f107df0caac5ce25c2b9e64e1ca9a6314a'
+      '2e3a8972df2154523045cd33e388f8856b3505cbcd7d38d048f3cd3cf6c5d937'
     )
     const app = new Elysia().use(mcp())
     const complete = await modernRpc(app, 'tools/list')

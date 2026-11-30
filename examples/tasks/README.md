@@ -15,7 +15,7 @@ bun run --cwd examples/tasks test
 bun run --cwd examples/tasks smoke
 ```
 
-Run the same project with Elysia `2.0.0-rc.5`:
+Run the same project with Elysia `2.0.0-rc.6`:
 
 ```sh
 bun run examples:elysia2 -- tasks
@@ -100,4 +100,4 @@ bun run --cwd examples/tasks test
 bun run --cwd examples/tasks smoke
 ```
 
-Use Bun 1.4.4. Stable Tasks remains the default. Select `draft-b3d28ac` for the current draft. Migrate older `draft` and `draft-5246bc3` selectors to the approved revision or the current draft. Terminal tasks/get responses use resultType: "complete". Redis-backed checks require a real Redis service.
+Use Bun 1.4.5. Stable Tasks remains the default. Select `draft-b3d28ac` for the current draft. Migrate older `draft` and `draft-5246bc3` selectors to the approved revision or the current draft. Terminal tasks/get responses use resultType: "complete". Redis-backed checks require a real Redis service.

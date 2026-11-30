@@ -16,7 +16,7 @@ type VersionRecord = {
   };
 };
 
-export interface ExtensionSupportRow {
+interface ExtensionSupportRow {
   extension: string;
   identifier: string;
   maturity: SpecificationStage;

@@ -67,6 +67,14 @@ The table is generated from the package's exported `MCP_EXTENSION_SUPPORT` manif
 
 Modern MCP `2026-07-28` uses per-request protocol metadata and `server/discover`. Legacy `2025-11-25` initialization remains available, but Tasks methods are modern-only. Client implementations vary. Use the canonical [MCP Extension Support Matrix](https://modelcontextprotocol.io/extensions/client-matrix) when deciding which capabilities to enable.
 
+## Events
+
+[Events](/docs/extensions/experimental/events) is an opt-in Beta extension under Final SEP-3415. It supports polling, streaming, and webhooks. The current Beta contract validates `x-mcp-header` arguments on every delivery request. The previous accepted pin remains available for migration.
+
+## File uploads and downloads
+
+[File transfers](/docs/extensions/files) implement the eligible modern-only draft for explicitly configured uploads and downloads. Applications own byte storage and provide staging and continuation storage before advertising out-of-band uploads.
+
 ## Experimental and undefined contracts
 
 [Experimental extensions](/docs/extensions/experimental) each have an overview, quick start, configuration, and examples. [Server Cards](/docs/extensions/server-card) is Beta with an approved wire baseline under Final SEP-2127. Client Credentials and Enterprise-Managed Authorization have approved profiles. File Uploads has an eligible draft, while Filesystems remains undefined. The [specification inventory](/docs/extensions/specification-inventory) records all reviewed sources.

@@ -15,7 +15,7 @@ bun run --cwd examples/events test
 bun run --cwd examples/events smoke
 ```
 
-Run the same project with Elysia `2.0.0-rc.5`:
+Run the same project with Elysia `2.0.0-rc.6`:
 
 ```sh
 bun run examples:elysia2 -- events
@@ -26,7 +26,7 @@ and runs build, type checks, tests, and smoke checks. It removes the workspace a
 Use `--archive /absolute/path/adapter.tgz` to reuse an existing adapter archive.
 See the [Elysia 2 examples guide](../elysia-2/README.md) for requirements and migration details.
 
-This Bun workspace demonstrates the pinned experimental Events revision with `events/list`, replay polling, event-only POST SSE, and the adapter's complete webhook lifecycle. Its authenticated integration subscribes through JSON-RPC, completes a signed HTTPS challenge, receives signed events, refreshes with dual-secret rotation, restarts the adapter in another Bun process, recovers delivery from SQLite, and unsubscribes with the original tuple.
+This Bun workspace demonstrates the published Beta Events contract with `events/list`, replay polling, event-only POST SSE, and the adapter's complete webhook lifecycle. Its authenticated integration subscribes through JSON-RPC, completes a signed HTTPS challenge, receives signed events, refreshes with dual-secret rotation, restarts the adapter in another Bun process, recovers delivery from SQLite, and unsubscribes with the original tuple.
 
 The event source uses an explicit bounded in-memory history. Producers publish stable occurrences; handlers replay retained occurrences from epoch-and-sequence cursors without creating events during polling. Fresh `null` starts at the current head. Evicted or prior-process epochs return a truncated gap. Applications needing replay across server restarts must persist event history separately from webhook subscription records.
 
@@ -48,4 +48,4 @@ Run `bun --bun run typecheck`, `bun --bun run test`, `bun --bun run build`, and 
 
 The production webhook transport keeps HTTPS certificate verification enabled. Private callback addresses require `environment: 'development'` and `allowPrivateAddresses: true`. Clients persist replay cursors; providers do not store them.
 
-Use Bun 1.4.4. The sample uses MCP `2026-07-28` and the [accepted Events SEP](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/f77a5fe31b91c052dbfc2a37add98b9e84662b34/seps/3415-events-extension.md), including errors `-32023` through `-32027`. The client sends matching modern routing headers and request metadata. Use `server/discover` to find the Events extension.
+Use Bun 1.4.5. The sample uses MCP `2026-07-28` and the published [Beta Events specification](https://github.com/modelcontextprotocol/ext-events/blob/c77b84395eff0ae32f53b0516c2214fe276ed050/specification/beta/events/events.mdx), with accepted SEP-3415 background in the [retained SEP](https://github.com/pja-ant/modelcontextprotocol/blob/f77a5fe31b91c052dbfc2a37add98b9e84662b34/seps/3415-events-extension.md). It includes errors `-32023` through `-32027`. The client sends matching modern routing headers and request metadata. Use `server/discover` to find the Events extension.

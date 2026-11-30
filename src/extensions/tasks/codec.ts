@@ -44,6 +44,25 @@ function assertTaskExecutionDescriptor(
   if (!isRecord(value.params)) {
     throw new TypeError(`${label}.params must be an object`)
   }
+  const transfers = value.fileTransfers
+  if (transfers !== undefined && !validTaskFileTransfers(transfers)) {
+    throw new TypeError(
+      `${label}.fileTransfers must contain a download flag and optional storage references`
+    )
+  }
+}
+
+function validTaskFileTransfers(value: unknown): boolean {
+  if (!isRecord(value) || typeof value.download !== 'boolean') return false
+  const { uploads, handlerState } = value
+  if (handlerState !== undefined && (typeof handlerState !== 'string' || !isRecord(uploads))) {
+    return false
+  }
+  return (
+    uploads === undefined ||
+    (isRecord(uploads) &&
+      Object.values(uploads).every((reference) => typeof reference === 'string'))
+  )
 }
 
 export function toDurableTaskCreateRequest(request: TaskCreateRequest): TaskDurableCreateRequest {
@@ -51,7 +70,10 @@ export function toDurableTaskCreateRequest(request: TaskCreateRequest): TaskDura
   return {
     execution: {
       method: request.execution.method,
-      params: cloneRecord(request.execution.params)
+      params: cloneRecord(request.execution.params),
+      ...(request.execution.fileTransfers && {
+        fileTransfers: structuredClone(request.execution.fileTransfers)
+      })
     },
     mode: request.mode,
     ttlMs: request.ttlMs,

@@ -10,10 +10,13 @@ import { resolveGovernedDraftRevision } from '../revision-policy.js'
 
 export const MCP_EVENTS_REVISION = MCP_EXTENSION_SUPPORT.events.current
 export const MCP_EVENTS_LATEST_REVISION = MCP_EVENTS_REVISION
-export type McpEventsRevision = typeof MCP_EVENTS_REVISION
+export type McpEventsRevision = keyof typeof MCP_EXTENSION_SUPPORT.events.versions
 export const MCP_EVENTS_CAPABILITY = MCP_EXTENSION_SUPPORT.events.identifier
 
 export function resolveEventRevision(version?: string): McpEventsRevision {
+  const selected = version ?? 'current'
+  if (Object.hasOwn(MCP_EXTENSION_SUPPORT.events.versions, selected))
+    return selected as McpEventsRevision
   return resolveGovernedDraftRevision('Events', version, {
     current: MCP_EVENTS_REVISION,
     superseded: Object.keys(MCP_EXTENSION_SUPPORT.events.historicalDrafts),

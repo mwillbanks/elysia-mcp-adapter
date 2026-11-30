@@ -3,7 +3,7 @@ import { validateJsonSchema } from '../../schema/validate.js'
 import { assertRemoteExtensions } from './remote-extensions.js'
 import serverCardSchema from './schema.json' with { type: 'json' }
 import {
-  MCP_SERVER_CARD_DRAFT_REVISION,
+  MCP_SERVER_CARD_BASELINE_REVISION,
   MCP_SERVER_CARD_REVISION,
   type McpServerCard,
   type McpServerCardOptions,
@@ -35,7 +35,7 @@ function resolveServerCardRevision(
   selector: McpServerCardOptions['version']
 ): McpServerCardRevision {
   if (selector === undefined || selector === 'current') return MCP_SERVER_CARD_REVISION
-  if (selector === MCP_SERVER_CARD_REVISION || selector === MCP_SERVER_CARD_DRAFT_REVISION) {
+  if (selector === MCP_SERVER_CARD_REVISION || selector === MCP_SERVER_CARD_BASELINE_REVISION) {
     return selector
   }
   throw new TypeError(
@@ -49,10 +49,10 @@ export function assertServerCard(
   revision: McpServerCardRevision = MCP_SERVER_CARD_REVISION
 ): asserts card is McpServerCard {
   if (!isRecord(card)) throw new TypeError('Server card must be an object')
-  assertServerCardSchema(card)
   const validated = card as unknown as McpServerCard
+  assertRemoteExtensions(Array.isArray(card.remotes) ? card.remotes : undefined, revision)
+  assertServerCardSchema(card)
   assertAllowedServerCardFields(card)
-  assertRemoteExtensions(validated.remotes, revision)
   assertString(validated.version, 'version', 0, 255)
   if (RANGE.test(validated.version))
     throw new TypeError('Server card version must be an exact string, not a range')

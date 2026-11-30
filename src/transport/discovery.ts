@@ -3,6 +3,8 @@ import { LEGACY_PROTOCOL_VERSION } from '../constants.js'
 import { MCP_APPS_EXTENSION_ID, MCP_APPS_RESOURCE_MIME_TYPE } from '../extensions/apps/index.js'
 import { authProfileCapabilities, type McpAuthorizationContext } from '../extensions/auth/index.js'
 import { MCP_EVENTS_CAPABILITY } from '../extensions/events/index.js'
+import { fileDiscoverySettings } from '../extensions/files/runtime.js'
+import { MCP_FILES_EXTENSION_ID } from '../extensions/files/types.js'
 import { MCP_INTERCEPTORS_ID } from '../extensions/interceptors/index.js'
 import { MCP_SKILLS_EXTENSION_ID } from '../extensions/skills/index.js'
 import {
@@ -195,11 +197,7 @@ function modernExtensions(
   skillsEnabled: boolean,
   runtime: DiscoveryRuntime
 ): Record<string, unknown> {
-  const extensions: Record<string, unknown> = {}
-  if (options.extensions.tasks) extensions['io.modelcontextprotocol/tasks'] = {}
-  const events = options.extensions.events
-  if (events) extensions[MCP_EVENTS_CAPABILITY] = eventCapabilities(events.listChanged)
-  if (options.extensions.apps) extensions[MCP_APPS_EXTENSION_ID] = appCapabilities()
+  const extensions = publishedModernExtensions(options.extensions)
   if (options.extensions.auth) {
     Object.assign(extensions, authProfileCapabilities(options.extensions.auth.profiles))
   }
@@ -212,6 +210,18 @@ function modernExtensions(
     }
   }
   return extensions
+}
+
+function publishedModernExtensions(
+  options: NormalizedMcpPluginOptions['extensions']
+): Record<string, unknown> {
+  const { tasks, events, files, apps } = options
+  return {
+    ...(tasks && { 'io.modelcontextprotocol/tasks': {} }),
+    ...(events && { [MCP_EVENTS_CAPABILITY]: eventCapabilities(events.listChanged) }),
+    ...(files && { [MCP_FILES_EXTENSION_ID]: fileDiscoverySettings(files) }),
+    ...(apps && { [MCP_APPS_EXTENSION_ID]: appCapabilities() })
+  }
 }
 
 function eventCapabilities(listChanged: boolean | undefined): Record<string, unknown> {

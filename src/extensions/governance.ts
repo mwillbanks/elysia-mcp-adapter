@@ -17,54 +17,98 @@ export const MCP_SPECIFICATION_GOVERNANCE_SOURCES = {
       trackHead: false
     }
   },
+  structuredAuthorizationDenialsLatest: {
+    source: {
+      repository: 'https://github.com/monmohan/modelcontextprotocol',
+      revision: 'df8d661c27fe0f2ce88eb7b281d3c63d8cc67ff4',
+      path: 'seps/2643-structured-authorization-denials.md',
+      sha256: 'c27bb98e4ac17016f0f4f124b7a6e6b926302bfa4cc1486ea87643cee43780b4',
+      trackHead: false
+    }
+  },
+  actionableDenials: {
+    source: {
+      repository: 'https://github.com/monmohan/ext-auth',
+      revision: 'bceccc59b8ec8f543f6b15965dccedddb2d188d7',
+      path: 'specification/experimental/actionable-denials.mdx',
+      sha256: '5fbf23edee821cba1e48a82e278a91f3ee5541a9cbbe7c93839313a319aa571b',
+      trackHead: false
+    }
+  },
+  tasksCorePromotion: {
+    source: {
+      repository: 'https://github.com/modelcontextprotocol/modelcontextprotocol',
+      revision: '4f821b66727060a090ae0c3e28871f2bff556274',
+      path: 'seps/3570-tasks-core-promotion.md',
+      sha256: 'a80e22441b573f1bd278f85f184275d8654084e24522cc1f6894c27a1dd4ef4b',
+      trackHead: false
+    }
+  },
+  sdkExtensionPoints: {
+    source: {
+      repository: 'https://github.com/sambhav/modelcontextprotocol',
+      revision: 'af7a80be433fa986c8d3fbc664016f92bde3a3ba',
+      path: 'seps/3371-sdk-extension-points.md',
+      sha256: '3a798324c1cb27ee25f78689acee3638961eb1d102851858988571baf833b2be',
+      trackHead: false
+    }
+  },
   serverCardExtensions: {
     source: {
       repository: 'https://github.com/modelcontextprotocol/ext-server-card',
-      revision: '76c9875e65dea657f4e3ec0079e5a0885c801fa8',
+      revision: '28db12c9b4a379489d46e49bf1bd4a991f05c9b7',
       path: 'schema.json',
-      sha256: 'f6ec5128a849171edabcdcb5a7d4df2d3ed932d4a15e617aec6be2deb3a694c9',
+      sha256: '8d17e2236f975a55d06ec2e6ff38f888fe656d51550e0ee4714ead8c3f610128',
       trackHead: false
     }
   },
   coreDraft: {
     source: {
       repository: 'https://github.com/modelcontextprotocol/modelcontextprotocol',
-      revision: '0b22bfed6e94c0c7751046d2e845fac954cac8a7',
+      revision: '1f91d4918d3ac1bcba1ecfa06832c2ef1429994c',
       path: 'schema/draft/schema.json',
-      sha256: 'e995a3aca2858f133ba50f58e2b1d2637a70daf1d518058001cdfae69e014a45'
+      sha256: 'e6c5d79d018b40b14750ec9936fc20b6f3ce6305d4ee9be4e53b30d33f0d1e72'
     }
   },
   coreSchema: {
     source: {
       repository: 'https://github.com/modelcontextprotocol/modelcontextprotocol',
-      revision: '0b22bfed6e94c0c7751046d2e845fac954cac8a7',
+      revision: '1f91d4918d3ac1bcba1ecfa06832c2ef1429994c',
       path: 'schema/2026-07-28/schema.json',
-      sha256: 'edbb197ed0f92e90d658866e23cf76f107df0caac5ce25c2b9e64e1ca9a6314a'
+      sha256: '2e3a8972df2154523045cd33e388f8856b3505cbcd7d38d048f3cd3cf6c5d937'
     }
   },
   coreTools: {
     source: {
       repository: 'https://github.com/modelcontextprotocol/modelcontextprotocol',
-      revision: '3c4d91b7e832d9b74338d56eed03403ccc662123',
+      revision: '1f91d4918d3ac1bcba1ecfa06832c2ef1429994c',
       path: 'docs/specification/2026-07-28/server/tools.mdx',
-      sha256: '65ae4ba35373803023b5dedbe3b7b5726f84acc8391ad6ef64386b4fbec46abf'
+      sha256: 'ca28866c854b8551366bfd0a13c28f6c4e12b5ecde7eb08e019f4b6e2a3fb19d'
     }
   },
   deprecations: {
     source: {
       repository: 'https://github.com/modelcontextprotocol/modelcontextprotocol',
-      revision: '3c4d91b7e832d9b74338d56eed03403ccc662123',
+      revision: '1f91d4918d3ac1bcba1ecfa06832c2ef1429994c',
       path: 'docs/specification/2026-07-28/deprecated.mdx',
       sha256: '6ec5fc903d1be37e5ab0afda2acd7765aaf2909b90a2dca405e1aaea8936225b'
     }
   },
-  eventsSep: MCP_EXTENSION_LATEST_REVIEWED.events,
+  eventsSep: {
+    source: {
+      repository: 'https://github.com/pja-ant/modelcontextprotocol',
+      revision: '6a4bf07c96abad167976c1156c6daa63ced40535',
+      path: 'seps/3415-events-extension.md',
+      sha256: 'b7c9652743d0989acf166009d8bf9be290107474d51762323a9216b7f255f8ae',
+      trackHead: false
+    }
+  },
   eventsRepository: {
     source: {
       repository: 'https://github.com/modelcontextprotocol/ext-events',
-      revision: 'd5316be214be2e76e51462069c1d67e00a5a7619',
+      revision: 'c77b84395eff0ae32f53b0516c2214fe276ed050',
       path: 'README.md',
-      sha256: '9f40b6f84a6a4a9feb4944b4c537881b4b95b93f14bf8fb67a9ea097a423ae32'
+      sha256: '73a4d00c7f208c586205b9dc74db9aa2a07842d60725129984dc51907f0fc372'
     }
   },
   fileUploadsRepository: {
@@ -79,9 +123,9 @@ export const MCP_SPECIFICATION_GOVERNANCE_SOURCES = {
   interceptorsDraft: {
     source: {
       repository: 'https://github.com/Degiorgio/modelcontextprotocol',
-      revision: '3a2760642010e30037231ef4d7586750b0654e65',
+      revision: '74634eac71f64e5e5dbca65c2f427bf01ffd50c9',
       path: 'seps/2624-interceptors-for-model-context-protocol.md',
-      sha256: 'de2697aef4b8c2cde19f37189fb4c7763da466a3b82165da10c92de7c61cb668',
+      sha256: 'e24a5b97c9eeee2b58b1196f130242f8f150de31dcaab00123dc207e2fa935fe',
       trackHead: false
     }
   },
@@ -177,23 +221,23 @@ export const MCP_SPECIFICATION_GOVERNANCE_SOURCES = {
   catalog: {
     source: {
       repository: 'https://github.com/modelcontextprotocol/modelcontextprotocol',
-      revision: '3c4d91b7e832d9b74338d56eed03403ccc662123',
+      revision: '1f91d4918d3ac1bcba1ecfa06832c2ef1429994c',
       path: 'docs/extensions/overview.mdx',
-      sha256: '99b5666cff4f4c265daef154fdb632610c8811fdd6f2753282c09fbb8e283831'
+      sha256: 'fcdd01b41e79f5f8da36006fe59424e622e295f96e160276996c9a02efd549f0'
     }
   },
   governance: {
     source: {
       repository: 'https://github.com/modelcontextprotocol/modelcontextprotocol',
-      revision: '0b22bfed6e94c0c7751046d2e845fac954cac8a7',
+      revision: '1f91d4918d3ac1bcba1ecfa06832c2ef1429994c',
       path: 'docs/community/working-interest-groups.mdx',
-      sha256: 'bad7641e511f9cf03d55e0d955d2080e279ebb0c8fe93c1b18d2b3152c768b98'
+      sha256: 'e392c574cec8a21a5ec9a27b69aabf4b1a3d65c6bc35c1f7aca79bec28c707bb'
     }
   },
   policy: {
     source: {
       repository: 'https://github.com/modelcontextprotocol/modelcontextprotocol',
-      revision: '0b22bfed6e94c0c7751046d2e845fac954cac8a7',
+      revision: '1f91d4918d3ac1bcba1ecfa06832c2ef1429994c',
       path: 'docs/community/feature-lifecycle.mdx',
       sha256: '615dc50f1d20493ca4753f643860c809e4530df80a3681b70a5b26ecd9e20a2c'
     }
@@ -201,15 +245,15 @@ export const MCP_SPECIFICATION_GOVERNANCE_SOURCES = {
   eventsCharter: {
     source: {
       repository: 'https://github.com/modelcontextprotocol/modelcontextprotocol',
-      revision: '3c4d91b7e832d9b74338d56eed03403ccc662123',
+      revision: '1f91d4918d3ac1bcba1ecfa06832c2ef1429994c',
       path: 'docs/community/working-groups/tasks-events.mdx',
-      sha256: 'c014818f1a4cf76d805d8563b9f34ea0ef0c1c3a502853ad33923e45cc968722'
+      sha256: 'e34cef2ed28a0f298a7dc28cf707d408db4f502b4afe8c185f76f5fb241973a4'
     }
   },
   interceptorsCharter: {
     source: {
       repository: 'https://github.com/modelcontextprotocol/modelcontextprotocol',
-      revision: '3c4d91b7e832d9b74338d56eed03403ccc662123',
+      revision: '1f91d4918d3ac1bcba1ecfa06832c2ef1429994c',
       path: 'docs/community/working-groups/interceptors.mdx',
       sha256: '82efd5164f6416b2f953c29eb0c54a21d811d21e5a5203eb402bce30806fdda8'
     }
@@ -217,7 +261,7 @@ export const MCP_SPECIFICATION_GOVERNANCE_SOURCES = {
   annotationsCharter: {
     source: {
       repository: 'https://github.com/modelcontextprotocol/modelcontextprotocol',
-      revision: '3c4d91b7e832d9b74338d56eed03403ccc662123',
+      revision: '1f91d4918d3ac1bcba1ecfa06832c2ef1429994c',
       path: 'docs/community/interest-groups/tool-annotations.mdx',
       sha256: '6ab9edc31f372f68723b4580e74184d0377945632ea754398361839b79aea96d'
     }
@@ -225,7 +269,7 @@ export const MCP_SPECIFICATION_GOVERNANCE_SOURCES = {
   uploadsCharter: {
     source: {
       repository: 'https://github.com/modelcontextprotocol/modelcontextprotocol',
-      revision: '0b22bfed6e94c0c7751046d2e845fac954cac8a7',
+      revision: '1f91d4918d3ac1bcba1ecfa06832c2ef1429994c',
       path: 'docs/community/working-groups/file-uploads.mdx',
       sha256: 'c0c0b9ce35cd6965768ba77d4411293bed3fc5eb65a2625b60582193cb38459d'
     }
@@ -233,7 +277,7 @@ export const MCP_SPECIFICATION_GOVERNANCE_SOURCES = {
   filesystemsCharter: {
     source: {
       repository: 'https://github.com/modelcontextprotocol/modelcontextprotocol',
-      revision: '3c4d91b7e832d9b74338d56eed03403ccc662123',
+      revision: '1f91d4918d3ac1bcba1ecfa06832c2ef1429994c',
       path: 'docs/community/working-groups/filesystems.mdx',
       sha256: '52b39e09cfb325a7ba7b21da7ffd37e9658c2bf551559ae4d4db4e2313072362'
     }
@@ -241,7 +285,7 @@ export const MCP_SPECIFICATION_GOVERNANCE_SOURCES = {
   appsCharter: {
     source: {
       repository: 'https://github.com/modelcontextprotocol/modelcontextprotocol',
-      revision: '3c4d91b7e832d9b74338d56eed03403ccc662123',
+      revision: '1f91d4918d3ac1bcba1ecfa06832c2ef1429994c',
       path: 'docs/community/working-groups/apps.mdx',
       sha256: '849b557a8f87b90f2cda2f8d534087275a3fb457abccd197264662b56e33d1b0'
     }
@@ -249,7 +293,7 @@ export const MCP_SPECIFICATION_GOVERNANCE_SOURCES = {
   tasksSep: {
     source: {
       repository: 'https://github.com/modelcontextprotocol/modelcontextprotocol',
-      revision: '3c4d91b7e832d9b74338d56eed03403ccc662123',
+      revision: '1f91d4918d3ac1bcba1ecfa06832c2ef1429994c',
       path: 'seps/2663-tasks-extension.md',
       sha256: '2bd75e527a0796ffbc07ed34c47307a43c78de1e3001eada52e601051c09a385'
     }
@@ -257,15 +301,15 @@ export const MCP_SPECIFICATION_GOVERNANCE_SOURCES = {
   skillsSep: {
     source: {
       repository: 'https://github.com/modelcontextprotocol/modelcontextprotocol',
-      revision: '3c4d91b7e832d9b74338d56eed03403ccc662123',
+      revision: '1f91d4918d3ac1bcba1ecfa06832c2ef1429994c',
       path: 'seps/2640-skills-extension.md',
-      sha256: '5deaf5d6c4562b7be722c662bb543dad28a16fc41c5c70af4e6b9e64147bd29b'
+      sha256: 'e7e038c46951a78ff54eeb3a2562f5463f2ec35d395259f2922881834fd8c67a'
     }
   },
   serverCardSep: {
     source: {
       repository: 'https://github.com/modelcontextprotocol/modelcontextprotocol',
-      revision: '3c4d91b7e832d9b74338d56eed03403ccc662123',
+      revision: '1f91d4918d3ac1bcba1ecfa06832c2ef1429994c',
       path: 'seps/2127-mcp-server-cards.md',
       sha256: 'b7691eee6daa21f0b556e48f83b73f9cc8e61e9ea2da17c1aaf3aa169b348461'
     }
@@ -273,9 +317,9 @@ export const MCP_SPECIFICATION_GOVERNANCE_SOURCES = {
   extensionLifecycle: {
     source: {
       repository: 'https://github.com/modelcontextprotocol/modelcontextprotocol',
-      revision: '3c4d91b7e832d9b74338d56eed03403ccc662123',
+      revision: '1f91d4918d3ac1bcba1ecfa06832c2ef1429994c',
       path: 'seps/3392-extension-lifecycle.md',
-      sha256: 'e4ed07892365a2887b51e515de4b5207f47a746f07b0d9308bbef516ca03bb62'
+      sha256: '9027d2270317df8303396d677cbe49d777e8c75590a9808f1f3c620d00b2f4fc'
     }
   },
   annotationsDisposition: {
@@ -290,18 +334,26 @@ export const MCP_SPECIFICATION_GOVERNANCE_SOURCES = {
   coreMaintainers: {
     source: {
       repository: upstream,
-      revision: '3c4d91b7e832d9b74338d56eed03403ccc662123',
+      revision: '1f91d4918d3ac1bcba1ecfa06832c2ef1429994c',
       path: 'docs/community/governance.mdx',
-      sha256: '628b17a407982570f978e5d16492345c6e3d1059aca7fc6baed79f797cc1a856'
+      sha256: '0352227e82a9ab288f58b4509ae67dfddf6940b3b29c713badefbbe1f2e7ac97'
     }
   },
-  authorizationDraft: { source: MCP_EXTENSION_SUPPORT.auth.versions.draft.source },
+  authorizationDraft: {
+    source: {
+      repository: 'https://github.com/modelcontextprotocol/modelcontextprotocol',
+      revision: '1f91d4918d3ac1bcba1ecfa06832c2ef1429994c',
+      path: 'docs/specification/draft/basic/authorization/index.mdx',
+      sha256: '460198871bb9293331b964c5aa0a54af482b0d695cd6b260f5e77fcf783acbb5',
+      trackHead: false
+    }
+  },
   authCharter: {
     source: {
       repository: 'https://github.com/modelcontextprotocol/modelcontextprotocol',
-      revision: '3c4d91b7e832d9b74338d56eed03403ccc662123',
+      revision: '1f91d4918d3ac1bcba1ecfa06832c2ef1429994c',
       path: 'docs/community/interest-groups/auth.mdx',
-      sha256: 'e264fee318102ce6a99ab478391e2555707e5ad10f7634e0015f04ca706ba0b3'
+      sha256: '103b0d1739ef8ac94ce9e57a850876b127c7c75046223bf6c2980f2f3754b6d5'
     }
   },
   dpop: {
@@ -372,7 +424,8 @@ export const MCP_SPECIFICATION_INVENTORY = {
     scope: 'server',
     disposition: 'inventory',
     source: sources.coreDraft.source,
-    reason: 'The draft schema matches the released schema byte for byte.'
+    reason:
+      'The draft adds future core work; the released 2026-07-28 contract remains the runtime baseline.'
   },
   apps: {
     stage: 'stable',
@@ -433,8 +486,8 @@ export const MCP_SPECIFICATION_INVENTORY = {
     proposal: pull(2127)
   },
   serverCardExtensions: {
-    stage: 'draft',
-    approval: 'unapproved',
+    stage: 'beta',
+    approval: 'accepted',
     scope: 'server',
     disposition: 'implemented',
     source: sources.serverCardExtensions.source,
@@ -444,7 +497,7 @@ export const MCP_SPECIFICATION_INVENTORY = {
       ownership: { url: 'https://github.com/modelcontextprotocol/ext-server-card/pull/55' }
     },
     reason:
-      'The proposal records the Tasks and Events Working Group agreement on metadata placement.'
+      'Merged PR 55 publishes extensionsInfo; the former extensions draft field requires migration.'
   },
   authorizationDraft: {
     stage: 'draft',
@@ -479,11 +532,11 @@ export const MCP_SPECIFICATION_INVENTORY = {
     source: sources.enterpriseAuth.source
   },
   events: {
-    stage: 'draft',
+    stage: 'beta',
     approval: 'accepted',
     scope: 'server',
     disposition: 'implemented',
-    source: sources.eventsSep.source,
+    source: reviewed.events.source,
     proposal: pull(3415),
     group: eventsGroup
   },
@@ -578,11 +631,42 @@ export const MCP_SPECIFICATION_INVENTORY = {
     stage: 'draft',
     approval: 'unapproved',
     scope: 'server',
-    disposition: 'planned',
+    disposition: 'implemented',
     source: sources.fileUploadsDraft.source,
     group: { charter: sources.uploadsCharter, ownership: sources.fileUploadsRepository },
     reason:
-      'The group draft is eligible. Upload targets require a storage contract and qualification.'
+      'Modern-only opt-in; applications own staging, continuation storage, targets, finalization, and cleanup.'
+  },
+  actionableDenials: {
+    stage: 'proposal',
+    approval: 'unapproved',
+    scope: 'server',
+    disposition: 'inventory',
+    source: sources.actionableDenials.source,
+    proposal: 'https://github.com/modelcontextprotocol/ext-auth/pull/43',
+    reason:
+      'The successor changes the identifier and adds resource/prompt error envelopes. Proposal-specific implementation authority is not established. Existing tool denials retain their immutable pin.'
+  },
+  tasksCorePromotion: {
+    stage: 'draft',
+    approval: 'unapproved',
+    scope: 'server',
+    disposition: 'inventory',
+    source: sources.tasksCorePromotion.source,
+    proposal: pull(3570),
+    group: { charter: sources.eventsCharter, ownership: { url: pull(3570) } },
+    reason:
+      'Tasks Working Group future core promotion targets a later protocol release. Retain the released Tasks extension.'
+  },
+  sdkExtensionPoints: {
+    stage: 'draft',
+    approval: 'accepted',
+    scope: 'external',
+    disposition: 'inventory',
+    source: sources.sdkExtensionPoints.source,
+    proposal: pull(3371),
+    reason:
+      'Accepted SDK extension hooks concern SDK architecture and do not add a server wire contract.'
   },
   filesystems: {
     stage: 'experimental',
@@ -621,6 +705,7 @@ export const MCP_SPECIFICATION_PROPOSAL_HEADS = [
     repository: 'modelcontextprotocol/modelcontextprotocol',
     number: 3415,
     pin: sources.eventsSep.source,
+    state: 'closed',
     accepted: true
   },
   {
@@ -638,7 +723,7 @@ export const MCP_SPECIFICATION_PROPOSAL_HEADS = [
   {
     repository: 'modelcontextprotocol/modelcontextprotocol',
     number: 2643,
-    pin: sources.structuredAuthorizationDenials.source,
+    pin: sources.structuredAuthorizationDenialsLatest.source,
     accepted: false
   },
   {
@@ -651,6 +736,25 @@ export const MCP_SPECIFICATION_PROPOSAL_HEADS = [
     repository: 'modelcontextprotocol/ext-server-card',
     number: 55,
     pin: sources.serverCardExtensions.source,
+    state: 'closed',
+    accepted: true
+  },
+  {
+    repository: 'modelcontextprotocol/modelcontextprotocol',
+    number: 3570,
+    pin: sources.tasksCorePromotion.source,
+    accepted: false
+  },
+  {
+    repository: 'modelcontextprotocol/modelcontextprotocol',
+    number: 3371,
+    pin: sources.sdkExtensionPoints.source,
+    accepted: true
+  },
+  {
+    repository: 'modelcontextprotocol/ext-auth',
+    number: 43,
+    pin: sources.actionableDenials.source,
     accepted: false
   }
 ] as const

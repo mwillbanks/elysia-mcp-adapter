@@ -2,7 +2,7 @@ import { useApp, useHostStyles } from '@modelcontextprotocol/ext-apps/react'
 import { useState } from 'react'
 import { type Task, tasksFromInput, tasksFromResult } from './task-model'
 
-export interface TaskAppState {
+interface TaskAppState {
   tasks: Task[]
   saving: boolean
   displayMode: string

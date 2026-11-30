@@ -16,6 +16,7 @@ function createCompiler() {
     allowUnionTypes: true
   })
   addFormats(compiler)
+  compiler.addKeyword({ keyword: 'x-mcp-file', schemaType: 'object' })
   compiler.addFormat('numeric', true)
   compiler.addFormat('boolean', true)
   compiler.addFormat('ObjectString', true)
@@ -25,6 +26,8 @@ function createCompiler() {
 
 const ajv = createCompiler()
 const cache = new WeakMap<object, ValidateFunction>()
+const inputValidators = new WeakMap<JsonSchema, (input: unknown) => SchemaValidationResult>()
+const referenceCompilers = new WeakMap<JsonSchema, InstanceType<typeof Ajv2020>>()
 const transientCache = new Map<string, ValidateFunction>()
 const MAX_TRANSIENT_VALIDATORS = 128
 const MAX_TRANSIENT_SCHEMA_LENGTH = 16_384
@@ -40,7 +43,23 @@ export interface SchemaValidationResult {
 }
 
 export function validateJsonSchema(schema: JsonSchema, input: unknown): SchemaValidationResult {
-  return validateSchema(input, () => getValidator(schema))
+  const validate = inputValidators.get(schema)
+  return validate ? validate(input) : validateSchema(input, () => getValidator(schema))
+}
+
+export function useInputValidator(
+  schema: JsonSchema,
+  validate: (input: unknown) => SchemaValidationResult
+): void {
+  inputValidators.set(schema, (input) => {
+    try {
+      // Check compilation before using the evaluation that supplies Files annotations.
+      getValidator(schema)
+    } catch (error) {
+      return schemaFailure(error)
+    }
+    return validate(input)
+  })
 }
 
 export function validateTransientJsonSchema(
@@ -50,13 +69,48 @@ export function validateTransientJsonSchema(
   return validateSchema(input, () => getTransientValidator(schema))
 }
 
+export function validateSchemaReference(
+  document: JsonSchema,
+  rootUri: string,
+  reference: string,
+  input: unknown,
+  anchors: ReadonlyMap<string, string>
+): SchemaValidationResult {
+  try {
+    let compiler = referenceCompilers.get(document)
+    if (!compiler) {
+      compiler = createCompiler()
+      compiler.addSchema(document, rootUri)
+      referenceCompilers.set(document, compiler)
+    }
+    const validate = referenceValidator(compiler, reference)
+    const dynamicAnchors = Object.fromEntries(
+      Array.from(anchors, ([name, uri]) => [name, referenceValidator(compiler, uri)])
+    )
+    // Ajv's root may be scalar and has no parent during fragment validation.
+    const context = { instancePath: '', rootData: input, dynamicAnchors }
+    return validateSchema(input, () => validate, context as Parameters<ValidateFunction>[1])
+  } catch {
+    return { ok: false }
+  }
+}
+
+function referenceValidator(compiler: InstanceType<typeof Ajv2020>, uri: string): ValidateFunction {
+  const validate = compiler.getSchema(uri) ?? compileSync(compiler, { $ref: uri })
+  if ('$async' in validate && validate.$async) {
+    throw new TypeError('Asynchronous JSON Schema validation is unsupported')
+  }
+  return validate
+}
+
 function validateSchema(
   input: unknown,
-  getValidator: () => ValidateFunction
+  getValidator: () => ValidateFunction,
+  context?: Parameters<ValidateFunction>[1]
 ): SchemaValidationResult {
   try {
     const validate = getValidator()
-    const ok = validate(input)
+    const ok = validate(input, context)
 
     if (ok) return { ok: true }
 
@@ -69,16 +123,20 @@ function validateSchema(
       }))
     }
   } catch (error) {
-    return {
-      ok: false,
-      issues: [
-        {
-          path: '/',
-          message: error instanceof Error ? error.message : 'schema validation failed',
-          keyword: 'schema'
-        }
-      ]
-    }
+    return schemaFailure(error)
+  }
+}
+
+function schemaFailure(error: unknown): SchemaValidationResult {
+  return {
+    ok: false,
+    issues: [
+      {
+        path: '/',
+        message: error instanceof Error ? error.message : 'schema validation failed',
+        keyword: 'schema'
+      }
+    ]
   }
 }
 

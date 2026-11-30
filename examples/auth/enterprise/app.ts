@@ -12,7 +12,7 @@ const ENTERPRISE_RESOURCE = 'http://localhost:43102/mcp'
 export const TEST_IDP_ENTRY_POINT = 'http://localhost:43102/test-idp/sso'
 export const SAML_PROVIDER_ID = 'example-saml'
 
-export interface EnterpriseExampleOptions {
+interface EnterpriseExampleOptions {
   database?: Database
   secret?: string
   samlCertificate?: string

@@ -45,12 +45,18 @@ function normalizeEndpointPath(path: string): string {
 }
 
 function assertExtensionTransport(normalized: NormalizedMcpPluginOptions): void {
-  const legacyOnly =
-    normalized.transport.protocolVersions.length === 1 &&
-    normalized.transport.protocolVersions[0] === LEGACY_PROTOCOL_VERSION
+  const versions = new Set(normalized.transport.protocolVersions)
+  const legacyOnly = versions.size === 1 && versions.has(LEGACY_PROTOCOL_VERSION)
   if (normalized.extensions.variants && !legacyOnly) {
     throw new TypeError('Server variants require legacy-only protocol configuration')
   }
+  if (normalized.extensions.files && !versions.has(DEFAULT_PROTOCOL_VERSION)) {
+    throw new TypeError('Files require MCP 2026-07-28. Enable it in transport.protocolVersions.')
+  }
+  assertEventsTransport(normalized)
+}
+
+function assertEventsTransport(normalized: NormalizedMcpPluginOptions): void {
   const events = normalized.extensions.events
   if (!events) return
   if (!normalized.transport.protocolVersions.includes(DEFAULT_PROTOCOL_VERSION)) {

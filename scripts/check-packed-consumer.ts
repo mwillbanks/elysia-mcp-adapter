@@ -11,7 +11,7 @@ import {
 import { runBun as run } from './run-bun.js'
 
 const workspace = resolve(import.meta.dir, '..')
-const qualifiedPeers = ['1.4.0', '1.4.32', '2.0.0-rc.5'] as const
+const qualifiedPeers = ['1.4.0', '1.4.32', '2.0.0-rc.6'] as const
 type QualifiedPeer = (typeof qualifiedPeers)[number]
 const temporary = mkdtempSync(join(tmpdir(), 'elysia-mcp-packed-'))
 
@@ -84,15 +84,15 @@ const v1Companions = {
   '@elysiajs/bearer': '1.4.4',
   '@elysiajs/opentelemetry': '1.4.11',
   '@elysiajs/node': '1.4.5',
-  '@opentelemetry/sdk-trace-node': '2.8.0'
+  '@opentelemetry/sdk-trace-node': '2.12.1'
 }
 
 const v2Companions = {
   '@elysia/openapi': '2.0.0-rc.1',
   '@elysia/bearer': '2.0.0-rc.0',
   '@elysia/opentelemetry': '2.0.0-rc.0',
-  '@elysia/node': '2.0.0-beta.3',
-  '@opentelemetry/sdk-trace-node': '2.8.0',
+  '@elysia/node': '2.0.0-rc.2',
+  '@opentelemetry/sdk-trace-node': '2.12.1',
   typebox: '1.4.7',
   zod: '4.6.7'
 }
@@ -100,7 +100,7 @@ const v2Companions = {
 const compatibilityPeers = {
   '1.4.0': { companions: {}, scope: '@elysiajs', version: '1' },
   '1.4.32': { companions: v1Companions, scope: '@elysiajs', version: '1' },
-  '2.0.0-rc.5': { companions: v2Companions, scope: '@elysia', version: '2' }
+  '2.0.0-rc.6': { companions: v2Companions, scope: '@elysia', version: '2' }
 } as const
 
 async function verifyConsumer(archive: string, elysia: QualifiedPeer): Promise<void> {
@@ -142,8 +142,8 @@ async function stageConsumer(
           ...companions
         },
         devDependencies: {
-          '@types/bun': '1.4.3',
-          '@types/node': '24.13.2',
+          '@types/bun': '1.4.5',
+          '@types/node': '26.6.11',
           '@sinclair/typebox': '0.34.52',
           typescript: '7.0.2'
         }

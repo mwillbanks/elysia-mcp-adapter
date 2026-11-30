@@ -88,31 +88,16 @@ export function prepareInputRequiredResult(
   method: string,
   params: Record<string, unknown>,
   context: McpInvocationContext,
-  options: NormalizedMcpPluginOptions
+  options: NormalizedMcpPluginOptions,
+  signState = true
 ): unknown {
   if (!isInputRequiredResult(value)) return value
   if (method !== 'tools/call' && method !== 'resources/read' && method !== 'prompts/get') {
     throw new McpProtocolError(-32603, `Input-required results are not valid for ${method}`)
   }
-  if (value.inputRequests !== undefined && !isRecord(value.inputRequests)) {
-    throw new McpProtocolError(-32603, 'Input-required inputRequests must be an object')
-  }
-  if (value.requestState !== undefined && typeof value.requestState !== 'string') {
-    throw new McpProtocolError(-32603, 'Input-required requestState must be a string')
-  }
-  if (value._meta !== undefined && !isRecord(value._meta)) {
-    throw new McpProtocolError(-32603, 'Input-required _meta must be an object')
-  }
-  if (!value.inputRequests && value.requestState === undefined) {
-    throw new McpProtocolError(
-      -32603,
-      'Input-required results require inputRequests or requestState'
-    )
-  }
-  if (value.inputRequests)
-    assertInputRequestCapabilities(value.inputRequests, context.clientCapabilities)
+  assertInputRequiredPayload(value, context.clientCapabilities)
   const config = options.core.continuation
-  if (!config || value.requestState === undefined) return value
+  if (!signState || !config || value.requestState === undefined) return value
   return {
     ...value,
     requestState: signEnvelope(
@@ -130,6 +115,28 @@ export function prepareInputRequiredResult(
       config.signingKey
     )
   }
+}
+
+export function assertInputRequiredPayload(
+  value: McpInputRequiredResult,
+  clientCapabilities: McpInvocationContext['clientCapabilities']
+): void {
+  if (value.inputRequests !== undefined && !isRecord(value.inputRequests)) {
+    throw new McpProtocolError(-32603, 'Input-required inputRequests must be an object')
+  }
+  if (value.requestState !== undefined && typeof value.requestState !== 'string') {
+    throw new McpProtocolError(-32603, 'Input-required requestState must be a string')
+  }
+  if (value._meta !== undefined && !isRecord(value._meta)) {
+    throw new McpProtocolError(-32603, 'Input-required _meta must be an object')
+  }
+  if (!value.inputRequests && value.requestState === undefined) {
+    throw new McpProtocolError(
+      -32603,
+      'Input-required results require inputRequests or requestState'
+    )
+  }
+  if (value.inputRequests) assertInputRequestCapabilities(value.inputRequests, clientCapabilities)
 }
 
 export function isInputRequiredResult(value: unknown): value is McpInputRequiredResult {

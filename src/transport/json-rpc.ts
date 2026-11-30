@@ -33,6 +33,13 @@ import {
   unsubscribeEventsWebhook
 } from '../extensions/events/index.js'
 import {
+  canDiscoverFileTool,
+  fileInputResponses,
+  loadFileContinuation,
+  runFileCall
+} from '../extensions/files/runtime.js'
+import { fileCapabilities, sanitizeFileDownloads } from '../extensions/files/targets.js'
+import {
   interceptorMatches,
   invokeInterceptor,
   McpInterceptorExecutionError,
@@ -51,6 +58,7 @@ import {
   TaskController,
   TaskProtocolError
 } from '../extensions/tasks/index.js'
+import type { TaskExecutionDescriptor } from '../extensions/tasks/types.js'
 import { MCP_SERVER_VARIANT_META_KEY, type McpServerVariant } from '../extensions/variants/index.js'
 import { isRecord } from '../internal.js'
 import { findResourceReader, getMcpRegistry } from '../registry.js'
@@ -206,7 +214,7 @@ async function handleAuthorizedHttpRequest(
     return handleAuxiliaryHttpRequest(app, request, options, authorization)
   }
   if (request.method !== 'POST') return methodNotAllowedResponse()
-  const parsed = await readRequestPayload(request)
+  const parsed = await readRequestPayload(request, options.extensions.files?.maxRequestBytes)
   if (parsed instanceof Response) return parsed
   if (!options.core.language) {
     return handlePostPayload(app, parsed.payload, request, options, authorization)
@@ -255,11 +263,44 @@ function resolvePostLanguage(
   return language
 }
 
-async function readRequestPayload(request: Request): Promise<{ payload: unknown } | Response> {
+async function readRequestPayload(
+  request: Request,
+  maxBytes?: number
+): Promise<{ payload: unknown } | Response> {
   try {
-    return { payload: await request.json() }
+    if (maxBytes === undefined) return { payload: await request.json() }
+    const body = await readBoundedBody(request, maxBytes)
+    if (body === undefined) {
+      return jsonResponse(
+        createErrorResponse(errorIdForRequest(request), -32600, 'MCP request body is too large'),
+        413
+      )
+    }
+    return { payload: JSON.parse(body) }
   } catch (error) {
     return parseErrorResponse(request, error)
+  }
+}
+
+async function readBoundedBody(request: Request, maxBytes: number): Promise<string | undefined> {
+  const reader = request.body?.getReader()
+  if (!reader) return ''
+  const decoder = new TextDecoder()
+  const parts: string[] = []
+  let length = 0
+  try {
+    while (true) {
+      const { value, done } = await reader.read()
+      if (done) return parts.join('') + decoder.decode()
+      length += value.byteLength
+      if (length > maxBytes) {
+        void reader.cancel().catch(() => {})
+        return undefined
+      }
+      parts.push(decoder.decode(value, { stream: true }))
+    }
+  } finally {
+    reader.releaseLock()
   }
 }
 
@@ -912,6 +953,14 @@ function listTools(
     .filter((tool) => variantAllows(context.activeVariant, 'tools', tool.name))
     .filter((tool) => isAuthorized(tool.authorization, context.authorization))
     .filter((tool) => isToolVisible(tool, context))
+    .filter((tool) =>
+      canDiscoverFileTool(
+        tool,
+        context.protocol.modern,
+        options.extensions.files,
+        context.protocol.clientCapabilities
+      )
+    )
     .map((tool) => {
       if (context.protocol.modern) assertValidMirroredHeaderSchema(tool)
       return serializeTool(tool, options)
@@ -930,7 +979,25 @@ async function callTool(
 
   const args = 'arguments' in params ? params.arguments : {}
   assertToolInputElementLimit(args, options)
-  const invocation = await invocationContext(request, 'tools/call', params, context, options)
+  const files = context.protocol.modern ? options.extensions.files : undefined
+  const principal = files?.upload
+    ? taskRequestContext(request, params, context).principalKey
+    : undefined
+  const resume = await loadFileContinuation(
+    files,
+    params,
+    principal,
+    context.protocol.clientCapabilities,
+    request
+  )
+  const invocation = resume
+    ? invocationContextBase(request, params, {
+        ...context,
+        inputResponses: fileInputResponses(params, resume),
+        requestState: resume.state.handlerState,
+        signedState: true
+      })
+    : await invocationContext(request, 'tools/call', params, context, options)
   const policy = options.extensions.auth?.structuredDenials
   if (policy) {
     const denial = await toolAuthorizationPreflight(
@@ -944,10 +1011,18 @@ async function callTool(
     )
     if (denial !== undefined) return denial
   }
-  if (!toolTaskDecision(tool, params, context, options)) {
-    return invokeToolWithinInputLimit(tool, args, invocation, options)
-  }
-  return createToolTask(tool, args, invocation, params, request, context, options)
+  return runFileCall({
+    files,
+    tool,
+    params,
+    invocation,
+    principal,
+    resume,
+    invoke: () =>
+      toolTaskDecision(tool, params, context, options)
+        ? createToolTask(tool, args, invocation, params, request, context, options)
+        : invokeToolWithinInputLimit(tool, args, invocation, options)
+  })
 }
 
 function requireCallableTool(
@@ -1099,6 +1174,8 @@ async function createToolTask(
   const preflight = await checkTaskPreflight(tool, args, invocation)
   if (preflight !== undefined) return preflight
   const controller = taskController(options)
+  const transfers = taskFileTransfers(options.extensions.files !== undefined, invocation)
+  const executionParams = taskToolParams(params, transfers)
   invocation.task = controller
   setTaskController(request, controller)
   const created = await controller.create(
@@ -1108,11 +1185,12 @@ async function createToolTask(
       pollIntervalMs: tasks.pollInterval,
       execution: {
         method: 'tools/call',
-        params,
+        params: executionParams,
+        ...(transfers && { fileTransfers: transfers }),
         invoke: async (signal, taskExecution) => {
           const execution = taskExecutionRequest(request, signal ?? taskExecution?.signal)
           setTaskController(execution.request, controller)
-          return (await invokeToolWithinInputLimit(
+          const result = await invokeToolWithinInputLimit(
             tool,
             args,
             {
@@ -1125,13 +1203,42 @@ async function createToolTask(
               taskExecution
             },
             options
-          )) as unknown as Record<string, unknown>
+          )
+          return sanitizeFileDownloads(
+            result,
+            transfers?.download === true,
+            execution.request
+          ) as Record<string, unknown>
         }
       }
     },
     taskRequestContext(request, params, context)
   )
   return markTaskCreationResult(created)
+}
+
+function taskFileTransfers(
+  enabled: boolean,
+  invocation: McpHandlerContext
+): TaskExecutionDescriptor['fileTransfers'] {
+  if (!enabled) return undefined
+  const uploads = invocation.files?.uploads
+  const download = fileCapabilities(invocation.clientCapabilities)?.download === true
+  if (!uploads?.size) return { download }
+  return {
+    download,
+    uploads: Object.fromEntries(uploads),
+    ...(invocation.requestState !== undefined && { handlerState: invocation.requestState })
+  }
+}
+
+function taskToolParams(
+  params: Record<string, unknown>,
+  transfers: ReturnType<typeof taskFileTransfers>
+) {
+  if (!transfers?.uploads) return params
+  const { requestState: _state, ...execution } = params
+  return execution
 }
 
 function assertToolInputElementLimit(args: unknown, options: NormalizedMcpPluginOptions): void {
