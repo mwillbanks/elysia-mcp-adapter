@@ -260,6 +260,36 @@ describe('WidgetShell + useWidget', () => {
     expect(document.querySelector('nav')).toBeNull()
   })
 
+  it('a throwing widget shows the fallback and recovers on the next toolresult (round-31)', () => {
+    const handlers: ((params: BridgeToolResultParams) => void)[] = []
+    const app = {
+      callServerTool: async () => null,
+      addEventListener: (
+        _type: 'toolresult',
+        handler: (params: BridgeToolResultParams) => void
+      ) => {
+        handlers.push(handler)
+      }
+    }
+    const Fragile = () => {
+      const widget = useWidget<{ bad?: boolean; orderId?: number }>()
+      if (widget.data?.bad) throw new Error('bad-result-shape')
+      return <p>order:{widget.data?.orderId ?? 'none'}</p>
+    }
+    const { client } = fakeClient()
+    render(
+      <WidgetShell client={client} manifest={manifest} data={{ bad: true, orderId: 1 }} app={app}>
+        <Fragile />
+      </WidgetShell>
+    )
+    expect(document.body.textContent).toContain('bad-result-shape')
+    act(() => {
+      for (const h of handlers) h({ content: [], structuredContent: { bad: false, orderId: 99 } })
+    })
+    expect(document.body.textContent).toContain('order:99')
+    expect(document.body.textContent).not.toContain('bad-result-shape')
+  })
+
   it('useWidget outside a WidgetShell throws', () => {
     expect(() => render(<Probe />)).toThrow('useWidget must be used within <WidgetShell>')
   })

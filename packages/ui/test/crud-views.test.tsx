@@ -1021,6 +1021,28 @@ describe('option value codec (round-23)', () => {
     ).toBe('')
   })
 
+  it('cross-type value with exactly one string-match option encodes as that option (round-31)', () => {
+    const field = stateField({ enum: ['1', '2'] })
+    expect(encodeOptionValue(field, 1)).toBe('1')
+    expect(encodeOptionValue(stateField({ enum: ['true'] }), true)).toBe('true')
+    // Exact members of a colliding set still tag (injectivity preserved).
+    expect(encodeOptionValue(stateField({ enum: [1, '1'] }), 1)).toBe('number:1')
+    const entity = users({
+      fields: [...users().fields, { ...field, name: 'level', label: 'Level' }]
+    })
+    const record = { ...ROWS[0], level: 1 }
+    const initial = initialValues(entity, 'update', record)
+    expect(initial.level).toBe('1')
+    expect(
+      validateFieldValue(
+        entity.fields.find((f) => f.name === 'level')!,
+        initial.level,
+        'update'
+      )
+    ).toEqual([])
+    expect(coerceValues(entity, 'update', initial).level).toBe('1')
+  })
+
   it('declared options beyond the inferred enum decode and validate', () => {
     const field = stateField({
       enum: [1, 2],
@@ -2007,6 +2029,33 @@ describe('relation select cross-type FK display (round-30)', () => {
     await flush()
     const select = byLabel('Team') as HTMLSelectElement | undefined
     expect(select?.value).toBe('1')
+  })
+})
+
+describe('relation select enum-encoded state (round-31)', () => {
+  it('decodes the field enum encoding before matching related items', async () => {
+    const base = users()
+    const entity = users({
+      fields: base.fields.map((f) => (f.name === 'teamId' ? { ...f, enum: [1, '1'] } : f))
+    })
+    const { client } = fakeClient(({ entityKey, verb }) =>
+      entityKey === 'teams' && verb === 'list'
+        ? { items: [{ id: '1', name: 'Platform' }] }
+        : { items: [] }
+    )
+    render(
+      <EntityFormView
+        entity={entity}
+        entities={[entity, teams()]}
+        mode="update"
+        record={{ ...ROWS[0], teamId: 1 }}
+      />,
+      client
+    )
+    await flush()
+    const select = byLabel('Team') as HTMLSelectElement | undefined
+    expect(select?.value).toBe('1')
+    expect(text()).not.toContain('number:1')
   })
 })
 

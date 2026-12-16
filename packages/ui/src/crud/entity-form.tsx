@@ -238,13 +238,23 @@ function EntityFormInner({
                 f.handleChange(isOptionField ? encodeOptionValue(field, v) : v)
             })
           } else if (related && relation) {
+            // Same single-representation rule as custom widgets above: option
+            // fields hold DOM-encoded state, relations match typed ids.
+            const isOptionField = Boolean(field.enum?.length || field.options?.length)
+            const decoded = isOptionField
+              ? decodeOptionValue(field, value)
+              : { found: false as const }
             control = (
               <RelationSelect
                 related={related}
                 relation={relation}
                 id={id}
-                value={value}
-                onChange={(v) => f.handleChange(v)}
+                value={decoded.found ? decoded.value : value}
+                onChange={(v) =>
+                  f.handleChange(
+                    isOptionField && v !== '' && v !== undefined ? encodeOptionValue(field, v) : v
+                  )
+                }
               />
             )
           } else if (field.enum?.length || field.options?.length) {

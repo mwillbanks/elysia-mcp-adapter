@@ -1,7 +1,6 @@
 import { DefaultShell, DefaultSidebar } from './defaults.js'
 export { DefaultShell, DefaultSidebar }
 import {
-  Component,
   createElement,
   useEffect,
   useMemo,
@@ -17,6 +16,7 @@ import { EntityDetailView } from '../crud/entity-detail.js'
 import { EntityFormView } from '../crud/entity-form.js'
 import { EntityListView } from '../crud/entity-list.js'
 import { EntityEmpty } from '../crud/states.js'
+import { ViewErrorBoundary } from '../error-boundary.js'
 import { McpUiProvider, useMcpQuery } from '../data/hooks.js'
 import type { Row } from '../data/table.js'
 import { ThemedRoot } from '../registry.js'
@@ -105,26 +105,6 @@ function EditRoute({
     mode: 'update',
     ...(record ? { record } : {})
   })
-}
-
-/** Catches render errors from custom views/widgets so one bad view cannot blank the whole shell. */
-class ViewErrorBoundary extends Component<
-  { fallback: (error: Error) => ReactNode; children: ReactNode; key?: string },
-  { error: Error | null }
-> {
-  state: { error: Error | null } = { error: null }
-  static getDerivedStateFromError(error: Error): { error: Error } {
-    return { error }
-  }
-  componentDidUpdate(prevProps: ViewErrorBoundary['props']): void {
-    // A new children element (parent re-rendered with a fixed view) retries.
-    if (prevProps.children !== this.props.children && this.state.error) {
-      this.setState({ error: null })
-    }
-  }
-  render(): ReactNode {
-    return this.state.error ? this.props.fallback(this.state.error) : this.props.children
-  }
 }
 
 /** Stateful shell content; must run inside RegistryProvider (AppShell sets it up). */

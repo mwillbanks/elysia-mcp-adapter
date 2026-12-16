@@ -43,6 +43,14 @@ const TAG_PATTERN = /^(string|number|boolean):/
 export function encodeOptionValue(field: ManifestField, value: unknown): string {
   if (value === null) return NULL_OPTION_VALUE
   const all = optionValues(field)
+  // A cross-type record value (1 where options offer "1") that is not itself
+  // an option encodes as its sole string-match option: tagging it would
+  // produce a DOM value no <option> carries and validation would reject.
+  // Exact members keep tagging below when they collide with another option.
+  if (all && !all.some((o) => o === value)) {
+    const stringMatches = all.filter((o) => String(o) === String(value))
+    if (stringMatches.length === 1) value = stringMatches[0]
+  }
   const collides = all?.some((o) => o !== value && String(o) === String(value)) ?? false
   if (collides) return `${typeof value}:${String(value)}`
   // Escapes so encoding stays injective: '' would read as the placeholder,

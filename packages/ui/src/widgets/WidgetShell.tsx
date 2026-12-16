@@ -23,6 +23,8 @@ import {
   type McpUiClient
 } from '../runtime/client.js'
 import { appVisibleTools, WidgetContext, type WidgetContextValue } from './context.js'
+import { ViewErrorBoundary } from '../error-boundary.js'
+import { EntityError } from '../crud/states.js'
 
 export interface WidgetShellProps {
   /** Widget component to render (takes precedence over `children`). */
@@ -139,11 +141,16 @@ export function WidgetShell(props: WidgetShellProps) {
     [data, host, allowed, client]
   )
 
+  // The boundary sits inside WidgetShell (and inside the context provider):
+  // a throwing widget cannot unmount this shell's toolresult subscription,
+  // and fresh `data` (tool re-run) resets it to retry the widget.
   const inner = (
     <WidgetContext.Provider value={value}>
-      <section data-mcp-ui-widget={surface ?? widgetDef?.name ?? tool ?? ''}>
-        {component ? createElement(component) : children}
-      </section>
+      <ViewErrorBoundary resetKey={data} fallback={(error) => <EntityError error={error} />}>
+        <section data-mcp-ui-widget={surface ?? widgetDef?.name ?? tool ?? ''}>
+          {component ? createElement(component) : children}
+        </section>
+      </ViewErrorBoundary>
     </WidgetContext.Provider>
   )
 
