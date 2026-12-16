@@ -87,7 +87,10 @@ function RelationSelect({
     )
   // Display encoding follows the matched option's own id (cross-type FK
   // `1` vs `"1"`); form state keeps the record's typed value untouched.
-  const exactItem = items.find((item) => item[relation.targetField] === value)
+  // `undefined` is the clear signal, never a genuine id: it must not
+  // exact-match rows that lack the target field.
+  const exactItem =
+    value === undefined ? undefined : items.find((item) => item[relation.targetField] === value)
   const matchedItem =
     exactItem ?? items.find((item) => String(item[relation.targetField]) === String(value))
   // Clear-looking values (''/null) display their genuine option when an item

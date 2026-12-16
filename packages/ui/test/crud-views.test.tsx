@@ -2217,6 +2217,28 @@ describe('relation select genuine empty/null ids (round-34)', () => {
   })
 })
 
+describe('relation select cleared state vs id-less rows (round-35)', () => {
+  it('cleared value shows the placeholder, not an id-less row', async () => {
+    const entity = users()
+    const { client } = fakeClient(({ entityKey, verb }) =>
+      entityKey === 'teams' && verb === 'list' ? { items: [{ name: 'Ghost' }] } : { items: [] }
+    )
+    render(
+      <EntityFormView
+        entity={entity}
+        entities={[entity, teams()]}
+        mode="update"
+        record={{ ...ROWS[0], teamId: 't1' }}
+      />,
+      client
+    )
+    await flush()
+    setValue(byLabel('Team')!, '')
+    await flush()
+    expect((byLabel('Team') as HTMLSelectElement | undefined)?.value).toBe('')
+  })
+})
+
 describe('list capability detection', () => {
   const withQuery = (properties: Record<string, unknown>) =>
     users({
