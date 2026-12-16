@@ -1,0 +1,23 @@
+packages/ui/test/manifest-infer.test.ts
+  s_8bd3f9c88bd85f::t_073cea84e2db89 348-378
+packages/ui/test/registry.test.tsx
+  s_8bd3f9c88bd85f::t_dd70a292439350 256-296
+packages/ui/test/server-register.test.ts
+  s_8bd3f9c88bd85f::t_1b71d7fbeddcf2 292-315
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0717b340873292cbc13ca14e2a4913d12b041409",
+  "prompts": {},
+  "sessions": {
+    "s_8bd3f9c88bd85f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2779e-69c2-7c11-9e95-9cd42a1a6aef",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Mike Willbanks <me@mike.engineer>"
+    }
+  }
+}
