@@ -11,6 +11,8 @@ import { McpUiProvider } from '../src/data/hooks.js'
 import {
   applyServerIssues,
   coerceValues,
+  decodeOptionValue,
+  encodeOptionValue,
   entityFormSchema,
   extractServerIssues,
   initialValues,
@@ -906,6 +908,54 @@ describe('nullable enum submission (round-22)', () => {
         'create'
       )
     ).toEqual([])
+  })
+})
+
+describe('option value codec (round-23)', () => {
+  const stateField = (over: Partial<ManifestEntity['fields'][number]> = {}) =>
+    ({
+      name: 'state',
+      type: 'string',
+      label: 'State',
+      required: false,
+      ...over
+    }) as ManifestEntity['fields'][number]
+
+  it('actual null coerces to null and validates when a null option exists', () => {
+    const entity = users({
+      fields: [...users().fields, stateField({ required: true, enum: ['x', null] })]
+    })
+    expect(coerceValues(entity, 'update', { state: null }).state).toBeNull()
+    expect('state' in coerceValues(entity, 'update', { state: null })).toBe(true)
+    expect(
+      validateFieldValue(stateField({ required: true, enum: ['x', null] }), null, 'update')
+    ).toEqual([])
+  })
+
+  it('sentinel decodes to null for declared options fields too', () => {
+    const entity = users({
+      fields: [
+        ...users().fields,
+        stateField({
+          options: [
+            { value: null, label: 'None' },
+            { value: 'a', label: 'A' }
+          ] as never
+        })
+      ]
+    })
+    expect(coerceValues(entity, 'create', { state: '__mcp_ui_null__' }).state).toBeNull()
+  })
+
+  it('cross-type collisions encode type-tagged and decode back typed', () => {
+    const field = stateField({ enum: [1, '1', true, 'true', null] as never })
+    expect(encodeOptionValue(field, 1)).toBe('number:1')
+    expect(encodeOptionValue(field, '1')).toBe('string:1')
+    expect(encodeOptionValue(field, true)).toBe('boolean:true')
+    expect(encodeOptionValue(field, null)).toBe('__mcp_ui_null__')
+    expect(decodeOptionValue(field, 'number:1')).toEqual({ found: true, value: 1 })
+    expect(decodeOptionValue(field, 'string:1')).toEqual({ found: true, value: '1' })
+    expect(decodeOptionValue(field, '__mcp_ui_null__')).toEqual({ found: true, value: null })
   })
 })
 

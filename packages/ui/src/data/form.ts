@@ -19,6 +19,56 @@ export interface FormLike {
 /** DOM value encoding a real `null` enum option (distinct from the string "null"). */
 export const NULL_OPTION_VALUE = '__mcp_ui_null__'
 
+/** Whether the field offers a real `null` choice (enum or declared options). */
+function hasNullOption(field: ManifestField): boolean {
+  return Boolean(field.enum?.includes(null) || field.options?.some((o) => o.value === null))
+}
+
+function optionValues(field: ManifestField): unknown[] | undefined {
+  if (field.enum?.length) return [...field.enum]
+  if (field.options?.length) return field.options.map((o) => o.value)
+  return undefined
+}
+
+/**
+ * Encode an option value for a DOM select: `null` uses the sentinel, values
+ * whose string form collides with another option's get a type tag
+ * (`number:1` vs `string:1`), everything else is its plain string form.
+ */
+export function encodeOptionValue(field: ManifestField, value: unknown): string {
+  if (value === null) return NULL_OPTION_VALUE
+  const all = optionValues(field)
+  const collides = all?.some((o) => o !== value && String(o) === String(value)) ?? false
+  return collides ? `${typeof value}:${String(value)}` : String(value)
+}
+
+/** Decode a DOM/form value back to the typed option value, if it is one. */
+export function decodeOptionValue(
+  field: ManifestField,
+  raw: unknown
+): { found: true; value: unknown } | { found: false } {
+  const all = optionValues(field)
+  if (!all) return { found: false }
+  if (raw === NULL_OPTION_VALUE && hasNullOption(field)) return { found: true, value: null }
+  const exact = all.findIndex((o) => o === raw)
+  if (exact >= 0) return { found: true, value: all[exact] }
+  if (typeof raw === 'string') {
+    const tagged = raw.match(/^(string|number|boolean):([\s\S]*)$/)
+    if (tagged) {
+      const parsed =
+        tagged[1] === 'number'
+          ? Number(tagged[2])
+          : tagged[1] === 'boolean'
+            ? tagged[2] === 'true'
+            : tagged[2]
+      const index = all.findIndex((o) => o === parsed)
+      if (index >= 0) return { found: true, value: all[index] }
+    }
+  }
+  const stringIndex = all.findIndex((o) => String(o) === String(raw))
+  return stringIndex >= 0 ? { found: true, value: all[stringIndex] } : { found: false }
+}
+
 /** Secret fields are never prefilled on update and omitted when left empty. */
 export function isSecretField(field: ManifestField): boolean {
   return (
@@ -88,25 +138,24 @@ export function coerceValues(entity: ManifestEntity, mode: FormMode, values: Row
     const raw = values[field.name]
     if (raw === undefined) continue
     if (isSecretField(field) && mode === 'update' && (raw === '' || raw === null)) continue
+    // A real null selection (prefilled record value) submits as null when
+    // the field offers a null option, instead of being dropped as empty.
+    if (raw === null && hasNullOption(field)) {
+      payload[field.name] = null
+      continue
+    }
     if (raw === '' || raw === null) {
       if (field.required) payload[field.name] = raw
       continue
     }
-    if (raw === NULL_OPTION_VALUE && field.enum?.includes(null)) {
-      payload[field.name] = null
+    const decoded = decodeOptionValue(field, raw)
+    if (decoded.found) {
+      payload[field.name] = decoded.value
       continue
     }
     if (field.enum?.length) {
-      const index = field.enum.findIndex((e) => String(e) === String(raw))
-      payload[field.name] = index >= 0 ? field.enum[index] : raw
+      payload[field.name] = raw
       continue
-    }
-    if (field.options?.length) {
-      const match = field.options.find((o) => String(o.value) === String(raw))
-      if (match) {
-        payload[field.name] = match.value
-        continue
-      }
     }
     if (field.format === 'date-time' && typeof raw === 'string') {
       const d = new Date(raw)
@@ -132,14 +181,14 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 /** Client-side validation for one field from its manifest schema facts. */
 export function validateFieldValue(field: ManifestField, value: unknown, mode: FormMode): string[] {
   const errors: string[] = []
+  if (value === null && hasNullOption(field)) return errors
   const empty = value === undefined || value === null || value === ''
   const required = field.required && !(mode === 'update' && isSecretField(field))
   if (empty) {
     if (required) errors.push(`${field.label} is required`)
     return errors
   }
-  const isNullOption = value === NULL_OPTION_VALUE && field.enum?.includes(null)
-  if (field.enum?.length && !isNullOption && !field.enum.some((e) => String(e) === String(value))) {
+  if (field.enum?.length && !decodeOptionValue(field, value).found) {
     errors.push(`${field.label} must be one of: ${field.enum.join(', ')}`)
   }
   if ((field.type === 'number' || field.type === 'integer') && Number.isNaN(Number(value))) {
