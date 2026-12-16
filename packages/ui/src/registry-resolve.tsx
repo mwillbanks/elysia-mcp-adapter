@@ -152,7 +152,17 @@ export interface BuildRegistryContextInput {
 
 /** Build the context value: app layer plus per-entity (`registry.entities`, then declared `components`) and per-field layers. */
 export function buildRegistryContextValue(input: BuildRegistryContextInput): RegistryContextValue {
-  const app = input.overrides ?? {}
+  const fromConfig = input.config?.registry ?? {}
+  const explicit = input.overrides ?? {}
+  const app: RegistryOverrides = {
+    ...fromConfig,
+    ...explicit,
+    slots: { ...fromConfig.slots, ...explicit.slots },
+    views: { ...fromConfig.views, ...explicit.views },
+    FieldWidget: { ...fromConfig.FieldWidget, ...explicit.FieldWidget },
+    entities: { ...fromConfig.entities, ...explicit.entities },
+    fields: { ...fromConfig.fields, ...explicit.fields }
+  }
   const registry = resolveRegistry(app)
   const configEntities = new Map((input.config?.entities ?? []).map((e) => [e.key, e]))
 
@@ -172,10 +182,12 @@ export function buildRegistryContextValue(input: BuildRegistryContextInput): Reg
       configEntities.get(entity.key)?.fields?.[field.name]?.component
     if (perField) return { component: perField, custom: true, perField: true }
     const kind = fieldKindFor(field)
-    const entityKind = entityOverridesFor(entity).FieldWidget?.[kind]
-    if (entityKind) return { component: entityKind, custom: true, perField: false }
+    // Same precedence as resolveRegistry: app kind beats entity kind.
+    // Per-field overrides (above) still beat every kind map.
     const appKind = app.FieldWidget?.[kind]
     if (appKind) return { component: appKind, custom: true, perField: false }
+    const entityKind = entityOverridesFor(entity).FieldWidget?.[kind]
+    if (entityKind) return { component: entityKind, custom: true, perField: false }
     return {
       component: defaultFieldWidgets[kind] ?? defaultFieldWidgets.text!,
       custom: false,

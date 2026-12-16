@@ -52,10 +52,10 @@ function EntityDetailInner({
     null
   )
 
-  if (needsFetch && query.isPending) return <EntityLoading />
-  if (needsFetch && query.error) return <EntityError error={query.error} />
+  if (needsFetch && query.isPending) return <EntityLoading entity={entity} />
+  if (needsFetch && query.error) return <EntityError entity={entity} error={query.error} />
   const record = (recordProp ?? query.data) as Row | undefined
-  if (!record) return <EntityLoading label="No record" />
+  if (!record) return <EntityLoading entity={entity} label="No record" />
 
   const canUpdate = Boolean(entity.views.update)
   const canDelete = Boolean(entity.views.delete)

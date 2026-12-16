@@ -341,9 +341,11 @@ function EntityListInner({ entity, entities, navigate }: EntityListViewProps) {
         </div>
       </div>
 
-      {query.isPending ? <EntityLoading /> : null}
-      {query.error ? <EntityError error={query.error} /> : null}
-      {!query.isPending && !query.error && items.length === 0 ? <EntityEmpty /> : null}
+      {query.isPending ? <EntityLoading entity={entity} /> : null}
+      {query.error ? <EntityError entity={entity} error={query.error} /> : null}
+      {!query.isPending && !query.error && items.length === 0 ? (
+        <EntityEmpty entity={entity} />
+      ) : null}
 
       {items.length ? (
         <Table>

@@ -8,8 +8,12 @@ import { EntityDetailView } from '../crud/entity-detail.js'
 import { EntityFormView } from '../crud/entity-form.js'
 import { EntityListView } from '../crud/entity-list.js'
 import { EntityEmpty } from '../crud/states.js'
+import { McpUiProvider, useMcpQuery } from '../data/hooks.js'
+import type { Row } from '../data/table.js'
+import { ThemedRoot } from '../registry.js'
 import type {
   CrudNavigateAction,
+  EntityFormViewProps,
   NavItem,
   RegistryOverrides,
   ShellProps,
@@ -20,9 +24,10 @@ import { buildRegistryContextValue } from '../registry-resolve.js'
 import { matchEntityRoute, pathForView, resolveEntityRoutes } from '../routing.js'
 
 /**
- * Nav rule: an entity appears in shell nav only when it has a list view or a
- * detail view (a nav entry must land somewhere renderable). Entities with
- * neither are omitted even if present in the (post-`can`) manifest.
+ * Nav candidates: entities with a list or detail view. A nav LINK is only
+ * emitted when a list route exists (see ShellInner navItems): a detail-only
+ * entity has no renderable target without a record id, so it gets no link
+ * rather than a literal '/key/:id'. Its fallback landing is an empty state.
  */
 export function navEntities(entities: readonly ManifestEntity[]): ManifestEntity[] {
   return entities.filter((e) => Boolean(e.views?.list) || Boolean(e.views?.detail))
@@ -39,6 +44,46 @@ export interface AppShellProps {
   path?: string
   onNavigate?(path: string, action?: CrudNavigateAction): void
   children?: ReactNode
+}
+
+/**
+ * Edit deep-link: fetch the record by id (same `get` query the detail route
+ * uses) before rendering the update form. Loading shows LoadingState and a
+ * fetch error shows ErrorState — never a blank editable form, which could
+ * submit cleared values for fields the user never saw.
+ */
+function EditRoute({
+  entity,
+  entities,
+  client,
+  navigate,
+  id,
+  Form,
+  LoadingState,
+  ErrorState
+}: {
+  entity: ManifestEntity
+  entities: ManifestEntity[]
+  client: McpUiClient
+  navigate: (action: CrudNavigateAction) => void
+  id?: string
+  Form: ComponentType<EntityFormViewProps>
+  LoadingState: ComponentType<{ entity?: ManifestEntity; label?: string }>
+  ErrorState: ComponentType<{ entity?: ManifestEntity; error?: unknown }>
+}) {
+  const query = useMcpQuery(entity, 'get', { [entity.idField]: id }, { enabled: id !== undefined })
+  if (id !== undefined && query.isPending) return createElement(LoadingState, { entity })
+  if (id !== undefined && query.error)
+    return createElement(ErrorState, { entity, error: query.error })
+  const record = id !== undefined ? (query.data as Row | undefined) : undefined
+  return createElement(Form, {
+    entity,
+    client,
+    entities,
+    navigate,
+    mode: 'update',
+    ...(record ? { record } : {})
+  })
 }
 
 /** Stateful shell content; must run inside RegistryProvider (AppShell sets it up). */
@@ -87,10 +132,20 @@ function ShellInner({
     if (path) navigateTo(path, action)
   }
 
+  /** Entity the current path resolves to, for slot props (per-entity pageActions etc.). */
+  const currentEntity = useMemo(() => {
+    for (const entity of manifest.entities) {
+      const resolved = resolvedByKey.get(entity.key)
+      if (resolved && matchEntityRoute(resolved, currentPath)) return entity
+    }
+    // No concrete match: the landing entity is the first nav candidate with a list route.
+    return navEntities(manifest.entities).find((e) => resolvedByKey.get(e.key)?.routes.list)
+  }, [manifest.entities, resolvedByKey, currentPath])
+
   const slotProps = useMemo(
     () => ({ client, navigate }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [client]
+    [client, currentEntity]
   )
 
   const renderSlot = (
@@ -99,14 +154,15 @@ function ShellInner({
   ) => {
     const Comp = ctx.registry.slots[slot]
     if (!Comp) return undefined
-    return createElement(Comp, { ...slotProps, entity })
+    return createElement(Comp, { ...slotProps, entity: entity ?? currentEntity })
   }
 
   const navItems: NavItem[] = useMemo(() => {
-    const items: NavItem[] = navEntities(manifest.entities).map((entity) => {
-      const resolved = resolvedByKey.get(entity.key)
-      const path = resolved?.routes.list?.path ?? resolved?.routes.detail?.path ?? `/${entity.key}`
-      return { label: entity.title, path, entityKey: entity.key }
+    // Only entities with a concrete list route get a nav link. Detail-only
+    // entities are omitted (their detail path needs a record id).
+    const items: NavItem[] = navEntities(manifest.entities).flatMap((entity) => {
+      const path = resolvedByKey.get(entity.key)?.routes.list?.path
+      return path ? [{ label: entity.title, path, entityKey: entity.key }] : []
     })
     for (const route of config?.routes ?? []) {
       items.push({ label: route.path, path: route.path })
@@ -137,7 +193,13 @@ function ShellInner({
     if (!matchedEntity || !matched) {
       if (children) return children
       const first = navEntities(manifest.entities)[0]
-      if (!first) return createElement(EntityEmpty, {})
+      if (!first) return createElement(EntityEmpty, { entity: manifest.entities[0] })
+      if (!resolvedByKey.get(first.key)?.routes.list) {
+        // Detail-only first entity: no phantom list view. Show its empty
+        // state as the landing until a concrete record is navigated to.
+        const Empty = ctx.forEntity(first).EmptyState
+        return createElement(Empty, { entity: first, label: `Select a ${first.title} record` })
+      }
       matchedEntity = first
       matched = { view: 'list' }
     }
@@ -167,13 +229,15 @@ function ShellInner({
       }
       case 'edit': {
         const Form = resolved.views.form
-        return createElement(Form, {
+        return createElement(EditRoute, {
           entity: matchedEntity,
-          client,
           entities,
+          client,
           navigate,
-          mode: 'update',
-          ...(matched.id !== undefined ? { record: { [matchedEntity.idField]: matched.id } } : {})
+          id: matched.id,
+          Form,
+          LoadingState: resolved.LoadingState,
+          ErrorState: resolved.ErrorState
         })
       }
       default: {
@@ -225,8 +289,12 @@ export function AppShell(props: AppShellProps) {
     [props.registry, props.manifest, props.client, props.config]
   )
   return (
-    <RegistryContext.Provider value={value}>
-      <ShellInner {...props} />
-    </RegistryContext.Provider>
+    <ThemedRoot theme={props.config?.theme} client={props.client}>
+      <RegistryContext.Provider value={value}>
+        <McpUiProvider client={props.client}>
+          <ShellInner {...props} />
+        </McpUiProvider>
+      </RegistryContext.Provider>
+    </ThemedRoot>
   )
 }

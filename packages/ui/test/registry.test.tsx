@@ -6,7 +6,7 @@ import { createRoot, type Root } from 'react-dom/client'
 import type { McpAppConfig } from '../src/config.js'
 import type { ManifestEntity } from '../src/manifest/types.js'
 import { McpUiProvider } from '../src/data/hooks.js'
-import { EntityEmpty, EntityFormView } from '../src/crud/index.js'
+import { EntityEmpty, EntityFormView, EntityListView } from '../src/crud/index.js'
 import {
   RegistryProvider,
   ThemedRoot,
@@ -243,5 +243,72 @@ describe('theme application', () => {
     const el = document.querySelector('[data-mcp-ui-theme]')
     expect(el?.getAttribute('data-mcp-ui-theme')).toBe('light')
     expect((el as HTMLElement).style.getPropertyValue('--primary')).toBe('#2563eb')
+  })
+})
+
+describe('fix round: entity states threaded, kind precedence consistent', () => {
+  it('entity-level EmptyState override renders inside EntityListView', async () => {
+    const EntityEmptyCustom = () => <p>entity-empty-marker</p>
+    const entity = users()
+    const emptyClient: McpUiClient = {
+      mode: 'bridge',
+      host: {},
+      call: async () => null,
+      callEntity: async () => ({ items: [] })
+    }
+    render(
+      <RegistryProvider
+        registry={{ entities: { users: { EmptyState: EntityEmptyCustom } } }}
+        manifest={{ version: 1, app: { name: 'admin' }, entities: [entity], warnings: [] }}
+        client={emptyClient}
+      >
+        <McpUiProvider client={emptyClient}>
+          <EntityListView entity={entity} entities={[entity]} />
+        </McpUiProvider>
+      </RegistryProvider>
+    )
+    await flush(25)
+    expect(document.body.textContent).toContain('entity-empty-marker')
+  })
+
+  it('app kind beats entity kind in both registry and fieldWidgetFor; per-field beats kinds', async () => {
+    const AppEmail = (_p: FieldWidgetProps) => <span>app-email</span>
+    const EntityEmail = (_p: FieldWidgetProps) => <span>entity-email</span>
+    const PerFieldName = (_p: FieldWidgetProps) => <span>per-field-name</span>
+    const AppText = (_p: FieldWidgetProps) => <span>app-text</span>
+    const entity = users()
+    const emailField = entity.fields.find((f) => f.name === 'email')!
+    const nameField = entity.fields.find((f) => f.name === 'name')!
+    let seen: {
+      registryEmail?: unknown
+      resolvedEmail?: unknown
+      resolvedName?: unknown
+    } = {}
+    function Probe() {
+      const ctx = useMcpUiRegistry()
+      seen = {
+        registryEmail: ctx.registry.FieldWidget['email'],
+        resolvedEmail: ctx.fieldWidgetFor(entity, emailField).component,
+        resolvedName: ctx.fieldWidgetFor(entity, nameField).component
+      }
+      return null
+    }
+    render(
+      <RegistryProvider
+        registry={{
+          FieldWidget: { email: AppEmail, text: AppText },
+          entities: { users: { FieldWidget: { email: EntityEmail } } },
+          fields: { users: { name: PerFieldName } }
+        }}
+        manifest={{ version: 1, app: { name: 'admin' }, entities: [entity], warnings: [] }}
+        client={fakeClient()}
+      >
+        <Probe />
+      </RegistryProvider>
+    )
+    await flush()
+    expect(seen.registryEmail).toBe(AppEmail)
+    expect(seen.resolvedEmail).toBe(AppEmail)
+    expect(seen.resolvedName).toBe(PerFieldName)
   })
 })

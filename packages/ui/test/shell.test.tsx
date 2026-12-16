@@ -188,3 +188,114 @@ describe('AppShell', () => {
     expect(text).toContain('slot-actions')
   })
 })
+
+describe('fix round: edit deep-link, detail-only nav, theming, slot entity', () => {
+  const trackingClient = (
+    handler: (e: ManifestEntity, verb: string, args?: Record<string, unknown>) => unknown
+  ) => {
+    const calls: { key: string; verb: string; args?: Record<string, unknown> }[] = []
+    const c: McpUiClient = {
+      mode: 'bridge',
+      host: {},
+      call: async () => null,
+      callEntity: async (e, verb, args) => {
+        calls.push({
+          key: e.key,
+          verb: String(verb),
+          args: args as Record<string, unknown> | undefined
+        })
+        return handler(e, String(verb), args as Record<string, unknown> | undefined)
+      }
+    }
+    return { c, calls }
+  }
+
+  it('edit deep-link fetches record by id and prefills the update form', async () => {
+    const usersE = entity('users', {
+      views: { list: true, detail: true, create: false, update: 'page', delete: false }
+    })
+    const { c, calls } = trackingClient((_e, verb) =>
+      verb === 'get' ? { id: '7', name: 'Fetched Seven' } : { items: [] }
+    )
+    render(
+      <AppShell
+        manifest={manifest([usersE])}
+        config={config()}
+        client={c}
+        initialPath="/users/7/edit"
+      />
+    )
+    await flush(25)
+    expect(calls.some((x) => x.verb === 'get' && x.args?.id === '7')).toBe(true)
+    const nameInput = document.querySelector('input#users-name') as HTMLInputElement | null
+    expect(nameInput?.value).toBe('Fetched Seven')
+  })
+
+  it('edit deep-link fetch error shows error state and no editable form', async () => {
+    const usersE = entity('users', {
+      views: { list: true, detail: true, create: false, update: 'page', delete: false }
+    })
+    const { c } = trackingClient((_e, verb) => {
+      if (verb === 'get') throw new Error('record exploded')
+      return { items: [] }
+    })
+    render(
+      <AppShell
+        manifest={manifest([usersE])}
+        config={config()}
+        client={c}
+        initialPath="/users/7/edit"
+      />
+    )
+    await flush(25)
+    expect(document.querySelector('form')).toBeNull()
+    expect(document.body.textContent).toContain('record exploded')
+  })
+
+  it('detail-only entity: no nav link, fallback is empty state (never phantom list)', async () => {
+    const detailOnly = entity('detailonly', {
+      views: { list: false, detail: true, create: false, update: false, delete: false }
+    })
+    const { c, calls } = trackingClient((_e, verb) =>
+      verb === 'list' ? { items: [{ id: '1', name: 'phantom row' }] } : { id: '1' }
+    )
+    render(<AppShell manifest={manifest([detailOnly])} config={config()} client={c} />)
+    await flush(25)
+    expect(document.querySelector('a[href*="detailonly"]')).toBeNull()
+    expect(document.body.textContent).not.toContain('phantom row')
+    expect(calls.some((x) => x.verb === 'list')).toBe(false)
+    expect(document.body.textContent).toContain('Select a Detailonly record')
+  })
+
+  it('AppShell applies config theme vars on the scoped root', async () => {
+    render(
+      <AppShell
+        manifest={manifest([entity('users')])}
+        config={config({ theme: { primary: '#123456' } })}
+        client={client}
+      />
+    )
+    await flush()
+    const themed = document.querySelector('[data-mcp-ui-theme]') as HTMLElement | null
+    expect(themed).toBeTruthy()
+    expect(themed?.style.getPropertyValue('--primary')).toBe('#123456')
+  })
+
+  it('pageActions slot receives the current entity', async () => {
+    let slotEntityKey: string | undefined
+    const Probe = (props: { entity?: ManifestEntity }) => {
+      slotEntityKey = props.entity?.key
+      return <span>actions</span>
+    }
+    render(
+      <AppShell
+        manifest={manifest([entity('users')])}
+        config={config()}
+        client={client}
+        registry={{ slots: { pageActions: Probe } }}
+      />
+    )
+    await flush()
+    expect(slotEntityKey).toBe('users')
+  })
+})
