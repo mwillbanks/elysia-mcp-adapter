@@ -7,11 +7,13 @@ metadata:
   library: '@mwillbanks/elysia-mcp-adapter-ui'
   library_version: '0.1.0'
 sources:
-  - packages/ui/README.md
-  - website/content/docs/extensions/apps/ui-package.mdx
-  - examples/ui-admin/def.tsx
-  - examples/ui-admin/server.ts
-  - examples/ui-widget/def.tsx
+  - README.md
+  - src/builder.ts
+  - src/config.ts
+  - src/server/register.ts
+  - src/crud/client-can.ts
+  - src/widgets/WidgetShell.tsx
+  - src/build/index.ts
 ---
 
 # Elysia MCP Adapter UI

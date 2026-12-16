@@ -43,11 +43,13 @@ skills:
       standalone admin serving, manifest inference/scoping, or the server-side
       `can` visibility boundary.
     sources:
-      - packages/ui/README.md
-      - website/content/docs/extensions/apps/ui-package.mdx
-      - examples/ui-admin/def.tsx
-      - examples/ui-admin/server.ts
-      - examples/ui-widget/def.tsx
+      - README.md
+      - src/builder.ts
+      - src/config.ts
+      - src/server/register.ts
+      - src/crud/client-can.ts
+      - src/widgets/WidgetShell.tsx
+      - src/build/index.ts
     requires: []
 review:
   ignore:
