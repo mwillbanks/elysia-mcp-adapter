@@ -9,7 +9,10 @@ skills:
     domain: adapter-integration
     path: skills/elysia-mcp-adapter/SKILL.md
     status: implemented
-    description: Use when integrating @mwillbanks/elysia-mcp-adapter into an Elysia application, exposing HTTP routes or standalone MCP primitives, configuring MCP HTTP transport or authorization, or choosing compatible MCP extension revisions.
+    description: Use when integrating @mwillbanks/elysia-mcp-adapter into an Elysia
+      application, exposing HTTP routes or standalone MCP primitives,
+      configuring MCP HTTP transport or authorization, or choosing compatible
+      MCP extension revisions.
     sources:
       - README.md
       - website/content/docs/getting-started/migration-elysia-2.mdx
@@ -30,6 +33,22 @@ skills:
       - references/route-exposure.md
       - references/standalone-primitives.md
       - references/transport-authorization.md
+  - name: elysia-mcp-adapter-ui
+    slug: elysia-mcp-adapter-ui
+    domain: ui-surfaces
+    package: packages/ui
+    path: skills/elysia-mcp-adapter-ui/SKILL.md
+    description: Use when adding @mwillbanks/elysia-mcp-adapter-ui surfaces to an
+      Elysia MCP server — schema-driven CRUD apps, tool-linked widgets,
+      standalone admin serving, manifest inference/scoping, or the server-side
+      `can` visibility boundary.
+    sources:
+      - packages/ui/README.md
+      - website/content/docs/extensions/apps/ui-package.mdx
+      - examples/ui-admin/def.tsx
+      - examples/ui-admin/server.ts
+      - examples/ui-widget/def.tsx
+    requires: []
 review:
   ignore:
     # Release Please generates these files from commit history.

@@ -28,3 +28,5 @@ Keep application-specific identity policy, raw MCP protocol documentation,
 and serving Skills over MCP in their respective documentation. Ship the
 guidance and its references with the npm package. Keep these planning records
 and source-review state in the repository.
+
+- Registered `elysia-mcp-adapter-ui` in `packages/ui` (domain `ui-surfaces`), with assessed developer tasks recorded in `domain_map.yaml`.
