@@ -11,6 +11,15 @@ export const isRecord = (v: unknown): v is Record<string, unknown> =>
 export function schemaProperties(schema: unknown): Record<string, unknown> {
   const out = objectSchemaProperties(isRecord(schema) ? (schema as JsonSchema) : undefined)
   if (isRecord(schema)) {
+    // Unions nested inside allOf layers are invisible to the core projection:
+    // recurse with this helper, filling only keys the core merge missed.
+    if (Array.isArray(schema.allOf)) {
+      for (const layer of schema.allOf) {
+        for (const [key, value] of Object.entries(schemaProperties(layer))) {
+          if (!(key in out)) out[key] = value
+        }
+      }
+    }
     for (const group of ['anyOf', 'oneOf'] as const) {
       const branches = schema[group]
       if (!Array.isArray(branches)) continue
@@ -27,6 +36,11 @@ export function schemaProperties(schema: unknown): Record<string, unknown> {
 export function requiredKeys(schema: unknown): string[] {
   const out = schemaRequiredKeys(isRecord(schema) ? (schema as JsonSchema) : undefined)
   if (isRecord(schema)) {
+    if (Array.isArray(schema.allOf)) {
+      for (const layer of schema.allOf) {
+        for (const key of requiredKeys(layer)) if (!out.includes(key)) out.push(key)
+      }
+    }
     for (const group of ['anyOf', 'oneOf'] as const) {
       const branches = schema[group]
       if (!Array.isArray(branches)) continue

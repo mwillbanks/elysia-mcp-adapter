@@ -109,7 +109,12 @@ async function stripCustomViews(
   stripped: StrippedEntry[]
 ): Promise<void> {
   for (const view of Object.keys(source.views)) {
-    if (STANDARD_VERBS.has(view === 'detail' ? 'get' : view) || view in source.tools) continue
+    if (
+      view === 'edit' ||
+      STANDARD_VERBS.has(view === 'detail' ? 'get' : view) ||
+      view in source.tools
+    )
+      continue
     let allowed = false
     try {
       allowed = await can({

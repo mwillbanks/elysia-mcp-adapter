@@ -289,6 +289,30 @@ describe('registerMcpApp', () => {
     expect(users.views.edit).toBe(false)
   })
 
+  it('allowlist-style can keeps the edit alias when update is allowed (round-12)', async () => {
+    const app = fixtureApp()
+    const def = createMcpApp({
+      name: 'admin',
+      include: ['users.*'],
+      entities: [
+        {
+          key: 'users',
+          views: { edit: 'page' },
+          can: ({ action, scopes }) => scopes.includes(action)
+        }
+      ]
+    })
+    registerMcpApp(app, def, {
+      html: shell('APP'),
+      resolvePrincipal: () => ({ scopes: ['list', 'update'] })
+    })
+    const read = await rpc(app, 'resources/read', { uri: 'ui://admin/index.html' })
+    const manifest = injectedManifest(read.result.contents[0].text)
+    const users = manifest.entities.find((e: any) => e.key === 'users')
+    expect(users.views.update).toBe('page')
+    expect(users.views.edit).toBe('page')
+  })
+
   it('async can + resolvePrincipal works; no auth context at all is allow-all', async () => {
     const app = fixtureApp()
     const def = createMcpApp({

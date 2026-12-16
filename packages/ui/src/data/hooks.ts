@@ -74,12 +74,15 @@ export function useMcpQuery(
 }
 
 /** Every row of an entity's list, paging through the declared contract (relation selects/labels). */
-export function useMcpAllRows(entity: ManifestEntity, options?: { enabled?: boolean }) {
+export function useMcpAllRows(
+  entity: ManifestEntity,
+  options?: { enabled?: boolean; baseArgs?: Record<string, unknown> }
+) {
   const client = useMcpUiClient()
   return useQuery({
-    queryKey: mcpQueryKey(entity, 'list:all'),
+    queryKey: mcpQueryKey(entity, 'list:all', options?.baseArgs),
     enabled: options?.enabled,
-    queryFn: () => fetchAllRows(client, entity)
+    queryFn: () => fetchAllRows(client, entity, 25, options?.baseArgs ?? {})
   })
 }
 

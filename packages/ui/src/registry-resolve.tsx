@@ -58,6 +58,24 @@ export function resolveRegistry(
   return resolved
 }
 
+function mergeEntityOverrides(
+  a: RegistryOverrides['entities'],
+  b: RegistryOverrides['entities']
+): RegistryOverrides['entities'] {
+  const out: NonNullable<RegistryOverrides['entities']> = {}
+  for (const key of new Set([...Object.keys(a ?? {}), ...Object.keys(b ?? {})])) {
+    out[key] = {
+      ...a?.[key],
+      ...b?.[key],
+      views: { ...a?.[key]?.views, ...b?.[key]?.views },
+      slots: { ...a?.[key]?.slots, ...b?.[key]?.slots },
+      FieldWidget: { ...a?.[key]?.FieldWidget, ...b?.[key]?.FieldWidget },
+      fields: { ...a?.[key]?.fields, ...b?.[key]?.fields }
+    }
+  }
+  return out
+}
+
 export interface BuildRegistryContextInput {
   overrides?: RegistryOverrides
   manifest?: McpUiManifest
@@ -75,7 +93,7 @@ export function buildRegistryContextValue(input: BuildRegistryContextInput): Reg
     slots: { ...fromConfig.slots, ...explicit.slots },
     views: { ...fromConfig.views, ...explicit.views },
     FieldWidget: { ...fromConfig.FieldWidget, ...explicit.FieldWidget },
-    entities: { ...fromConfig.entities, ...explicit.entities },
+    entities: mergeEntityOverrides(fromConfig.entities, explicit.entities),
     fields: { ...fromConfig.fields, ...explicit.fields }
   }
   const registry = resolveRegistry(app)
@@ -92,7 +110,15 @@ export function buildRegistryContextValue(input: BuildRegistryContextInput): Reg
       ...fromRegistry,
       views: { ...declared?.views, ...fromRegistry?.views },
       slots: { ...declared?.slots, ...fromRegistry?.slots },
-      FieldWidget: { ...declared?.FieldWidget, ...fromRegistry?.FieldWidget }
+      FieldWidget: { ...declared?.FieldWidget, ...fromRegistry?.FieldWidget },
+      fields: {
+        ...declared?.fields,
+        ...fromRegistry?.fields,
+        [entity.key]: {
+          ...declared?.fields?.[entity.key],
+          ...fromRegistry?.fields?.[entity.key]
+        }
+      }
     }
   }
 

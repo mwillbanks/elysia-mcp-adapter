@@ -310,9 +310,10 @@ export function advanceListArgs(
         ? (currentArgs[support.pageSizeArg] as number)
         : undefined)
     const hasMore =
-      lastPage.total !== undefined
+      items.length > 0 &&
+      (lastPage.total !== undefined
         ? fetched < lastPage.total
-        : expected !== undefined && items.length >= expected
+        : expected !== undefined && items.length >= expected)
     return hasMore ? { ...currentArgs, offset: fetched } : undefined
   }
   if (support.pageArg) {
@@ -322,9 +323,10 @@ export function advanceListArgs(
         ? (currentArgs[support.pageSizeArg] as number)
         : undefined)
     const hasMore =
-      lastPage.total !== undefined
+      items.length > 0 &&
+      (lastPage.total !== undefined
         ? fetched < lastPage.total
-        : expected !== undefined && items.length >= expected
+        : expected !== undefined && items.length >= expected)
     if (!hasMore) return undefined
     const current =
       typeof currentArgs[support.pageArg] === 'number'
@@ -359,14 +361,16 @@ export function advanceListArgs(
 export async function fetchAllRows(
   client: McpUiClient,
   entity: ManifestEntity,
-  maxPages = 25
+  maxPages = 25,
+  baseArgs: Record<string, unknown> = {}
 ): Promise<Record<string, unknown>[]> {
   const support = listSupport(entity)
   const limitOnly = Boolean(support.pageSizeArg && !support.pageArg && !support.cursorArg)
   let rows: Record<string, unknown>[] = []
   let fetchedBefore = 0
   let firstPageSize: number | undefined
-  let args = initialListArgs(entity, 100)
+  let args = { ...baseArgs, ...initialListArgs(entity, 100) }
+  const seenCursors = new Set<string>()
   let prevReturnedCount = -1
   for (let i = 0; i < maxPages; i++) {
     const res = (await client.callEntity(entity, 'list', args)) as ExtractedList
@@ -375,6 +379,16 @@ export async function fetchAllRows(
     // Limit-escalation calls return the full prefix each time: replace, don't append.
     if (limitOnly) rows = items
     else rows.push(...items)
+    if (res?.nextCursor != null) {
+      const cursorKey = JSON.stringify(res.nextCursor)
+      if (seenCursors.has(cursorKey)) {
+        throw new McpUiError(
+          `fetchAllRows: server repeated cursor ${cursorKey} — results would be truncated or duplicated`,
+          'fetch-truncated'
+        )
+      }
+      seenCursors.add(cursorKey)
+    }
     const next = advanceListArgs(entity, args, res, limitOnly ? 0 : fetchedBefore, firstPageSize)
     if (limitOnly && next) {
       // No progress while escalating means the server caps the size arg:

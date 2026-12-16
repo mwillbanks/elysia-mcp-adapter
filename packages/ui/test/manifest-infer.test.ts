@@ -345,6 +345,37 @@ describe('inferEntities', () => {
     expect(users.fields.find((f) => f.name === 'c')?.required).toBe(false)
   })
 
+  it('(l) union nested inside an allOf layer contributes properties + required', () => {
+    const out = objectSchema({ id: { type: 'string' } }, ['id'])
+    const body = {
+      allOf: [
+        {
+          anyOf: [
+            {
+              type: 'object',
+              properties: { q: { type: 'string' } },
+              required: ['q']
+            },
+            { type: 'null' }
+          ]
+        }
+      ]
+    }
+    const tools = [
+      tool('users.list', { source: 'route', outputSchema: out }),
+      tool('users.create', { source: 'route', inputSchema: body, outputSchema: out })
+    ]
+    const routeMeta = new Map([
+      meta('users.list', 'GET', '/users'),
+      meta('users.create', 'POST', '/users', { bodySchema: body })
+    ])
+    const { entities } = inferEntities(tools, routeMeta)
+    const users = entities.find((e) => e.key === 'users')!
+    const q = users.fields.find((f) => f.name === 'q')
+    expect(q).toBeTruthy()
+    expect(q?.required).toBe(true)
+  })
+
   it('Review Focus #2: duplicate verb candidates drop the verb read-only, never guess writes', () => {
     const out = objectSchema({ id: { type: 'string' } })
     const tools = [

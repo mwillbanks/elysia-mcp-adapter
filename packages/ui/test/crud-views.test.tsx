@@ -1216,6 +1216,86 @@ describe('fetchAllRows clamped limit (round-11)', () => {
   })
 })
 
+describe('limit-only list view + fetch guards (round-12)', () => {
+  it('list view fetches the full set for limit-only contracts (rows beyond server default reachable)', async () => {
+    const entity = users({
+      routeOps: {
+        list: {
+          toolName: 'users.list',
+          method: 'GET',
+          path: '/users',
+          querySchema: { type: 'object', properties: { limit: { type: 'integer' } } }
+        }
+      }
+    })
+    const all = Array.from({ length: 25 }, (_, i) => ({
+      ...ROWS[0],
+      id: String(i + 1),
+      name: `User${i + 1}`
+    }))
+    const { client, calls } = fakeClient(({ verb, args }) => {
+      if (verb !== 'list') return {}
+      const lim = typeof args?.limit === 'number' ? args.limit : 10
+      return { items: all.slice(0, lim), total: all.length }
+    })
+    render(<EntityListView entity={entity} entities={[entity]} />, client)
+    await flush()
+    expect(calls.some((c) => c.verb === 'list' && c.args?.limit === 100)).toBe(true)
+    click(buttonByText('Next')!)
+    await flush()
+    expect(text()).toContain('User11')
+  })
+
+  it('fetchAllRows throws on a repeated cursor instead of appending duplicates', async () => {
+    const entity = users({
+      routeOps: {
+        list: {
+          toolName: 'users.list',
+          method: 'GET',
+          path: '/users',
+          querySchema: { type: 'object', properties: { cursor: { type: 'string' } } }
+        }
+      }
+    })
+    const fake = {
+      mode: 'bridge',
+      host: {},
+      call: async () => null,
+      callEntity: async () => ({ items: [{ id: '1' }], nextCursor: 'c2' })
+    } as never
+    await expect(fetchAllRows(fake, entity)).rejects.toThrow(/cursor|truncat/i)
+  })
+
+  it('fetchAllRows stops after one call on an empty offset page', async () => {
+    const entity = users({
+      routeOps: {
+        list: {
+          toolName: 'users.list',
+          method: 'GET',
+          path: '/users',
+          querySchema: {
+            type: 'object',
+            properties: { offset: { type: 'number' }, limit: { type: 'number' } }
+          }
+        }
+      }
+    })
+    let count = 0
+    const fake = {
+      mode: 'bridge',
+      host: {},
+      call: async () => null,
+      callEntity: async () => {
+        count++
+        return { items: [] }
+      }
+    } as never
+    const rows = await fetchAllRows(fake, entity)
+    expect(rows).toEqual([])
+    expect(count).toBe(1)
+  })
+})
+
 describe('list capability detection', () => {
   const withQuery = (properties: Record<string, unknown>) =>
     users({

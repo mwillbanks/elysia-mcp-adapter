@@ -7,7 +7,7 @@ import {
   type Updater
 } from '@tanstack/react-table'
 import { useEffect, useMemo, useState } from 'react'
-import { McpUiProvider, useMcpQuery } from '../data/hooks.js'
+import { McpUiProvider, useMcpAllRows, useMcpQuery } from '../data/hooks.js'
 import type { ExtractedList } from '../manifest/index.js'
 import {
   DEFAULT_PAGE_SIZE,
@@ -143,7 +143,20 @@ function EntityListInner({ entity, entities, navigate, client }: EntityListViewP
       cursors[pagination.pageIndex]
     ]
   )
-  const query = useMcpQuery(entity, 'list', args)
+  // Limit-only contracts have no page/cursor to walk in the table query:
+  // fetch the full set (escalating the size arg) and paginate client-side,
+  // otherwise the server's default page silently caps the list.
+  const limitOnly = Boolean(support.pageSizeArg && !support.pageArg && !support.cursorArg)
+  const allRowsQuery = useMcpAllRows(entity, { enabled: limitOnly, baseArgs: args })
+  const listQuery = useMcpQuery(entity, 'list', args, { enabled: !limitOnly })
+  const query = limitOnly
+    ? {
+        ...allRowsQuery,
+        data: allRowsQuery.data
+          ? ({ items: allRowsQuery.data, total: allRowsQuery.data.length } as unknown)
+          : undefined
+      }
+    : listQuery
   const data = query.data as ExtractedList | undefined
   const items = useMemo(() => (data?.items ?? []) as Row[], [data])
   const total = data?.total

@@ -253,6 +253,47 @@ describe('entity registry layers merge per-key (round-11)', () => {
   })
 })
 
+describe('registry entities layers merge per-key (round-12)', () => {
+  it('config entities views.list survives alongside registry-prop entities views.detail', async () => {
+    const DeclaredList = () => <p>declared-list</p>
+    const RegistryDetail = () => <p>registry-detail</p>
+    function Probe() {
+      const { forEntity } = useMcpUiRegistry()
+      const resolved = forEntity(users())
+      const List = resolved.views.list
+      const Detail = resolved.views.detail
+      return (
+        <>
+          <List entity={users()} />
+          <Detail entity={users()} />
+        </>
+      )
+    }
+    render(
+      <RegistryProvider
+        config={
+          {
+            name: 'admin',
+            entities: [{ key: 'users' }],
+            routes: [],
+            widgets: [],
+            include: [],
+            exclude: [],
+            registry: { entities: { users: { views: { list: DeclaredList } } } }
+          } as never
+        }
+        registry={{ entities: { users: { views: { detail: RegistryDetail } } } }}
+        client={fakeClient()}
+      >
+        <Probe />
+      </RegistryProvider>
+    )
+    await flush()
+    expect(document.body.textContent).toContain('declared-list')
+    expect(document.body.textContent).toContain('registry-detail')
+  })
+})
+
 describe('theme application', () => {
   it('emits CSS vars on the scoped root and host dark flips data attribute + dark tokens', async () => {
     render(
