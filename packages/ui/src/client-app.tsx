@@ -5,6 +5,7 @@ import { createRoot } from 'react-dom/client'
 import type { McpAppConfig } from './config.js'
 import type { McpUiManifest } from './manifest/types.js'
 import { createBridgeClient, type BridgeAppLike } from './runtime/bridge.js'
+import { createStandaloneClient } from './standalone.js'
 import type { HostContext, McpUiClient } from './runtime/client.js'
 import { AppShell } from './shell/index.js'
 import { WidgetShell } from './widgets/WidgetShell.js'
@@ -169,10 +170,18 @@ export function mountMcpUiSurface(options: MountMcpUiSurfaceOptions = {}): void 
     defaultOptions: { queries: { retry: false } }
   })
   const surfaceProps = { options, manifest, surface }
-  const tree = options.client
+  // No injected client: a top-level window is standalone navigation (no MCP
+  // host exists to bridge to), so mount the standalone HTTP/REST client; a
+  // framed window is a host iframe and mounts via the bridge as before.
+  const client =
+    options.client ??
+    (typeof window !== 'undefined' && window.parent === window
+      ? createStandaloneClient({ host: options.host })
+      : undefined)
+  const tree = client
     ? createElement(ResolvedSurface, {
         ...surfaceProps,
-        client: options.client,
+        client,
         app: null
       })
     : createElement(BridgeSurface, surfaceProps)

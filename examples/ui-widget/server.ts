@@ -14,31 +14,39 @@ const orders = new Map([
   ['10', { id: '10', status: 'shipped', total: 7 }]
 ])
 
-export const app = new Elysia().use(mcp({ allowedRoutes: [], extensions: { apps: {} } })).mcpTool(
-  'orders.track',
-  ({ id }: { id: string }) => {
-    const order = orders.get(id)
-    return {
-      content: [
-        {
-          type: 'text' as const,
-          text: order ? `Order ${order.id}: ${order.status}` : 'Order not found'
-        }
-      ],
-      structuredContent: order ?? {}
-    }
-  },
-  {
-    description: 'Track an order',
-    inputSchema: {
-      type: 'object',
-      properties: { id: { type: 'string' } },
-      required: ['id'],
-      additionalProperties: false
+export const app = new Elysia()
+  .use(
+    mcp({
+      allowedRoutes: [],
+      extensions: { apps: {} },
+      transport: { allowedOrigins: ['http://localhost:3000'] }
+    })
+  )
+  .mcpTool(
+    'orders.track',
+    ({ id }: { id: string }) => {
+      const order = orders.get(id)
+      return {
+        content: [
+          {
+            type: 'text' as const,
+            text: order ? `Order ${order.id}: ${order.status}` : 'Order not found'
+          }
+        ],
+        structuredContent: order ?? {}
+      }
     },
-    app: { resourceUri: 'ui://tracker/orders.track.html', visibility: ['model', 'app'] }
-  }
-)
+    {
+      description: 'Track an order',
+      inputSchema: {
+        type: 'object',
+        properties: { id: { type: 'string' } },
+        required: ['id'],
+        additionalProperties: false
+      },
+      app: { resourceUri: 'ui://tracker/orders.track.html', visibility: ['model', 'app'] }
+    }
+  )
 
 registerMcpApp(app, def, {
   html: { perSurface: { index: indexHtml, 'orders.track': widgetHtml } }

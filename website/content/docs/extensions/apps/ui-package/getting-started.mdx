@@ -27,7 +27,14 @@ const userSchema = t.Object({
 let users = [{ id: "1", email: "ada@example.dev", name: "Ada" }];
 
 export const app = new Elysia()
-  .use(mcp({ extensions: { apps: {} } }))
+  .use(
+    mcp({
+      extensions: { apps: {} },
+      // Browsers always send Origin on POST; the standalone HTTP
+      // transport needs its own origin allowlisted (demo server below).
+      transport: { allowedOrigins: ["http://localhost:3000"] },
+    }),
+  )
   .get("/users", () => users, {
     response: t.Array(userSchema),
     mcp: { name: "users.list" },

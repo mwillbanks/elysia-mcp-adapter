@@ -23,4 +23,10 @@ the surface mounted with; list/record payloads are extracted by the shared
 shape to views.
 
 Auth boundary: standalone auth is the host app's own Elysia
-auth/Origin configuration. This package invents none.
+auth configuration. This package invents none. One core setting matters:
+browsers always send `Origin` on POST and the adapter rejects unlisted
+origins, so a browser standalone app needs its own origin in the core
+plugin's `transport.allowedOrigins` or `/mcp` calls fail with
+`Forbidden origin`. Mount detection: generated entries mount the bridge
+client when framed (host iframe) and the standalone HTTP/REST client at
+top level (`window.parent === window`), so the same bundle serves both.

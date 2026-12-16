@@ -25,6 +25,9 @@ await buildMcpApp(def, {
   components keep their imports. Without it, `buildMcpApp` throws naming
   every offending path. A component-less config (pure generated CRUD) builds
   from the serialized config subset alone.
+- Generated entries always import the package stylesheet
+  (`theme.css`) so bundles render styled; delete that import line only
+  from a hand-rolled entry when your host page owns all CSS.
 - Default `per-surface` mode: one self-contained HTML per surface
   (`index.html` plus `<widget>.html`). `mode: 'shared'`: one HTML, surface
   id injected at read time. Bundle grouping is the global `mode` only.

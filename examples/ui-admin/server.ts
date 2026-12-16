@@ -25,7 +25,7 @@ let orders = [
 ]
 
 export const app = new Elysia()
-  .use(mcp({ extensions: { apps: {} } }))
+  .use(mcp({ extensions: { apps: {} }, transport: { allowedOrigins: ['http://localhost:3000'] } }))
   // Inferred-only entity: these route-backed tools are picked up by manifest
   // inference once def.tsx includes `users.*`.
   .get('/users', () => users, {

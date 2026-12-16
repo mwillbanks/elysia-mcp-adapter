@@ -120,6 +120,7 @@ export function assertComponentBuildable(config: McpAppConfig, options: BuildMcp
 }
 
 const clientAppPath = (): string => fileURLToPath(new URL('../client-app.tsx', import.meta.url))
+const stylesPath = (): string => fileURLToPath(new URL('../theme/theme.css', import.meta.url))
 
 const escapeHtmlTitle = (title: string): string =>
   title.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
@@ -163,7 +164,13 @@ export function entrySource(
   config: McpAppConfig,
   opts: BuildMcpAppOptions
 ): string {
-  const imports = [`import { mountMcpUiSurface } from ${JSON.stringify(clientAppPath())}`]
+  // Generated entries always pull the package stylesheet so built surfaces
+  // render styled out of the box; hosts with their own pipeline can delete
+  // this import from a hand-rolled entry (see entrySource docs).
+  const imports = [
+    `import { mountMcpUiSurface } from ${JSON.stringify(clientAppPath())}`,
+    `import ${JSON.stringify(stylesPath())}`
+  ]
   let mount: string
   if (opts.defModule) {
     imports.push(`import __defImport from ${JSON.stringify(opts.defModule)}`)

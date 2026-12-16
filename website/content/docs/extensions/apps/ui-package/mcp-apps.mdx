@@ -121,7 +121,12 @@ registerMcpApp(app, def, {
 ```
 
 Auth boundary: standalone auth is _your_ Elysia app's own configuration
-(auth plugin, Origin validation, guards). The package invents none. Plain
+(auth plugin, guards). One core setting matters for browser clients: the
+adapter validates the `Origin` header when present, and browsers always
+send it on POST — so allowlist your standalone origin on the core plugin
+(`transport: { allowedOrigins: ["http://localhost:3000"] }` for a local
+demo) or browser calls to `/mcp` fail with `Forbidden origin`. The package
+invents no other auth. Plain
 HTTP reads have no auth-extension invocation context, so the manifest
 principal comes from `resolvePrincipal(request)` if you provide one, else
 allow-all visibility. Put your auth in front of `basePath` like any other

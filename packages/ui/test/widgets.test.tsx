@@ -326,6 +326,34 @@ describe('mountMcpUiSurface (injected client, no bridge)', () => {
     expect(calls.map((c) => c.tool)).toEqual(['orders.track'])
   })
 
+  it('top-level mount without a client uses the standalone HTTP client (live regression)', async () => {
+    injectScripts('index')
+    const calls: { url: string; body: string }[] = []
+    const originalFetch = globalThis.fetch
+    globalThis.fetch = (async (url: string | URL | Request, init?: RequestInit) => {
+      calls.push({ url: String(url), body: String(init?.body ?? '') })
+      return new Response(
+        JSON.stringify({
+          jsonrpc: '2.0',
+          id: 1,
+          result: {
+            content: [{ type: 'text', text: '{}' }],
+            structuredContent: { items: [{ id: '1' }], total: 1 }
+          }
+        }),
+        { headers: { 'content-type': 'application/json' } }
+      )
+    }) as typeof fetch
+    try {
+      mountMcpUiSurface({})
+      await flushMount()
+      expect(document.body.textContent).not.toContain('MCP host app is not connected')
+      expect(calls.some((c) => c.url === '/mcp' && c.body.includes('users.list'))).toBe(true)
+    } finally {
+      globalThis.fetch = originalFetch
+    }
+  })
+
   it('app surface without manifest scripts renders the dev placeholder', async () => {
     document.body.innerHTML = '<div id="root"></div>'
     const { client } = fakeClient()
