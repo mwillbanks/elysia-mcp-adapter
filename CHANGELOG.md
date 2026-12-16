@@ -9,6 +9,7 @@ Notable changes to the Elysia MCP Adapter are documented here. Each published ve
 - Export `getMcpRouteMetadata(app)`, returning per-slot route schemas (`paramsSchema`, `querySchema`, `bodySchema`, `responseSchema`) keyed by final, post-collision MCP tool name for route-backed tools.
 - Add workspace package `@mwillbanks/elysia-mcp-adapter-ui` skeleton: builder/config (`mcpApp`, `createMcpApp`, `crud`, `widget`), per-app theme tokens with Tailwind v4/shadcn CSS variables, and source-export subpaths (`.`, `./server`, `./build`, `./manifest`, `./styles.css`, `./crud`, `./widgets`) with generated `.d.ts` on `prepack`.
 - Add UI manifest generation (`./manifest`): conservative entity inference from registry tools + route metadata, declared-over-inferred merge with mandatory include/exclude scoping, view intersection, per-tool transports, and canonical list/record payload extraction shared by all transports. Also export the `McpToolDefinition` type from the core package root.
+- Add single-HTML app/widget build helpers (`./build`): `buildMcpApp(def, { outdir, mode })` emits one self-contained HTML per surface by default (`index.html` plus `<widget>.html`, ready to pass as `registerMcpApp` per-surface HTML) or one shared HTML with `mode: 'shared'`, plus the shared manifest/surface placeholder constants. Widget components bundle from your def module via the `defModule` option, or from embedded component source for self-contained components.
 
 ## [0.7.0] - 2026-11-30
 

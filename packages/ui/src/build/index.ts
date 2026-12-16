@@ -1,2 +1,150 @@
-// HTML build helpers (`buildMcpApp`) land in a later task; this entry reserves the subpath.
-export {}
+import tailwind from 'bun-plugin-tailwind'
+import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+import type { McpAppConfig } from '../config.js'
+import { MCP_UI_MANIFEST_PLACEHOLDER, MCP_UI_SURFACE_PLACEHOLDER } from '../server/register.js'
+import { resolveAppConfig, type McpAppDefinition } from '../server/inspect.js'
+
+export { MCP_UI_MANIFEST_PLACEHOLDER, MCP_UI_SURFACE_PLACEHOLDER }
+export const mcpUiManifestPlaceholder = MCP_UI_MANIFEST_PLACEHOLDER
+export const mcpUiSurfacePlaceholder = MCP_UI_SURFACE_PLACEHOLDER
+
+export interface BuildMcpAppOptions {
+  /** Output directory. Default `./dist/mcp-ui` (relative to cwd). */
+  outdir?: string
+  /** `per-surface` (default): one self-contained HTML per app/widget surface.
+   * `shared`: one HTML; the server injects the surface id at read time. */
+  mode?: 'per-surface' | 'shared'
+  /**
+   * Absolute path to a module exporting the def (default export, or named `def`).
+   * The generated browser entries import widget components from it, so multi-file
+   * components keep their own imports. Without it, component function source is
+   * embedded — only self-contained components survive that.
+   */
+  defModule?: string
+}
+
+export interface BuildMcpAppResult {
+  outputs: string[]
+}
+
+const clientAppPath = (): string => new URL('../client-app.tsx', import.meta.url).pathname
+
+function htmlShell(config: McpAppConfig, title: string): string {
+  return `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>${title}</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    ${MCP_UI_MANIFEST_PLACEHOLDER}
+    ${MCP_UI_SURFACE_PLACEHOLDER}
+    <script type="module" src="./entry.tsx"></script>
+  </body>
+</html>
+`
+}
+
+function entrySource(
+  surface: string | null,
+  config: McpAppConfig,
+  opts: BuildMcpAppOptions
+): string {
+  const imports = [`import { mountMcpUiSurface } from ${JSON.stringify(clientAppPath())}`]
+  let mount: string
+  if (opts.defModule) {
+    imports.push(`import __defImport from ${JSON.stringify(opts.defModule)}`)
+    imports.push(
+      `const __def = (__defImport as any)?.default ?? (__defImport as any)?.def ?? __defImport`
+    )
+    if (surface === null) {
+      imports.push(
+        `const __components = Object.fromEntries(__def.widgets.map((w: any) => [w.name, w.component]))`
+      )
+      mount = 'mountMcpUiSurface({ components: __components })'
+    } else {
+      imports.push(
+        `const __widget = __def.widgets.find((w: any) => w.name === ${JSON.stringify(surface)})?.component`
+      )
+      mount = `mountMcpUiSurface({ surface: ${JSON.stringify(surface)}, component: __widget })`
+    }
+  } else if (surface === null) {
+    const entries = config.widgets
+      .map((w) => `  ${JSON.stringify(w.name)}: (${w.component.toString()}),`)
+      .join('\n')
+    imports.push(`const __components = {\n${entries}\n}`)
+    mount = 'mountMcpUiSurface({ components: __components })'
+  } else if (surface === 'index') {
+    mount = "mountMcpUiSurface({ surface: 'index' })"
+  } else {
+    const widgetDef = config.widgets.find((w) => w.name === surface)
+    if (!widgetDef) throw new Error(`buildMcpApp: unknown widget surface ${surface}`)
+    imports.push(`const __widget = (${widgetDef.component.toString()})`)
+    mount = `mountMcpUiSurface({ surface: ${JSON.stringify(surface)}, component: __widget })`
+  }
+  return [...imports, mount, ''].join('\n')
+}
+
+async function buildSurface(
+  config: McpAppConfig,
+  surface: string | null,
+  outdir: string,
+  opts: BuildMcpAppOptions
+): Promise<string> {
+  const surfaceId = surface ?? 'index'
+  if (/[/\\]/.test(surfaceId)) throw new Error(`buildMcpApp: invalid surface name ${surfaceId}`)
+  const dir = await mkdtemp(join(tmpdir(), 'mcp-ui-build-'))
+  try {
+    await writeFile(join(dir, `${surfaceId}.html`), htmlShell(config, config.title ?? config.name))
+    await writeFile(join(dir, 'entry.tsx'), entrySource(surface, config, opts))
+    const result = await Bun.build({
+      entrypoints: [join(dir, `${surfaceId}.html`)],
+      outdir,
+      target: 'browser',
+      compile: true,
+      minify: true,
+      sourcemap: 'none',
+      plugins: [tailwind]
+    })
+    if (!result.success) {
+      throw new Error(
+        result.logs.map(String).join('\n') || `buildMcpApp: build failed for ${surfaceId}`
+      )
+    }
+    if (result.outputs.length !== 1 || !result.outputs[0]?.path.endsWith('.html')) {
+      throw new Error(`buildMcpApp: surface "${surfaceId}" must produce exactly one HTML file`)
+    }
+    return resolve(result.outputs[0]!.path)
+  } finally {
+    await rm(dir, { recursive: true, force: true })
+  }
+}
+
+/**
+ * Build self-contained single-HTML surfaces for `registerMcpApp` via `Bun.build`
+ * (mirroring examples/apps-react). Per-surface (default): `index.html` plus one
+ * `<widget>.html` per widget — filenames minus `.html` are the perSurface keys
+ * registerMcpApp expects. Shared: one `index.html` for all surfaces.
+ */
+export async function buildMcpApp(
+  def: McpAppDefinition,
+  options: BuildMcpAppOptions = {}
+): Promise<BuildMcpAppResult> {
+  const config = resolveAppConfig(def)
+  const outdir = resolve(options.outdir ?? './dist/mcp-ui')
+  await mkdir(outdir, { recursive: true })
+  const outputs: string[] = []
+  if (options.mode === 'shared') {
+    outputs.push(await buildSurface(config, null, outdir, options))
+  } else {
+    outputs.push(await buildSurface(config, 'index', outdir, options))
+    for (const w of config.widgets) {
+      outputs.push(await buildSurface(config, w.name, outdir, options))
+    }
+  }
+  return { outputs }
+}

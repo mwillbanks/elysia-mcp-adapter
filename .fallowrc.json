@@ -23,7 +23,9 @@
     "examples/skills/server.test.ts",
     "examples/skills/smoke.ts",
     "packages/ui/src/index.ts",
+    "packages/ui/src/build/index.ts",
     "packages/ui/test/builder.test.ts",
+    "packages/ui/test/build.test.ts",
     "scripts/check-extension-drift.ts",
     "scripts/check-elysia2-examples.ts",
     "scripts/check-packed-consumer.ts",
@@ -34,6 +36,7 @@
   "ignorePatterns": ["website/**", "examples/elysia-2/**"],
   "ignoreDependencies": [
     "@mwillbanks/elysia-mcp-adapter",
+    "bun-plugin-tailwind",
     "@sinclair/typebox",
     "collections",
     "elysia"
