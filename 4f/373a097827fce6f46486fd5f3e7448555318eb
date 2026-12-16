@@ -1,0 +1,19 @@
+packages/ui/src/data/hooks.ts
+  s_8bd3f9c88bd85f::t_82f630aa60ce2b 114-117
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "4f373a097827fce6f46486fd5f3e7448555318eb",
+  "prompts": {},
+  "sessions": {
+    "s_8bd3f9c88bd85f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2779e-69c2-7c11-9e95-9cd42a1a6aef",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Mike Willbanks <me@mike.engineer>"
+    }
+  }
+}
