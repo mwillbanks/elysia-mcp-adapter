@@ -1,0 +1,48 @@
+packages/ui/src/components/ui/button.tsx
+  h_0d88d2d82561a7 1-37
+packages/ui/src/components/ui/dialog.tsx
+  h_0d88d2d82561a7 1-36
+packages/ui/src/components/ui/input.tsx
+  h_0d88d2d82561a7 1-10
+packages/ui/src/components/ui/label.tsx
+  h_0d88d2d82561a7 1-5
+packages/ui/src/components/ui/select.tsx
+  h_0d88d2d82561a7 1-16
+packages/ui/src/components/ui/switch.tsx
+  h_0d88d2d82561a7 1-32
+packages/ui/src/components/ui/table.tsx
+  h_0d88d2d82561a7 1-29
+packages/ui/src/crud/entity-delete-dialog.tsx
+  h_0d88d2d82561a7 1-57
+packages/ui/src/crud/entity-detail.tsx
+  h_0d88d2d82561a7 1-128
+packages/ui/src/crud/entity-form.tsx
+  h_0d88d2d82561a7 1-264
+packages/ui/src/crud/entity-list.tsx
+  h_0d88d2d82561a7 1-305
+packages/ui/src/crud/index.ts
+  h_0d88d2d82561a7 3-16
+packages/ui/src/crud/registry-parts.ts
+  h_0d88d2d82561a7 1-51
+packages/ui/src/crud/states.tsx
+  h_0d88d2d82561a7 1-23
+packages/ui/src/data/form.ts
+  h_0d88d2d82561a7 1-224
+packages/ui/src/data/index.ts
+  h_0d88d2d82561a7 11-34
+packages/ui/src/data/table.ts
+  h_0d88d2d82561a7 1-118
+packages/ui/test/crud-views.test.tsx
+  h_0d88d2d82561a7 1-471
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "160901108893c40e75f472188f59201a7b45f60c",
+  "prompts": {},
+  "humans": {
+    "h_0d88d2d82561a7": {
+      "author": "Mike Willbanks <me@mike.engineer>"
+    }
+  }
+}
