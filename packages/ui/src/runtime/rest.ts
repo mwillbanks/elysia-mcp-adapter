@@ -1,11 +1,10 @@
 import type { ManifestEntity, McpRouteMetadata } from '../manifest/types.js'
-import { isRecord, schemaProperties } from '../shared.js'
+import { classifySlot, hasSlotSchemas, McpUiTransportError } from '../args.js'
 import {
   authorizationHeader,
   errorMessageFrom,
   makeClient,
   McpUiToolError,
-  McpUiTransportError,
   parseJsonText,
   resolveFetchClient,
   type FetchClientOptions
@@ -14,9 +13,6 @@ import {
 export interface RestClientOptions extends FetchClientOptions {
   baseUrl?: string
 }
-
-const schemaProps = (s: McpRouteMetadata[keyof McpRouteMetadata]): string[] | undefined =>
-  isRecord(s) ? Object.keys(schemaProperties(s)) : undefined
 
 const escapeRegExp = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
@@ -56,58 +52,13 @@ function fillPathParams(
   return { path: filled, params }
 }
 
-type Placement = 'query' | 'body'
-
 /**
- * Classify one non-path arg. When any slot schema (params/query/body) is
- * defined for the operation, placement is schema-driven only: a key in no
- * slot — or a body-classified key on GET (this client never sends a GET
- * body) — rejects typed instead of being silently dropped or guessed.
+ * Classify one non-path arg via the shared slot classifier (args.ts):
+ * params (schema, else path) → query → body. When any slot schema is
+ * defined, placement is schema-driven only — a key in no slot, or a
+ * body-classified key on GET, rejects typed. With no slot schemas at all,
+ * placement falls back deterministically by method.
  */
-type SlotNames = {
-  params: string[] | undefined
-  query: string[] | undefined
-  body: string[] | undefined
-}
-
-const QUERY_METHODS = new Set(['GET', 'HEAD', 'DELETE'])
-
-function fallbackPlacement(method: string): Placement {
-  // No slot schemas recorded for this route: deterministic fallback —
-  // GET/HEAD/DELETE args go to the query string, all other methods to the
-  // JSON body. There is no per-key guessing beyond the method.
-  return QUERY_METHODS.has(method) ? 'query' : 'body'
-}
-
-function classifyKey(
-  entityKey: string,
-  verb: string,
-  key: string,
-  method: string,
-  slots: SlotNames
-): Placement {
-  const { params, query, body } = slots
-  if (params === undefined && query === undefined && body === undefined) {
-    return fallbackPlacement(method)
-  }
-  if (query?.includes(key)) return 'query'
-  if (body?.includes(key)) return bodyPlacement(entityKey, verb, key, method)
-  throw new McpUiTransportError(
-    `Entity "${entityKey}" verb "${verb}" arg "${key}" is not declared in any slot schema (params/query/body) for this route`,
-    { entity: entityKey, verb }
-  )
-}
-
-function bodyPlacement(entityKey: string, verb: string, key: string, method: string): Placement {
-  if (method === 'GET') {
-    throw new McpUiTransportError(
-      `Entity "${entityKey}" verb "${verb}" arg "${key}" is declared in the body schema but GET requests carry no body`,
-      { entity: entityKey, verb }
-    )
-  }
-  return 'body'
-}
-
 function appendQuery(query: URLSearchParams, key: string, value: unknown): void {
   if (Array.isArray(value)) {
     for (const v of value) query.append(key, String(v))
@@ -115,6 +66,8 @@ function appendQuery(query: URLSearchParams, key: string, value: unknown): void 
     query.set(key, String(value))
   }
 }
+
+const QUERY_METHODS = new Set(['GET', 'HEAD', 'DELETE'])
 
 function placeArgs(
   entityKey: string,
@@ -124,17 +77,30 @@ function placeArgs(
   pathParams: readonly string[],
   input: Record<string, unknown>
 ): { query: URLSearchParams; body: Record<string, unknown> } {
-  const slots = {
-    params: schemaProps(op.paramsSchema),
-    query: schemaProps(op.querySchema),
-    body: schemaProps(op.bodySchema)
-  }
   const query = new URLSearchParams()
   const body: Record<string, unknown> = {}
+  const anyDefined = hasSlotSchemas(op)
   for (const [key, value] of Object.entries(input)) {
     if (pathParams.includes(key) || value === undefined) continue
-    if (classifyKey(entityKey, verb, key, method, slots) === 'query') appendQuery(query, key, value)
-    else body[key] = value
+    if (!anyDefined) {
+      if (QUERY_METHODS.has(method)) appendQuery(query, key, value)
+      else body[key] = value
+      continue
+    }
+    const slot = classifySlot(op, key)
+    if (slot === 'query') appendQuery(query, key, value)
+    else if (slot === 'body') body[key] = value
+    else if (slot === 'params') {
+      throw new McpUiTransportError(
+        `Entity "${entityKey}" verb "${verb}" arg "${key}" is declared in the params schema but is not a path param of "${op.path}"`,
+        { entity: entityKey, verb }
+      )
+    } else {
+      throw new McpUiTransportError(
+        `Entity "${entityKey}" verb "${verb}" arg "${key}" is not declared in any slot schema (params/query/body) for this route`,
+        { entity: entityKey, verb }
+      )
+    }
   }
   return { query, body }
 }
@@ -156,6 +122,13 @@ function buildRestRequest(
   const input: Record<string, unknown> = { ...(args ?? {}) }
   const { path, params } = fillPathParams(entity, verb, op.path, input)
   const { query, body } = placeArgs(entity.key, verb, op, method, params, input)
+  if (method === 'GET' && Object.keys(body).length > 0) {
+    const key = Object.keys(body)[0]!
+    throw new McpUiTransportError(
+      `Entity "${entity.key}" verb "${verb}" arg "${key}" is declared in the body schema but GET requests carry no body`,
+      { entity: entity.key, verb }
+    )
+  }
   const qs = query.toString()
   return {
     method,

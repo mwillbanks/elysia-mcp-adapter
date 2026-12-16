@@ -52,9 +52,14 @@ function scopedEntity(
   return { ...entity, tools, routeOps, views }
 }
 
-const toolKeyForView = (view: string): string => (view === 'detail' ? 'get' : view)
+const toolKeyForView = (view: string): string =>
+  view === 'detail' ? 'get' : view === 'edit' ? 'update' : view
 const defaultModeForView = (view: string): boolean | 'page' | 'dialog' =>
-  view === 'delete' ? 'dialog' : view === 'create' || view === 'update' ? 'page' : true
+  view === 'delete'
+    ? 'dialog'
+    : view === 'create' || view === 'update' || view === 'edit'
+      ? 'page'
+      : true
 
 function resolveViews(entity: ManifestEntity, declared?: DeclaredEntity): ResolvedViews {
   const views: ResolvedViews = { ...entity.views }

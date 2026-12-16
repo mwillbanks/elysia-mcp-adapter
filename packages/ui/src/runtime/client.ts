@@ -5,7 +5,15 @@ import type {
 } from '@modelcontextprotocol/ext-apps'
 import { extractList, extractRecord } from '../manifest/extract.js'
 import type { ExtractedList, ManifestEntity, McpUiManifest, Verb } from '../manifest/types.js'
-import { isRecord, schemaProperties } from '../shared.js'
+import {
+  McpUiConnectionError,
+  McpUiError,
+  McpUiTransportError,
+  wrapEntityArgs,
+  wrapToolArgs
+} from '../args.js'
+import { isRecord } from '../shared.js'
+export { McpUiConnectionError, McpUiError, McpUiTransportError, wrapToolArgs } from '../args.js'
 
 export type ClientMode = 'bridge' | 'http' | 'rest'
 
@@ -40,33 +48,6 @@ export interface McpUiClient {
   ): Promise<unknown>
   host: HostContext
   mode: ClientMode
-}
-
-export class McpUiError extends Error {
-  readonly code: string
-  constructor(message: string, code = 'mcp-ui-error') {
-    super(message)
-    this.name = new.target.name
-    this.code = code
-  }
-}
-
-/** The bridge app is not connected yet (or never connected). */
-export class McpUiConnectionError extends McpUiError {
-  constructor(message = 'MCP host app is not connected') {
-    super(message, 'not-connected')
-  }
-}
-
-/** The manifest transport for an entity verb cannot be served by this client. */
-export class McpUiTransportError extends McpUiError {
-  readonly entity?: string
-  readonly verb?: string
-  constructor(message: string, opts: { entity?: string; verb?: string } = {}) {
-    super(message, 'transport-unsupported')
-    this.entity = opts.entity
-    this.verb = opts.verb
-  }
 }
 
 /** The server reported a tool/JSON-RPC/HTTP error; message is form-usable. */
@@ -218,81 +199,6 @@ async function callRestVerb(
   return deps.callRest(entity, verb, args)
 }
 
-function schemaPropNames(schema: unknown): string[] {
-  return Object.keys(schemaProperties(schema))
-}
-
-/**
- * Wrap flat entity args into the core envelope shape (`{params, query, body}`)
- * for route-backed verbs whose route op declares `inputMode: 'envelope'`
- * (the core default). Slot assignment mirrors REST classification: schema
- * property names first, then path params; unknown keys reject typed when any
- * slot schema is defined instead of being silently misplaced. Explicit tools
- * and `flatten` ops pass through flat.
- */
-function wrapEnvelopeArgs(
-  entity: ManifestEntity,
-  verb: string,
-  args?: Record<string, unknown>
-): Record<string, unknown> | undefined {
-  const op = entity.routeOps?.[verb as keyof ManifestEntity['routeOps']]
-  if (!args || !op || op.inputMode !== 'envelope') return args
-  return wrapForOp(op, entity.key, verb, args)
-}
-
-function wrapForOp(
-  op: NonNullable<ManifestEntity['routeOps']>[keyof ManifestEntity['routeOps']],
-  entityKey: string,
-  verb: string,
-  args: Record<string, unknown>
-): Record<string, unknown> | undefined {
-  if (!op) return args
-  const paramsNames = schemaPropNames(op.paramsSchema)
-  if (!paramsNames.length && op.path)
-    paramsNames.push(...[...op.path.matchAll(/:([A-Za-z0-9_]+)/g)].map((m) => m[1]!))
-  const queryNames = schemaPropNames(op.querySchema)
-  const bodyNames = schemaPropNames(op.bodySchema)
-  const anyDefined = Boolean(op.paramsSchema || op.querySchema || op.bodySchema)
-  const params: Record<string, unknown> = {}
-  const query: Record<string, unknown> = {}
-  const body: Record<string, unknown> = {}
-  for (const [key, value] of Object.entries(args)) {
-    if (paramsNames.includes(key)) params[key] = value
-    else if (queryNames.includes(key)) query[key] = value
-    else if (bodyNames.includes(key)) body[key] = value
-    else if (anyDefined) {
-      throw new McpUiTransportError(
-        `Entity "${entityKey}" verb "${verb}" argument "${key}" is not declared in any slot schema (params/query/body)`,
-        { entity: entityKey, verb }
-      )
-    } else if (op.method === 'GET' || op.method === 'DELETE' || op.method === 'HEAD')
-      query[key] = value
-    else body[key] = value
-  }
-  const wrapped: Record<string, unknown> = {}
-  if (Object.keys(params).length) wrapped.params = params
-  if (Object.keys(query).length) wrapped.query = query
-  if (Object.keys(body).length) wrapped.body = body
-  return wrapped
-}
-
-/** Wrap flat widget `call(tool, args)` args when the tool's route op is envelope-mode. */
-export function wrapToolArgs(
-  manifest: McpUiManifest | undefined | null,
-  tool: string,
-  args?: Record<string, unknown>
-): Record<string, unknown> | undefined {
-  if (!manifest || !args) return args
-  for (const entity of manifest.entities) {
-    for (const [verb, op] of Object.entries(entity.routeOps ?? {})) {
-      if (op?.toolName === tool && op.inputMode === 'envelope') {
-        return wrapForOp(op, entity.key, verb, args)
-      }
-    }
-  }
-  return args
-}
-
 async function callMcpVerb(
   deps: EntityCallDeps,
   entity: ManifestEntity,
@@ -312,7 +218,7 @@ async function callMcpVerb(
       { entity: entity.key, verb }
     )
   }
-  return normalizeToolResult(await deps.callTool(tool, wrapEnvelopeArgs(entity, verb, args)))
+  return normalizeToolResult(await deps.callTool(tool, wrapEntityArgs(entity, verb, args)))
 }
 
 /**

@@ -30,7 +30,7 @@ import type {
 import { RegistryContext, useMcpUiRegistry } from '../registry-context.js'
 import { buildRegistryContextValue } from '../registry-resolve.js'
 import { matchEntityRoute, pathForView, resolveEntityRoutes } from '../routing.js'
-import { idArgKey } from '../manifest/id-arg.js'
+import { idArgKey } from '../args.js'
 
 /**
  * Nav candidates: entities with a list or detail view. A nav LINK is only
@@ -164,7 +164,11 @@ function ShellInner({
   )
 
   const navigateTo = (path: string, action?: CrudNavigateAction) => {
-    if (controlledPath === undefined) setInternalPath(path)
+    if (controlledPath === undefined) {
+      setInternalPath(path)
+      // Any real navigation leaves a page-mode delete behind.
+      setDeleteTarget(null)
+    }
     if (
       controlledPath === undefined &&
       client.mode !== 'bridge' &&
@@ -180,7 +184,10 @@ function ShellInner({
     if (controlledPath !== undefined || client.mode === 'bridge' || typeof window === 'undefined') {
       return
     }
-    const onPop = () => setInternalPath(window.location.pathname)
+    const onPop = () => {
+      setInternalPath(window.location.pathname)
+      setDeleteTarget(null)
+    }
     window.addEventListener('popstate', onPop)
     return () => window.removeEventListener('popstate', onPop)
   }, [controlledPath, client.mode])

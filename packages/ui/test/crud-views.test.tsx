@@ -1125,6 +1125,41 @@ describe('delete dialog record switch (round-8)', () => {
   })
 })
 
+describe('fetchAllRows cursor+limit size arg (round-9)', () => {
+  it('sends the declared limit so server defaults do not cap the walk at 25 pages', async () => {
+    const entity = users({
+      routeOps: {
+        list: {
+          toolName: 'users.list',
+          method: 'GET',
+          path: '/users',
+          querySchema: {
+            type: 'object',
+            properties: { cursor: { type: 'string' }, limit: { type: 'integer' } }
+          }
+        }
+      }
+    })
+    const all = Array.from({ length: 300 }, (_, i) => ({ id: String(i + 1) }))
+    const seenLimits: unknown[] = []
+    const fake = {
+      mode: 'bridge',
+      host: {},
+      call: async () => null,
+      callEntity: async (_e: unknown, _v: unknown, a?: Record<string, unknown>) => {
+        seenLimits.push(a?.limit)
+        const lim = typeof a?.limit === 'number' ? a.limit : 10
+        const off = a?.cursor ? Number(String(a.cursor).slice(1)) : 0
+        const items = all.slice(off, off + lim)
+        return { items, ...(off + lim < all.length ? { nextCursor: `c${off + lim}` } : {}) }
+      }
+    } as never
+    const rows = await fetchAllRows(fake, entity)
+    expect(rows.length).toBe(300)
+    expect(seenLimits[0]).toBe(100)
+  })
+})
+
 describe('list capability detection', () => {
   const withQuery = (properties: Record<string, unknown>) =>
     users({

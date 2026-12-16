@@ -10,7 +10,7 @@ import {
 import { createContext, createElement, useContext, type ReactNode } from 'react'
 import type { ExtractedList, ManifestEntity, Verb } from '../manifest/types.js'
 import type { McpUiClient } from '../runtime/client.js'
-import { fetchAllRows, listSupport } from './table.js'
+import { advanceListArgs, fetchAllRows, initialListArgs, listSupport } from '../args.js'
 
 const ClientContext = createContext<McpUiClient | null>(null)
 
@@ -86,11 +86,10 @@ export function useMcpAllRows(entity: ManifestEntity, options?: { enabled?: bool
 const INFINITE_PAGE_SIZE = 20
 
 /**
- * Paginated list following the declared contract: cursor chain when a cursor
- * arg is declared (falling back to `cursor` when none is declared, the
- * historical behavior), `offset` increments, or `page`/`pageIndex`
- * increments while pages stay full. Page/offset modes send the declared
- * page-size arg at INFINITE_PAGE_SIZE.
+ * Paginated list following the declared contract via the shared args
+ * primitives (args.ts): cursor chain when a cursor arg is declared
+ * (falling back to `cursor` when none is declared, the historical
+ * behavior), else offset/page increments.
  */
 export function useMcpInfinite(entity: ManifestEntity, args?: Record<string, unknown>) {
   const client = useMcpUiClient()
@@ -98,29 +97,30 @@ export function useMcpInfinite(entity: ManifestEntity, args?: Record<string, unk
   const cursorArg = support.cursorArg ?? (!support.pageArg ? 'cursor' : undefined)
   return useInfiniteQuery({
     queryKey: mcpQueryKey(entity, 'list', args),
-    initialPageParam: undefined as unknown,
-    queryFn: ({ pageParam }) => {
-      const pageArgs: Record<string, unknown> = { ...(args ?? {}) }
+    initialPageParam: {
+      ...(args ?? {}),
+      ...initialListArgs(entity, INFINITE_PAGE_SIZE)
+    } as unknown,
+    queryFn: ({ pageParam }) =>
+      client.callEntity(
+        entity,
+        'list',
+        pageParam as Record<string, unknown>
+      ) as Promise<ExtractedList>,
+    getNextPageParam: (lastPage, allPages, lastPageParam) => {
       if (cursorArg) {
-        if (pageParam !== undefined) pageArgs[cursorArg] = pageParam
-      } else if (support.pageArg === 'offset') {
-        pageArgs.offset = (pageParam as number | undefined) ?? 0
-        if (support.pageSizeArg) pageArgs[support.pageSizeArg] = INFINITE_PAGE_SIZE
-      } else if (support.pageArg) {
-        pageArgs[support.pageArg] = (pageParam as number | undefined) ?? 1
-        if (support.pageSizeArg) pageArgs[support.pageSizeArg] = INFINITE_PAGE_SIZE
+        return lastPage.nextCursor != null
+          ? { ...(lastPageParam as Record<string, unknown>), [cursorArg]: lastPage.nextCursor }
+          : undefined
       }
-      return client.callEntity(entity, 'list', pageArgs) as Promise<ExtractedList>
-    },
-    getNextPageParam: (lastPage, allPages) => {
-      if (cursorArg) return lastPage.nextCursor
-      const fetched = allPages.reduce((n, p) => n + (p.items?.length ?? 0), 0)
-      const hasMore =
-        lastPage.total !== undefined
-          ? fetched < lastPage.total
-          : (lastPage.items?.length ?? 0) >= INFINITE_PAGE_SIZE
-      if (!hasMore) return undefined
-      return support.pageArg === 'offset' ? fetched : allPages.length + 1
+      const fetchedBefore = allPages.slice(0, -1).reduce((n, p) => n + (p.items?.length ?? 0), 0)
+      return advanceListArgs(
+        entity,
+        lastPageParam as Record<string, unknown>,
+        lastPage,
+        fetchedBefore,
+        allPages[0]?.items.length
+      )
     }
   })
 }

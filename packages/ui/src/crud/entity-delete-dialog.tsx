@@ -3,7 +3,7 @@ import { McpUiProvider, useMcpMutation } from '../data/hooks.js'
 import { Button } from '../components/ui/button.js'
 import { PresentationChrome } from './presentation.js'
 import type { EntityDeleteDialogProps } from './registry-parts.js'
-import { idArgKey } from '../manifest/id-arg.js'
+import { idArgKey } from '../args.js'
 
 function EntityDeleteDialogInner({
   entity,

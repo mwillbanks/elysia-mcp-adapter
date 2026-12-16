@@ -292,6 +292,26 @@ describe('inferEntities', () => {
     const status = users.fields.find((f) => f.name === 'status')!
     expect(status.enum).toEqual(['open', 'closed'])
     expect(status.widget).toBe('select')
+    expect(status.type).toBe('string')
+  })
+
+  it('(j) nullable-object outputs/bodies still infer fields + required', () => {
+    const obj = objectSchema({ id: { type: 'string' }, name: { type: 'string' } }, ['id', 'name'])
+    const nullableObj = { anyOf: [obj, { type: 'null' }] }
+    const tools = [
+      tool('users.list', { source: 'route', outputSchema: nullableObj }),
+      tool('users.get', { source: 'route', outputSchema: nullableObj }),
+      tool('users.create', { source: 'route', inputSchema: nullableObj, outputSchema: obj })
+    ]
+    const routeMeta = new Map([
+      meta('users.list', 'GET', '/users'),
+      meta('users.get', 'GET', '/users/:id'),
+      meta('users.create', 'POST', '/users', { bodySchema: nullableObj })
+    ])
+    const { entities } = inferEntities(tools, routeMeta)
+    const users = entities.find((e) => e.key === 'users')!
+    expect(users.fields.map((f) => f.name)).toContain('name')
+    expect(users.fields.find((f) => f.name === 'name')?.required).toBe(true)
   })
 
   it('Review Focus #2: duplicate verb candidates drop the verb read-only, never guess writes', () => {

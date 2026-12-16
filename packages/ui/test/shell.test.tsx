@@ -176,6 +176,47 @@ describe('custom route trailing slash (round-8)', () => {
   })
 })
 
+describe('edit alias gating (round-9)', () => {
+  it('declared edit page does not resurrect routes when update is denied', () => {
+    const e = entity('users', {
+      views: { list: true, detail: true, create: false, update: false, delete: false }
+    })
+    const resolved = resolveEntityRoutes(
+      config({ entities: [{ key: 'users', views: { edit: 'page' } } as never] }),
+      e,
+      { mode: 'bridge' }
+    )
+    expect(resolved.routes.edit).toBeUndefined()
+  })
+})
+
+describe('delete page navigation trap (round-9)', () => {
+  it('sidebar navigation clears an open page-mode delete', async () => {
+    const e = entity('users', {
+      views: { list: true, detail: true, create: false, update: 'page', delete: 'page' }
+    })
+    render(<AppShell manifest={manifest([e, entity('teams')])} config={config()} client={client} />)
+    await flush()
+    const del = [...document.querySelectorAll('button')].find(
+      (b) => b.textContent?.trim() === 'Delete'
+    )!
+    await act(async () => {
+      del.click()
+    })
+    await flush()
+    expect(document.body.textContent).toContain('Confirm delete')
+    const usersLink = [...document.querySelectorAll('a')].find(
+      (a) => a.textContent?.trim() === 'Users'
+    )!
+    await act(async () => {
+      usersLink.click()
+    })
+    await flush()
+    expect(document.body.textContent).not.toContain('Confirm delete')
+    expect(document.body.textContent).toContain('Users row')
+  })
+})
+
 describe('AppShell', () => {
   it('nav lists only manifest entities plus config custom routes', async () => {
     const Custom = () => <p>custom-page</p>

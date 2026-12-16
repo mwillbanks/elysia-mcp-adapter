@@ -1,0 +1,376 @@
+import type { McpRouteMetadata } from '@mwillbanks/elysia-mcp-adapter'
+import type { ExtractedList, ManifestEntity, Verb } from './manifest/types.js'
+import type { McpUiClient } from './runtime/client.js'
+import { isRecord, schemaProperties } from './shared.js'
+
+/**
+ * The single home for transport argument placement and pagination contracts.
+ * MCP envelope wrapping, REST placement, list args, infinite queries, and
+ * `fetchAllRows` all classify args and advance pages through here, so a
+ * contract behaves identically on every transport.
+ */
+
+export class McpUiError extends Error {
+  readonly code: string
+  constructor(message: string, code = 'mcp-ui-error') {
+    super(message)
+    this.name = new.target.name
+    this.code = code
+  }
+}
+
+/** The bridge app is not connected yet (or never connected). */
+export class McpUiConnectionError extends McpUiError {
+  constructor(message = 'MCP host app is not connected') {
+    super(message, 'not-connected')
+  }
+}
+
+/** The manifest transport for an entity verb cannot be served by this client. */
+export class McpUiTransportError extends McpUiError {
+  readonly entity?: string
+  readonly verb?: string
+  constructor(message: string, opts: { entity?: string; verb?: string } = {}) {
+    super(message, 'transport-unsupported')
+    this.entity = opts.entity
+    this.verb = opts.verb
+  }
+}
+
+export type RouteOp = McpRouteMetadata
+
+/** Declared slot property names per slot; `undefined` when the slot schema is absent. */
+interface SlotNames {
+  params: string[] | undefined
+  query: string[] | undefined
+  body: string[] | undefined
+}
+
+const slotProps = (schema: unknown): string[] | undefined =>
+  isRecord(schema) ? Object.keys(schemaProperties(schema)) : undefined
+
+function slotNames(op: RouteOp): SlotNames {
+  return {
+    params: slotProps(op.paramsSchema),
+    query: slotProps(op.querySchema),
+    body: slotProps(op.bodySchema)
+  }
+}
+
+export function hasSlotSchemas(op: RouteOp): boolean {
+  const slots = slotNames(op)
+  return slots.params !== undefined || slots.query !== undefined || slots.body !== undefined
+}
+
+function pathParamNames(path: string | undefined): string[] {
+  return path ? [...path.matchAll(/:([A-Za-z0-9_]+)/g)].map((m) => m[1]!) : []
+}
+
+/**
+ * Classify one flat arg into its slot: params (schema, else path template)
+ * → query → body, the one precedence shared by MCP envelope and REST.
+ * Returns `undefined` when no slot schema declares the key.
+ */
+export function classifySlot(op: RouteOp, key: string): 'params' | 'query' | 'body' | undefined {
+  const slots = slotNames(op)
+  const params = slots.params?.length ? slots.params : pathParamNames(op.path)
+  if (params.includes(key)) return 'params'
+  if (slots.query?.includes(key)) return 'query'
+  if (slots.body?.includes(key)) return 'body'
+  return undefined
+}
+
+const QUERY_METHODS = new Set(['GET', 'HEAD', 'DELETE'])
+
+/**
+ * Wrap flat entity args into the core envelope shape (`{params, query, body}`)
+ * for route-backed verbs whose route op declares `inputMode: 'envelope'`
+ * (the core default). Unknown keys reject typed when any slot schema is
+ * defined; with no slot schemas, placement falls back by method
+ * (GET/HEAD/DELETE → query, else body).
+ */
+function wrapEnvelopeArgsForOp(
+  op: RouteOp,
+  entityKey: string,
+  verb: string,
+  args: Record<string, unknown>
+): Record<string, unknown> {
+  const params: Record<string, unknown> = {}
+  const query: Record<string, unknown> = {}
+  const body: Record<string, unknown> = {}
+  const anyDefined = hasSlotSchemas(op)
+  for (const [key, value] of Object.entries(args)) {
+    const slot = classifySlot(op, key)
+    if (slot === 'params') params[key] = value
+    else if (slot === 'query') query[key] = value
+    else if (slot === 'body') body[key] = value
+    else if (anyDefined) {
+      throw new McpUiTransportError(
+        `Entity "${entityKey}" verb "${verb}" argument "${key}" is not declared in any slot schema (params/query/body)`,
+        { entity: entityKey, verb }
+      )
+    } else if (QUERY_METHODS.has(String(op.method).toUpperCase())) query[key] = value
+    else body[key] = value
+  }
+  const wrapped: Record<string, unknown> = {}
+  if (Object.keys(params).length) wrapped.params = params
+  if (Object.keys(query).length) wrapped.query = query
+  if (Object.keys(body).length) wrapped.body = body
+  return wrapped
+}
+
+/** Wrap flat args for an entity verb when its route op is envelope-mode; else pass through. */
+export function wrapEntityArgs(
+  entity: ManifestEntity,
+  verb: string,
+  args?: Record<string, unknown>
+): Record<string, unknown> | undefined {
+  const op = entity.routeOps?.[verb as keyof ManifestEntity['routeOps']]
+  if (!args || !op || op.inputMode !== 'envelope') return args
+  return wrapEnvelopeArgsForOp(op, entity.key, verb, args)
+}
+
+/** Wrap flat widget `call(tool, args)` args when the tool's route op is envelope-mode. */
+export function wrapToolArgs(
+  manifest: { entities: readonly ManifestEntity[] } | undefined | null,
+  tool: string,
+  args?: Record<string, unknown>
+): Record<string, unknown> | undefined {
+  if (!manifest || !args) return args
+  for (const entity of manifest.entities) {
+    for (const [verb, op] of Object.entries(entity.routeOps ?? {})) {
+      if (op?.toolName === tool && op.inputMode === 'envelope') {
+        return wrapEnvelopeArgsForOp(op, entity.key, verb, args)
+      }
+    }
+  }
+  return args
+}
+
+/**
+ * Argument key carrying the record id for a verb: the route op's first param
+ * name (`/orders/:orderId` → `orderId`, from params schema or the path
+ * template) when the manifest carries route ops, else the record's `idField`.
+ */
+export function idArgKey(entity: ManifestEntity, verb: Verb = 'get'): string {
+  for (const v of [verb, 'get'] as const) {
+    const first = Object.keys(schemaProperties(entity.routeOps?.[v]?.paramsSchema))[0]
+    if (first) return first
+  }
+  for (const v of [verb, 'get'] as const) {
+    const param = pathParamNames(entity.routeOps?.[v]?.path)[0]
+    if (param) return param
+  }
+  return entity.idField
+}
+
+// --- List contract detection and paging ---------------------------------
+
+export interface ListSupport {
+  serverPagination: boolean
+  serverSorting: boolean
+  serverFiltering: boolean
+  pageArg?: string
+  pageSizeArg?: string
+  cursorArg?: string
+  sortArg?: string
+  searchArg?: string
+  filterArgs: string[]
+  /** Declared filter args typed `string` in the query schema (toolbar inputs). */
+  stringFilterArgs: string[]
+}
+
+const PAGE_NAMES = ['page', 'pageIndex', 'offset'] as const
+const PAGE_SIZE_NAMES = ['pageSize', 'perPage', 'limit', 'size'] as const
+const CURSOR_NAMES = ['cursor', 'nextCursor'] as const
+const SORT_NAMES = ['sort', 'orderBy', 'order', 'sortBy'] as const
+const SEARCH_NAMES = ['search', 'q', 'query'] as const
+
+/**
+ * Detected list-contract conventions (from the manifest list query schema):
+ * - page args are 1-based (`pageIndex + 1` is sent); `offset` is rows-to-skip;
+ * - descending sort is encoded as `-field` (ascending is bare `field`);
+ * - cursor args are opaque: the extracted `nextCursor` is passed back
+ *   untouched under the declared cursor arg name;
+ * - page-size-only (`limit`) contracts are NOT server-paginated: there is no
+ *   page/cursor to advance with, so the size arg is omitted from list args
+ *   (server default governs) and `fetchAllRows` escalates it instead.
+ */
+export function listSupport(entity: ManifestEntity): ListSupport {
+  const props = schemaProperties(entity.routeOps?.list?.querySchema)
+  const names = Object.keys(props)
+  const pick = (candidates: readonly string[]) => candidates.find((c) => names.includes(c))
+  const reserved = new Set<string>([
+    ...PAGE_NAMES,
+    ...PAGE_SIZE_NAMES,
+    ...CURSOR_NAMES,
+    ...SORT_NAMES,
+    ...SEARCH_NAMES
+  ])
+  const pageArg = pick(PAGE_NAMES)
+  const pageSizeArg = pick(PAGE_SIZE_NAMES)
+  const cursorArg = pick(CURSOR_NAMES)
+  const sortArg = pick(SORT_NAMES)
+  const searchArg = pick(SEARCH_NAMES)
+  const filterArgs = names.filter((n) => !reserved.has(n))
+  const serverPagination = Boolean(pageArg || cursorArg)
+  const support: ListSupport = {
+    serverPagination,
+    serverSorting: Boolean(sortArg),
+    serverFiltering: Boolean(searchArg) || filterArgs.length > 0,
+    filterArgs,
+    stringFilterArgs: filterArgs.filter(
+      (n) => props[n] && isRecord(props[n]) && (props[n] as { type?: unknown }).type === 'string'
+    )
+  }
+  if (pageArg) support.pageArg = pageArg
+  if (pageSizeArg) support.pageSizeArg = pageSizeArg
+  if (cursorArg) support.cursorArg = cursorArg
+  if (sortArg) support.sortArg = sortArg
+  if (searchArg) support.searchArg = searchArg
+  return support
+}
+
+export interface TableStateArgs {
+  pageIndex: number
+  pageSize: number
+  sorting: readonly { id: string; desc: boolean }[]
+  columnFilters: readonly { id: string; value: unknown }[]
+  search?: string
+  /** Opaque cursor for the current page (from the previous page's nextCursor). */
+  cursor?: unknown
+}
+
+/** Map table state to list-tool args using only args the manifest exposes. */
+export function listPageArgs(
+  entity: ManifestEntity,
+  state: TableStateArgs
+): Record<string, unknown> {
+  const support = listSupport(entity)
+  const args: Record<string, unknown> = {}
+  if (support.pageArg === 'offset') args[support.pageArg] = state.pageIndex * state.pageSize
+  else if (support.pageArg) args[support.pageArg] = state.pageIndex + 1
+  if (support.pageSizeArg && support.serverPagination) args[support.pageSizeArg] = state.pageSize
+  if (support.cursorArg && state.cursor !== undefined) args[support.cursorArg] = state.cursor
+  if (support.sortArg && state.sorting[0]) {
+    const { id, desc } = state.sorting[0]
+    args[support.sortArg] = desc ? `-${id}` : id
+  }
+  if (support.searchArg && state.search) args[support.searchArg] = state.search
+  for (const filter of state.columnFilters) {
+    if (support.filterArgs.includes(filter.id)) args[filter.id] = filter.value
+  }
+  return args
+}
+
+/** First-page args for a paging walk at the given page size. */
+export function initialListArgs(entity: ManifestEntity, pageSize: number): Record<string, unknown> {
+  const support = listSupport(entity)
+  const args: Record<string, unknown> = {}
+  if (support.pageArg === 'offset') args[support.pageArg] = 0
+  else if (support.pageArg) args[support.pageArg] = 1
+  if (support.pageSizeArg && (support.serverPagination || support.pageArg)) {
+    args[support.pageSizeArg] = pageSize
+  } else if (support.pageSizeArg && !support.cursorArg) {
+    // Limit-only: the escalation ladder starts here.
+    args[support.pageSizeArg] = pageSize
+  }
+  return args
+}
+
+export interface PageResultLike {
+  items?: readonly unknown[]
+  total?: number
+  nextCursor?: unknown
+}
+
+/**
+ * Next-page args after a fetched page, or `undefined` when exhausted.
+ * `fetchedBefore` is the row count fetched before `lastPage`;
+ * `firstPageSize` is the first page's size (fullness reference when the
+ * caller sent no size arg).
+ */
+export function advanceListArgs(
+  entity: ManifestEntity,
+  currentArgs: Record<string, unknown>,
+  lastPage: PageResultLike,
+  fetchedBefore: number,
+  firstPageSize?: number
+): Record<string, unknown> | undefined {
+  const support = listSupport(entity)
+  const items = lastPage.items ?? []
+  const fetched = fetchedBefore + items.length
+  if (support.cursorArg && lastPage.nextCursor != null) {
+    return { ...currentArgs, [support.cursorArg]: lastPage.nextCursor }
+  }
+  if (support.pageArg === 'offset') {
+    // Observed first-page size wins over the requested size: servers may cap
+    // or ignore the declared size arg, and fullness is relative to what came back.
+    const expected =
+      firstPageSize ??
+      (support.pageSizeArg && typeof currentArgs[support.pageSizeArg] === 'number'
+        ? (currentArgs[support.pageSizeArg] as number)
+        : undefined)
+    const hasMore =
+      lastPage.total !== undefined
+        ? fetched < lastPage.total
+        : expected !== undefined && items.length >= expected
+    return hasMore ? { ...currentArgs, offset: fetched } : undefined
+  }
+  if (support.pageArg) {
+    const expected =
+      firstPageSize ??
+      (support.pageSizeArg && typeof currentArgs[support.pageSizeArg] === 'number'
+        ? (currentArgs[support.pageSizeArg] as number)
+        : undefined)
+    const hasMore =
+      lastPage.total !== undefined
+        ? fetched < lastPage.total
+        : expected !== undefined && items.length >= expected
+    if (!hasMore) return undefined
+    const current =
+      typeof currentArgs[support.pageArg] === 'number'
+        ? (currentArgs[support.pageArg] as number)
+        : 1
+    return { ...currentArgs, [support.pageArg]: current + 1 }
+  }
+  if (support.pageSizeArg && !support.cursorArg) {
+    const sizeSent = currentArgs[support.pageSizeArg]
+    if (typeof sizeSent === 'number' && items.length >= sizeSent) {
+      return { ...currentArgs, [support.pageSizeArg]: sizeSent * 10 }
+    }
+  }
+  return undefined
+}
+
+/**
+ * Fetch every row of an entity's list by walking its declared contract
+ * (cursor chain, page/offset increments, or limit escalation), capped at
+ * `maxPages` requests. Relations need the full set — one page silently
+ * truncates valid foreign-key values.
+ */
+export async function fetchAllRows(
+  client: McpUiClient,
+  entity: ManifestEntity,
+  maxPages = 25
+): Promise<Record<string, unknown>[]> {
+  const support = listSupport(entity)
+  const limitOnly = Boolean(support.pageSizeArg && !support.pageArg && !support.cursorArg)
+  let rows: Record<string, unknown>[] = []
+  let fetchedBefore = 0
+  let firstPageSize: number | undefined
+  let args = initialListArgs(entity, 100)
+  for (let i = 0; i < maxPages; i++) {
+    const res = (await client.callEntity(entity, 'list', args)) as ExtractedList
+    const items = (res?.items ?? []) as Record<string, unknown>[]
+    if (firstPageSize === undefined) firstPageSize = items.length
+    // Limit-escalation calls return the full prefix each time: replace, don't append.
+    if (limitOnly) rows = items
+    else rows.push(...items)
+    const next = advanceListArgs(entity, args, res, fetchedBefore, firstPageSize)
+    fetchedBefore += items.length
+    if (!next) break
+    args = next
+  }
+  return rows
+}

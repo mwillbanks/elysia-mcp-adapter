@@ -1,16 +1,60 @@
 /** Shared guards/formatters used across manifest, runtime, and data layers. */
+import type { JsonSchema } from '@mwillbanks/elysia-mcp-adapter'
+import { objectSchemaProperties, schemaRequiredKeys } from '@mwillbanks/elysia-mcp-adapter/schema'
 export const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v)
 
-/** Merge `properties` across a JSON Schema and its `allOf` layers (core emits allOf for layered slots). */
+/**
+ * Merged `properties` across a schema and its `allOf` layers, via the core
+ * adapter's own projection (the same code that builds MCP input schemas).
+ */
 export function schemaProperties(schema: unknown): Record<string, unknown> {
-  if (!isRecord(schema)) return {}
-  const out: Record<string, unknown> = {}
-  if (isRecord(schema.properties)) Object.assign(out, schema.properties)
-  if (Array.isArray(schema.allOf)) {
-    for (const layer of schema.allOf) Object.assign(out, schemaProperties(layer))
+  const out = objectSchemaProperties(isRecord(schema) ? (schema as JsonSchema) : undefined)
+  if (isRecord(schema)) {
+    for (const group of ['anyOf', 'oneOf'] as const) {
+      const branches = schema[group]
+      if (!Array.isArray(branches)) continue
+      for (const branch of branches) {
+        if (isRecord(branch) && branch.type === 'null') continue
+        Object.assign(out, schemaProperties(branch))
+      }
+    }
   }
   return out
+}
+
+/** Required keys across a schema and its `allOf` layers (core `schemaRequiredKeys`). */
+export function requiredKeys(schema: unknown): string[] {
+  const out = schemaRequiredKeys(isRecord(schema) ? (schema as JsonSchema) : undefined)
+  if (isRecord(schema)) {
+    for (const group of ['anyOf', 'oneOf'] as const) {
+      const branches = schema[group]
+      if (!Array.isArray(branches)) continue
+      for (const branch of branches) {
+        if (isRecord(branch) && branch.type === 'null') continue
+        for (const key of requiredKeys(branch)) if (!out.includes(key)) out.push(key)
+      }
+    }
+  }
+  return out
+}
+
+/** Literal values when every non-null union branch (or the schema itself) is a `const`. */
+export function schemaLiteralEnum(schema: unknown): unknown[] | undefined {
+  if (!isRecord(schema)) return undefined
+  if ('const' in schema) return [schema.const]
+  for (const group of ['anyOf', 'oneOf'] as const) {
+    const branches = schema[group]
+    if (!Array.isArray(branches)) continue
+    const values: unknown[] = []
+    for (const branch of branches) {
+      if (!isRecord(branch) || branch.type === 'null') continue
+      if (!('const' in branch)) return undefined
+      values.push(branch.const)
+    }
+    return values.length ? values : undefined
+  }
+  return undefined
 }
 
 /** First defined value of `key` on a schema or any of its `allOf` layers (recursive). */

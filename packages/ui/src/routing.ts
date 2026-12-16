@@ -88,8 +88,14 @@ export function resolveEntityViews(
     // `edit` is an alias view of `update` in templates; keep them in sync.
     delete: pick('delete') as EntityViewMode
   }
-  const edit = declared['edit'] ?? manifest['edit']
-  if (edit !== undefined) views['edit'] = edit === false ? false : (edit as EntityViewMode)
+  // `edit` is an alias of `update`: it can never resurrect a denied/absent update.
+  const editDeclared = declared['edit'] ?? manifest['edit']
+  views['edit'] =
+    editDeclared === false || !views.update
+      ? false
+      : typeof editDeclared === 'string'
+        ? (editDeclared as EntityViewMode)
+        : views.update
   return views
 }
 

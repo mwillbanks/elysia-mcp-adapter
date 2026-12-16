@@ -1,6 +1,13 @@
 import type { McpRouteMetadata, McpToolDefinition } from '@mwillbanks/elysia-mcp-adapter'
 import type { EntityVerb } from '../config.js'
-import { humanize, isRecord, schemaProp, schemaProperties } from '../shared.js'
+import {
+  humanize,
+  isRecord,
+  requiredKeys,
+  schemaLiteralEnum,
+  schemaProp,
+  schemaProperties
+} from '../shared.js'
 import type {
   ManifestEntity,
   ManifestField,
@@ -21,16 +28,6 @@ type Schema = Record<string, unknown>
 
 const propsOf = (s: Schema | undefined): Record<string, Schema> =>
   schemaProperties(s) as Record<string, Schema>
-const requiredOf = (s: Schema | undefined): string[] => {
-  if (!isRecord(s)) return []
-  const own = Array.isArray(s.required)
-    ? s.required.filter((v): v is string => typeof v === 'string')
-    : []
-  const fromLayers = Array.isArray(s.allOf)
-    ? s.allOf.flatMap((layer) => requiredOf(layer as Schema))
-    : []
-  return [...new Set([...own, ...fromLayers])]
-}
 const singularize = (key: string): string =>
   key.endsWith('ies')
     ? `${key.slice(0, -3)}y`
@@ -63,24 +60,8 @@ function bodySchemaOf(
   return isRecord(input) ? input : undefined
 }
 
-function literalEnumValues(schema: Schema): unknown[] | undefined {
-  if ('const' in schema) return [schema.const]
-  for (const group of ['anyOf', 'oneOf'] as const) {
-    const branches = schema[group]
-    if (!Array.isArray(branches)) continue
-    const values: unknown[] = []
-    for (const branch of branches) {
-      if (!isRecord(branch) || branch.type === 'null') continue
-      if (!('const' in branch)) return undefined
-      values.push(branch.const)
-    }
-    return values.length ? values : undefined
-  }
-  return undefined
-}
-
 function widgetFor(schema: Schema): string | undefined {
-  if (Array.isArray(schemaProp(schema, 'enum')) || literalEnumValues(schema)) return 'select'
+  if (Array.isArray(schemaProp(schema, 'enum')) || schemaLiteralEnum(schema)) return 'select'
   if (schemaProp(schema, 'type') === 'boolean') return 'switch'
   if (schemaProp(schema, 'format') === 'email') return 'email'
   if (schemaProp(schema, 'format') === 'date-time') return 'datetime'
@@ -90,16 +71,23 @@ function widgetFor(schema: Schema): string | undefined {
 
 function fieldType(schema: Schema): ManifestField['type'] {
   const t = schemaProp(schema, 'type')
-  return t === 'string' ||
+  if (
+    t === 'string' ||
     t === 'number' ||
     t === 'integer' ||
     t === 'boolean' ||
     t === 'array' ||
     t === 'object'
-    ? t
-    : Array.isArray(schemaProp(schema, 'enum'))
-      ? 'string'
-      : 'unknown'
+  )
+    return t
+  const literals = schemaLiteralEnum(schema)
+  if (literals?.length) {
+    if (literals.every((v) => typeof v === 'number'))
+      return literals.every((v) => Number.isInteger(v)) ? 'integer' : 'number'
+    if (literals.every((v) => typeof v === 'boolean')) return 'boolean'
+    return 'string'
+  }
+  return Array.isArray(schemaProp(schema, 'enum')) ? 'string' : 'unknown'
 }
 
 export interface FieldToolEntry {
@@ -145,7 +133,7 @@ export function buildFields(
     if (!body || Object.keys(propsOf(body)).length === 0) continue
     hasForm = true
     for (const [name, prop] of Object.entries(propsOf(body))) formProps[name] ??= prop
-    for (const name of requiredOf(body)) formRequired.add(name)
+    for (const name of requiredKeys(body)) formRequired.add(name)
   }
 
   const fields: ManifestField[] = []
@@ -158,14 +146,14 @@ export function buildFields(
       name,
       type: fieldType(merged),
       label: humanize(name),
-      required: hasForm ? formRequired.has(name) : requiredOf(itemSchema).includes(name),
+      required: hasForm ? formRequired.has(name) : requiredKeys(itemSchema).includes(name),
       schema: merged
     }
     const widget = widgetFor(merged)
     if (widget) field.widget = widget
     const format = schemaProp(merged, 'format')
     if (typeof format === 'string') field.format = format
-    const enumValues = schemaProp(merged, 'enum') ?? literalEnumValues(merged)
+    const enumValues = schemaProp(merged, 'enum') ?? schemaLiteralEnum(merged)
     if (Array.isArray(enumValues)) field.enum = enumValues as ManifestField['enum']
     if (hasForm && !(name in formProps)) field.readOnly = true
     fields.push(field)

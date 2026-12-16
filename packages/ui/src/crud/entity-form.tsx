@@ -29,7 +29,7 @@ import { useOptionalMcpUiRegistry } from '../registry-context.js'
 import { defaultFieldWidgets } from './field-widgets.js'
 import { createElement } from 'react'
 import type { EntityFormViewProps } from './registry-parts.js'
-import { idArgKey } from '../manifest/id-arg.js'
+import { idArgKey } from '../args.js'
 
 function relationFor(entity: ManifestEntity, fieldName: string): ManifestRelation | undefined {
   return entity.relations.find((r) => r.field === fieldName)

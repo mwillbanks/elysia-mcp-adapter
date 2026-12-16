@@ -33,6 +33,7 @@ import { EntityDeleteDialog } from './entity-delete-dialog.js'
 import { EntityDetailView } from './entity-detail.js'
 import { EntityFormView } from './entity-form.js'
 import { EntityEmpty, EntityError, EntityLoading } from './states.js'
+import { advanceListArgs } from '../args.js'
 import {
   presentationFor,
   type EntityListViewProps,
@@ -254,13 +255,13 @@ function EntityListInner({ entity, entities, navigate, client }: EntityListViewP
   const canNext = support.serverPagination
     ? pageCount !== undefined
       ? pagination.pageIndex + 1 < pageCount
-      : support.pageArg
-        ? data?.nextCursor !== undefined && data?.nextCursor !== null
-          ? true
-          : items.length >= pagination.pageSize
-        : support.cursorArg
-          ? cursors[pagination.pageIndex + 1] !== undefined
-          : table.getCanNextPage()
+      : advanceListArgs(
+          entity,
+          args ?? {},
+          data ?? {},
+          pagination.pageIndex * pagination.pageSize,
+          pagination.pageSize
+        ) !== undefined
     : table.getCanNextPage()
 
   const setFilterArg = (arg: string, value: string) => {

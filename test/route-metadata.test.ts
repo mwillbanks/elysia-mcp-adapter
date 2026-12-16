@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'bun:test'
 import { Elysia, t } from 'elysia'
-import { getMcpRegistry, getMcpRouteMetadata, mcp } from '../src/index.js'
+import {
+  getMcpRegistry,
+  getMcpRouteMetadata,
+  mcp,
+  objectSchemaProperties,
+  schemaRequiredKeys
+} from '../src/index.js'
 
 const server = { name: 'test', version: '1.0.0' } as const
 
@@ -61,6 +67,19 @@ describe('getMcpRouteMetadata inputMode', () => {
         detail: { operationId: 'things.get' }
       })
     expect(getMcpRouteMetadata(flat).get('things.get')?.inputMode).toBe('flatten')
+  })
+})
+
+describe('schema introspection exports', () => {
+  it('merges properties and required keys across allOf layers', () => {
+    const schema = {
+      allOf: [
+        { type: 'object', properties: { name: { type: 'string' } }, required: ['name'] },
+        { type: 'object', properties: { tenantId: { type: 'string' } }, required: ['tenantId'] }
+      ]
+    }
+    expect(Object.keys(objectSchemaProperties(schema)).sort()).toEqual(['name', 'tenantId'])
+    expect(schemaRequiredKeys(schema).sort()).toEqual(['name', 'tenantId'])
   })
 })
 

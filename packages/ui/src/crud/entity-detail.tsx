@@ -13,7 +13,7 @@ import {
   type EntityDetailViewProps,
   type ViewPresentation
 } from './registry-parts.js'
-import { idArgKey } from '../manifest/id-arg.js'
+import { idArgKey } from '../args.js'
 
 function RelationValue({
   related,
