@@ -134,8 +134,12 @@ export function registerMcpApp(
         const principal = await resolveServerPrincipal(context, options.resolvePrincipal)
         const { manifest } = await resolveUiManifest(app, config, principal)
         const text = surface.html
-          .replaceAll(MCP_UI_MANIFEST_PLACEHOLDER, jsonScript('data-mcp-ui-manifest', manifest))
-          .replaceAll(MCP_UI_SURFACE_PLACEHOLDER, jsonScript('data-mcp-ui-surface', surface.id))
+          .replaceAll(MCP_UI_MANIFEST_PLACEHOLDER, () =>
+            jsonScript('data-mcp-ui-manifest', manifest)
+          )
+          .replaceAll(MCP_UI_SURFACE_PLACEHOLDER, () =>
+            jsonScript('data-mcp-ui-surface', surface.id)
+          )
         return {
           contents: [{ uri: surface.uri, mimeType: MCP_APPS_RESOURCE_MIME_TYPE, text }]
         }

@@ -12,9 +12,31 @@ import {
 const userSchema = t.Object({ id: t.String(), email: t.String(), name: t.String() })
 const orderSchema = t.Object({ id: t.String(), total: t.Number() })
 
-function fixtureApp(extra?: (app: Elysia) => Elysia) {
+function fixtureApp(extra?: (app: Elysia) => Elysia, opts: { auth?: boolean } = {}) {
   let app = new Elysia()
-    .use(mcp({ extensions: { apps: {} } }))
+    .use(
+      mcp({
+        extensions: {
+          apps: {},
+          ...(opts.auth
+            ? {
+                auth: {
+                  resource: 'https://api.example.test/mcp',
+                  authorizationServers: ['https://auth.example.test'],
+                  verifyAccessToken: async (token: string) => ({
+                    tokenType: 'access_token' as const,
+                    subject: `subject-${token}`,
+                    issuer: 'https://auth.example.test',
+                    audience: 'https://api.example.test/mcp',
+                    scopes: token === 'scoped-token' ? ['users:delete'] : [],
+                    expiresAt: Math.floor(Date.now() / 1000) + 60
+                  })
+                }
+              }
+            : {})
+        }
+      })
+    )
     .get('/users', () => [{ id: '1', email: 'a@x.dev', name: 'A' }], {
       response: t.Array(userSchema),
       mcp: { name: 'users.list' }
@@ -310,6 +332,77 @@ describe('registerMcpApp', () => {
     expect(injectedManifest(read.result.contents[0].text).entities.map((e: any) => e.key)).toEqual([
       'users'
     ])
+  })
+
+  it('auth-extension principal takes precedence over resolvePrincipal at resources/read', async () => {
+    const app = fixtureApp(undefined, { auth: true })
+    let resolverCalls = 0
+    const def = createMcpApp({
+      name: 'admin',
+      include: ['users.*'],
+      entities: [
+        {
+          key: 'users',
+          can: ({ action, scopes }) =>
+            !(action === 'delete' && !scopes.includes('users:delete')) &&
+            !(action === 'update' && !scopes.includes('from-resolver'))
+        }
+      ]
+    })
+    registerMcpApp(app, def, {
+      html: shell('APP'),
+      // Would allow both actions if consulted; must not be consulted.
+      resolvePrincipal: () => {
+        resolverCalls++
+        return { subject: 'resolver-user', scopes: ['users:delete', 'from-resolver'] }
+      }
+    })
+
+    // Scope-less auth principal: both gated actions stripped despite resolver.
+    const denied = await rpc(
+      app,
+      'resources/read',
+      { uri: 'ui://admin/index.html' },
+      { authorization: 'Bearer plain-token' }
+    )
+    expect(denied.error).toBeUndefined()
+    const deniedUsers = injectedManifest(denied.result.contents[0].text).entities[0]
+    expect(deniedUsers.tools.delete).toBeUndefined()
+    expect(deniedUsers.views.delete).toBe(false)
+    expect(deniedUsers.tools.update).toBeUndefined()
+    expect(deniedUsers.tools.list).toBe('users.list')
+    expect(resolverCalls).toBe(0)
+
+    // Auth principal with users:delete: delete visible again, update still
+    // stripped (resolver's extra scope never applies).
+    const allowed = await rpc(
+      app,
+      'resources/read',
+      { uri: 'ui://admin/index.html' },
+      { authorization: 'Bearer scoped-token' }
+    )
+    expect(allowed.error).toBeUndefined()
+    const allowedUsers = injectedManifest(allowed.result.contents[0].text).entities[0]
+    expect(allowedUsers.tools.delete).toBe('users.delete')
+    expect(allowedUsers.tools.update).toBeUndefined()
+    expect(resolverCalls).toBe(0)
+  })
+
+  it("manifest injection is literal-safe for $& / $' sequences in manifest text", async () => {
+    const app = fixtureApp()
+    const title = "Users $& $' $` end"
+    const def = createMcpApp({
+      name: 'admin',
+      include: ['users.*'],
+      entities: [{ key: 'users', title }]
+    })
+    registerMcpApp(app, def, { html: shell('APP') })
+
+    const read = await rpc(app, 'resources/read', { uri: 'ui://admin/index.html' })
+    const html = read.result.contents[0].text as string
+    expect(html).toContain('$&')
+    const manifest = injectedManifest(html)
+    expect(manifest.entities[0].title).toBe(title)
   })
 
   it('inspect() on the registration returns the unfiltered (allow-all) manifest', async () => {
