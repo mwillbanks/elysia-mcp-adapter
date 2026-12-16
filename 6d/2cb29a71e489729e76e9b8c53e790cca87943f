@@ -1,0 +1,21 @@
+packages/ui/src/crud/client-can.ts
+  s_9051c18bc70293::t_24885c2008451a 19-37,50,52
+packages/ui/src/crud/entity-detail.tsx
+  s_9051c18bc70293::t_5bd62c388768a2 88-91,106,166-226,255-279,298-304
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "6d2cb29a71e489729e76e9b8c53e790cca87943f",
+  "prompts": {},
+  "sessions": {
+    "s_9051c18bc70293": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8b7abaed-feb2-4afc-a297-91cf20109db4",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Mike Willbanks <me@mike.engineer>"
+    }
+  }
+}
