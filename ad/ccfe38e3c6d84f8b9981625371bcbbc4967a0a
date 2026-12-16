@@ -1,0 +1,24 @@
+packages/ui/src/crud/entity-detail.tsx
+  h_0d88d2d82561a7 55-56,58
+packages/ui/src/crud/entity-list.tsx
+  h_0d88d2d82561a7 344-348
+packages/ui/src/registry-resolve.tsx
+  h_0d88d2d82561a7 155-165,185-186,189-190
+packages/ui/src/shell/shell.tsx
+  h_0d88d2d82561a7 11-13,16,27-30,49-88,135-144,148,157,161-165,196-202,232,235,237-240,292-298
+packages/ui/test/registry.test.tsx
+  h_0d88d2d82561a7 9,248-314
+packages/ui/test/shell.test.tsx
+  h_0d88d2d82561a7 191-301
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "adccfe38e3c6d84f8b9981625371bcbbc4967a0a",
+  "prompts": {},
+  "humans": {
+    "h_0d88d2d82561a7": {
+      "author": "Mike Willbanks <me@mike.engineer>"
+    }
+  }
+}
