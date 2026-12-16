@@ -1,0 +1,16 @@
+packages/ui/src/server/register.ts
+  h_0d88d2d82561a7 137-142
+packages/ui/test/server-register.test.ts
+  h_0d88d2d82561a7 15,17-39,337-407
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "29c25c3e1041c1f5f32e68f972bfcab81d62acf8",
+  "prompts": {},
+  "humans": {
+    "h_0d88d2d82561a7": {
+      "author": "Mike Willbanks <me@mike.engineer>"
+    }
+  }
+}
