@@ -105,6 +105,34 @@ function isPageMode(mode: boolean | EntityViewMode | undefined): boolean {
   return mode === true || mode === 'page'
 }
 
+function firstDefined(values: readonly (string | undefined)[]): string | undefined {
+  return values.find((v) => v !== undefined)
+}
+
+/**
+ * Template precedence per view: entity routes (with `edit` falling back to
+ * `update` at both entity and app level) > app routing > defaults.
+ */
+function templateForView(
+  view: EntityRouteView,
+  routable: RoutableEntity,
+  declaredRoutes: RoutingDefaults | undefined,
+  appRouting: RoutingDefaults | undefined
+): string {
+  const fromEntity =
+    view === 'edit'
+      ? firstDefined([
+          routable.routes?.edit,
+          routable.routes?.update,
+          declaredRoutes?.edit,
+          declaredRoutes?.update
+        ])
+      : firstDefined([routable.routes?.[view], declaredRoutes?.[view]])
+  const fromApp =
+    view === 'edit' ? firstDefined([appRouting?.edit, appRouting?.update]) : appRouting?.[view]
+  return fromEntity ?? fromApp ?? DEFAULT_TEMPLATES[view]
+}
+
 export function resolveEntityRoutes(
   config: Pick<McpAppConfig, 'routing' | 'entities'>,
   entity: ManifestEntity | RoutableEntity,
@@ -118,19 +146,8 @@ export function resolveEntityRoutes(
   const entitySegment = routable.routes?.basePath ?? declared?.routes?.basePath ?? `/${entity.key}`
   const basePath = joinPath(appBase, entitySegment) || `/${entity.key}`
 
-  const templateFor = (view: EntityRouteView): string => {
-    const key = view === 'edit' ? 'edit' : view
-    const fromEntity =
-      view === 'edit'
-        ? (routable.routes?.edit ??
-          routable.routes?.update ??
-          declared?.routes?.edit ??
-          declared?.routes?.update)
-        : (routable.routes?.[key] ?? declared?.routes?.[key])
-    const fromApp =
-      view === 'edit' ? (config.routing?.edit ?? config.routing?.update) : config.routing?.[key]
-    return fromEntity ?? fromApp ?? DEFAULT_TEMPLATES[view]
-  }
+  const templateFor = (view: EntityRouteView): string =>
+    templateForView(view, routable, declared?.routes, config.routing)
 
   const routes: ResolvedEntityRoutes['routes'] = {}
   const add = (view: EntityRouteView, mode: boolean | EntityViewMode | undefined) => {
@@ -175,24 +192,31 @@ export function matchEntityRoute(
   )
   const normalized = path.length > 1 ? path.replace(/\/+$/, '') : path
   for (const route of sorted) {
-    const { regex, params } = templateToRegExp(route.path)
-    const match = regex.exec(normalized)
-    if (match) {
-      const namedIndex = params.indexOf('id')
-      const idIndex = namedIndex >= 0 ? namedIndex : params.length ? 0 : -1
-      const rawId = idIndex >= 0 ? match[idIndex + 1] : undefined
-      let id = rawId
-      if (rawId !== undefined) {
-        try {
-          id = decodeURIComponent(rawId)
-        } catch {
-          id = rawId
-        }
-      }
-      return { view: route.view, ...(idIndex >= 0 ? { id } : {}) }
-    }
+    const hit = matchRoute(route, normalized)
+    if (hit) return hit
   }
   return undefined
+}
+
+function decodeId(raw: string): string {
+  try {
+    return decodeURIComponent(raw)
+  } catch {
+    return raw
+  }
+}
+
+function matchRoute(
+  route: ResolvedEntityRoute,
+  normalized: string
+): { view: EntityRouteView; id?: string } | undefined {
+  const { regex, params } = templateToRegExp(route.path)
+  const match = regex.exec(normalized)
+  if (!match) return undefined
+  const namedIndex = params.indexOf('id')
+  const idIndex = namedIndex >= 0 ? namedIndex : params.length ? 0 : -1
+  if (idIndex < 0) return { view: route.view }
+  return { view: route.view, id: decodeId(match[idIndex + 1]!) }
 }
 
 /** Strip trailing slashes (root stays `/`). */
@@ -215,48 +239,65 @@ export interface ConcretePathResolution {
  * unknown mount-base prefix (`/admin/users/1` → `/users/1`, base `/admin`;
  * landing exactly on the base resolves to `''` with the full base kept).
  */
+function pathMatchesAny(input: {
+  manifest: { entities: readonly ManifestEntity[] }
+  customRoutes: readonly McpAppConfig['routes'][number][]
+  resolvedByKey: ReadonlyMap<string, ResolvedEntityRoutes>
+  candidate: string
+}): boolean {
+  const { manifest, customRoutes, resolvedByKey, candidate } = input
+  const custom = customRoutes.some(
+    (r) => normalizePath(r.path) === normalizePath(candidate) && r.component
+  )
+  if (custom) return true
+  return manifest.entities.some((e) => {
+    const r = resolvedByKey.get(e.key)
+    return r ? matchEntityRoute(r, candidate) : undefined
+  })
+}
+
+/** Strip unknown mount-base prefixes until a suffix matches a route. */
+function stripMountBase(input: {
+  manifest: { entities: readonly ManifestEntity[] }
+  customRoutes: readonly McpAppConfig['routes'][number][]
+  resolvedByKey: ReadonlyMap<string, ResolvedEntityRoutes>
+  path: string
+}): string {
+  if (pathMatchesAny({ ...input, candidate: input.path })) return input.path
+  const segments = input.path.split('/').filter(Boolean)
+  for (let i = 1; i < segments.length; i++) {
+    const candidate = '/' + segments.slice(i).join('/')
+    if (pathMatchesAny({ ...input, candidate })) return candidate
+  }
+  return segments.length ? '' : input.path
+}
+
+function findEntityMatch(
+  manifest: { entities: readonly ManifestEntity[] },
+  resolvedByKey: ReadonlyMap<string, ResolvedEntityRoutes>,
+  path: string
+): { entity?: ManifestEntity; match?: ReturnType<typeof matchEntityRoute> } {
+  for (const e of manifest.entities) {
+    const r = resolvedByKey.get(e.key)
+    const m = r ? matchEntityRoute(r, path) : undefined
+    if (m) return { entity: e, match: m }
+  }
+  return {}
+}
+
 export function resolveConcretePath(
   manifest: { entities: readonly ManifestEntity[] },
   customRoutes: readonly McpAppConfig['routes'][number][],
   resolvedByKey: ReadonlyMap<string, ResolvedEntityRoutes>,
   path: string
 ): ConcretePathResolution {
-  const matches = (candidate: string) =>
-    customRoutes.some((r) => normalizePath(r.path) === normalizePath(candidate) && r.component) ||
-    manifest.entities.some((e) => {
-      const r = resolvedByKey.get(e.key)
-      return r ? matchEntityRoute(r, candidate) : undefined
-    })
-  let effectivePath = path
-  if (!matches(path)) {
-    const segments = path.split('/').filter(Boolean)
-    let stripped = false
-    for (let i = 1; i < segments.length; i++) {
-      const candidate = '/' + segments.slice(i).join('/')
-      if (matches(candidate)) {
-        effectivePath = candidate
-        stripped = true
-        break
-      }
-    }
-    if (!stripped && segments.length) effectivePath = ''
-  }
+  const effectivePath = stripMountBase({ manifest, customRoutes, resolvedByKey, path })
   const rawBase = effectivePath !== path ? path.slice(0, path.length - effectivePath.length) : ''
   const base = rawBase === '/' ? '' : normalizePath(rawBase)
   const customRoute = customRoutes.find(
     (r) => normalizePath(r.path) === normalizePath(effectivePath) && r.component
   )
-  let entity: ManifestEntity | undefined
-  let match: ReturnType<typeof matchEntityRoute>
-  for (const e of manifest.entities) {
-    const r = resolvedByKey.get(e.key)
-    const m = r ? matchEntityRoute(r, effectivePath) : undefined
-    if (m) {
-      entity = e
-      match = m
-      break
-    }
-  }
+  const { entity, match } = findEntityMatch(manifest, resolvedByKey, effectivePath)
   return { path: effectivePath, base, entity, match, customRoute }
 }
 
