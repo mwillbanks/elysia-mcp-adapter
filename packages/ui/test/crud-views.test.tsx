@@ -1190,6 +1190,32 @@ describe('fetchAllRows clamped-limit escalation (round-10)', () => {
   })
 })
 
+describe('fetchAllRows clamped limit (round-11)', () => {
+  it('throws a typed error instead of silently truncating when the server caps the size arg', async () => {
+    const entity = users({
+      routeOps: {
+        list: {
+          toolName: 'users.list',
+          method: 'GET',
+          path: '/users',
+          querySchema: { type: 'object', properties: { limit: { type: 'integer' } } }
+        }
+      }
+    })
+    const all = Array.from({ length: 300 }, (_, i) => ({ id: String(i + 1) }))
+    const fake = {
+      mode: 'bridge',
+      host: {},
+      call: async () => null,
+      callEntity: async (_e: unknown, _v: unknown, a?: Record<string, unknown>) => {
+        const lim = typeof a?.limit === 'number' ? Math.min(a.limit, 50) : 50
+        return { items: all.slice(0, lim), total: all.length }
+      }
+    } as never
+    await expect(fetchAllRows(fake, entity)).rejects.toThrow(/cap|truncat|more rows/i)
+  })
+})
+
 describe('list capability detection', () => {
   const withQuery = (properties: Record<string, unknown>) =>
     users({
@@ -1287,6 +1313,37 @@ describe('cursor pagination', () => {
     expect(calls.some((c) => c.verb === 'list' && c.args?.cursor === 'cur1')).toBe(true)
     expect(text()).toContain('Cy')
     expect((buttonByText('Next') as HTMLButtonElement).disabled).toBe(true)
+  })
+
+  it('rapid double-click on Next cannot skip a page with a stale cursor', async () => {
+    const entity = users({
+      routeOps: {
+        list: {
+          toolName: 'users.list',
+          method: 'GET',
+          path: '/users',
+          querySchema: { type: 'object', properties: { cursor: { type: 'string' } } }
+        }
+      } as ManifestEntity['routeOps']
+    })
+    const { client, calls } = fakeClient(({ verb, args }) => {
+      if (verb !== 'list') return {}
+      if (args?.cursor === 'cur2') return { items: [{ ...ROWS[0], id: '3', name: 'Cy' }] }
+      if (args?.cursor === 'cur1') return { items: ROWS, nextCursor: 'cur2' }
+      return { items: ROWS, nextCursor: 'cur1' }
+    })
+    render(<EntityListView entity={entity} entities={[entity]} />, client)
+    await flush()
+    const next = buttonByText('Next')!
+    click(next)
+    // Second click before the fetch settles must be a no-op (Next disabled
+    // or ignored): no call may be issued without the page-2 cursor.
+    click(buttonByText('Next')!)
+    await flush()
+    const listCalls = calls.filter((c) => c.verb === 'list')
+    expect(listCalls.map((c) => c.args?.cursor ?? 'none')).toEqual(['none', 'cur1'])
+    expect(text()).toContain('Page 2')
+    expect(text()).not.toContain('Cy')
   })
 })
 

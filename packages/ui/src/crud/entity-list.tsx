@@ -150,14 +150,17 @@ function EntityListInner({ entity, entities, navigate, client }: EntityListViewP
   const pageCount =
     total !== undefined ? Math.max(1, Math.ceil(total / pagination.pageSize)) : undefined
 
-  // Remember the cursor that fetches the next page.
+  // Remember the cursor that fetches the next page. Guarded while fetching:
+  // during a page transition `data` still holds the previous page, and
+  // storing its cursor under the new index would poison the next fetch.
   useEffect(() => {
+    if (query.isFetching) return
     const next = data?.nextCursor
     if (next === undefined || next === null) return
     setCursors((prev) =>
       prev[pagination.pageIndex + 1] === next ? prev : { ...prev, [pagination.pageIndex + 1]: next }
     )
-  }, [data?.nextCursor, pagination.pageIndex])
+  }, [data?.nextCursor, pagination.pageIndex, query.isFetching])
 
   const openForm = (mode: 'create' | 'update', record?: Row) => {
     const viewMode = mode === 'create' ? entity.views.create : entity.views.update
@@ -253,15 +256,16 @@ function EntityListInner({ entity, entities, navigate, client }: EntityListViewP
   }
 
   const canNext = support.serverPagination
-    ? pageCount !== undefined
-      ? pagination.pageIndex + 1 < pageCount
-      : advanceListArgs(
-          entity,
-          args ?? {},
-          data ?? {},
-          pagination.pageIndex * pagination.pageSize,
-          pagination.pageSize
-        ) !== undefined
+    ? !query.isFetching &&
+      (pageCount !== undefined
+        ? pagination.pageIndex + 1 < pageCount
+        : advanceListArgs(
+            entity,
+            args ?? {},
+            data ?? {},
+            pagination.pageIndex * pagination.pageSize,
+            pagination.pageSize
+          ) !== undefined)
     : table.getCanNextPage()
 
   const setFilterArg = (arg: string, value: string) => {
@@ -416,7 +420,10 @@ function EntityListInner({ entity, entities, navigate, client }: EntityListViewP
             variant="outline"
             size="sm"
             disabled={!canNext}
-            onClick={() => setPaginationState((p) => ({ ...p, pageIndex: p.pageIndex + 1 }))}
+            onClick={() => {
+              if (!canNext) return
+              setPaginationState((p) => ({ ...p, pageIndex: p.pageIndex + 1 }))
+            }}
           >
             Next
           </Button>

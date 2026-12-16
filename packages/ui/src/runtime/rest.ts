@@ -59,9 +59,26 @@ function fillPathParams(
  * body-classified key on GET, rejects typed. With no slot schemas at all,
  * placement falls back deterministically by method.
  */
-function appendQuery(query: URLSearchParams, key: string, value: unknown): void {
+function appendQuery(
+  query: URLSearchParams,
+  entityKey: string,
+  verb: string,
+  key: string,
+  value: unknown
+): void {
+  const reject = (v: unknown): never => {
+    throw new McpUiTransportError(
+      `Entity "${entityKey}" verb "${verb}" query arg "${key}" has object value ${JSON.stringify(v)} which cannot be represented in a query string`,
+      { entity: entityKey, verb }
+    )
+  }
   if (Array.isArray(value)) {
-    for (const v of value) query.append(key, String(v))
+    for (const v of value) {
+      if (v !== null && typeof v === 'object') reject(v)
+      query.append(key, String(v))
+    }
+  } else if (value !== null && typeof value === 'object') {
+    reject(value)
   } else if (value !== null) {
     query.set(key, String(value))
   }
@@ -83,12 +100,12 @@ function placeArgs(
   for (const [key, value] of Object.entries(input)) {
     if (pathParams.includes(key) || value === undefined) continue
     if (!anyDefined) {
-      if (QUERY_METHODS.has(method)) appendQuery(query, key, value)
+      if (QUERY_METHODS.has(method)) appendQuery(query, entityKey, verb, key, value)
       else body[key] = value
       continue
     }
     const slot = classifySlot(op, key)
-    if (slot === 'query') appendQuery(query, key, value)
+    if (slot === 'query') appendQuery(query, entityKey, verb, key, value)
     else if (slot === 'body') body[key] = value
     else if (slot === 'params') {
       throw new McpUiTransportError(

@@ -91,6 +91,7 @@ async function stripToolEntries(
     delete entity.routeOps[key as keyof typeof entity.routeOps]
     delete entity.transports[key]
     entity.views[viewForTool(key)] = false
+    if (key === 'update') entity.views.edit = false
     stripped.push({
       entity: entity.key,
       action,

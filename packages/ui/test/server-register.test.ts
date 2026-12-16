@@ -265,6 +265,30 @@ describe('registerMcpApp', () => {
     )
   })
 
+  it('server can stripping update also strips the edit alias view (round-11)', async () => {
+    const app = fixtureApp()
+    const def = createMcpApp({
+      name: 'admin',
+      include: ['users.*'],
+      entities: [
+        {
+          key: 'users',
+          views: { edit: 'page' },
+          can: ({ action }) => action !== 'update'
+        }
+      ]
+    })
+    registerMcpApp(app, def, {
+      html: shell('APP'),
+      resolvePrincipal: () => ({ scopes: [] })
+    })
+    const read = await rpc(app, 'resources/read', { uri: 'ui://admin/index.html' })
+    const manifest = injectedManifest(read.result.contents[0].text)
+    const users = manifest.entities.find((e: any) => e.key === 'users')
+    expect(users.views.update).toBe(false)
+    expect(users.views.edit).toBe(false)
+  })
+
   it('async can + resolvePrincipal works; no auth context at all is allow-all', async () => {
     const app = fixtureApp()
     const def = createMcpApp({

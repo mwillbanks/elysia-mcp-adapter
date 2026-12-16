@@ -84,7 +84,16 @@ export function buildRegistryContextValue(input: BuildRegistryContextInput): Reg
   const entityOverridesFor = (entity: ManifestEntity): RegistryOverrides => {
     const declared = configEntities.get(entity.key)?.components
     const fromRegistry = app.entities?.[entity.key]
-    return { ...declared, ...fromRegistry }
+    // Per-key merges for nested maps, mirroring the app layer above: a
+    // shallow spread would drop sibling overrides (declared views.list
+    // when the registry layer sets views.detail, etc.).
+    return {
+      ...declared,
+      ...fromRegistry,
+      views: { ...declared?.views, ...fromRegistry?.views },
+      slots: { ...declared?.slots, ...fromRegistry?.slots },
+      FieldWidget: { ...declared?.FieldWidget, ...fromRegistry?.FieldWidget }
+    }
   }
 
   const forEntity = (entity: ManifestEntity): ResolvedRegistry =>

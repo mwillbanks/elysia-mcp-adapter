@@ -149,12 +149,14 @@ function ShellInner({
       const candidate = '/' + segments.slice(i).join('/')
       if (matches(candidate)) return candidate
     }
-    return currentPath
+    // Landing at the mount base itself: the exhausted candidate '' is the
+    // match, so later pushState calls keep the base prefix.
+    return segments.length ? '' : currentPath
   }, [currentPath, config?.routes, manifest.entities, resolvedByKey])
 
   // URL prefix stripped to reach effectivePath from the initial URL (standalone base).
   const urlBaseRef = useRef<string | undefined>(undefined)
-  if (urlBaseRef.current === undefined && effectivePath && currentPath.startsWith(effectivePath)) {
+  if (urlBaseRef.current === undefined && effectivePath !== currentPath) {
     urlBaseRef.current = currentPath.slice(0, currentPath.length - effectivePath.length)
   }
   const urlBase = urlBaseRef.current ?? ''

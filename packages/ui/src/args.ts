@@ -367,6 +367,7 @@ export async function fetchAllRows(
   let fetchedBefore = 0
   let firstPageSize: number | undefined
   let args = initialListArgs(entity, 100)
+  let prevReturnedCount = -1
   for (let i = 0; i < maxPages; i++) {
     const res = (await client.callEntity(entity, 'list', args)) as ExtractedList
     const items = (res?.items ?? []) as Record<string, unknown>[]
@@ -374,8 +375,19 @@ export async function fetchAllRows(
     // Limit-escalation calls return the full prefix each time: replace, don't append.
     if (limitOnly) rows = items
     else rows.push(...items)
-    const next = advanceListArgs(entity, args, res, fetchedBefore, firstPageSize)
-    fetchedBefore += items.length
+    const next = advanceListArgs(entity, args, res, limitOnly ? 0 : fetchedBefore, firstPageSize)
+    if (limitOnly && next) {
+      // No progress while escalating means the server caps the size arg:
+      // returning the prefix would silently truncate relation options.
+      if (items.length === prevReturnedCount) {
+        throw new McpUiError(
+          `fetchAllRows: server appears to cap "${support.pageSizeArg}" at ${items.length} rows while more are reported — results would be truncated`,
+          'fetch-truncated'
+        )
+      }
+      prevReturnedCount = items.length
+    }
+    if (!limitOnly) fetchedBefore += items.length
     if (!next) break
     args = next
   }

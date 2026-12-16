@@ -175,6 +175,29 @@ describe('allOf-layered slot schemas (round-4)', () => {
   })
 })
 
+describe('REST object query values (round-11)', () => {
+  it('rejects object query values typed instead of sending "[object Object]"', async () => {
+    const client = createRestClient({
+      baseUrl: 'https://api.example.com/',
+      fetch: (async () => jsonResponse({ users: [] })) as unknown as typeof fetch
+    })
+    const e = entity({
+      transports: { list: 'rest' },
+      routeOps: {
+        list: {
+          toolName: 'users.list',
+          method: 'GET',
+          path: '/users',
+          querySchema: { type: 'object', properties: { where: { type: 'object' } } }
+        }
+      }
+    })
+    await expect(client.callEntity(e, 'list', { where: { a: 1 } })).rejects.toThrow(
+      McpUiTransportError
+    )
+  })
+})
+
 describe('normalizeToolResult', () => {
   it('prefers structuredContent over text content', () => {
     expect(

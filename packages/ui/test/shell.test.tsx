@@ -122,6 +122,37 @@ describe('matchEntityRoute normalization (round-7)', () => {
   })
 })
 
+describe('standalone landing base (round-11)', () => {
+  it('landing at the exact base path keeps the base on nav pushState', async () => {
+    const pushed: string[] = []
+    const original = window.history.pushState.bind(window.history)
+    window.history.pushState = (_state: unknown, _title: string, url?: string | URL | null) => {
+      if (url) pushed.push(String(url))
+    }
+    try {
+      render(
+        <AppShell
+          manifest={manifest([entity('users')])}
+          config={config()}
+          client={{ ...client, mode: 'http' }}
+          initialPath="/admin"
+        />
+      )
+      await flush()
+      const usersLink = [...document.querySelectorAll('a')].find(
+        (a) => a.textContent?.trim() === 'Users'
+      )!
+      await act(async () => {
+        usersLink.click()
+      })
+      await flush()
+      expect(pushed).toContain('/admin/users')
+    } finally {
+      window.history.pushState = original
+    }
+  })
+})
+
 describe('AppShell entity switching (round-7)', () => {
   it('sidebar switch resets list state (page) for the new entity', async () => {
     const many = (key: string) =>
