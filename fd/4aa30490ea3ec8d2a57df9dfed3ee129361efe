@@ -1,0 +1,48 @@
+CHANGELOG.md
+  h_0d88d2d82561a7 18-21
+packages/ui/src/build/index.ts
+  h_0d88d2d82561a7 37-55,57-59,62,64-94,109-111,118,236
+packages/ui/src/config.ts
+  h_0d88d2d82561a7 20-22,32-35
+packages/ui/src/crud/client-can.ts
+  h_0d88d2d82561a7 1-54
+packages/ui/src/crud/entity-detail.tsx
+  h_0d88d2d82561a7 8,47-48,50,63-64
+packages/ui/src/crud/entity-list.tsx
+  h_0d88d2d82561a7 32,49-50,161,166,171,182,338
+packages/ui/src/crud/index.ts
+  h_0d88d2d82561a7 9
+packages/ui/src/data/hooks.ts
+  h_0d88d2d82561a7 26-30
+packages/ui/src/index.ts
+  h_0d88d2d82561a7 115
+packages/ui/src/runtime/bridge.ts
+  h_0d88d2d82561a7 78-82
+packages/ui/src/runtime/client.ts
+  h_0d88d2d82561a7 19-27,258-263
+packages/ui/src/server/register.ts
+  h_0d88d2d82561a7 72-85,102,106,194-198,213-218
+packages/ui/src/shell/shell.tsx
+  h_0d88d2d82561a7 79-83
+packages/ui/test/build.test.ts
+  h_0d88d2d82561a7 144-174
+packages/ui/test/crud-views.test.tsx
+  h_0d88d2d82561a7 25-26,348-461
+packages/ui/test/runtime.test.ts
+  h_0d88d2d82561a7 452-464
+packages/ui/test/server-register.test.ts
+  h_0d88d2d82561a7 408-454
+packages/ui/test/shell.test.tsx
+  h_0d88d2d82561a7 255-273
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "fd4aa30490ea3ec8d2a57df9dfed3ee129361efe",
+  "prompts": {},
+  "humans": {
+    "h_0d88d2d82561a7": {
+      "author": "Mike Willbanks <me@mike.engineer>"
+    }
+  }
+}
