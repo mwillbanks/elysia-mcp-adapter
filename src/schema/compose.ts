@@ -179,7 +179,7 @@ function normalizeRouteInputOverride(
   })
 }
 
-function normalizeRouteInputSchema(
+export function normalizeRouteInputSchema(
   operation: McpRouteOperation,
   kind: McpRouteKind,
   slot: 'params' | 'query' | 'body',

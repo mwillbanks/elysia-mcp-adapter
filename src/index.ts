@@ -32,6 +32,7 @@ export * from './extensions/variants/index.js'
 export { getMcpInvocationContext } from './invoke/context.js'
 export { defaultOperationNameResolver, sanitizeMcpName } from './naming.js'
 export { getMcpRegistry } from './registry.js'
+export { getMcpRouteMetadata } from './route-metadata.js'
 export { mcpInput, type McpInputAnswer, type McpInvocationInput } from './transport/input.js'
 export type {
   McpLanguageDisplayContext,
@@ -108,6 +109,7 @@ export type {
   McpRootsResult,
   McpRouteKind,
   McpRouteMatcher,
+  McpRouteMetadata,
   McpRouteOperation,
   McpRouteOptions,
   McpSamplingContent,

@@ -516,6 +516,16 @@ export interface McpRouteOperation {
   mcp?: McpRouteOptions
 }
 
+export interface McpRouteMetadata {
+  toolName: string
+  method: McpRouteOperation['method']
+  path: string
+  paramsSchema?: JsonSchema
+  querySchema?: JsonSchema
+  bodySchema?: JsonSchema
+  responseSchema?: JsonSchema
+}
+
 export interface RouteInvocationInput {
   params?: Record<string, unknown>
   query?: Record<string, unknown>

@@ -4,6 +4,10 @@ Notable changes to the Elysia MCP Adapter are documented here. Each published ve
 
 ## [Unreleased]
 
+### Added
+
+- Export `getMcpRouteMetadata(app)`, returning per-slot route schemas (`paramsSchema`, `querySchema`, `bodySchema`, `responseSchema`) keyed by final, post-collision MCP tool name for route-backed tools.
+
 ## [0.7.0] - 2026-11-30
 
 ### Elysia 2 and runtime compatibility
