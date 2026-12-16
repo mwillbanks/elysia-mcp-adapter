@@ -1,0 +1,55 @@
+.fallowrc.json
+  s_3271c896bb59c1::t_dbe1b0f125bed5 25-26
+bun.lock
+  s_3271c896bb59c1::t_c3e79d80f007cf 140-177,292-293,336-343,346-371,380,466-467,550-551,618-621,656-657,688-689
+package.json
+  s_3271c896bb59c1::t_fcdcd627e20b2c 8
+packages/ui/package.json
+  s_3271c896bb59c1::t_95dd331c5ec6e1 1-100
+packages/ui/src/build/index.ts
+  s_3271c896bb59c1::t_d101dca5469e75 1-2
+packages/ui/src/builder.ts
+  s_3271c896bb59c1::t_64d393b489ff3d 1-96
+packages/ui/src/config.ts
+  s_3271c896bb59c1::t_65531880c1294e 1-143
+packages/ui/src/crud/index.ts
+  s_3271c896bb59c1::t_9f3700c670337d 1-2
+packages/ui/src/index.ts
+  s_3271c896bb59c1::t_a5f382fd03b2c8 1-26
+packages/ui/src/manifest/index.ts
+  s_3271c896bb59c1::t_e5485b6309f6ac 1-2
+packages/ui/src/server/index.ts
+  s_3271c896bb59c1::t_7847d2c45b322e 1-2
+packages/ui/src/theme/css.ts
+  s_3271c896bb59c1::t_cdb478696c516d 1-47
+packages/ui/src/theme/index.ts
+  s_3271c896bb59c1::t_23649830944c7d 1-2
+packages/ui/src/theme/theme.css
+  s_3271c896bb59c1::t_b12f0e4f122215 1-56
+packages/ui/src/theme/tokens.ts
+  s_3271c896bb59c1::t_0a6b3cfe8331c5 1-56
+packages/ui/src/widgets/index.ts
+  s_3271c896bb59c1::t_57b12972c09886 1-2
+packages/ui/test/builder.test.ts
+  s_3271c896bb59c1::t_f3102657f0aed6 1-76
+packages/ui/tsconfig.build.json
+  s_3271c896bb59c1::t_acd86807ad8cf9 1-14
+packages/ui/tsconfig.json
+  s_3271c896bb59c1::t_de6b2b9147e2df 1-16
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "5e7591c488ec61e166cfb8c23542a83915da54a2",
+  "prompts": {},
+  "sessions": {
+    "s_3271c896bb59c1": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27b28-5744-70c1-a1b3-d633e96f0990",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Mike Willbanks <me@mike.engineer>"
+    }
+  }
+}
