@@ -10,7 +10,7 @@ import {
 import { createContext, createElement, useContext, type ReactNode } from 'react'
 import type { ExtractedList, ManifestEntity, Verb } from '../manifest/types.js'
 import type { McpUiClient } from '../runtime/client.js'
-import { fetchAllRows } from './table.js'
+import { fetchAllRows, listSupport } from './table.js'
 
 const ClientContext = createContext<McpUiClient | null>(null)
 
@@ -92,7 +92,9 @@ export function useMcpInfinite(entity: ManifestEntity, args?: Record<string, unk
     queryFn: ({ pageParam }) =>
       client.callEntity(entity, 'list', {
         ...(args ?? {}),
-        ...(pageParam === undefined ? {} : { cursor: pageParam })
+        ...(pageParam === undefined
+          ? {}
+          : { [listSupport(entity).cursorArg ?? 'cursor']: pageParam })
       }) as Promise<ExtractedList>,
     getNextPageParam: (lastPage) => lastPage.nextCursor
   })

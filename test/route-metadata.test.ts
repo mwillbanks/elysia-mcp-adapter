@@ -32,6 +32,38 @@ function fixture() {
     .mcpTool('explicit-only', () => 'explicit')
 }
 
+describe('getMcpRouteMetadata inputMode', () => {
+  it('reports envelope by default, flatten for inputSchema overrides and flatten-mode plugins', () => {
+    const app = new Elysia()
+      .use(mcp({ server, transport: { validateOrigin: false } }))
+      .get('/things/:id', ({ params }) => ({ id: params.id }), {
+        params: t.Object({ id: t.String() }),
+        detail: { operationId: 'things.get' }
+      })
+      .get('/custom', () => ({}), {
+        detail: { operationId: 'custom.thing' },
+        mcp: {
+          inputSchema: {
+            type: 'object',
+            properties: { custom: { type: 'string' } },
+            additionalProperties: false
+          }
+        }
+      })
+    const meta = getMcpRouteMetadata(app)
+    expect(meta.get('things.get')?.inputMode).toBe('envelope')
+    expect(meta.get('custom.thing')?.inputMode).toBe('flatten')
+
+    const flat = new Elysia()
+      .use(mcp({ server, inputMode: 'flatten', transport: { validateOrigin: false } }))
+      .get('/things/:id', ({ params }) => ({ id: params.id }), {
+        params: t.Object({ id: t.String() }),
+        detail: { operationId: 'things.get' }
+      })
+    expect(getMcpRouteMetadata(flat).get('things.get')?.inputMode).toBe('flatten')
+  })
+})
+
 describe('getMcpRouteMetadata', () => {
   it('keys route metadata by final tool name with per-slot schemas', () => {
     const app = fixture()

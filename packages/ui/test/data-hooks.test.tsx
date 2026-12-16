@@ -118,6 +118,45 @@ describe('useMcpQuery', () => {
   })
 })
 
+describe('useMcpInfinite cursor arg name', () => {
+  it('sends the declared cursor arg name (nextCursor), not hardcoded cursor', async () => {
+    const seen: unknown[] = []
+    const client = fakeClient(async (_e, _verb, args) => {
+      seen.push(args)
+      const a = args as { nextCursor?: unknown } | undefined
+      return a?.nextCursor === undefined
+        ? { items: rows.slice(0, 1), nextCursor: 'cur_2' }
+        : { items: rows.slice(1) }
+    })
+    const users = entity({
+      routeOps: {
+        list: {
+          toolName: 'users.list',
+          method: 'GET',
+          path: '/users',
+          querySchema: { type: 'object', properties: { nextCursor: { type: 'string' } } }
+        }
+      }
+    } as never)
+    let result!: ReturnType<typeof useMcpInfinite>
+    function Probe() {
+      result = useMcpInfinite(users)
+      return null
+    }
+    render(Probe, client)
+    await flush()
+    await act(async () => {
+      await result.fetchNextPage()
+    })
+    await flush()
+    expect(seen.map((a) => (a as { nextCursor?: unknown })?.nextCursor)).toEqual([
+      undefined,
+      'cur_2'
+    ])
+    expect(seen.some((a) => a && typeof a === 'object' && 'cursor' in a)).toBe(false)
+  })
+})
+
 describe('useMcpInfinite', () => {
   it('pages using the extracted nextCursor', async () => {
     const seenCursors: unknown[] = []

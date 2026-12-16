@@ -1,4 +1,5 @@
 import type { ManifestEntity, McpRouteMetadata } from '../manifest/types.js'
+import { isRecord } from '../shared.js'
 import {
   authorizationHeader,
   errorMessageFrom,
@@ -13,9 +14,6 @@ import {
 export interface RestClientOptions extends FetchClientOptions {
   baseUrl?: string
 }
-
-const isRecord = (v: unknown): v is Record<string, unknown> =>
-  typeof v === 'object' && v !== null && !Array.isArray(v)
 
 const schemaProps = (s: McpRouteMetadata[keyof McpRouteMetadata]): string[] | undefined =>
   isRecord(s) && isRecord(s.properties) ? Object.keys(s.properties) : undefined

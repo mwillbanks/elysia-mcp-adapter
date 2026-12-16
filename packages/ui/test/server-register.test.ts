@@ -215,6 +215,56 @@ describe('registerMcpApp', () => {
     expect(inspected.warnings).toEqual(inspected.manifest.warnings)
   })
 
+  it('throwing can denies that action instead of crashing the read; throwing resolver falls back to no principal', async () => {
+    const app = fixtureApp()
+    const def = createMcpApp({
+      name: 'admin',
+      include: ['users.*'],
+      entities: [
+        {
+          key: 'users',
+          can: ({ action }) => {
+            if (action === 'delete')
+              throw new TypeError("Cannot read properties of undefined (reading 'tenantId')")
+            return true
+          }
+        }
+      ]
+    })
+    registerMcpApp(app, def, {
+      html: shell('APP'),
+      resolvePrincipal: () => ({ scopes: [] })
+    })
+    const read = await rpc(app, 'resources/read', { uri: 'ui://admin/index.html' })
+    expect(read.error).toBeUndefined()
+    const manifest = injectedManifest(read.result.contents[0].text)
+    const users = manifest.entities.find((e: any) => e.key === 'users')
+    expect(users.tools.delete).toBeUndefined()
+    expect(users.views.delete).toBe(false)
+    expect(users.tools.list).toBe('users.list')
+
+    const inspected = await inspectMcpUiManifest(app as any, def, { scopes: [] })
+    expect(inspected.stripped).toEqual(
+      expect.arrayContaining([expect.objectContaining({ entity: 'users', action: 'delete' })])
+    )
+
+    // A throwing resolver degrades to no-principal (allow-all visibility)
+    // instead of crashing the read either.
+    const app2 = fixtureApp()
+    registerMcpApp(app2, def, {
+      html: shell('APP'),
+      resolvePrincipal: () => {
+        throw new Error('identity provider down')
+      }
+    })
+    const read2 = await rpc(app2, 'resources/read', { uri: 'ui://admin/index.html' })
+    expect(read2.error).toBeUndefined()
+    const manifest2 = injectedManifest(read2.result.contents[0].text)
+    expect(manifest2.entities.find((e: any) => e.key === 'users')?.tools.delete).toBe(
+      'users.delete'
+    )
+  })
+
   it('async can + resolvePrincipal works; no auth context at all is allow-all', async () => {
     const app = fixtureApp()
     const def = createMcpApp({
@@ -463,3 +513,54 @@ describe('registerMcpApp', () => {
 })
 
 const MCP_UI_RESOURCE_MIME = MCP_APPS_RESOURCE_MIME_TYPE
+
+describe('envelope-mode MCP transport against the real registry (round-2)', () => {
+  it('HTTP client CRUD calls succeed on a default (envelope) server', async () => {
+    const { getMcpRouteMetadata } = await import('@mwillbanks/elysia-mcp-adapter')
+    const { buildManifest } = await import('../src/manifest/index.js')
+    const { createHttpClient } = await import('../src/runtime/http.js')
+    const app = fixtureApp()
+    const config = createMcpApp({ name: 'admin', include: ['users.*'] })
+    const manifest = buildManifest({
+      config,
+      tools: [...getMcpRegistry(app as never).tools.values()],
+      routeMeta: getMcpRouteMetadata(app as never)
+    })
+    const users = manifest.entities.find((e) => e.key === 'users')!
+    expect(users).toBeTruthy()
+
+    const client = createHttpClient({
+      fetch: (async (url: string, init?: RequestInit) => {
+        const body = JSON.parse(init?.body as string)
+        body.params._meta = {
+          'io.modelcontextprotocol/protocolVersion': '2026-07-28',
+          'io.modelcontextprotocol/clientInfo': { name: 'ui-test', version: '1.0.0' },
+          'io.modelcontextprotocol/clientCapabilities': {}
+        }
+        return app.handle(
+          new Request(`http://localhost${url}`, {
+            method: 'POST',
+            headers: {
+              'content-type': 'application/json',
+              ...(init?.headers as Record<string, string>),
+              accept: 'application/json, text/event-stream',
+              'mcp-protocol-version': '2026-07-28',
+              'mcp-method': 'tools/call',
+              'mcp-name': body.params.name
+            },
+            body: JSON.stringify(body)
+          })
+        )
+      }) as unknown as typeof fetch
+    })
+
+    const got = (await client.callEntity(users, 'get', { id: '1' })) as { email: string }
+    expect(got.email).toBe('a@x.dev')
+    const created = (await client.callEntity(users, 'create', {
+      id: '2',
+      email: 'b@x.dev',
+      name: 'B'
+    })) as { name: string }
+    expect(created.name).toBe('B')
+  })
+})

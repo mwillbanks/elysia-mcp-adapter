@@ -1,9 +1,7 @@
 import type { ExtractedList, ManifestEntity } from './types.js'
+import { isRecord } from '../shared.js'
 
 type EntityRef = Pick<ManifestEntity, 'collectionKey'>
-
-const isRecord = (v: unknown): v is Record<string, unknown> =>
-  typeof v === 'object' && v !== null && !Array.isArray(v)
 
 /**
  * Canonical list extraction shared by all transports (payload is already

@@ -21,6 +21,10 @@ export function getMcpRouteMetadata(app: AnyElysiaApp): Map<string, McpRouteMeta
       toolName: tool.name,
       method: operation.method,
       path: operation.path,
+      inputMode:
+        typeof operation.mcp === 'object' && operation.mcp?.inputSchema
+          ? 'flatten'
+          : options.inputMode,
       paramsSchema: normalizeRouteInputSchema(operation, 'tool', 'params', options),
       querySchema: normalizeRouteInputSchema(operation, 'tool', 'query', options),
       bodySchema: normalizeRouteInputSchema(operation, 'tool', 'body', options),

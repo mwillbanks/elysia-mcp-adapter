@@ -520,6 +520,8 @@ export interface McpRouteMetadata {
   toolName: string
   method: McpRouteOperation['method']
   path: string
+  /** Effective MCP input mode for this tool ('flatten' when an `mcp.inputSchema` override replaces slot schemas). */
+  inputMode?: McpInputMode
   paramsSchema?: JsonSchema
   querySchema?: JsonSchema
   bodySchema?: JsonSchema

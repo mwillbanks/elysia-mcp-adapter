@@ -684,6 +684,38 @@ describe('relation paging', () => {
   })
 })
 
+describe('relation paging with cursor+page contract', () => {
+  it('falls through to page increments when nextCursor is absent', async () => {
+    const entity = users()
+    const teamsPaged = teams({
+      routeOps: {
+        list: {
+          toolName: 'teams.list',
+          method: 'GET',
+          path: '/teams',
+          querySchema: {
+            type: 'object',
+            properties: { cursor: { type: 'string' }, page: { type: 'number' } }
+          }
+        }
+      }
+    })
+    const { client } = fakeClient(({ entityKey, verb, args }) => {
+      if (entityKey === 'teams' && verb === 'list') {
+        return args?.page === 2
+          ? { items: [{ id: 't2', name: 'Second' }], total: 2 }
+          : { items: [{ id: 't1', name: 'First' }], total: 2 }
+      }
+      return { items: [] }
+    })
+    render(<EntityFormView entity={entity} entities={[entity, teamsPaged]} mode="create" />, client)
+    await flush()
+    const select = byLabel('Team')!
+    expect(select?.textContent).toContain('First')
+    expect(select?.textContent).toContain('Second')
+  })
+})
+
 describe('search debounce', () => {
   it('collapses rapid keystrokes into one search call', async () => {
     const entity = users({
@@ -712,6 +744,36 @@ describe('search debounce', () => {
     expect(searched.length).toBe(1)
     expect(searched[0]?.args?.search).toBe('ada')
   })
+
+  it('collapses rapid string-filter keystrokes into one call', async () => {
+    const entity = users({
+      routeOps: {
+        list: {
+          toolName: 'users.list',
+          method: 'GET',
+          path: '/users',
+          querySchema: { type: 'object', properties: { role: { type: 'string' } } }
+        }
+      }
+    })
+    const { client, calls } = fakeClient(() => ({ items: ROWS }))
+    render(<EntityListView entity={entity} entities={[entity]} />, client)
+    await flush()
+    const input = document.querySelector(
+      'input[aria-label="Filter role"]'
+    ) as HTMLInputElement | null
+    expect(input).toBeTruthy()
+    setValue(input!, 'a')
+    setValue(input!, 'ad')
+    setValue(input!, 'admin')
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 350))
+    })
+    await flush()
+    const filtered = calls.filter((c) => c.verb === 'list' && c.args?.role !== undefined)
+    expect(filtered.length).toBe(1)
+    expect(filtered[0]?.args?.role).toBe('admin')
+  })
 })
 
 describe('list capability detection', () => {
@@ -733,6 +795,12 @@ describe('list capability detection', () => {
     expect(support.server).toBe(false)
     expect(support.serverFiltering).toBe(true)
     expect(support.stringFilterArgs).toEqual(['role'])
+  })
+
+  it('limit-only contract is not server pagination (nowhere to page to)', () => {
+    const support = listSupport(withQuery({ limit: { type: 'integer' } }))
+    expect(support.serverPagination).toBe(false)
+    expect(support.pageSizeArg).toBe('limit')
   })
 
   it('cursor contract is server pagination; sort-only is not', () => {
@@ -811,6 +879,10 @@ describe('filter-only contract (client pagination, server filter args)', () => {
     const control = document.querySelector('input[aria-label="Filter role"]') as HTMLInputElement
     expect(control).toBeTruthy()
     setValue(control, 'admin')
+    // Filter inputs debounce ~250ms like search.
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 300))
+    })
     await flush()
     expect(calls.some((c) => c.verb === 'list' && c.args?.role === 'admin')).toBe(true)
   })

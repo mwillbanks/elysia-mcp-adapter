@@ -2,6 +2,7 @@ import type { McpRouteMetadata, McpToolDefinition } from '@mwillbanks/elysia-mcp
 import type { DeclaredEntity, McpAppConfig, McpTransport } from '../config.js'
 import { buildFields, inferEntities, relationsFor, type FieldToolEntry } from './infer.js'
 import type { ManifestEntity, ManifestWarning, McpUiManifest, ResolvedViews } from './types.js'
+import { humanize } from '../shared.js'
 
 export interface BuildManifestInput {
   config: McpAppConfig
@@ -100,11 +101,6 @@ function resolveTransports(
     transports[key] = resolved
   }
   return transports
-}
-
-const humanize = (name: string): string => {
-  const spaced = name.replace(/[_-]+/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2')
-  return spaced.charAt(0).toUpperCase() + spaced.slice(1)
 }
 
 function declaredOnlyEntity(

@@ -5,6 +5,7 @@ import type {
 } from '@modelcontextprotocol/ext-apps'
 import { extractList, extractRecord } from '../manifest/extract.js'
 import type { ExtractedList, ManifestEntity, Verb } from '../manifest/types.js'
+import { isRecord } from '../shared.js'
 
 export type ClientMode = 'bridge' | 'http' | 'rest'
 
@@ -104,9 +105,6 @@ export function normalizePublishModelContext(
   if ('content' in record || 'structuredContent' in record) return data as HostPublishModelContext
   return { structuredContent: record }
 }
-
-const isRecord = (v: unknown): v is Record<string, unknown> =>
-  typeof v === 'object' && v !== null && !Array.isArray(v)
 
 function textOf(result: Record<string, unknown>): string | undefined {
   const content = result.content
@@ -220,6 +218,54 @@ async function callRestVerb(
   return deps.callRest(entity, verb, args)
 }
 
+function schemaPropNames(schema: unknown): string[] {
+  return isRecord(schema) && isRecord(schema.properties) ? Object.keys(schema.properties) : []
+}
+
+/**
+ * Wrap flat entity args into the core envelope shape (`{params, query, body}`)
+ * for route-backed verbs whose route op declares `inputMode: 'envelope'`
+ * (the core default). Slot assignment mirrors REST classification: schema
+ * property names first, then path params; unknown keys reject typed when any
+ * slot schema is defined instead of being silently misplaced. Explicit tools
+ * and `flatten` ops pass through flat.
+ */
+function wrapEnvelopeArgs(
+  entity: ManifestEntity,
+  verb: string,
+  args?: Record<string, unknown>
+): Record<string, unknown> | undefined {
+  const op = entity.routeOps?.[verb as keyof ManifestEntity['routeOps']]
+  if (!args || !op || op.inputMode !== 'envelope') return args
+  const paramsNames = schemaPropNames(op.paramsSchema)
+  if (!paramsNames.length && op.path)
+    paramsNames.push(...[...op.path.matchAll(/:([A-Za-z0-9_]+)/g)].map((m) => m[1]!))
+  const queryNames = schemaPropNames(op.querySchema)
+  const bodyNames = schemaPropNames(op.bodySchema)
+  const anyDefined = Boolean(op.paramsSchema || op.querySchema || op.bodySchema)
+  const params: Record<string, unknown> = {}
+  const query: Record<string, unknown> = {}
+  const body: Record<string, unknown> = {}
+  for (const [key, value] of Object.entries(args)) {
+    if (paramsNames.includes(key)) params[key] = value
+    else if (queryNames.includes(key)) query[key] = value
+    else if (bodyNames.includes(key)) body[key] = value
+    else if (anyDefined) {
+      throw new McpUiTransportError(
+        `Entity "${entity.key}" verb "${verb}" argument "${key}" is not declared in any slot schema (params/query/body)`,
+        { entity: entity.key, verb }
+      )
+    } else if (op.method === 'GET' || op.method === 'DELETE' || op.method === 'HEAD')
+      query[key] = value
+    else body[key] = value
+  }
+  const wrapped: Record<string, unknown> = {}
+  if (Object.keys(params).length) wrapped.params = params
+  if (Object.keys(query).length) wrapped.query = query
+  if (Object.keys(body).length) wrapped.body = body
+  return wrapped
+}
+
 async function callMcpVerb(
   deps: EntityCallDeps,
   entity: ManifestEntity,
@@ -239,7 +285,7 @@ async function callMcpVerb(
       { entity: entity.key, verb }
     )
   }
-  return normalizeToolResult(await deps.callTool(tool, args))
+  return normalizeToolResult(await deps.callTool(tool, wrapEnvelopeArgs(entity, verb, args)))
 }
 
 /**

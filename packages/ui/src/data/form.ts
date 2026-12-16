@@ -1,5 +1,6 @@
 import type { ManifestEntity, ManifestField } from '../manifest/types.js'
 import type { Row } from './table.js'
+import { isRecord } from '../shared.js'
 
 export type FormMode = 'create' | 'update'
 
@@ -14,9 +15,6 @@ export interface FormLike {
   getFieldInfo?(field: string): unknown
   getFieldMeta?(field: string): { errors?: readonly unknown[] } | undefined
 }
-
-const isRecord = (v: unknown): v is Record<string, unknown> =>
-  typeof v === 'object' && v !== null && !Array.isArray(v)
 
 /** Secret fields are never prefilled on update and omitted when left empty. */
 export function isSecretField(field: ManifestField): boolean {

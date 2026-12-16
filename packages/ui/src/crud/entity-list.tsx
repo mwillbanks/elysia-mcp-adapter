@@ -45,6 +45,41 @@ function applyUpdater<T>(set: (updater: (prev: T) => T) => void, updater: Update
 
 type FormPresentation = Exclude<ViewPresentation, 'navigate' | 'none'>
 
+/** String-filter input with ~250ms debounce, same as the search box (one list call per pause, not per keystroke). */
+function DebouncedFilterInput({
+  arg,
+  value,
+  onCommit,
+  onInput
+}: {
+  arg: string
+  value: string
+  onCommit(value: string): void
+  onInput(): void
+}) {
+  const [text, setText] = useState(value)
+  useEffect(() => {
+    setText(value)
+  }, [value])
+  useEffect(() => {
+    if (text === value) return
+    const t = setTimeout(() => onCommit(text), 250)
+    return () => clearTimeout(t)
+  }, [text, value, onCommit])
+  return (
+    <Input
+      aria-label={`Filter ${arg}`}
+      placeholder={arg}
+      value={text}
+      onInput={(e) => {
+        setText(e.currentTarget.value)
+        onInput()
+      }}
+      className="w-40"
+    />
+  )
+}
+
 function EntityListInner({ entity, entities, navigate, client }: EntityListViewProps) {
   const { can: declaredCan, allows } = useClientCan(entity.key, client)
   const support = useMemo(() => listSupport(entity), [entity])
@@ -291,13 +326,12 @@ function EntityListInner({ entity, entities, navigate, client }: EntityListViewP
             />
           ) : null}
           {support.stringFilterArgs.map((arg) => (
-            <Input
+            <DebouncedFilterInput
               key={arg}
-              aria-label={`Filter ${arg}`}
-              placeholder={arg}
+              arg={arg}
               value={String(columnFilters.find((f) => f.id === arg)?.value ?? '')}
-              onInput={(e) => setFilterArg(arg, e.currentTarget.value)}
-              className="w-40"
+              onCommit={(value) => setFilterArg(arg, value)}
+              onInput={() => resetToFirstPage()}
             />
           ))}
           {entity.views.create && allows('create') ? (

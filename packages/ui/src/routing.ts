@@ -163,7 +163,7 @@ export function matchEntityRoute(
 ): { view: EntityRouteView; id?: string } | undefined {
   const entries = Object.values(resolved.routes).filter((r): r is ResolvedEntityRoute => Boolean(r))
   const sorted = [...entries].sort(
-    (a, b) => Number(b.path.includes(':')) - Number(a.path.includes(':'))
+    (a, b) => Number(a.path.includes(':')) - Number(b.path.includes(':'))
   )
   for (const route of sorted) {
     const { regex, params } = templateToRegExp(route.path)

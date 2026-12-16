@@ -1,3 +1,4 @@
+import { isRecord } from '../shared.js'
 import {
   authorizationHeader,
   errorMessageFrom,
@@ -13,9 +14,6 @@ export interface HttpClientOptions extends FetchClientOptions {
   /** JSON-RPC endpoint. Defaults to `/mcp`. */
   endpoint?: string
 }
-
-const isRecord = (v: unknown): v is Record<string, unknown> =>
-  typeof v === 'object' && v !== null && !Array.isArray(v)
 
 /**
  * MCP-over-HTTP client: JSON-RPC 2.0 `tools/call` POSTs to the endpoint.

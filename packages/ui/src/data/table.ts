@@ -11,6 +11,7 @@ import {
 import type { ColumnFiltersState, SortingState } from '@tanstack/react-table'
 import type { ExtractedList, ManifestEntity } from '../manifest/types.js'
 import type { McpUiClient } from '../runtime/client.js'
+import { isRecord } from '../shared.js'
 
 export type Row = Record<string, unknown>
 
@@ -24,9 +25,6 @@ export const entityTableFeatures = tableFeatures({
 })
 
 export const DEFAULT_PAGE_SIZE = 10
-
-const isRecord = (v: unknown): v is Record<string, unknown> =>
-  typeof v === 'object' && v !== null && !Array.isArray(v)
 
 /**
  * Detected list-contract conventions (from the manifest list query schema):
@@ -80,7 +78,7 @@ export function listSupport(entity: ManifestEntity): ListSupport {
   const sortArg = pick(SORT_NAMES)
   const searchArg = pick(SEARCH_NAMES)
   const filterArgs = names.filter((n) => !reserved.has(n))
-  const serverPagination = Boolean(pageArg || pageSizeArg || cursorArg)
+  const serverPagination = Boolean(pageArg || cursorArg)
   const support: ListSupport = {
     server: serverPagination,
     serverPagination,
@@ -148,8 +146,7 @@ export async function fetchAllRows(
     const res = (await client.callEntity(entity, 'list', args)) as ExtractedList
     const items = (res?.items ?? []) as Row[]
     rows.push(...items)
-    if (support.cursorArg) {
-      if (!res?.nextCursor) break
+    if (support.cursorArg && res?.nextCursor) {
       cursor = res.nextCursor
     } else if (support.pageArg) {
       if (items.length === 0) break

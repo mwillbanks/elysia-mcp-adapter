@@ -44,7 +44,11 @@ export async function resolveServerPrincipal(
     }
   }
   if (resolvePrincipal && context?.request) {
-    return (await resolvePrincipal(context.request)) ?? undefined
+    try {
+      return (await resolvePrincipal(context.request)) ?? undefined
+    } catch {
+      return undefined
+    }
   }
   return undefined
 }
@@ -75,8 +79,13 @@ async function stripToolEntries(
 ): Promise<void> {
   for (const key of Object.keys(source.tools)) {
     const action: CanAction = STANDARD_VERBS.has(key) ? (key as CanAction) : `view:${key}`
-    if (await can({ entity: entity.key, action, scopes: principal.scopes, user: principal }))
-      continue
+    let allowed = false
+    try {
+      allowed = await can({ entity: entity.key, action, scopes: principal.scopes, user: principal })
+    } catch {
+      allowed = false
+    }
+    if (allowed) continue
     const tool = entity.tools[key]
     delete entity.tools[key]
     delete entity.routeOps[key as keyof typeof entity.routeOps]
@@ -100,12 +109,17 @@ async function stripCustomViews(
 ): Promise<void> {
   for (const view of Object.keys(source.views)) {
     if (STANDARD_VERBS.has(view === 'detail' ? 'get' : view) || view in source.tools) continue
-    const allowed = await can({
-      entity: entity.key,
-      action: `view:${view}`,
-      scopes: principal.scopes,
-      user: principal
-    })
+    let allowed = false
+    try {
+      allowed = await can({
+        entity: entity.key,
+        action: `view:${view}`,
+        scopes: principal.scopes,
+        user: principal
+      })
+    } catch {
+      allowed = false
+    }
     if (!allowed) {
       entity.views[view] = false
       stripped.push({ entity: entity.key, action: `view:${view}`, view })

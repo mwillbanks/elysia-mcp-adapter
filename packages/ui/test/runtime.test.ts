@@ -54,6 +54,67 @@ const jsonResponse = (body: unknown, init: { ok?: boolean; status?: number } = {
   text: async () => (typeof body === 'string' ? body : JSON.stringify(body))
 })
 
+describe('envelope mode wrapping (round-2)', () => {
+  const envelopeEntity = () =>
+    entity({
+      routeOps: {
+        list: {
+          toolName: 'users.list',
+          method: 'GET',
+          path: '/users',
+          inputMode: 'envelope',
+          querySchema: { type: 'object', properties: { limit: { type: 'integer' } } }
+        },
+        get: {
+          toolName: 'users.get',
+          method: 'GET',
+          path: '/users/:id',
+          inputMode: 'envelope',
+          paramsSchema: { type: 'object', properties: { id: { type: 'string' } } },
+          querySchema: { type: 'object', properties: { expand: { type: 'string' } } }
+        },
+        create: {
+          toolName: 'users.create',
+          method: 'POST',
+          path: '/users',
+          inputMode: 'envelope',
+          bodySchema: { type: 'object', properties: { name: { type: 'string' } } }
+        }
+      }
+    })
+
+  it('wraps flat args into params/query/body slots by schema', async () => {
+    const seen: unknown[] = []
+    const client = createBridgeClient({
+      callServerTool: async (params) => {
+        seen.push(params)
+        return { structuredContent: payload }
+      }
+    })
+    const e = envelopeEntity()
+    await client.callEntity(e, 'get', { id: '1', expand: 'team' })
+    await client.callEntity(e, 'list', { limit: 2 })
+    await client.callEntity(e, 'create', { name: 'Ada' })
+    expect(seen).toEqual([
+      { name: 'users.get', arguments: { params: { id: '1' }, query: { expand: 'team' } } },
+      { name: 'users.list', arguments: { query: { limit: 2 } } },
+      { name: 'users.create', arguments: { body: { name: 'Ada' } } }
+    ])
+  })
+
+  it('explicit/flatten routes stay flat', async () => {
+    const seen: unknown[] = []
+    const client = createBridgeClient({
+      callServerTool: async (params) => {
+        seen.push(params)
+        return { structuredContent: payload }
+      }
+    })
+    await client.callEntity(entity(), 'get', { id: '1' })
+    expect(seen).toEqual([{ name: 'users.get', arguments: { id: '1' } }])
+  })
+})
+
 describe('normalizeToolResult', () => {
   it('prefers structuredContent over text content', () => {
     expect(

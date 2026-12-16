@@ -7,6 +7,7 @@ import type { McpAppConfig } from '../src/config.js'
 import type { ManifestEntity, McpUiManifest } from '../src/manifest/types.js'
 import type { McpUiClient } from '../src/runtime/client.js'
 import { AppShell, navEntities } from '../src/shell/index.js'
+import { matchEntityRoute, resolveEntityRoutes } from '../src/routing.js'
 import type { CrudNavigateAction } from '../src/crud/registry-parts.js'
 
 const entity = (key: string, over: Partial<ManifestEntity> = {}): ManifestEntity =>
@@ -96,6 +97,17 @@ describe('navEntities', () => {
       'listed',
       'detailonly'
     ])
+  })
+})
+
+describe('matchEntityRoute static-over-param', () => {
+  it('/users/new matches create, not detail with id="new"', () => {
+    const e = entity('users', {
+      views: { list: true, detail: true, create: 'page', update: false, delete: false }
+    })
+    const resolved = resolveEntityRoutes(config(), e, { mode: 'bridge' })
+    expect(matchEntityRoute(resolved, '/users/new')).toEqual({ view: 'create' })
+    expect(matchEntityRoute(resolved, '/users/7')).toEqual({ view: 'detail', id: '7' })
   })
 })
 
