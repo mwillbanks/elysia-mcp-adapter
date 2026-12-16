@@ -1,0 +1,216 @@
+import { describe, expect, it } from 'bun:test'
+import type { McpRouteMetadata, McpToolDefinition } from '@mwillbanks/elysia-mcp-adapter'
+import { inferEntities } from '../src/manifest/index.js'
+
+const invoke = async () => ({ content: [] })
+
+function tool(name: string, over: Partial<McpToolDefinition> = {}): McpToolDefinition {
+  return {
+    source: 'explicit',
+    name,
+    inputSchema: { type: 'object', properties: {} },
+    invoke,
+    ...over
+  } as McpToolDefinition
+}
+
+function meta(
+  toolName: string,
+  method: string,
+  path: string,
+  over: Partial<McpRouteMetadata> = {}
+) {
+  return [toolName, { toolName, method, path, ...over }] as const
+}
+
+const objectSchema = (properties: Record<string, unknown>, required: string[] = []) => ({
+  type: 'object',
+  properties,
+  ...(required.length ? { required } : {})
+})
+
+function canonical() {
+  const out = objectSchema(
+    {
+      id: { type: 'string' },
+      name: { type: 'string' },
+      email: { type: 'string', format: 'email' },
+      role: { type: 'string', enum: ['admin', 'member'] },
+      active: { type: 'boolean' },
+      organization_id: { type: 'string' }
+    },
+    ['id', 'name']
+  )
+  const body = objectSchema(
+    {
+      name: { type: 'string' },
+      email: { type: 'string', format: 'email' },
+      role: { type: 'string', enum: ['admin', 'member'] },
+      active: { type: 'boolean' }
+    },
+    ['name', 'role']
+  )
+  const tools = [
+    tool('users.list', {
+      source: 'route',
+      outputSchema: { type: 'object', properties: { users: { type: 'array', items: out } } }
+    }),
+    tool('users.create', { source: 'route', inputSchema: body, outputSchema: out }),
+    tool('users.get', { source: 'route', outputSchema: out }),
+    tool('users.update', { source: 'route', inputSchema: body, outputSchema: out }),
+    tool('users.delete', { source: 'route', outputSchema: out }),
+    tool('organizations.list', {
+      source: 'explicit',
+      outputSchema: { type: 'array', items: objectSchema({ id: { type: 'string' } }) }
+    })
+  ]
+  const routeMeta = new Map([
+    meta('users.list', 'GET', '/users'),
+    meta('users.create', 'POST', '/users', { bodySchema: body }),
+    meta('users.get', 'GET', '/users/:id', { responseSchema: out }),
+    meta('users.update', 'PUT', '/users/:id', { bodySchema: body, responseSchema: out }),
+    meta('users.delete', 'DELETE', '/users/:id')
+  ])
+  return { tools, routeMeta }
+}
+
+describe('inferEntities', () => {
+  it('(a) canonical REST set infers one entity with all verbs and mapped fields', () => {
+    const { tools, routeMeta } = canonical()
+    const { entities, warnings } = inferEntities(tools, routeMeta)
+    const users = entities.find((e) => e.key === 'users')
+
+    expect(users?.tools).toEqual({
+      list: 'users.list',
+      create: 'users.create',
+      get: 'users.get',
+      update: 'users.update',
+      delete: 'users.delete'
+    })
+    expect(users?.routeOps.create).toMatchObject({ method: 'POST', path: '/users' })
+    expect(users?.idField).toBe('id')
+    expect(users?.collectionKey).toBe('users')
+    expect(users?.title).toBe('Users')
+    expect(warnings.filter((w) => w.entity === 'users')).toEqual([])
+
+    const byName = Object.fromEntries(users!.fields.map((f) => [f.name, f]))
+    expect(byName.name).toMatchObject({ type: 'string', required: true })
+    expect(byName.email).toMatchObject({ format: 'email', widget: 'email' })
+    expect(byName.role).toMatchObject({
+      enum: ['admin', 'member'],
+      widget: 'select',
+      required: true
+    })
+    expect(byName.active).toMatchObject({ type: 'boolean', widget: 'switch' })
+    // required comes from the create body (forms), not only the output schema
+    expect(byName.email?.required).toBe(false)
+
+    expect(users!.relations).toContainEqual(
+      expect.objectContaining({
+        field: 'organization_id',
+        entity: 'organizations',
+        source: 'field'
+      })
+    )
+    expect(users!.views).toMatchObject({ list: true, detail: true, create: 'page', update: 'page' })
+  })
+
+  it('(b) name-only partial set keeps list+create, update/delete absent with warnings', () => {
+    const tools = [tool('orders.list'), tool('orders.create')]
+    const { entities, warnings } = inferEntities(tools, new Map())
+
+    expect(entities).toHaveLength(1)
+    expect(entities[0]?.tools).toEqual({ list: 'orders.list', create: 'orders.create' })
+    expect(entities[0]?.views.update).toBe(false)
+    expect(entities[0]?.views.delete).toBe(false)
+    const codes = warnings.filter((w) => w.entity === 'orders').map((w) => w.message)
+    expect(codes.some((m) => m.includes('update'))).toBe(true)
+    expect(codes.some((m) => m.includes('delete'))).toBe(true)
+  })
+
+  it('(c) route shape wins over a conflicting tool name', () => {
+    const tools = [
+      tool('orders.create', { source: 'route' }),
+      tool('things.list', { source: 'route' })
+    ]
+    const routeMeta = new Map([
+      meta('orders.create', 'POST', '/users'),
+      meta('things.list', 'GET', '/users')
+    ])
+    const { entities } = inferEntities(tools, routeMeta)
+
+    expect(entities.map((e) => e.key)).toEqual(['users'])
+    expect(entities[0]?.tools).toEqual({ create: 'orders.create', list: 'things.list' })
+  })
+
+  it('(d) nested routes are never grouped', () => {
+    const tools = [tool('posts.list', { source: 'route' })]
+    const routeMeta = new Map([meta('posts.list', 'GET', '/users/:id/posts')])
+    const { entities, warnings } = inferEntities(tools, routeMeta)
+
+    expect(entities).toEqual([])
+    expect(warnings).toEqual([
+      expect.objectContaining({ code: 'ungrouped-route', tool: 'posts.list' })
+    ])
+  })
+
+  it('Review Focus #2: duplicate verb candidates drop the verb read-only, never guess writes', () => {
+    const out = objectSchema({ id: { type: 'string' } })
+    const tools = [
+      tool('a.create', { source: 'route' }),
+      tool('b.create', { source: 'route' }),
+      tool('users.list', { source: 'route', outputSchema: out })
+    ]
+    const routeMeta = new Map([
+      meta('a.create', 'POST', '/users'),
+      meta('b.create', 'POST', '/users'),
+      meta('users.list', 'GET', '/users')
+    ])
+    const { entities, warnings } = inferEntities(tools, routeMeta)
+    const users = entities.find((e) => e.key === 'users')
+
+    expect(users?.tools.create).toBeUndefined()
+    expect(users?.views.create).toBe(false)
+    expect(warnings.some((w) => w.code === 'ambiguous-verb' && w.entity === 'users')).toBe(true)
+  })
+
+  it('Review Focus #2: conflicting item param names withhold update/delete', () => {
+    const tools = [
+      tool('users.get', { source: 'route' }),
+      tool('users.update', { source: 'route' }),
+      tool('users.delete', { source: 'route' })
+    ]
+    const routeMeta = new Map([
+      meta('users.get', 'GET', '/users/:id'),
+      meta('users.update', 'PUT', '/users/:userId'),
+      meta('users.delete', 'DELETE', '/users/:userId')
+    ])
+    const { entities, warnings } = inferEntities(tools, routeMeta)
+    const users = entities[0]
+
+    expect(users?.tools.get).toBe('users.get')
+    expect(users?.tools.update).toBeUndefined()
+    expect(users?.tools.delete).toBeUndefined()
+    expect(users?.views.update).toBe(false)
+    expect(users?.views.delete).toBe(false)
+    expect(warnings.some((w) => w.code === 'ambiguous-id')).toBe(true)
+  })
+
+  it('relations come from $ref only when the target entity exists', () => {
+    const out = objectSchema({
+      id: { type: 'string' },
+      manager: { $ref: '#/$defs/User' },
+      ghost: { $ref: '#/$defs/Ghost' }
+    })
+    const tools = [
+      tool('users.get', { source: 'route', outputSchema: out }),
+      tool('users.list', { source: 'explicit' })
+    ]
+    const routeMeta = new Map([meta('users.get', 'GET', '/users/:id')])
+    const { entities } = inferEntities(tools, routeMeta)
+
+    expect(entities[0]?.relations).toEqual([
+      expect.objectContaining({ field: 'manager', entity: 'users', source: 'ref' })
+    ])
+  })
+})

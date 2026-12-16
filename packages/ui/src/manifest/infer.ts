@@ -1,0 +1,340 @@
+import type { McpRouteMetadata, McpToolDefinition } from '@mwillbanks/elysia-mcp-adapter'
+import type { EntityVerb } from '../config.js'
+import type {
+  ManifestEntity,
+  ManifestField,
+  ManifestRelation,
+  ManifestWarning,
+  ResolvedViews
+} from './types.js'
+
+export interface InferResult {
+  entities: ManifestEntity[]
+  warnings: ManifestWarning[]
+}
+
+const VERBS: readonly EntityVerb[] = ['list', 'get', 'create', 'update', 'delete']
+const MUTATIONS: readonly EntityVerb[] = ['create', 'update', 'delete']
+
+type Schema = Record<string, unknown>
+
+const isRecord = (v: unknown): v is Schema =>
+  typeof v === 'object' && v !== null && !Array.isArray(v)
+const propsOf = (s: Schema | undefined): Record<string, Schema> =>
+  isRecord(s?.properties) ? (s.properties as Record<string, Schema>) : {}
+const requiredOf = (s: Schema | undefined): string[] =>
+  Array.isArray(s?.required) ? (s.required as string[]) : []
+const humanize = (name: string): string => {
+  const spaced = name.replace(/[_-]+/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2')
+  return spaced.charAt(0).toUpperCase() + spaced.slice(1)
+}
+const singularize = (key: string): string =>
+  key.endsWith('ies')
+    ? `${key.slice(0, -3)}y`
+    : key.endsWith('s') && !key.endsWith('ss')
+      ? key.slice(0, -1)
+      : key
+
+/** Unwrap a list output schema to its item schema, reporting an array-valued collection key. */
+function unwrapListSchema(schema: Schema | undefined): { item?: Schema; collectionKey?: string } {
+  if (!isRecord(schema)) return {}
+  if (schema.type === 'array' && isRecord(schema.items)) return { item: schema.items }
+  for (const [name, prop] of Object.entries(propsOf(schema))) {
+    if (prop.type === 'array' && isRecord(prop.items)) {
+      return { item: prop.items, collectionKey: name === 'items' ? undefined : name }
+    }
+  }
+  return {}
+}
+
+/** Route tool inputs nest slots under body/params/query; explicit tools are flat. */
+function bodySchemaOf(
+  tool: McpToolDefinition,
+  meta: McpRouteMetadata | undefined
+): Schema | undefined {
+  if (isRecord(meta?.bodySchema)) return meta.bodySchema
+  const input = tool.inputSchema
+  if (isRecord(input) && isRecord(input.body)) return input.body
+  return isRecord(input) ? input : undefined
+}
+
+function widgetFor(schema: Schema): string | undefined {
+  if (Array.isArray(schema.enum)) return 'select'
+  if (schema.type === 'boolean') return 'switch'
+  if (schema.format === 'email') return 'email'
+  if (schema.format === 'date-time') return 'datetime'
+  if (schema.format === 'date') return 'date'
+  return undefined
+}
+
+function fieldType(schema: Schema): ManifestField['type'] {
+  const t = schema.type
+  return t === 'string' ||
+    t === 'number' ||
+    t === 'integer' ||
+    t === 'boolean' ||
+    t === 'array' ||
+    t === 'object'
+    ? t
+    : Array.isArray(schema.enum)
+      ? 'string'
+      : 'unknown'
+}
+
+/**
+ * Fields from the detail/list output schema (columns/detail), enriched with
+ * required/widget/readOnly from create/update form schemas.
+ */
+export function buildFields(
+  orderedTools: McpToolDefinition[],
+  metas: ReadonlyMap<string, McpRouteMetadata>
+): ManifestField[] {
+  let itemSchema: Schema | undefined
+  for (const tool of orderedTools) {
+    const meta = metas.get(tool.name)
+    const output =
+      (isRecord(tool.outputSchema) ? tool.outputSchema : undefined) ?? meta?.responseSchema
+    if (!output) continue
+    itemSchema = unwrapListSchema(output).item ?? output
+    if (tool.name.endsWith('.get') || meta?.method === 'GET') break
+  }
+
+  const formProps: Record<string, Schema> = {}
+  const formRequired = new Set<string>()
+  let hasForm = false
+  for (const tool of orderedTools) {
+    const body = bodySchemaOf(tool, metas.get(tool.name))
+    if (!body) continue
+    hasForm = true
+    for (const [name, prop] of Object.entries(propsOf(body))) formProps[name] ??= prop
+    for (const name of requiredOf(body)) formRequired.add(name)
+  }
+
+  const fields: ManifestField[] = []
+  const seen = new Set<string>()
+  const push = (name: string, schema: Schema) => {
+    if (seen.has(name)) return
+    seen.add(name)
+    const merged: Schema = { ...schema, ...(formProps[name] ?? {}) }
+    const field: ManifestField = {
+      name,
+      type: fieldType(merged),
+      label: humanize(name),
+      required: hasForm ? formRequired.has(name) : requiredOf(itemSchema).includes(name),
+      schema: merged
+    }
+    const widget = widgetFor(merged)
+    if (widget) field.widget = widget
+    if (typeof merged.format === 'string') field.format = merged.format
+    if (Array.isArray(merged.enum)) field.enum = merged.enum as ManifestField['enum']
+    if (hasForm && !(name in formProps)) field.readOnly = true
+    fields.push(field)
+  }
+  for (const [name, schema] of Object.entries(propsOf(itemSchema))) push(name, schema)
+  for (const [name, schema] of Object.entries(formProps)) push(name, schema)
+  return fields
+}
+
+function collectionKeyOf(
+  orderedTools: McpToolDefinition[],
+  metas: ReadonlyMap<string, McpRouteMetadata>
+): string | undefined {
+  for (const tool of orderedTools) {
+    const output = isRecord(tool.outputSchema)
+      ? tool.outputSchema
+      : metas.get(tool.name)?.responseSchema
+    const key = unwrapListSchema(output).collectionKey
+    if (key) return key
+  }
+  return undefined
+}
+
+function defaultViews(entity: Pick<ManifestEntity, 'tools'>): ResolvedViews {
+  return {
+    list: Boolean(entity.tools.list),
+    detail: Boolean(entity.tools.get),
+    create: entity.tools.create ? 'page' : false,
+    update: entity.tools.update ? 'page' : false,
+    delete: entity.tools.delete ? 'dialog' : false
+  }
+}
+
+interface Draft {
+  key: string
+  tools: Partial<Record<EntityVerb, McpToolDefinition>>
+  dropped: Set<EntityVerb>
+  params: string[]
+}
+
+function routeVerb(
+  method: string,
+  segments: string[]
+): { verb: EntityVerb; param?: string } | undefined {
+  const m = method.toUpperCase()
+  if (segments.length === 1 && !segments[0]!.startsWith(':')) {
+    if (m === 'GET') return { verb: 'list' }
+    if (m === 'POST') return { verb: 'create' }
+    return undefined
+  }
+  if (segments.length === 2 && segments[1]!.startsWith(':')) {
+    const param = segments[1]!.slice(1)
+    if (m === 'GET') return { verb: 'get', param }
+    if (m === 'PUT' || m === 'PATCH') return { verb: 'update', param }
+    if (m === 'DELETE') return { verb: 'delete', param }
+  }
+  return undefined
+}
+
+export function relationsFor(entity: ManifestEntity, all: ManifestEntity[]): ManifestRelation[] {
+  const relations: ManifestRelation[] = []
+  const byBase = new Map<string, ManifestEntity>()
+  for (const other of all) {
+    if (other === entity) {
+      const own = other.key.toLowerCase()
+      byBase.set(own, other)
+      byBase.set(singularize(own), other)
+      continue
+    }
+    byBase.set(other.key.toLowerCase(), other)
+    byBase.set(singularize(other.key.toLowerCase()), other)
+  }
+  for (const field of entity.fields) {
+    const ref = typeof field.schema?.$ref === 'string' ? field.schema.$ref : undefined
+    if (ref) {
+      const base = ref.split('/').pop()!.toLowerCase()
+      const target = byBase.get(base) ?? byBase.get(singularize(base))
+      if (target) {
+        relations.push({
+          field: field.name,
+          entity: target.key,
+          targetField: target.idField,
+          source: 'ref'
+        })
+        continue
+      }
+    }
+    const fkBase = field.name.replace(/(_id|Id)$/, '')
+    if (fkBase !== field.name) {
+      const target = byBase.get(fkBase.toLowerCase())
+      if (target) {
+        relations.push({
+          field: field.name,
+          entity: target.key,
+          targetField: target.idField,
+          source: 'field'
+        })
+      }
+    }
+  }
+  return relations
+}
+
+export function inferEntities(
+  tools: Iterable<McpToolDefinition>,
+  routeMeta: ReadonlyMap<string, McpRouteMetadata>
+): InferResult {
+  const warnings: ManifestWarning[] = []
+  const drafts = new Map<string, Draft>()
+  const draftFor = (key: string): Draft => {
+    let draft = drafts.get(key)
+    if (!draft) drafts.set(key, (draft = { key, tools: {}, dropped: new Set(), params: [] }))
+    return draft
+  }
+  const assign = (key: string, verb: EntityVerb, tool: McpToolDefinition, param?: string) => {
+    const draft = draftFor(key)
+    if (param && !draft.params.includes(param)) draft.params.push(param)
+    if (draft.tools[verb] || draft.dropped.has(verb)) {
+      if (!draft.dropped.has(verb)) {
+        draft.dropped.add(verb)
+        delete draft.tools[verb]
+        warnings.push({
+          code: 'ambiguous-verb',
+          entity: key,
+          tool: tool.name,
+          message: `Multiple tools map to ${key}.${verb}; the verb was withheld. Declare it explicitly to enable it.`
+        })
+      }
+      return
+    }
+    draft.tools[verb] = tool
+  }
+
+  for (const tool of tools) {
+    const meta = routeMeta.get(tool.name)
+    if (meta) {
+      const segments = meta.path.split('/').filter(Boolean)
+      const shape = routeVerb(meta.method, segments)
+      if (!shape) {
+        warnings.push({
+          code: 'ungrouped-route',
+          tool: tool.name,
+          message: `Route ${meta.method} ${meta.path} is not a flat collection/item route; not grouped into an entity.`
+        })
+        continue
+      }
+      assign(segments[0]!, shape.verb, tool, shape.param)
+      continue
+    }
+    const dot = tool.name.lastIndexOf('.')
+    const suffix = dot > 0 ? tool.name.slice(dot + 1) : ''
+    if ((VERBS as readonly string[]).includes(suffix)) {
+      assign(tool.name.slice(0, dot), suffix as EntityVerb, tool)
+    }
+  }
+
+  const entities: ManifestEntity[] = []
+  for (const draft of drafts.values()) {
+    if (draft.params.length > 1) {
+      warnings.push({
+        code: 'ambiguous-id',
+        entity: draft.key,
+        message: `Item routes for ${draft.key} disagree on the id parameter (${draft.params.join(', ')}); update/delete withheld.`
+      })
+      delete draft.tools.update
+      delete draft.tools.delete
+      draft.dropped.add('update').add('delete')
+    }
+    const ordered = ['get', 'list', 'create', 'update', 'delete']
+      .map((v) => draft.tools[v as EntityVerb])
+      .filter((t): t is McpToolDefinition => Boolean(t))
+    const fields = buildFields(ordered, routeMeta)
+    const paramId = draft.params.length === 1 ? draft.params[0] : undefined
+    const idField = fields.some((f) => f.name === 'id') ? 'id' : (paramId ?? 'id')
+    const toolMap: ManifestEntity['tools'] = {}
+    const routeOps: ManifestEntity['routeOps'] = {}
+    const transports: ManifestEntity['transports'] = {}
+    for (const verb of VERBS) {
+      const verbTool = draft.tools[verb]
+      if (!verbTool) continue
+      toolMap[verb] = verbTool.name
+      transports[verb] = 'mcp'
+      const meta = routeMeta.get(verbTool.name)
+      if (meta) routeOps[verb] = meta
+    }
+    const entity: ManifestEntity = {
+      key: draft.key,
+      title: humanize(draft.key.split('.').pop()!),
+      idField,
+      tools: toolMap,
+      routeOps,
+      fields,
+      relations: [],
+      views: defaultViews({ tools: toolMap }),
+      transports
+    }
+    const collectionKey = collectionKeyOf(ordered, routeMeta)
+    if (collectionKey) entity.collectionKey = collectionKey
+    entities.push(entity)
+    for (const verb of MUTATIONS) {
+      if (!toolMap[verb] && !draft.dropped.has(verb)) {
+        warnings.push({
+          code: 'missing-verb',
+          entity: draft.key,
+          message: `No ${verb} tool inferred for ${draft.key}; the ${verb} view is unavailable until declared.`
+        })
+      }
+    }
+  }
+  for (const entity of entities) entity.relations = relationsFor(entity, entities)
+  return { entities, warnings }
+}

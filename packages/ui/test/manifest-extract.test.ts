@@ -1,0 +1,79 @@
+import { describe, expect, it } from 'bun:test'
+import type { ManifestEntity } from '../src/manifest/index.js'
+import { extractList, extractRecord } from '../src/manifest/index.js'
+
+const entity = (over: Partial<ManifestEntity> = {}): ManifestEntity =>
+  ({
+    key: 'users',
+    title: 'Users',
+    idField: 'id',
+    tools: {},
+    routeOps: {},
+    fields: [],
+    relations: [],
+    views: { list: true, detail: true, create: false, update: false, delete: false },
+    transports: {},
+    ...over
+  }) as ManifestEntity
+
+const rows = [
+  { id: '1', name: 'Ada' },
+  { id: '2', name: 'Bo' }
+]
+
+describe('extractList (Review Focus #1: identical across payload shapes)', () => {
+  it('(g) bare array', () => {
+    expect(extractList(entity(), rows)).toEqual({ items: rows })
+  })
+
+  it('(g) {items} envelope', () => {
+    expect(extractList(entity(), { items: rows })).toEqual({ items: rows })
+  })
+
+  it('(g) {<collectionKey>} envelope via entity key and via inferred key', () => {
+    expect(extractList(entity({ collectionKey: 'users' }), { users: rows })).toEqual({
+      items: rows
+    })
+    expect(extractList(entity(), { users: rows })).toEqual({ items: rows })
+  })
+
+  it('(g) cursor envelope passes nextCursor through opaquely', () => {
+    expect(extractList(entity(), { items: rows, nextCursor: 'cur_123' })).toEqual({
+      items: rows,
+      nextCursor: 'cur_123'
+    })
+    expect(extractList(entity(), { users: rows, cursor: 42 })).toEqual({
+      items: rows,
+      nextCursor: 42
+    })
+  })
+
+  it('page/total envelope passes page and total through', () => {
+    expect(extractList(entity(), { items: rows, page: 2, total: 50 })).toEqual({
+      items: rows,
+      page: 2,
+      total: 50
+    })
+  })
+
+  it('bare object degrades to a single-item list', () => {
+    expect(extractList(entity(), rows[0])).toEqual({ items: [rows[0]] })
+  })
+
+  it('non-object payloads degrade to an empty list', () => {
+    expect(extractList(entity(), null)).toEqual({ items: [] })
+    expect(extractList(entity(), 'nope')).toEqual({ items: [] })
+  })
+})
+
+describe('extractRecord', () => {
+  it('bare object passes through', () => {
+    expect(extractRecord(entity(), rows[0])).toEqual(rows[0])
+  })
+
+  it('unwraps item/record envelopes and first array element', () => {
+    expect(extractRecord(entity(), { item: rows[0] })).toEqual(rows[0])
+    expect(extractRecord(entity(), { record: rows[0] })).toEqual(rows[0])
+    expect(extractRecord(entity(), rows)).toEqual(rows[0])
+  })
+})

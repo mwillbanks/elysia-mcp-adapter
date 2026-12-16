@@ -125,6 +125,7 @@ export type {
   McpSubscriptionProvider,
   McpTasksOptions,
   McpToolAnnotations,
+  McpToolDefinition,
   McpToolHandler,
   McpToolHandlerResult,
   McpToolOptions,

@@ -93,7 +93,9 @@ export interface DeclaredEntity {
   columns?: readonly string[]
   views?: EntityViews
   routes?: EntityRouteTemplates & { basePath?: string }
-  transport?: McpTransport | Partial<Record<EntityVerb, McpTransport>>
+  transport?:
+    | McpTransport
+    | (Partial<Record<EntityVerb, McpTransport>> & Record<string, McpTransport | undefined>)
   relations?: readonly DeclaredRelation[]
   can?: EntityCan
 }
