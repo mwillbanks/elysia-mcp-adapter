@@ -41,6 +41,35 @@ function fixtureApp() {
 const shell = (marker: string) =>
   `<!doctype html><html><body>${marker}${MCP_UI_MANIFEST_PLACEHOLDER}${MCP_UI_SURFACE_PLACEHOLDER}</body></html>`
 
+async function rpc(app: Elysia, method: string) {
+  const response = await app.handle(
+    new Request('http://localhost/mcp', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        accept: 'application/json, text/event-stream',
+        'mcp-protocol-version': '2026-07-28',
+        'mcp-method': method
+      },
+      body: JSON.stringify({
+        jsonrpc: '2.0',
+        id: 1,
+        method,
+        params: {
+          _meta: {
+            'io.modelcontextprotocol/protocolVersion': '2026-07-28',
+            'io.modelcontextprotocol/clientInfo': { name: 'ui-test', version: '1.0.0' },
+            'io.modelcontextprotocol/clientCapabilities': {
+              extensions: { 'io.modelcontextprotocol/ui': {} }
+            }
+          }
+        }
+      })
+    })
+  )
+  return (await response.json()) as any
+}
+
 function injectedManifest(html: string) {
   const match = html.match(/data-mcp-ui-manifest[^>]*>([\s\S]*?)<\/script>/)
   expect(match).not.toBeNull()
@@ -143,6 +172,66 @@ describe('standalone serving', () => {
     ).toThrow(/basePath/)
   })
 
+  it('invalid standalone transport throws before any registration; corrected retry registers cleanly', async () => {
+    const app = fixtureApp()
+    const def = createMcpApp({ name: 'admin', include: ['users.*'] })
+    expect(() =>
+      registerMcpApp(app, def, {
+        html: shell('APP'),
+        standalone: { basePath: '/admin', transport: 'bogus' as never }
+      })
+    ).toThrow(/standalone\.transport/)
+
+    const tools = await rpc(app, 'tools/list')
+    expect(tools.result.tools.map((t: any) => t.name)).not.toContain('admin.open')
+    const resources = await rpc(app, 'resources/list')
+    expect(resources.result.resources.map((r: any) => r.uri)).not.toContain('ui://admin/index.html')
+
+    const registered = registerMcpApp(app, def, {
+      html: shell('APP'),
+      standalone: { basePath: '/admin', transport: 'mcp' }
+    })
+    expect(registered.openerTool).toBe('admin.open')
+    const tools2 = await rpc(app, 'tools/list')
+    expect(tools2.result.tools.map((t: any) => t.name)).toContain('admin.open')
+    const resources2 = await rpc(app, 'resources/list')
+    expect(resources2.result.resources.map((r: any) => r.uri)).toContain('ui://admin/index.html')
+    const res = await app.handle(new Request('http://localhost/admin/users'))
+    expect(res.status).toBe(200)
+    expect(injectedManifest(await res.text()).entities.map((e: any) => e.key)).toEqual(['users'])
+  })
+
+  it('missing index surface throws before any registration; corrected retry registers cleanly', async () => {
+    const app = fixtureApp()
+    const def = createMcpApp({ name: 'admin', include: ['users.*'] })
+    expect(() =>
+      registerMcpApp(app, def, {
+        html: { perSurface: { 'users.card': shell('WIDGET') } },
+        standalone: { basePath: '/admin' }
+      })
+    ).toThrow(/standalone.*index|index.*standalone/i)
+
+    expect((await rpc(app, 'tools/list')).result.tools.map((t: any) => t.name)).not.toContain(
+      'admin.open'
+    )
+    expect(
+      (await rpc(app, 'resources/list')).result.resources.map((r: any) => r.uri)
+    ).not.toContain('ui://admin/users.card.html')
+
+    registerMcpApp(app, def, {
+      html: { shared: shell('SHARED') },
+      standalone: { basePath: '/admin' }
+    })
+    expect((await rpc(app, 'tools/list')).result.tools.map((t: any) => t.name)).toContain(
+      'admin.open'
+    )
+    expect((await rpc(app, 'resources/list')).result.resources.map((r: any) => r.uri)).toContain(
+      'ui://admin/index.html'
+    )
+    const res = await app.handle(new Request('http://localhost/admin/users'))
+    expect(res.status).toBe(200)
+  })
+
   it('shared html serves standalone from the index surface', async () => {
     const app = fixtureApp()
     registerMcpApp(app, createMcpApp({ name: 'admin', include: ['users.*'] }), {
@@ -238,13 +327,22 @@ describe('standalone client boot', () => {
   })
 
   it('getToken pass-through reaches both adapters', async () => {
-    const seen: (string | null)[] = []
-    const fetchFn = (async (_u: unknown, i: RequestInit) => {
-      seen.push((i.headers as Record<string, string>).authorization ?? null)
-      return jsonResponse({ jsonrpc: '2.0', id: 1, result: { structuredContent: { id: '1' } } })
+    const seen: { url: string; authorization: string | null }[] = []
+    const fetchFn = (async (u: unknown, i: RequestInit) => {
+      seen.push({
+        url: String(u),
+        authorization: (i.headers as Record<string, string>).authorization ?? null
+      })
+      return String(u) === '/mcp'
+        ? jsonResponse({ jsonrpc: '2.0', id: 1, result: { structuredContent: { id: '1' } } })
+        : jsonResponse({ users: [{ id: '1', name: 'Ada' }] })
     }) as unknown as typeof fetch
     const client = createStandaloneClient({ fetch: fetchFn, getToken: () => 'tok' })
     await client.callEntity(entity({ transports: { get: 'mcp' } }), 'get', { id: '1' })
-    expect(seen).toEqual(['Bearer tok'])
+    await client.callEntity(entity({ transports: { list: 'rest' } }), 'list')
+    expect(seen).toEqual([
+      { url: '/mcp', authorization: 'Bearer tok' },
+      { url: '/users', authorization: 'Bearer tok' }
+    ])
   })
 })

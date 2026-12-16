@@ -146,6 +146,39 @@ export function registerMcpApp(
     surfaces.find((s) => s.id === 'index' || s.id === config.name) ?? surfaces[0]!
   const resourceUris = surfaces.map((s) => s.uri)
 
+  // Validate standalone options before ANY registration side effects: a throw
+  // here must leave the app untouched so a corrected retry registers cleanly
+  // (the registryHas collision guards would otherwise keep stale closures).
+  let standalonePlan:
+    | {
+        basePath: string
+        indexSurface: Surface
+        standaloneConfig: McpAppConfig
+      }
+    | undefined
+  if (options.standalone) {
+    const { transport } = options.standalone
+    if (transport !== undefined && transport !== 'mcp' && transport !== 'rest') {
+      throw new TypeError(
+        `registerMcpApp standalone.transport must be "mcp" or "rest": ${JSON.stringify(transport)}`
+      )
+    }
+    const basePath = normalizeStandaloneBasePath(options.standalone.basePath)
+    const indexSurface = surfaces.find((s) => s.id === 'index' || s.id === config.name)
+    if (!indexSurface) {
+      throw new TypeError(
+        'registerMcpApp standalone serving requires an index surface: pass string or shared html, or a perSurface entry for "index" (or the app name)'
+      )
+    }
+    // Standalone default transport feeds manifest generation exactly like the
+    // app-level `transport` default: a declared per-entity transport wins.
+    standalonePlan = {
+      basePath,
+      indexSurface,
+      standaloneConfig: transport !== undefined ? { ...config, transport } : config
+    }
+  }
+
   if (!registryHas(app, 'tools', openerTool)) {
     app.mcpTool(
       openerTool,
@@ -183,23 +216,8 @@ export function registerMcpApp(
     )
   }
 
-  if (options.standalone) {
-    const { transport } = options.standalone
-    if (transport !== undefined && transport !== 'mcp' && transport !== 'rest') {
-      throw new TypeError(
-        `registerMcpApp standalone.transport must be "mcp" or "rest": ${JSON.stringify(transport)}`
-      )
-    }
-    const basePath = normalizeStandaloneBasePath(options.standalone.basePath)
-    const indexSurface = surfaces.find((s) => s.id === 'index' || s.id === config.name)
-    if (!indexSurface) {
-      throw new TypeError(
-        'registerMcpApp standalone serving requires an index surface: pass string or shared html, or a perSurface entry for "index" (or the app name)'
-      )
-    }
-    // Standalone default transport feeds manifest generation exactly like the
-    // app-level `transport` default: a declared per-entity transport wins.
-    const standaloneConfig = transport !== undefined ? { ...config, transport } : config
+  if (standalonePlan) {
+    const { basePath, indexSurface, standaloneConfig } = standalonePlan
     const serveStandalone = async ({ request }: { request: Request }) => {
       const context = {
         request,
