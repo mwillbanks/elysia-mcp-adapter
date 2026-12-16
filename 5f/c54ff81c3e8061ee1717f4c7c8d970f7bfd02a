@@ -1,0 +1,27 @@
+CHANGELOG.md
+  s_3271c896bb59c1::t_475a02d7877460 13-14,21
+packages/ui/src/crud/entity-list.tsx
+  s_3271c896bb59c1::t_9899a21a80b148 9,21,57,59-65,243-254,264-274,285,287
+packages/ui/src/data/form.ts
+  s_3271c896bb59c1::t_3038288660a25c 30-36,39-41
+packages/ui/src/manifest/id-arg.ts
+  s_3271c896bb59c1::t_b67f158f047ca2 1-18
+packages/ui/src/manifest/index.ts
+  s_3271c896bb59c1::t_0bf9962f7ae7f4 2
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "5fc54ff81c3e8061ee1717f4c7c8d970f7bfd02a",
+  "prompts": {},
+  "sessions": {
+    "s_3271c896bb59c1": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27b28-5744-70c1-a1b3-d633e96f0990",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Mike Willbanks <me@mike.engineer>"
+    }
+  }
+}
