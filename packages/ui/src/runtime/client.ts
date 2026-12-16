@@ -227,6 +227,26 @@ async function callMcpVerb(
  * primitive, normalize, then apply Task 3 extraction. Verb resolution covers
  * custom tool keys in `transports`/`tools`.
  */
+function assertKnownTransport(
+  declared: string | undefined,
+  entity: ManifestEntity,
+  verb: string
+): void {
+  if (declared === undefined || declared === 'mcp' || declared === 'rest') return
+  throw new McpUiTransportError(
+    `Entity "${entity.key}" verb "${verb}" declares unknown transport ${JSON.stringify(declared)} (expected "mcp" or "rest")`,
+    { entity: entity.key, verb }
+  )
+}
+
+const RECORD_VERBS = new Set(['get', 'create', 'update'])
+
+function extractForVerb(entity: ManifestEntity, verb: string, normalized: unknown): unknown {
+  if (verb === 'list') return extractList(entity, normalized) as ExtractedList
+  if (RECORD_VERBS.has(verb)) return extractRecord(entity, normalized)
+  return normalized
+}
+
 async function callEntityWith(
   deps: EntityCallDeps,
   entity: ManifestEntity,
@@ -234,23 +254,14 @@ async function callEntityWith(
   args?: Record<string, unknown>
 ): Promise<unknown> {
   const declared = entity.transports?.[verb]
-  if (declared !== undefined && declared !== 'mcp' && declared !== 'rest') {
-    throw new McpUiTransportError(
-      `Entity "${entity.key}" verb "${verb}" declares unknown transport ${JSON.stringify(declared)} (expected "mcp" or "rest")`,
-      { entity: entity.key, verb }
-    )
-  }
+  assertKnownTransport(declared, entity, verb)
   const effective = declared ?? (deps.mode === 'rest' ? 'rest' : 'mcp')
 
   let normalized: unknown
   if (effective === 'rest') normalized = await callRestVerb(deps, entity, verb, args)
   else normalized = await callMcpVerb(deps, entity, verb, args)
 
-  if (verb === 'list') return extractList(entity, normalized) as ExtractedList
-  if (verb === 'get' || verb === 'create' || verb === 'update') {
-    return extractRecord(entity, normalized)
-  }
-  return normalized
+  return extractForVerb(entity, verb, normalized)
 }
 
 export interface MakeClientOptions {

@@ -135,6 +135,127 @@ function registryHas(app: Elysia, kind: 'tools' | 'resources', key: string): boo
   }
 }
 
+interface StandalonePlan {
+  basePath: string
+  indexSurface: Surface
+  standaloneConfig: McpAppConfig
+}
+
+function assertStandaloneTransport(transport: string | undefined): void {
+  if (transport === undefined || transport === 'mcp' || transport === 'rest') return
+  throw new TypeError(
+    `registerMcpApp standalone.transport must be "mcp" or "rest": ${JSON.stringify(transport)}`
+  )
+}
+
+/**
+ * Validate standalone options before ANY registration side effects: a throw
+ * here must leave the app untouched so a corrected retry registers cleanly
+ * (the registryHas collision guards would otherwise keep stale closures).
+ */
+function planStandalone(
+  config: McpAppConfig,
+  surfaces: readonly Surface[],
+  standalone: StandaloneOptions
+): StandalonePlan {
+  const { transport } = standalone
+  assertStandaloneTransport(transport)
+  const basePath = normalizeStandaloneBasePath(standalone.basePath)
+  const indexSurface = surfaces.find((s) => s.id === 'index' || s.id === config.name)
+  if (!indexSurface) {
+    throw new TypeError(
+      'registerMcpApp standalone serving requires an index surface: pass string or shared html, or a perSurface entry for "index" (or the app name)'
+    )
+  }
+  // Standalone default transport feeds manifest generation exactly like the
+  // app-level `transport` default: a declared per-entity transport wins.
+  return {
+    basePath,
+    indexSurface,
+    standaloneConfig: transport !== undefined ? { ...config, transport } : config
+  }
+}
+
+function registerOpener(
+  app: Elysia,
+  config: McpAppConfig,
+  openerTool: string,
+  openerSurface: Surface
+): void {
+  if (registryHas(app, 'tools', openerTool)) {
+    console.warn(
+      `[mcp-ui] registerMcpApp: pre-existing tool "${openerTool}" found; leaving it untouched instead of overwriting`
+    )
+    return
+  }
+  app.mcpTool(
+    openerTool,
+    () => ({
+      content: [{ type: 'text' as const, text: `Open the ${config.title ?? config.name} app` }],
+      structuredContent: {}
+    }),
+    {
+      description: `Open the ${config.title ?? config.name} app`,
+      app: { resourceUri: openerSurface.uri, visibility: ['model', 'app'] }
+    }
+  )
+}
+
+function registerSurface(
+  app: Elysia,
+  config: McpAppConfig,
+  surface: Surface,
+  resolvePrincipal: RegisterMcpAppOptions['resolvePrincipal']
+): void {
+  if (registryHas(app, 'resources', surface.uri)) {
+    console.warn(
+      `[mcp-ui] registerMcpApp: pre-existing surface URI "${surface.uri}" (surface "${surface.id}") found; leaving it untouched instead of overwriting`
+    )
+    return
+  }
+  app.mcpResource(
+    surface.uri,
+    async (context) => {
+      const principal = await resolveServerPrincipal(context, resolvePrincipal)
+      const { manifest } = await resolveUiManifest(app, config, principal)
+      const text = injectHtml(surface, manifest)
+      return {
+        contents: [{ uri: surface.uri, mimeType: MCP_APPS_RESOURCE_MIME_TYPE, text }]
+      }
+    },
+    {
+      name: `${config.name}.${surface.id}`,
+      mimeType: MCP_APPS_RESOURCE_MIME_TYPE,
+      app: {
+        csp: { connectDomains: [], resourceDomains: [] },
+        prefersBorder: true
+      }
+    }
+  )
+}
+
+function registerStandaloneRoutes(
+  app: Elysia,
+  plan: StandalonePlan,
+  resolvePrincipal: RegisterMcpAppOptions['resolvePrincipal']
+): void {
+  const { basePath, indexSurface, standaloneConfig } = plan
+  const serveStandalone = async ({ request }: { request: Request }) => {
+    const context = {
+      request,
+      uri: indexSurface.uri,
+      variables: {}
+    } as McpResourceInvocationContext
+    const principal = await resolveServerPrincipal(context, resolvePrincipal)
+    const { manifest } = await resolveUiManifest(app, standaloneConfig, principal)
+    return new Response(injectHtml(indexSurface, manifest), {
+      headers: { 'content-type': 'text/html; charset=utf-8' }
+    })
+  }
+  app.get(basePath, serveStandalone)
+  app.get(basePath === '/' ? '/*' : `${basePath}/*`, serveStandalone)
+}
+
 /**
  * Register one MCP App on an Elysia app: the `<app>.open` opener tool plus one
  * `ui://` resource per surface. Each resource read builds the live manifest,
@@ -157,102 +278,16 @@ export function registerMcpApp(
   const openerSurface =
     surfaces.find((s) => s.id === 'index' || s.id === config.name) ?? surfaces[0]!
   const resourceUris = surfaces.map((s) => s.uri)
+  const standalonePlan = options.standalone
+    ? planStandalone(config, surfaces, options.standalone)
+    : undefined
 
-  // Validate standalone options before ANY registration side effects: a throw
-  // here must leave the app untouched so a corrected retry registers cleanly
-  // (the registryHas collision guards would otherwise keep stale closures).
-  let standalonePlan:
-    | {
-        basePath: string
-        indexSurface: Surface
-        standaloneConfig: McpAppConfig
-      }
-    | undefined
-  if (options.standalone) {
-    const { transport } = options.standalone
-    if (transport !== undefined && transport !== 'mcp' && transport !== 'rest') {
-      throw new TypeError(
-        `registerMcpApp standalone.transport must be "mcp" or "rest": ${JSON.stringify(transport)}`
-      )
-    }
-    const basePath = normalizeStandaloneBasePath(options.standalone.basePath)
-    const indexSurface = surfaces.find((s) => s.id === 'index' || s.id === config.name)
-    if (!indexSurface) {
-      throw new TypeError(
-        'registerMcpApp standalone serving requires an index surface: pass string or shared html, or a perSurface entry for "index" (or the app name)'
-      )
-    }
-    // Standalone default transport feeds manifest generation exactly like the
-    // app-level `transport` default: a declared per-entity transport wins.
-    standalonePlan = {
-      basePath,
-      indexSurface,
-      standaloneConfig: transport !== undefined ? { ...config, transport } : config
-    }
-  }
-
-  if (registryHas(app, 'tools', openerTool)) {
-    console.warn(
-      `[mcp-ui] registerMcpApp: pre-existing tool "${openerTool}" found; leaving it untouched instead of overwriting`
-    )
-  } else {
-    app.mcpTool(
-      openerTool,
-      () => ({
-        content: [{ type: 'text' as const, text: `Open the ${config.title ?? config.name} app` }],
-        structuredContent: {}
-      }),
-      {
-        description: `Open the ${config.title ?? config.name} app`,
-        app: { resourceUri: openerSurface.uri, visibility: ['model', 'app'] }
-      }
-    )
-  }
-
+  registerOpener(app, config, openerTool, openerSurface)
   for (const surface of surfaces) {
-    if (registryHas(app, 'resources', surface.uri)) {
-      console.warn(
-        `[mcp-ui] registerMcpApp: pre-existing surface URI "${surface.uri}" (surface "${surface.id}") found; leaving it untouched instead of overwriting`
-      )
-      continue
-    }
-    app.mcpResource(
-      surface.uri,
-      async (context) => {
-        const principal = await resolveServerPrincipal(context, options.resolvePrincipal)
-        const { manifest } = await resolveUiManifest(app, config, principal)
-        const text = injectHtml(surface, manifest)
-        return {
-          contents: [{ uri: surface.uri, mimeType: MCP_APPS_RESOURCE_MIME_TYPE, text }]
-        }
-      },
-      {
-        name: `${config.name}.${surface.id}`,
-        mimeType: MCP_APPS_RESOURCE_MIME_TYPE,
-        app: {
-          csp: { connectDomains: [], resourceDomains: [] },
-          prefersBorder: true
-        }
-      }
-    )
+    registerSurface(app, config, surface, options.resolvePrincipal)
   }
-
   if (standalonePlan) {
-    const { basePath, indexSurface, standaloneConfig } = standalonePlan
-    const serveStandalone = async ({ request }: { request: Request }) => {
-      const context = {
-        request,
-        uri: indexSurface.uri,
-        variables: {}
-      } as McpResourceInvocationContext
-      const principal = await resolveServerPrincipal(context, options.resolvePrincipal)
-      const { manifest } = await resolveUiManifest(app, standaloneConfig, principal)
-      return new Response(injectHtml(indexSurface, manifest), {
-        headers: { 'content-type': 'text/html; charset=utf-8' }
-      })
-    }
-    app.get(basePath, serveStandalone)
-    app.get(basePath === '/' ? '/*' : `${basePath}/*`, serveStandalone)
+    registerStandaloneRoutes(app, standalonePlan, options.resolvePrincipal)
   }
 
   return {

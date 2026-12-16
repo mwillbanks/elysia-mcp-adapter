@@ -58,22 +58,76 @@ export function resolveRegistry(
   return resolved
 }
 
+type EntityOverrideEntry = NonNullable<RegistryOverrides['entities']>[string]
+
+function mergeEntityOverridePair(
+  a: EntityOverrideEntry | undefined,
+  b: EntityOverrideEntry | undefined
+): EntityOverrideEntry {
+  const left = a ?? {}
+  const right = b ?? {}
+  return {
+    ...left,
+    ...right,
+    views: { ...left.views, ...right.views },
+    slots: { ...left.slots, ...right.slots },
+    FieldWidget: { ...left.FieldWidget, ...right.FieldWidget },
+    fields: { ...left.fields, ...right.fields }
+  }
+}
+
 function mergeEntityOverrides(
   a: RegistryOverrides['entities'],
   b: RegistryOverrides['entities']
 ): RegistryOverrides['entities'] {
+  const leftAll = a ?? {}
+  const rightAll = b ?? {}
   const out: NonNullable<RegistryOverrides['entities']> = {}
-  for (const key of new Set([...Object.keys(a ?? {}), ...Object.keys(b ?? {})])) {
-    out[key] = {
-      ...a?.[key],
-      ...b?.[key],
-      views: { ...a?.[key]?.views, ...b?.[key]?.views },
-      slots: { ...a?.[key]?.slots, ...b?.[key]?.slots },
-      FieldWidget: { ...a?.[key]?.FieldWidget, ...b?.[key]?.FieldWidget },
-      fields: { ...a?.[key]?.fields, ...b?.[key]?.fields }
-    }
+  for (const key of new Set([...Object.keys(leftAll), ...Object.keys(rightAll)])) {
+    out[key] = mergeEntityOverridePair(leftAll[key], rightAll[key])
   }
   return out
+}
+
+/** Per-entity overrides: declared `components` under registry `entities`. */
+function entityOverridesForEntity(
+  app: RegistryOverrides,
+  configEntities: ReadonlyMap<string, McpAppConfig['entities'][number]>,
+  entity: ManifestEntity
+): RegistryOverrides {
+  const declared = configEntities.get(entity.key)?.components ?? {}
+  const fromRegistry = app.entities?.[entity.key] ?? {}
+  const declaredFields = declared.fields ?? {}
+  const registryFields = fromRegistry.fields ?? {}
+  // Per-key merges for nested maps, mirroring the app layer above: a
+  // shallow spread would drop sibling overrides (declared views.list
+  // when the registry layer sets views.detail, etc.).
+  return {
+    ...declared,
+    ...fromRegistry,
+    views: { ...declared.views, ...fromRegistry.views },
+    slots: { ...declared.slots, ...fromRegistry.slots },
+    FieldWidget: { ...declared.FieldWidget, ...fromRegistry.FieldWidget },
+    fields: {
+      ...declaredFields,
+      ...registryFields,
+      [entity.key]: { ...declaredFields[entity.key], ...registryFields[entity.key] }
+    }
+  }
+}
+
+function perFieldWidget(
+  app: RegistryOverrides,
+  entityOverrides: RegistryOverrides,
+  configEntities: ReadonlyMap<string, McpAppConfig['entities'][number]>,
+  entityKey: string,
+  fieldName: string
+): FieldWidgetComponent | undefined {
+  return (
+    app.fields?.[entityKey]?.[fieldName] ??
+    entityOverrides.fields?.[entityKey]?.[fieldName] ??
+    configEntities.get(entityKey)?.fields?.[fieldName]?.component
+  )
 }
 
 export interface BuildRegistryContextInput {
@@ -99,44 +153,22 @@ export function buildRegistryContextValue(input: BuildRegistryContextInput): Reg
   const registry = resolveRegistry(app)
   const configEntities = new Map((input.config?.entities ?? []).map((e) => [e.key, e]))
 
-  const entityOverridesFor = (entity: ManifestEntity): RegistryOverrides => {
-    const declared = configEntities.get(entity.key)?.components
-    const fromRegistry = app.entities?.[entity.key]
-    // Per-key merges for nested maps, mirroring the app layer above: a
-    // shallow spread would drop sibling overrides (declared views.list
-    // when the registry layer sets views.detail, etc.).
-    return {
-      ...declared,
-      ...fromRegistry,
-      views: { ...declared?.views, ...fromRegistry?.views },
-      slots: { ...declared?.slots, ...fromRegistry?.slots },
-      FieldWidget: { ...declared?.FieldWidget, ...fromRegistry?.FieldWidget },
-      fields: {
-        ...declared?.fields,
-        ...fromRegistry?.fields,
-        [entity.key]: {
-          ...declared?.fields?.[entity.key],
-          ...fromRegistry?.fields?.[entity.key]
-        }
-      }
-    }
-  }
+  const entityOverridesFor = (entity: ManifestEntity): RegistryOverrides =>
+    entityOverridesForEntity(app, configEntities, entity)
 
   const forEntity = (entity: ManifestEntity): ResolvedRegistry =>
     resolveRegistry(app, entityOverridesFor(entity))
 
   const fieldWidgetFor: RegistryContextValue['fieldWidgetFor'] = (entity, field) => {
-    const perField: FieldWidgetComponent | undefined =
-      app.fields?.[entity.key]?.[field.name] ??
-      entityOverridesFor(entity).fields?.[entity.key]?.[field.name] ??
-      configEntities.get(entity.key)?.fields?.[field.name]?.component
+    const entityOverrides = entityOverridesFor(entity)
+    const perField = perFieldWidget(app, entityOverrides, configEntities, entity.key, field.name)
     if (perField) return { component: perField, custom: true, perField: true }
     const kind = fieldKindFor(field)
     // Same precedence as resolveRegistry: app kind beats entity kind.
     // Per-field overrides (above) still beat every kind map.
     const appKind = app.FieldWidget?.[kind]
     if (appKind) return { component: appKind, custom: true, perField: false }
-    const entityKind = entityOverridesFor(entity).FieldWidget?.[kind]
+    const entityKind = entityOverrides.FieldWidget?.[kind]
     if (entityKind) return { component: entityKind, custom: true, perField: false }
     return {
       component: defaultFieldWidgets[kind] ?? defaultFieldWidgets.text!,
