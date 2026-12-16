@@ -1,7 +1,7 @@
 import type { McpRouteMetadata } from '@mwillbanks/elysia-mcp-adapter'
 import type { ExtractedList, ManifestEntity, Verb } from './manifest/types.js'
 import type { McpUiClient } from './runtime/client.js'
-import { isRecord, schemaProperties } from './shared.js'
+import { isRecord, schemaProp, schemaProperties } from './shared.js'
 
 /**
  * The single home for transport argument placement and pagination contracts.
@@ -219,9 +219,7 @@ export function listSupport(entity: ManifestEntity): ListSupport {
     serverSorting: Boolean(sortArg),
     serverFiltering: Boolean(searchArg) || filterArgs.length > 0,
     filterArgs,
-    stringFilterArgs: filterArgs.filter(
-      (n) => props[n] && isRecord(props[n]) && (props[n] as { type?: unknown }).type === 'string'
-    )
+    stringFilterArgs: filterArgs.filter((n) => schemaProp(props[n], 'type') === 'string')
   }
   if (pageArg) support.pageArg = pageArg
   if (pageSizeArg) support.pageSizeArg = pageSizeArg
@@ -334,10 +332,19 @@ export function advanceListArgs(
         : 1
     return { ...currentArgs, [support.pageArg]: current + 1 }
   }
-  if (support.pageSizeArg && !support.cursorArg) {
+  if (support.pageSizeArg && !support.pageArg && !support.cursorArg) {
     const sizeSent = currentArgs[support.pageSizeArg]
-    if (typeof sizeSent === 'number' && items.length >= sizeSent) {
-      return { ...currentArgs, [support.pageSizeArg]: sizeSent * 10 }
+    if (typeof sizeSent === 'number') {
+      // Server may clamp below the requested size: if total says more rows
+      // exist, escalate toward it in one jump (limit-only walks replace rows
+      // per call, so re-fetching the prefix is safe).
+      if (lastPage.total !== undefined && fetched < lastPage.total) {
+        const target = Math.max(lastPage.total, sizeSent * 10)
+        return target > sizeSent ? { ...currentArgs, [support.pageSizeArg]: target } : undefined
+      }
+      if (items.length >= sizeSent) {
+        return { ...currentArgs, [support.pageSizeArg]: sizeSent * 10 }
+      }
     }
   }
   return undefined

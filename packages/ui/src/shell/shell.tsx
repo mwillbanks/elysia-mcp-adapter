@@ -164,10 +164,11 @@ function ShellInner({
   )
 
   const navigateTo = (path: string, action?: CrudNavigateAction) => {
+    // Any real navigation leaves a page-mode delete behind (controlled too:
+    // the parent applies the new path via onNavigate).
+    setDeleteTarget(null)
     if (controlledPath === undefined) {
       setInternalPath(path)
-      // Any real navigation leaves a page-mode delete behind.
-      setDeleteTarget(null)
     }
     if (
       controlledPath === undefined &&
@@ -179,6 +180,14 @@ function ShellInner({
     }
     onNavigate?.(path, action)
   }
+
+  const prevControlledPathRef = useRef(controlledPath)
+  useEffect(() => {
+    if (prevControlledPathRef.current !== controlledPath) {
+      prevControlledPathRef.current = controlledPath
+      setDeleteTarget(null)
+    }
+  }, [controlledPath])
 
   useEffect(() => {
     if (controlledPath !== undefined || client.mode === 'bridge' || typeof window === 'undefined') {

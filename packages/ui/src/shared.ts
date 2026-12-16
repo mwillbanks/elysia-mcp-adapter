@@ -30,9 +30,14 @@ export function requiredKeys(schema: unknown): string[] {
     for (const group of ['anyOf', 'oneOf'] as const) {
       const branches = schema[group]
       if (!Array.isArray(branches)) continue
-      for (const branch of branches) {
-        if (isRecord(branch) && branch.type === 'null') continue
-        for (const key of requiredKeys(branch)) if (!out.includes(key)) out.push(key)
+      const branchKeys = branches
+        .filter((b) => !(isRecord(b) && b.type === 'null'))
+        .map((b) => requiredKeys(b))
+      if (!branchKeys.length) continue
+      // Union variants are alternatives: only keys required by EVERY
+      // non-null variant are required overall (intersection, not union).
+      for (const key of branchKeys[0]!) {
+        if (branchKeys.every((keys) => keys.includes(key)) && !out.includes(key)) out.push(key)
       }
     }
   }

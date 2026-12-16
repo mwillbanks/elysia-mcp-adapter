@@ -1160,6 +1160,36 @@ describe('fetchAllRows cursor+limit size arg (round-9)', () => {
   })
 })
 
+describe('fetchAllRows clamped-limit escalation (round-10)', () => {
+  it('escalates the size arg toward total when the server defaults/clamps low', async () => {
+    const entity = users({
+      routeOps: {
+        list: {
+          toolName: 'users.list',
+          method: 'GET',
+          path: '/users',
+          querySchema: { type: 'object', properties: { limit: { type: 'integer' } } }
+        }
+      }
+    })
+    const all = Array.from({ length: 300 }, (_, i) => ({ id: String(i + 1) }))
+    const seenLimits: unknown[] = []
+    const fake = {
+      mode: 'bridge',
+      host: {},
+      call: async () => null,
+      callEntity: async (_e: unknown, _v: unknown, a?: Record<string, unknown>) => {
+        seenLimits.push(a?.limit)
+        const lim = typeof a?.limit === 'number' ? a.limit : 10
+        return { items: all.slice(0, lim), total: all.length }
+      }
+    } as never
+    const rows = await fetchAllRows(fake, entity)
+    expect(rows.length).toBe(300)
+    expect(seenLimits).toEqual([100, 1000])
+  })
+})
+
 describe('list capability detection', () => {
   const withQuery = (properties: Record<string, unknown>) =>
     users({
@@ -1212,6 +1242,15 @@ describe('list capability detection', () => {
     const rows = await fetchAllRows(fake, limitEntity)
     expect(rows.length).toBe(5)
     expect(seenLimits[0]).toBe(100)
+  })
+
+  it('nullable string filter is a string filter arg', () => {
+    const support = listSupport(
+      withQuery({
+        status: { anyOf: [{ type: 'string' }, { type: 'null' }] }
+      })
+    )
+    expect(support.stringFilterArgs).toEqual(['status'])
   })
 
   it('cursor contract is server pagination; sort-only is not', () => {

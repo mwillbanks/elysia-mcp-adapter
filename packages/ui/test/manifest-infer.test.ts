@@ -314,6 +314,37 @@ describe('inferEntities', () => {
     expect(users.fields.find((f) => f.name === 'name')?.required).toBe(true)
   })
 
+  it('(k) oneOf required keys intersect across variants (not union)', () => {
+    const out = objectSchema({ id: { type: 'string' } }, ['id'])
+    const body = {
+      oneOf: [
+        {
+          type: 'object',
+          properties: { a: { type: 'string' }, b: { type: 'string' } },
+          required: ['a', 'b']
+        },
+        {
+          type: 'object',
+          properties: { a: { type: 'string' }, c: { type: 'string' } },
+          required: ['a', 'c']
+        }
+      ]
+    }
+    const tools = [
+      tool('users.list', { source: 'route', outputSchema: out }),
+      tool('users.create', { source: 'route', inputSchema: body, outputSchema: out })
+    ]
+    const routeMeta = new Map([
+      meta('users.list', 'GET', '/users'),
+      meta('users.create', 'POST', '/users', { bodySchema: body })
+    ])
+    const { entities } = inferEntities(tools, routeMeta)
+    const users = entities.find((e) => e.key === 'users')!
+    expect(users.fields.find((f) => f.name === 'a')?.required).toBe(true)
+    expect(users.fields.find((f) => f.name === 'b')?.required).toBe(false)
+    expect(users.fields.find((f) => f.name === 'c')?.required).toBe(false)
+  })
+
   it('Review Focus #2: duplicate verb candidates drop the verb read-only, never guess writes', () => {
     const out = objectSchema({ id: { type: 'string' } })
     const tools = [

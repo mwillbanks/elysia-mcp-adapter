@@ -217,6 +217,44 @@ describe('delete page navigation trap (round-9)', () => {
   })
 })
 
+describe('controlled-path delete target (round-10)', () => {
+  it('external path change clears an open page-mode delete', async () => {
+    const e = entity('users', {
+      views: { list: true, detail: true, create: false, update: 'page', delete: 'page' }
+    })
+    const el = document.createElement('div')
+    document.body.appendChild(el)
+    const r = createRoot(el)
+    root = r
+    const view = (path: string) => (
+      <QueryClientProvider
+        client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
+      >
+        <AppShell manifest={manifest([e])} config={config()} client={client} path={path} />
+      </QueryClientProvider>
+    )
+    act(() => {
+      r.render(view('/users/1'))
+    })
+    await flush()
+    const del = [...document.querySelectorAll('button')].find(
+      (b) => b.textContent?.trim() === 'Delete'
+    )!
+    await act(async () => {
+      del.click()
+    })
+    await flush()
+    expect(document.body.textContent).toContain('Confirm delete')
+    // Parent navigates externally (sidebar/back) while delete is open.
+    act(() => {
+      r.render(view('/users'))
+    })
+    await flush()
+    expect(document.body.textContent).not.toContain('Confirm delete')
+    expect(document.body.textContent).toContain('Users row')
+  })
+})
+
 describe('AppShell', () => {
   it('nav lists only manifest entities plus config custom routes', async () => {
     const Custom = () => <p>custom-page</p>
