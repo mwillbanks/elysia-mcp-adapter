@@ -1,0 +1,52 @@
+bun.lock
+  h_0d88d2d82561a7 140-177,545-548
+examples/ui-admin/README.md
+  h_0d88d2d82561a7 1-18
+examples/ui-admin/build.ts
+  h_0d88d2d82561a7 1-11
+examples/ui-admin/def.tsx
+  h_0d88d2d82561a7 1-42
+examples/ui-admin/money.ts
+  h_0d88d2d82561a7 1-5
+examples/ui-admin/order-card.tsx
+  h_0d88d2d82561a7 1-22
+examples/ui-admin/package.json
+  h_0d88d2d82561a7 1-28
+examples/ui-admin/server.test.ts
+  h_0d88d2d82561a7 1-139
+examples/ui-admin/server.ts
+  h_0d88d2d82561a7 1-158
+examples/ui-admin/tsconfig.json
+  h_0d88d2d82561a7 1-14
+examples/ui-widget/README.md
+  h_0d88d2d82561a7 1-11
+examples/ui-widget/build.ts
+  h_0d88d2d82561a7 1-12
+examples/ui-widget/def.tsx
+  h_0d88d2d82561a7 1-7
+examples/ui-widget/money.ts
+  h_0d88d2d82561a7 1-5
+examples/ui-widget/order-card.tsx
+  h_0d88d2d82561a7 1-24
+examples/ui-widget/package.json
+  h_0d88d2d82561a7 1-28
+examples/ui-widget/server.test.ts
+  h_0d88d2d82561a7 1-81
+examples/ui-widget/server.ts
+  h_0d88d2d82561a7 1-48
+examples/ui-widget/tsconfig.json
+  h_0d88d2d82561a7 1-14
+package.json
+  h_0d88d2d82561a7 13-14,75-76
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ab8fcf66ae842b458e95a31d271865c63002f24d",
+  "prompts": {},
+  "humans": {
+    "h_0d88d2d82561a7": {
+      "author": "Mike Willbanks <me@mike.engineer>"
+    }
+  }
+}
