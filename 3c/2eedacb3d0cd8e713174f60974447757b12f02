@@ -1,0 +1,16 @@
+_artifacts/skill_tree.yaml
+  h_0d88d2d82561a7 46-52
+packages/ui/skills/elysia-mcp-adapter-ui/SKILL.md
+  h_0d88d2d82561a7 10-16
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+  "prompts": {},
+  "humans": {
+    "h_0d88d2d82561a7": {
+      "author": "Mike Willbanks <me@mike.engineer>"
+    }
+  }
+}
