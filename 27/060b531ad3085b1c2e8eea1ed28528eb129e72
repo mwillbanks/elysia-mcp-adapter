@@ -1,0 +1,38 @@
+packages/ui/src/args.ts
+  h_0d88d2d82561a7 9-12
+packages/ui/src/crud/entity-detail.tsx
+  h_0d88d2d82561a7 92,243
+packages/ui/src/crud/entity-list-hooks.tsx
+  h_0d88d2d82561a7 23
+packages/ui/src/data/form.ts
+  h_0d88d2d82561a7 215-218
+packages/ui/src/data/hooks.ts
+  h_0d88d2d82561a7 26
+packages/ui/src/data/table.ts
+  h_0d88d2d82561a7 12,28-31
+packages/ui/src/manifest/merge-declared.ts
+  h_0d88d2d82561a7 8
+packages/ui/src/paging.ts
+  h_0d88d2d82561a7 9-10,394-395
+packages/ui/src/runtime/client.ts
+  h_0d88d2d82561a7 8-9,11-12
+packages/ui/src/runtime/rest.ts
+  h_0d88d2d82561a7 9
+packages/ui/src/shell/shell.tsx
+  h_0d88d2d82561a7 261-275
+packages/ui/test/crud-views.test.tsx
+  h_0d88d2d82561a7 1158-1167
+packages/ui/test/shell.test.tsx
+  h_0d88d2d82561a7 239-240
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "27060b531ad3085b1c2e8eea1ed28528eb129e72",
+  "prompts": {},
+  "humans": {
+    "h_0d88d2d82561a7": {
+      "author": "Mike Willbanks <me@mike.engineer>"
+    }
+  }
+}
