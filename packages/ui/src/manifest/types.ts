@@ -25,7 +25,7 @@ export interface ManifestField {
   /** Named widget derived from the schema (`select`/`switch`/`email`/…) or a declared override. */
   widget?: string
   enum?: readonly (string | number | boolean | null)[]
-  options?: readonly { value: string | number | boolean; label: string }[]
+  options?: readonly { value: string | number | boolean | null; label: string }[]
   order?: number
   /** Raw JSON Schema fragment the field was inferred from. */
   schema?: Record<string, unknown>

@@ -940,7 +940,7 @@ describe('option value codec (round-23)', () => {
           options: [
             { value: null, label: 'None' },
             { value: 'a', label: 'A' }
-          ] as never
+          ]
         })
       ]
     })
@@ -948,7 +948,7 @@ describe('option value codec (round-23)', () => {
   })
 
   it('cross-type collisions encode type-tagged and decode back typed', () => {
-    const field = stateField({ enum: [1, '1', true, 'true', null] as never })
+    const field = stateField({ enum: [1, '1', true, 'true', null] })
     expect(encodeOptionValue(field, 1)).toBe('number:1')
     expect(encodeOptionValue(field, '1')).toBe('string:1')
     expect(encodeOptionValue(field, true)).toBe('boolean:true')
@@ -956,6 +956,38 @@ describe('option value codec (round-23)', () => {
     expect(decodeOptionValue(field, 'number:1')).toEqual({ found: true, value: 1 })
     expect(decodeOptionValue(field, 'string:1')).toEqual({ found: true, value: '1' })
     expect(decodeOptionValue(field, '__mcp_ui_null__')).toEqual({ found: true, value: null })
+  })
+
+  it('encoding is injective: decode(encode(v)) === v for tag-shaped, sentinel, and empty values', () => {
+    const sets: unknown[][] = [[1, '1', 'number:1'], ['__mcp_ui_null__', null], ['']]
+    for (const values of sets) {
+      const field = stateField({ enum: values as never })
+      for (const v of values) {
+        expect(decodeOptionValue(field, encodeOptionValue(field, v))).toEqual({
+          found: true,
+          value: v
+        })
+      }
+    }
+    // Empty-string enum is submittable via its tagged encoding (not dropped as empty).
+    const entity = users({ fields: [...users().fields, stateField({ enum: ['', 'x'] })] })
+    expect(
+      coerceValues(entity, 'create', {
+        state: encodeOptionValue(stateField({ enum: ['', 'x'] }), '')
+      }).state
+    ).toBe('')
+  })
+
+  it('declared options beyond the inferred enum decode and validate', () => {
+    const field = stateField({
+      enum: [1, 2],
+      options: [
+        { value: 1, label: 'One' },
+        { value: 3, label: 'Three' }
+      ]
+    })
+    expect(decodeOptionValue(field, '3')).toEqual({ found: true, value: 3 })
+    expect(validateFieldValue(field, '3', 'create')).toEqual([])
   })
 })
 

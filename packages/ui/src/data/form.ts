@@ -25,9 +25,12 @@ function hasNullOption(field: ManifestField): boolean {
 }
 
 function optionValues(field: ManifestField): unknown[] | undefined {
-  if (field.enum?.length) return [...field.enum]
-  if (field.options?.length) return field.options.map((o) => o.value)
-  return undefined
+  // Union of enum and declared options (the set the select widget renders):
+  // either alone would miss values the other layer legitimately offers.
+  const out: unknown[] = []
+  for (const v of field.enum ?? []) if (!out.includes(v)) out.push(v)
+  for (const o of field.options ?? []) if (!out.includes(o.value)) out.push(o.value)
+  return out.length ? out : undefined
 }
 
 /**
@@ -35,11 +38,22 @@ function optionValues(field: ManifestField): unknown[] | undefined {
  * whose string form collides with another option's get a type tag
  * (`number:1` vs `string:1`), everything else is its plain string form.
  */
+const TAG_PATTERN = /^(string|number|boolean):/
+
 export function encodeOptionValue(field: ManifestField, value: unknown): string {
   if (value === null) return NULL_OPTION_VALUE
   const all = optionValues(field)
   const collides = all?.some((o) => o !== value && String(o) === String(value)) ?? false
-  return collides ? `${typeof value}:${String(value)}` : String(value)
+  if (collides) return `${typeof value}:${String(value)}`
+  // Escapes so encoding stays injective: '' would read as the placeholder,
+  // the sentinel would read as null, and tag-shaped strings as typed values.
+  if (
+    typeof value === 'string' &&
+    (value === '' || value === NULL_OPTION_VALUE || TAG_PATTERN.test(value))
+  ) {
+    return `string:${value}`
+  }
+  return String(value)
 }
 
 /** Decode a DOM/form value back to the typed option value, if it is one. */
@@ -50,8 +64,8 @@ export function decodeOptionValue(
   const all = optionValues(field)
   if (!all) return { found: false }
   if (raw === NULL_OPTION_VALUE && hasNullOption(field)) return { found: true, value: null }
-  const exact = all.findIndex((o) => o === raw)
-  if (exact >= 0) return { found: true, value: all[exact] }
+  // Tag parse BEFORE exact match for string raws: DOM encodings of colliding
+  // values are tagged, and a tagged hit is unambiguous.
   if (typeof raw === 'string') {
     const tagged = raw.match(/^(string|number|boolean):([\s\S]*)$/)
     if (tagged) {
@@ -65,6 +79,8 @@ export function decodeOptionValue(
       if (index >= 0) return { found: true, value: all[index] }
     }
   }
+  const exact = all.findIndex((o) => o === raw)
+  if (exact >= 0) return { found: true, value: all[exact] }
   const stringIndex = all.findIndex((o) => String(o) === String(raw))
   return stringIndex >= 0 ? { found: true, value: all[stringIndex] } : { found: false }
 }

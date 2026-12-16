@@ -55,7 +55,7 @@ export interface DeclaredFieldOverride {
   required?: boolean
   readOnly?: boolean
   order?: number
-  options?: readonly { value: string | number | boolean; label: string }[]
+  options?: readonly { value: string | number | boolean | null; label: string }[]
   relation?: DeclaredRelation
 }
 
