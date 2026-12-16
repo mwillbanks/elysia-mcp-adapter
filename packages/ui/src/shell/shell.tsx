@@ -27,9 +27,10 @@ import type {
   ShellProps,
   SidebarProps
 } from '../crud/registry-parts.js'
+import { entityViewKey } from '../crud/registry-parts.js'
 import { RegistryContext, useMcpUiRegistry } from '../registry-context.js'
 import { buildRegistryContextValue } from '../registry-resolve.js'
-import { matchEntityRoute, pathForView, resolveEntityRoutes } from '../routing.js'
+import { pathForView, resolveConcretePath, resolveEntityRoutes } from '../routing.js'
 import { idArgKey } from '../args.js'
 
 /**
@@ -132,32 +133,17 @@ function ShellInner({
   }, [manifest.entities, config, client.mode])
 
   // Standalone deep links arrive with a mount base prefix (e.g. /admin) the
-  // shell routes don't know: strip leading segments until a route matches.
-  const effectivePath = useMemo(() => {
-    const trimSlash = (p: string) => (p.length > 1 ? p.replace(/\/+$/, '') : p)
-    const matches = (candidate: string) =>
-      (config?.routes ?? []).some(
-        (r) => trimSlash(r.path) === trimSlash(candidate) && r.component
-      ) ||
-      manifest.entities.some((e) => {
-        const r = resolvedByKey.get(e.key)
-        return r ? matchEntityRoute(r, candidate) : undefined
-      })
-    if (matches(currentPath)) return currentPath
-    const segments = currentPath.split('/').filter(Boolean)
-    for (let i = 1; i < segments.length; i++) {
-      const candidate = '/' + segments.slice(i).join('/')
-      if (matches(candidate)) return candidate
-    }
-    // Landing at the mount base itself: the exhausted candidate '' is the
-    // match, so later pushState calls keep the base prefix.
-    return segments.length ? '' : currentPath
-  }, [currentPath, config?.routes, manifest.entities, resolvedByKey])
+  // shell routes don't know: routing.ts strips it and resolves the match.
+  const resolution = useMemo(
+    () => resolveConcretePath(manifest, config?.routes ?? [], resolvedByKey, currentPath),
+    [currentPath, manifest, config?.routes, resolvedByKey]
+  )
+  const effectivePath = resolution.path
 
   // URL prefix stripped to reach effectivePath from the initial URL (standalone base).
   const urlBaseRef = useRef<string | undefined>(undefined)
-  if (urlBaseRef.current === undefined && effectivePath !== currentPath) {
-    urlBaseRef.current = currentPath.slice(0, currentPath.length - effectivePath.length)
+  if (urlBaseRef.current === undefined && resolution.base) {
+    urlBaseRef.current = resolution.base
   }
   const urlBase = urlBaseRef.current ?? ''
 
@@ -225,14 +211,10 @@ function ShellInner({
   }
 
   /** Entity the current path resolves to, for slot props (per-entity pageActions etc.). */
-  const currentEntity = useMemo(() => {
-    for (const entity of manifest.entities) {
-      const resolved = resolvedByKey.get(entity.key)
-      if (resolved && matchEntityRoute(resolved, effectivePath)) return entity
-    }
+  const currentEntity =
+    resolution.entity ??
     // No concrete match: the landing entity is the first nav candidate with a list route.
-    return navEntities(manifest.entities).find((e) => resolvedByKey.get(e.key)?.routes.list)
-  }, [manifest.entities, resolvedByKey, effectivePath])
+    navEntities(manifest.entities).find((e) => resolvedByKey.get(e.key)?.routes.list)
 
   const slotProps = useMemo(
     () => ({ client, navigate }),
@@ -247,7 +229,7 @@ function ShellInner({
     const Comp = ctx.registry.slots[slot]
     if (!Comp) return undefined
     return createElement(Comp, {
-      key: `${slot}:${(entity ?? currentEntity)?.key ?? ''}`,
+      key: entityViewKey((entity ?? currentEntity)?.key ?? '', slot),
       ...slotProps,
       entity: entity ?? currentEntity
     })
@@ -270,14 +252,11 @@ function ShellInner({
   const renderContent = (): ReactNode => {
     // Component-less routes (serialized built-entry config) keep their nav
     // links, but rendering falls through to entities.
-    const trimSlash = (p: string) => (p.length > 1 ? p.replace(/\/+$/, '') : p)
-    const customRoute = (config?.routes ?? []).find(
-      (r) => trimSlash(r.path) === trimSlash(effectivePath) && r.component
-    )
+    const customRoute = resolution.customRoute
     if (customRoute) {
       const Comp = customRoute.component as ComponentType<any>
       return createElement(Comp, {
-        key: `route:${effectivePath}`,
+        key: entityViewKey('', `route:${effectivePath}`),
         entity: undefined,
         client,
         navigate,
@@ -293,7 +272,7 @@ function ShellInner({
         navigateTo(listPath)
       }
       return createElement(DeleteDialog, {
-        key: `delete:${deleteTarget.entity.key}:${String(deleteTarget.id ?? '')}`,
+        key: entityViewKey(deleteTarget.entity.key, 'delete', deleteTarget.id),
         entity: deleteTarget.entity,
         client,
         entities: manifest.entities,
@@ -307,17 +286,8 @@ function ShellInner({
       })
     }
 
-    let matchedEntity: ManifestEntity | undefined
-    let matched: ReturnType<typeof matchEntityRoute>
-    for (const entity of manifest.entities) {
-      const resolved = resolvedByKey.get(entity.key)
-      if (!resolved) continue
-      matched = matchEntityRoute(resolved, effectivePath)
-      if (matched) {
-        matchedEntity = entity
-        break
-      }
-    }
+    let matchedEntity = resolution.entity
+    let matched = resolution.match
 
     if (!matchedEntity || !matched) {
       if (children) return children
@@ -339,7 +309,7 @@ function ShellInner({
       case 'detail': {
         const Detail = resolved.views.detail
         return createElement(Detail, {
-          key: `${matchedEntity.key}:detail:${matched.id ?? ''}`,
+          key: entityViewKey(matchedEntity.key, 'detail', matched.id),
           entity: matchedEntity,
           client,
           entities,
@@ -350,7 +320,7 @@ function ShellInner({
       case 'create': {
         const Form = resolved.views.form
         return createElement(Form, {
-          key: `${matchedEntity.key}:create`,
+          key: entityViewKey(matchedEntity.key, 'create'),
           entity: matchedEntity,
           client,
           entities,
@@ -361,7 +331,7 @@ function ShellInner({
       case 'edit': {
         const Form = resolved.views.form
         return createElement(EditRoute, {
-          key: `${matchedEntity.key}:edit:${matched.id ?? ''}`,
+          key: entityViewKey(matchedEntity.key, 'edit', matched.id),
           entity: matchedEntity,
           entities,
           client,
@@ -375,7 +345,7 @@ function ShellInner({
       default: {
         const List = resolved.views.list
         return createElement(List, {
-          key: `${matchedEntity.key}:list`,
+          key: entityViewKey(matchedEntity.key, 'list'),
           entity: matchedEntity,
           client,
           entities,

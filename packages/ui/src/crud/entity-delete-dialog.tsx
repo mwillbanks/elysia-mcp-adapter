@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { McpUiProvider, useMcpMutation } from '../data/hooks.js'
 import { Button } from '../components/ui/button.js'
 import { PresentationChrome } from './presentation.js'
-import type { EntityDeleteDialogProps } from './registry-parts.js'
+import { entityViewKey, type EntityDeleteDialogProps } from './registry-parts.js'
 import { idArgKey } from '../args.js'
 
 function EntityDeleteDialogInner({
@@ -61,7 +61,7 @@ function EntityDeleteDialogInner({
 }
 
 export function EntityDeleteDialog(props: EntityDeleteDialogProps) {
-  const dialogKey = `${props.entity.key}:${props.record?.[props.entity.idField] ?? ''}`
+  const dialogKey = entityViewKey(props.entity.key, 'delete', props.record?.[props.entity.idField])
   if (!props.client) return <EntityDeleteDialogInner key={dialogKey} {...props} />
   return (
     <McpUiProvider client={props.client}>

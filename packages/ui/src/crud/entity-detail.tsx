@@ -9,6 +9,7 @@ import { EntityDeleteDialog } from './entity-delete-dialog.js'
 import { EntityFormView } from './entity-form.js'
 import { EntityError, EntityLoading } from './states.js'
 import {
+  entityViewKey,
   presentationFor,
   type EntityDetailViewProps,
   type ViewPresentation
@@ -171,7 +172,11 @@ function EntityDetailInner({
 }
 
 export function EntityDetailView(props: EntityDetailViewProps) {
-  const detailKey = `${props.entity.key}:${props.record?.[props.entity.idField] ?? props.id ?? ''}`
+  const detailKey = entityViewKey(
+    props.entity.key,
+    'detail',
+    props.record?.[props.entity.idField] ?? props.id
+  )
   if (!props.client) return <EntityDetailInner key={detailKey} {...props} />
   return (
     <McpUiProvider client={props.client}>

@@ -42,9 +42,19 @@ export const defaultFieldWidgets: Record<string, FieldWidgetComponent> = {
   datetime: typedInput('datetime-local'),
   number: typedInput('number'),
   select: function DefaultSelectFieldWidget({ field, id, value, onChange, disabled }) {
-    const options =
-      field.options ??
-      (field.enum ?? []).map((v) => ({ value: v, label: v === null ? '(null)' : String(v) }))
+    // Rendered set = enum ∪ declared options (matching decode/validation);
+    // declared labels win for shared values, enum-only values append.
+    const byEncoded = new Map<string, { value: unknown; label: string }>()
+    for (const v of field.enum ?? []) {
+      byEncoded.set(encodeOptionValue(field, v), {
+        value: v,
+        label: v === null ? '(null)' : String(v)
+      })
+    }
+    for (const o of field.options ?? []) {
+      byEncoded.set(encodeOptionValue(field, o.value), { value: o.value, label: o.label })
+    }
+    const options = [...byEncoded.values()]
     return (
       <Select
         id={id}

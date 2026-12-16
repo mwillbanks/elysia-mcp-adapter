@@ -158,6 +158,10 @@ export function fieldKindFor(field: ManifestField): FieldKind {
   return 'text'
 }
 
+/** React key scoping a view instance to one entity/record — the single state-keying pattern for all CRUD/shell surfaces. */
+export const entityViewKey = (entityKey: string, view: string, recordId?: unknown): string =>
+  `${entityKey}:${view}:${recordId === undefined || recordId === null ? '' : String(recordId)}`
+
 /** A fully-resolved named-part registry (defaults filled in). */
 export interface ResolvedRegistry {
   Shell: ComponentType<ShellProps>

@@ -1,7 +1,7 @@
 import type { McpRouteMetadata } from '@mwillbanks/elysia-mcp-adapter'
 import type { ExtractedList, ManifestEntity, Verb } from './manifest/types.js'
 import type { McpUiClient } from './runtime/client.js'
-import { isRecord, schemaProp, schemaProperties, stableStringify } from './shared.js'
+import { isRecord, isScalarId, schemaProp, schemaProperties, stableStringify } from './shared.js'
 
 /**
  * The single home for transport argument placement and pagination contracts.
@@ -62,8 +62,24 @@ export function hasSlotSchemas(op: RouteOp): boolean {
   return slots.params !== undefined || slots.query !== undefined || slots.body !== undefined
 }
 
-function pathParamNames(path: string | undefined): string[] {
+export function pathParamNames(path: string | undefined): string[] {
   return path ? [...path.matchAll(/:([A-Za-z0-9_]+)/g)].map((m) => m[1]!) : []
+}
+
+/**
+ * Substitute every `:param` in a path template from `values`, or return
+ * `undefined` when any param is missing/non-scalar. The one path builder
+ * shared by view routing and REST placement.
+ */
+export function fillPathTemplate(
+  path: string,
+  values: Record<string, unknown>
+): string | undefined {
+  const params = pathParamNames(path)
+  if (params.some((name) => !isScalarId(values[name]))) return undefined
+  return path.replace(/:([A-Za-z0-9_]+)/g, (_m, name: string) =>
+    encodeURIComponent(String(values[name]))
+  )
 }
 
 /**
@@ -293,21 +309,25 @@ export function advanceListArgs(
   currentArgs: Record<string, unknown>,
   lastPage: PageResultLike,
   fetchedBefore: number,
-  firstPageSize?: number
+  firstPageSize?: number,
+  opts?: { seenCursors?: ReadonlySet<string>; cursorArgOverride?: string }
 ): Record<string, unknown> | undefined {
   const support = listSupport(entity)
   const items = lastPage.items ?? []
   const fetched = fetchedBefore + items.length
-  if (support.cursorArg && lastPage.nextCursor != null) {
-    // No progress: server repeated the cursor we just sent — stop instead
-    // of paging over identical rows forever.
-    if (stableStringify(lastPage.nextCursor) === stableStringify(currentArgs[support.cursorArg]))
+  const cursorArg = support.cursorArg ?? opts?.cursorArgOverride
+  if (cursorArg && lastPage.nextCursor != null) {
+    // No progress: server repeated the cursor we just sent (or any cursor
+    // already used in this walk) — stop instead of paging over identical
+    // rows forever.
+    const nextKey = stableStringify(lastPage.nextCursor)
+    if (nextKey === stableStringify(currentArgs[cursorArg]) || opts?.seenCursors?.has(nextKey))
       return undefined
-    return { ...currentArgs, [support.cursorArg]: lastPage.nextCursor }
+    return { ...currentArgs, [cursorArg]: lastPage.nextCursor }
   }
   // Cursor mode engaged (we sent a cursor) but the server returned no next
   // cursor: exhausted — do not fall through to page/offset re-fetches.
-  if (support.cursorArg && currentArgs[support.cursorArg] !== undefined) return undefined
+  if (cursorArg && currentArgs[cursorArg] !== undefined) return undefined
   const pageHasMore = () => {
     if (items.length === 0) return false
     if (lastPage.total !== undefined) return fetched < lastPage.total
@@ -400,6 +420,12 @@ export async function fetchAllRows(
     // Limit-escalation calls return the full prefix each time: replace, don't append.
     if (limitOnly) rows = items
     else rows.push(...items)
+    // Advance against the cursors sent for earlier pages, then record this
+    // response's cursor: a repeat (immediate or cycling) is a typed throw
+    // here, a silent stop in the shared advance step.
+    const next = advanceListArgs(entity, args, res, limitOnly ? 0 : fetchedBefore, firstPageSize, {
+      seenCursors
+    })
     if (support.cursorArg && res?.nextCursor != null) {
       const cursorKey = stableStringify(res.nextCursor)
       if (seenCursors.has(cursorKey)) {
@@ -410,7 +436,6 @@ export async function fetchAllRows(
       }
       seenCursors.add(cursorKey)
     }
-    const next = advanceListArgs(entity, args, res, limitOnly ? 0 : fetchedBefore, firstPageSize)
     if (limitOnly && next) {
       // No progress while escalating means the server caps the size arg:
       // returning the prefix would silently truncate relation options.

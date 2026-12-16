@@ -1,5 +1,12 @@
 import type { ManifestEntity, McpRouteMetadata } from '../manifest/types.js'
-import { classifySlot, hasSlotSchemas, McpUiTransportError, QUERY_METHODS } from '../args.js'
+import {
+  classifySlot,
+  fillPathTemplate,
+  hasSlotSchemas,
+  McpUiTransportError,
+  pathParamNames,
+  QUERY_METHODS
+} from '../args.js'
 import { isScalarId } from '../shared.js'
 import {
   authorizationHeader,
@@ -14,8 +21,6 @@ import {
 export interface RestClientOptions extends FetchClientOptions {
   baseUrl?: string
 }
-
-const escapeRegExp = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
 function routeOpFor(entity: ManifestEntity, verb: string): McpRouteMetadata {
   const op = entity.routeOps?.[verb as keyof ManifestEntity['routeOps']]
@@ -34,32 +39,17 @@ function fillPathParams(
   path: string,
   input: Record<string, unknown>
 ): { path: string; params: string[] } {
-  const params = [...path.matchAll(/:([A-Za-z0-9_]+)/g)].map((m) => m[1]!)
-  let filled = path
-  for (const name of params) {
-    const value = input[name]
-    if (!isScalarId(value)) {
-      throw new McpUiTransportError(
-        `Entity "${entity.key}" verb "${verb}" is missing path param "${name}"`,
-        { entity: entity.key, verb }
-      )
-    }
-    const encoded = encodeURIComponent(String(value))
-    filled = filled.replace(
-      new RegExp(`:${escapeRegExp(name)}(?![A-Za-z0-9_])`, 'g'),
-      () => encoded
+  const filled = fillPathTemplate(path, input)
+  if (filled === undefined) {
+    const missing = pathParamNames(path).find((name) => !isScalarId(input[name]))!
+    throw new McpUiTransportError(
+      `Entity "${entity.key}" verb "${verb}" is missing path param "${missing}"`,
+      { entity: entity.key, verb }
     )
   }
-  return { path: filled, params }
+  return { path: filled, params: pathParamNames(path) }
 }
 
-/**
- * Classify one non-path arg via the shared slot classifier (args.ts):
- * params (schema, else path) → query → body. When any slot schema is
- * defined, placement is schema-driven only — a key in no slot, or a
- * body-classified key on GET, rejects typed. With no slot schemas at all,
- * placement falls back deterministically by method.
- */
 function appendQuery(
   query: URLSearchParams,
   entityKey: string,

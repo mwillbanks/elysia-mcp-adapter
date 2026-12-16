@@ -1,6 +1,7 @@
 import type { McpAppConfig, RoutingDefaults, EntityViews, EntityViewMode } from './config.js'
 import type { ManifestEntity, ResolvedViews } from './manifest/types.js'
 import type { ClientMode } from './runtime/client.js'
+import { fillPathTemplate } from './args.js'
 import { isScalarId } from './shared.js'
 
 /**
@@ -194,6 +195,70 @@ export function matchEntityRoute(
   return undefined
 }
 
+/** Strip trailing slashes (root stays `/`). */
+export function normalizePath(path: string): string {
+  return path.length > 1 ? path.replace(/\/+$/, '') : path
+}
+
+export interface ConcretePathResolution {
+  /** Base-stripped path the shell renders for. */
+  path: string
+  /** Mount-base prefix stripped from the input path (`''` when none). */
+  base: string
+  entity?: ManifestEntity
+  match?: ReturnType<typeof matchEntityRoute>
+  customRoute?: McpAppConfig['routes'][number]
+}
+
+/**
+ * Resolve a concrete URL against entity + custom routes, stripping an
+ * unknown mount-base prefix (`/admin/users/1` → `/users/1`, base `/admin`;
+ * landing exactly on the base resolves to `''` with the full base kept).
+ */
+export function resolveConcretePath(
+  manifest: { entities: readonly ManifestEntity[] },
+  customRoutes: readonly McpAppConfig['routes'][number][],
+  resolvedByKey: ReadonlyMap<string, ResolvedEntityRoutes>,
+  path: string
+): ConcretePathResolution {
+  const matches = (candidate: string) =>
+    customRoutes.some((r) => normalizePath(r.path) === normalizePath(candidate) && r.component) ||
+    manifest.entities.some((e) => {
+      const r = resolvedByKey.get(e.key)
+      return r ? matchEntityRoute(r, candidate) : undefined
+    })
+  let effectivePath = path
+  if (!matches(path)) {
+    const segments = path.split('/').filter(Boolean)
+    let stripped = false
+    for (let i = 1; i < segments.length; i++) {
+      const candidate = '/' + segments.slice(i).join('/')
+      if (matches(candidate)) {
+        effectivePath = candidate
+        stripped = true
+        break
+      }
+    }
+    if (!stripped && segments.length) effectivePath = ''
+  }
+  const base = effectivePath !== path ? path.slice(0, path.length - effectivePath.length) : ''
+  const customRoute = customRoutes.find(
+    (r) => normalizePath(r.path) === normalizePath(effectivePath) && r.component
+  )
+  let entity: ManifestEntity | undefined
+  let match: ReturnType<typeof matchEntityRoute>
+  for (const e of manifest.entities) {
+    const r = resolvedByKey.get(e.key)
+    const m = r ? matchEntityRoute(r, effectivePath) : undefined
+    if (m) {
+      entity = e
+      match = m
+      break
+    }
+  }
+  return { path: effectivePath, base, entity, match, customRoute }
+}
+
 /** Concrete path for a CRUD navigate action, or undefined when the view has no route. */
 export function pathForView(
   resolved: ResolvedEntityRoutes,
@@ -207,5 +272,5 @@ export function pathForView(
   if (id === undefined) return route.path
   // One id value cannot honestly fill two distinct params: refuse to fabricate.
   if (new Set(paramNames).size > 1) return undefined
-  return route.path.replace(/:[A-Za-z0-9_]+/g, encodeURIComponent(String(id)))
+  return fillPathTemplate(route.path, Object.fromEntries(paramNames.map((name) => [name, id])))
 }

@@ -315,7 +315,7 @@ describe('EntityListView', () => {
       const page = (args?.page as number | undefined) ?? 1
       const items =
         page === 1 ? ROWS : [{ id: '3', name: 'Cy', email: 'cy@example.com', role: 'member' }]
-      return { items, page, total: 12 } satisfies ExtractedList
+      return { items, page, total: 3 } satisfies ExtractedList
     })
     render(<EntityListView entity={entity} entities={[entity, teams()]} />, client)
     await flush()
@@ -1634,6 +1634,104 @@ describe('capped limit list view (round-25)', () => {
     await flush()
     expect(calls.some((c) => c.verb === 'list' && c.args?.page === 2)).toBe(true)
     expect(text()).toContain('User6')
+  })
+})
+
+describe('capped limit with total/offset (round-26)', () => {
+  const capped = (over: object) =>
+    users({
+      routeOps: {
+        list: {
+          toolName: 'users.list',
+          method: 'GET',
+          path: '/users',
+          ...over
+        } as never
+      }
+    })
+
+  it('total contract: pageCount uses observed size, rows beyond cap reachable', async () => {
+    const entity = capped({
+      querySchema: {
+        type: 'object',
+        properties: { page: { type: 'number' }, limit: { type: 'number' } }
+      }
+    })
+    const all = Array.from({ length: 12 }, (_, i) => ({
+      ...ROWS[0],
+      id: String(i + 1),
+      name: `User${i + 1}`
+    }))
+    const { client } = fakeClient(({ verb, args }) => {
+      if (verb !== 'list') return {}
+      const lim = Math.min(typeof args?.limit === 'number' ? args.limit : 5, 5)
+      const page = typeof args?.page === 'number' ? args.page : 1
+      return { items: all.slice((page - 1) * lim, page * lim), total: all.length }
+    })
+    render(<EntityListView entity={entity} entities={[entity]} />, client)
+    await flush()
+    expect(text()).toContain('Page 1 of 3')
+    click(buttonByText('Next')!)
+    await flush()
+    click(buttonByText('Next')!)
+    await flush()
+    expect(text()).toContain('User11')
+  })
+
+  it('offset contract: Next advances by the observed page size, not the requested size', async () => {
+    const entity = capped({
+      querySchema: {
+        type: 'object',
+        properties: { offset: { type: 'number' }, limit: { type: 'number' } }
+      }
+    })
+    const all = Array.from({ length: 12 }, (_, i) => ({
+      ...ROWS[0],
+      id: String(i + 1),
+      name: `User${i + 1}`
+    }))
+    const { client, calls } = fakeClient(({ verb, args }) => {
+      if (verb !== 'list') return {}
+      const lim = Math.min(typeof args?.limit === 'number' ? args.limit : 5, 5)
+      const off = typeof args?.offset === 'number' ? args.offset : 0
+      return { items: all.slice(off, off + lim) }
+    })
+    render(<EntityListView entity={entity} entities={[entity]} />, client)
+    await flush()
+    click(buttonByText('Next')!)
+    await flush()
+    expect(calls.some((c) => c.verb === 'list' && c.args?.offset === 5)).toBe(true)
+    expect(text()).toContain('User6')
+  })
+
+  it('select renders enum ∪ declared options; current enum value is selectable', async () => {
+    const entity = users({
+      fields: [
+        ...users().fields,
+        stateField({
+          enum: [1, 2],
+          options: [
+            { value: 1, label: 'One' },
+            { value: 3, label: 'Three' }
+          ]
+        })
+      ]
+    })
+    const { client } = fakeClient(() => ({ items: [] }))
+    render(
+      <EntityFormView
+        entity={entity}
+        entities={[entity, teams()]}
+        mode="update"
+        record={{ ...ROWS[0], state: 2 }}
+      />,
+      client
+    )
+    await flush()
+    const select = byLabel('State')!
+    expect(select?.textContent).toContain('Three')
+    expect(select?.textContent).toContain('2')
+    expect((select as HTMLSelectElement).value).toBe('2')
   })
 })
 

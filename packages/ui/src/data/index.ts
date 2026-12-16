@@ -11,6 +11,9 @@ export {
 export {
   applyServerIssues,
   coerceValues,
+  decodeOptionValue,
+  encodeOptionValue,
+  NULL_OPTION_VALUE,
   editableFields,
   entityFormSchema,
   extractServerIssues,

@@ -36,6 +36,7 @@ import { EntityFormView } from './entity-form.js'
 import { EntityEmpty, EntityError, EntityLoading } from './states.js'
 import { advanceListArgs } from '../args.js'
 import {
+  entityViewKey,
   presentationFor,
   type EntityListViewProps,
   type ViewPresentation
@@ -92,6 +93,10 @@ function EntityListInner({ entity, entities, navigate, client }: EntityListViewP
   const [columnFilters, setColumnFiltersState] = useState<ColumnFiltersState>([])
   const [searchInput, setSearchInput] = useState('')
   const search = useDebouncedValue(searchInput)
+  const [observedFirstPageSize, setObservedFirstPageSize] = useState<number | undefined>(undefined)
+  // Servers may cap the requested size: once page 1 settles, the observed
+  // size is the effective one for pageCount and offset derivation.
+  const effectivePageSize = observedFirstPageSize ?? pagination.pageSize
   /** Cursor stored per page index: cursors[n] is sent when fetching page n (0-based). */
   const [cursors, setCursors] = useState<Record<number, unknown>>({})
   const [formState, setFormState] = useState<{
@@ -119,6 +124,7 @@ function EntityListInner({ entity, entities, navigate, client }: EntityListViewP
       hasServerArgs
         ? serverListArgs(entity, {
             ...pagination,
+            pageSize: effectivePageSize,
             sorting,
             columnFilters,
             search,
@@ -133,7 +139,8 @@ function EntityListInner({ entity, entities, navigate, client }: EntityListViewP
       sorting,
       columnFilters,
       search,
-      cursors[pagination.pageIndex]
+      cursors[pagination.pageIndex],
+      effectivePageSize
     ]
   )
   // Limit-only contracts have no page/cursor to walk in the table query:
@@ -154,11 +161,10 @@ function EntityListInner({ entity, entities, navigate, client }: EntityListViewP
   const items = useMemo(() => (data?.items ?? []) as Row[], [data])
   const total = data?.total
   const pageCount =
-    total !== undefined ? Math.max(1, Math.ceil(total / pagination.pageSize)) : undefined
+    total !== undefined ? Math.max(1, Math.ceil(total / effectivePageSize)) : undefined
 
   // Observed first-page size (servers may cap the requested size): the
   // fullness reference for page-mode Next, mirroring fetchAllRows.
-  const [observedFirstPageSize, setObservedFirstPageSize] = useState<number | undefined>(undefined)
   useEffect(() => {
     if (pagination.pageIndex === 0 && !query.isFetching && data?.items?.length) {
       setObservedFirstPageSize(data.items.length)
@@ -272,17 +278,8 @@ function EntityListInner({ entity, entities, navigate, client }: EntityListViewP
     resetToFirstPage()
   }
 
-  const cursorRepeated =
-    data?.nextCursor !== undefined &&
-    data?.nextCursor !== null &&
-    Object.entries(cursors).some(
-      ([index, cursor]) =>
-        Number(index) <= pagination.pageIndex &&
-        stableStringify(cursor) === stableStringify(data.nextCursor)
-    )
   const canNext = support.serverPagination
     ? !query.isFetching &&
-      !cursorRepeated &&
       (pageCount !== undefined
         ? pagination.pageIndex + 1 < pageCount
         : advanceListArgs(
@@ -290,7 +287,14 @@ function EntityListInner({ entity, entities, navigate, client }: EntityListViewP
             args ?? {},
             data ?? {},
             pagination.pageIndex * pagination.pageSize,
-            observedFirstPageSize ?? pagination.pageSize
+            effectivePageSize,
+            {
+              seenCursors: new Set(
+                Object.entries(cursors)
+                  .filter(([index]) => Number(index) <= pagination.pageIndex)
+                  .map(([, c]) => stableStringify(c))
+              )
+            }
           ) !== undefined)
     : table.getCanNextPage()
 
@@ -478,10 +482,11 @@ function EntityListInner({ entity, entities, navigate, client }: EntityListViewP
 }
 
 export function EntityListView(props: EntityListViewProps) {
-  if (!props.client) return <EntityListInner key={props.entity.key} {...props} />
+  if (!props.client)
+    return <EntityListInner key={entityViewKey(props.entity.key, 'list')} {...props} />
   return (
     <McpUiProvider client={props.client}>
-      <EntityListInner key={props.entity.key} {...props} />
+      <EntityListInner key={entityViewKey(props.entity.key, 'list')} {...props} />
     </McpUiProvider>
   )
 }

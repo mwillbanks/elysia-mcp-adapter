@@ -4,6 +4,8 @@ import { McpUiProvider, useMcpAllRows, useMcpMutation } from '../data/hooks.js'
 import {
   applyServerIssues,
   coerceValues,
+  decodeOptionValue,
+  encodeOptionValue,
   editableFields,
   extractServerIssues,
   initialValues,
@@ -28,7 +30,7 @@ import type { Row } from '../data/table.js'
 import { useOptionalMcpUiRegistry } from '../registry-context.js'
 import { defaultFieldWidgets } from './field-widgets.js'
 import { createElement } from 'react'
-import type { EntityFormViewProps } from './registry-parts.js'
+import { entityViewKey, type EntityFormViewProps } from './registry-parts.js'
 import { idArgKey } from '../args.js'
 
 function relationFor(entity: ManifestEntity, fieldName: string): ManifestRelation | undefined {
@@ -183,15 +185,23 @@ function EntityFormInner({
           // fields (which need the fetched options); per-field always wins.
           if (widget?.custom && (widget.perField || !related)) {
             const WidgetComp = widget.component
+            // Custom widgets work in typed values; form state for option
+            // fields is DOM-encoded, so decode on the way in and encode
+            // typed changes on the way out (single representation inside).
+            const isOptionField = Boolean(field.enum?.length || field.options?.length)
+            const decoded = isOptionField
+              ? decodeOptionValue(field, value)
+              : { found: false as const }
             control = createElement(WidgetComp, {
               field,
               entity,
               id,
               label: field.label,
-              value,
+              value: decoded.found ? decoded.value : value,
               disabled: Boolean(field.readOnly),
               required: field.required,
-              onChange: (v: unknown) => f.handleChange(v)
+              onChange: (v: unknown) =>
+                f.handleChange(isOptionField ? encodeOptionValue(field, v) : v)
             })
           } else if (related && relation) {
             control = (
@@ -297,7 +307,7 @@ export function EntityFormView({
   void _ignored
   // Remount on record switch: TanStack Form keeps touched values across
   // defaultValues changes, which would submit record A's values under B's id.
-  const formKey = `${props.entity.key}:${props.mode}:${props.record?.[props.entity.idField] ?? ''}`
+  const formKey = entityViewKey(props.entity.key, props.mode, props.record?.[props.entity.idField])
   if (!client) return <EntityFormInner key={formKey} {...props} />
   return (
     <McpUiProvider client={client as McpUiClient}>

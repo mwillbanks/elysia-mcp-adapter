@@ -126,37 +126,22 @@ export function useMcpInfinite(entity: ManifestEntity, args?: Record<string, unk
       const lastSignature = JSON.stringify(lastPage.items ?? [])
       if (allPages.slice(0, -1).some((page) => JSON.stringify(page.items ?? []) === lastSignature))
         return undefined
-      const usedCursors = (key: string) =>
-        allPageParams.map((p) => stableStringify((p as Record<string, unknown> | undefined)?.[key]))
-      if (support.cursorArg) {
-        // History-aware stop: a cycling cursor (A→B→A) never trips the
-        // immediate-repeat check in advanceListArgs.
-        if (
-          lastPage.nextCursor != null &&
-          usedCursors(support.cursorArg).includes(stableStringify(lastPage.nextCursor))
+      // All cursor history lives in args.ts advance (immediate + seen-set);
+      // the fallback 'cursor' name goes through the same override path.
+      const seenCursors = new Set(
+        allPageParams.map((p) =>
+          stableStringify(
+            (p as Record<string, unknown> | undefined)?.[support.cursorArg ?? cursorArg ?? '']
+          )
         )
-          return undefined
-        return advanceListArgs(
-          entity,
-          lastPageParam as Record<string, unknown>,
-          lastPage,
-          fetchedBefore,
-          allPages[0]?.items.length
-        )
-      }
-      if (cursorArg) {
-        // Fallback 'cursor' name (undeclared contract): same history stop.
-        return lastPage.nextCursor != null &&
-          !usedCursors(cursorArg).includes(stableStringify(lastPage.nextCursor))
-          ? { ...(lastPageParam as Record<string, unknown>), [cursorArg]: lastPage.nextCursor }
-          : undefined
-      }
+      )
       return advanceListArgs(
         entity,
         lastPageParam as Record<string, unknown>,
         lastPage,
         fetchedBefore,
-        allPages[0]?.items.length
+        allPages[0]?.items.length,
+        { seenCursors, cursorArgOverride: cursorArg }
       )
     }
   })

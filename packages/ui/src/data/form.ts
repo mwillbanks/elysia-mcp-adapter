@@ -134,6 +134,53 @@ function inputValue(field: ManifestField, value: unknown): unknown {
   return value
 }
 
+interface FieldCodec {
+  /** Record value -> form-state value (DOM-encoded for option fields). */
+  toInput(value: unknown): unknown
+  /** Form-state value -> typed payload value. */
+  fromInput(raw: unknown): unknown
+  /** Format-level validation messages (type/enum membership lives in validateFieldValue). */
+  validateValue(value: unknown): string[]
+}
+
+/** The one per-field value codec: initialValues, coerceValues, and validation all route through it. */
+function fieldCodec(field: ManifestField): FieldCodec {
+  return {
+    toInput: (value) =>
+      optionValues(field) ? encodeOptionValue(field, value) : inputValue(field, value),
+    fromInput: (raw) => {
+      const decoded = decodeOptionValue(field, raw)
+      if (decoded.found) return decoded.value
+      if (field.format === 'date-time' && typeof raw === 'string') {
+        const d = new Date(raw)
+        return Number.isNaN(d.getTime()) ? raw : d.toISOString()
+      }
+      if (field.type === 'boolean') return raw === true || raw === 'true'
+      if (field.type === 'number' || field.type === 'integer') {
+        const n = Number(raw)
+        return Number.isNaN(n) ? raw : field.type === 'integer' ? Math.trunc(n) : n
+      }
+      return raw
+    },
+    validateValue: (value) => {
+      const errors: string[] = []
+      if ((field.type === 'number' || field.type === 'integer') && Number.isNaN(Number(value))) {
+        errors.push(`${field.label} must be a number`)
+      }
+      if (field.format === 'email' && !EMAIL_RE.test(String(value))) {
+        errors.push(`${field.label} must be a valid email`)
+      }
+      if (field.format === 'date' && Number.isNaN(Date.parse(String(value)))) {
+        errors.push(`${field.label} must be a valid date`)
+      }
+      if (field.format === 'date-time' && Number.isNaN(Date.parse(String(value)))) {
+        errors.push(`${field.label} must be a valid date-time`)
+      }
+      return errors
+    }
+  }
+}
+
 /** Initial form values; secrets start empty even on update (never prefilled). */
 export function initialValues(entity: ManifestEntity, mode: FormMode, record?: Row): Row {
   const values: Row = {}
@@ -142,9 +189,7 @@ export function initialValues(entity: ManifestEntity, mode: FormMode, record?: R
       // Option fields store the DOM-encoded form in state (single
       // representation): typed tag-shaped/sentinel values would otherwise
       // be mis-decoded on submit by the tag-first decoder.
-      values[field.name] = optionValues(field)
-        ? encodeOptionValue(field, record[field.name])
-        : inputValue(field, record[field.name])
+      values[field.name] = fieldCodec(field).toInput(record[field.name])
     } else {
       values[field.name] = defaultValue(field)
     }
@@ -178,21 +223,7 @@ export function coerceValues(entity: ManifestEntity, mode: FormMode, values: Row
       payload[field.name] = raw
       continue
     }
-    if (field.format === 'date-time' && typeof raw === 'string') {
-      const d = new Date(raw)
-      payload[field.name] = Number.isNaN(d.getTime()) ? raw : d.toISOString()
-      continue
-    }
-    if (field.type === 'boolean') {
-      payload[field.name] = raw === true || raw === 'true'
-      continue
-    }
-    if (field.type === 'number' || field.type === 'integer') {
-      const n = Number(raw)
-      if (!Number.isNaN(n)) payload[field.name] = field.type === 'integer' ? Math.trunc(n) : n
-      continue
-    }
-    payload[field.name] = raw
+    payload[field.name] = fieldCodec(field).fromInput(raw)
   }
   return payload
 }
@@ -213,18 +244,7 @@ export function validateFieldValue(field: ManifestField, value: unknown, mode: F
     const allowed = (optionValues(field) ?? []).map((v) => (v === null ? '(null)' : String(v)))
     errors.push(`${field.label} must be one of: ${allowed.join(', ')}`)
   }
-  if ((field.type === 'number' || field.type === 'integer') && Number.isNaN(Number(value))) {
-    errors.push(`${field.label} must be a number`)
-  }
-  if (field.format === 'email' && !EMAIL_RE.test(String(value))) {
-    errors.push(`${field.label} must be a valid email`)
-  }
-  if (field.format === 'date' && Number.isNaN(Date.parse(String(value)))) {
-    errors.push(`${field.label} must be a valid date`)
-  }
-  if (field.format === 'date-time' && Number.isNaN(Date.parse(String(value)))) {
-    errors.push(`${field.label} must be a valid date-time`)
-  }
+  errors.push(...fieldCodec(field).validateValue(value))
   return errors
 }
 

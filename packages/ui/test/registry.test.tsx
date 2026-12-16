@@ -294,6 +294,82 @@ describe('registry entities layers merge per-key (round-12)', () => {
   })
 })
 
+describe('custom field widget typed boundary (round-26)', () => {
+  it('custom select widget receives the typed value and its typed onChange round-trips', async () => {
+    const calls: unknown[] = []
+    const seen: unknown[] = []
+    const CustomSelect = ({ value, onChange }: FieldWidgetProps) => {
+      seen.push(value)
+      return (
+        <button
+          type="button"
+          onClick={() => {
+            onChange?.('number:1')
+            calls.push('clicked')
+          }}
+        >
+          pick-tagged
+        </button>
+      )
+    }
+    const entity = users({
+      fields: [
+        ...users().fields,
+        {
+          name: 'state',
+          type: 'string',
+          label: 'State',
+          required: false,
+          enum: [1, 'number:1'],
+          widget: 'select'
+        }
+      ]
+    })
+    const client: McpUiClient = {
+      mode: 'bridge',
+      host: {},
+      call: async () => null,
+      callEntity: async (_e, verb, args) => {
+        if (verb === 'update') calls.push(args)
+        return { id: '1' }
+      }
+    }
+    render(
+      <RegistryProvider registry={{ FieldWidget: { select: CustomSelect } }} client={client}>
+        <McpUiProvider client={client}>
+          <EntityFormView
+            entity={entity}
+            entities={[entity]}
+            mode="update"
+            record={{ id: '1', name: 'Ada', email: 'a@x.dev', state: 'number:1' }}
+            client={client}
+          />
+        </McpUiProvider>
+      </RegistryProvider>
+    )
+    await flush()
+    // Typed boundary: the custom widget sees the record's typed value, not DOM encoding.
+    expect(seen).toContain('number:1')
+    const btn = [...document.querySelectorAll('button')].find(
+      (b) => b.textContent?.trim() === 'pick-tagged'
+    )!
+    await act(async () => {
+      btn.click()
+    })
+    await flush()
+    const form = document.querySelector('form')!
+    await act(async () => {
+      form.dispatchEvent(
+        new form.ownerDocument!.defaultView!.Event('submit', { bubbles: true, cancelable: true })
+      )
+    })
+    await flush()
+    // Typed onChange round-trips: submitted payload keeps the string, not number 1.
+    expect(JSON.stringify(calls)).toContain('"number:1"')
+    expect(JSON.stringify(calls)).not.toContain('"state":1')
+  })
+})
+
 describe('theme application', () => {
   it('emits CSS vars on the scoped root and host dark flips data attribute + dark tokens', async () => {
     render(
