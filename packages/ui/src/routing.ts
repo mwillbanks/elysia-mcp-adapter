@@ -176,7 +176,8 @@ export function matchEntityRoute(
     const { regex, params } = templateToRegExp(route.path)
     const match = regex.exec(normalized)
     if (match) {
-      const idIndex = params.indexOf('id')
+      const namedIndex = params.indexOf('id')
+      const idIndex = namedIndex >= 0 ? namedIndex : params.length ? 0 : -1
       const rawId = idIndex >= 0 ? match[idIndex + 1] : undefined
       let id = rawId
       if (rawId !== undefined) {
@@ -201,5 +202,5 @@ export function pathForView(
   const route = resolved.routes[view]
   if (!route) return undefined
   if (id === undefined) return /:[A-Za-z0-9_]+/.test(route.path) ? undefined : route.path
-  return route.path.replace(/:[A-Za-z0-9_]+/, encodeURIComponent(String(id)))
+  return route.path.replace(/:[A-Za-z0-9_]+/g, encodeURIComponent(String(id)))
 }

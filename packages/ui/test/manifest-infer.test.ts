@@ -376,6 +376,27 @@ describe('inferEntities', () => {
     expect(q?.required).toBe(true)
   })
 
+  it('(m) union branch properties fill missing keys, first branch wins conflicts', () => {
+    const out = {
+      anyOf: [
+        { type: 'object', properties: { a: { type: 'string' } } },
+        { type: 'object', properties: { a: { type: 'number' }, b: { type: 'boolean' } } }
+      ]
+    }
+    const tools = [
+      tool('users.list', { source: 'route', outputSchema: out }),
+      tool('users.get', { source: 'route', outputSchema: out })
+    ]
+    const routeMeta = new Map([
+      meta('users.list', 'GET', '/users'),
+      meta('users.get', 'GET', '/users/:id')
+    ])
+    const { entities } = inferEntities(tools, routeMeta)
+    const users = entities.find((e) => e.key === 'users')!
+    expect(users.fields.find((f) => f.name === 'a')?.type).toBe('string')
+    expect(users.fields.find((f) => f.name === 'b')?.type).toBe('boolean')
+  })
+
   it('Review Focus #2: duplicate verb candidates drop the verb read-only, never guess writes', () => {
     const out = objectSchema({ id: { type: 'string' } })
     const tools = [

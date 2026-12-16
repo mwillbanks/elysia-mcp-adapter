@@ -304,6 +304,9 @@ export function advanceListArgs(
     if (lastPage.nextCursor === currentArgs[support.cursorArg]) return undefined
     return { ...currentArgs, [support.cursorArg]: lastPage.nextCursor }
   }
+  // Cursor mode engaged (we sent a cursor) but the server returned no next
+  // cursor: exhausted — do not fall through to page/offset re-fetches.
+  if (support.cursorArg && currentArgs[support.cursorArg] !== undefined) return undefined
   if (support.pageArg === 'offset') {
     // Observed first-page size wins over the requested size: servers may cap
     // or ignore the declared size arg, and fullness is relative to what came back.
@@ -374,10 +377,24 @@ export async function fetchAllRows(
   let firstPageSize: number | undefined
   let args = { ...baseArgs, ...initialListArgs(entity, 100) }
   const seenCursors = new Set<string>()
+  const seenIds = new Set<string>()
   let prevReturnedCount = -1
   for (let i = 0; i < maxPages; i++) {
     const res = (await client.callEntity(entity, 'list', args)) as ExtractedList
     const items = (res?.items ?? []) as Record<string, unknown>[]
+    if (!limitOnly && items.length > 0) {
+      const ids = items
+        .map((item) => item?.[entity.idField])
+        .filter((v) => v !== undefined)
+        .map(String)
+      if (ids.length > 0 && ids.every((id) => seenIds.has(id))) {
+        throw new McpUiError(
+          `fetchAllRows: server repeated a page of "${entity.key}" rows — results would be duplicated or truncated`,
+          'fetch-truncated'
+        )
+      }
+      for (const id of ids) seenIds.add(id)
+    }
     if (firstPageSize === undefined) firstPageSize = items.length
     // Limit-escalation calls return the full prefix each time: replace, don't append.
     if (limitOnly) rows = items

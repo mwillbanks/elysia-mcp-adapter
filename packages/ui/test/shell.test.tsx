@@ -307,6 +307,36 @@ describe('pathForView param substitution (round-14)', () => {
   })
 })
 
+describe('pathForView/matchEntityRoute round-trip (round-15)', () => {
+  it('custom :recordId template substitutes and matches back with the id', () => {
+    const e = entity('users', {
+      views: { list: true, detail: true, create: 'page', update: false, delete: false }
+    })
+    const custom = resolveEntityRoutes(
+      config({ entities: [{ key: 'users', routes: { detail: '/:recordId' } } as never] }),
+      e,
+      { mode: 'bridge' }
+    )
+    const path = pathForView(custom, 'detail', '7')
+    expect(path).toBe('/users/7')
+    expect(matchEntityRoute(custom, path!)).toEqual({ view: 'detail', id: '7' })
+  })
+
+  it('multi-param edit template leaves no literal param tokens', () => {
+    const e = entity('users', {
+      views: { list: true, detail: true, create: 'page', update: 'page', delete: false }
+    })
+    const custom = resolveEntityRoutes(
+      config({ entities: [{ key: 'users', routes: { edit: '/:tenant/:id/edit' } } as never] }),
+      e,
+      { mode: 'bridge' }
+    )
+    const path = pathForView(custom, 'edit', '7')
+    expect(path).not.toContain(':')
+    expect(matchEntityRoute(custom, path!)).toEqual({ view: 'edit', id: '7' })
+  })
+})
+
 describe('AppShell', () => {
   it('nav lists only manifest entities plus config custom routes', async () => {
     const Custom = () => <p>custom-page</p>

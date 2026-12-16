@@ -1373,6 +1373,33 @@ describe('alternating cursor cycle (round-14)', () => {
   })
 })
 
+describe('fetchAllRows repeated page (round-15)', () => {
+  it('throws typed instead of returning duplicated rows when a page repeats verbatim', async () => {
+    const entity = users({
+      routeOps: {
+        list: {
+          toolName: 'users.list',
+          method: 'GET',
+          path: '/users',
+          querySchema: { type: 'object', properties: { page: { type: 'number' } } }
+        }
+      }
+    })
+    let count = 0
+    const fake = {
+      mode: 'bridge',
+      host: {},
+      call: async () => null,
+      callEntity: async () => {
+        count++
+        return { items: [{ id: '1' }, { id: '2' }, { id: '3' }] }
+      }
+    } as never
+    await expect(fetchAllRows(fake, entity)).rejects.toThrow(/truncat|repeated/i)
+    expect(count).toBeLessThanOrEqual(3)
+  })
+})
+
 describe('list capability detection', () => {
   const withQuery = (properties: Record<string, unknown>) =>
     users({

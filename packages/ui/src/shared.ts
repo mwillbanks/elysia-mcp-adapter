@@ -25,7 +25,9 @@ export function schemaProperties(schema: unknown): Record<string, unknown> {
       if (!Array.isArray(branches)) continue
       for (const branch of branches) {
         if (isRecord(branch) && branch.type === 'null') continue
-        Object.assign(out, schemaProperties(branch))
+        for (const [key, value] of Object.entries(schemaProperties(branch))) {
+          if (!(key in out)) out[key] = value
+        }
       }
     }
   }
