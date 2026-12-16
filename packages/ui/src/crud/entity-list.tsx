@@ -174,7 +174,8 @@ function EntityListInner({ entity, entities, navigate, client }: EntityListViewP
       !query.isFetching &&
       data?.items?.length &&
       data.items.length < pagination.pageSize &&
-      (data.total === undefined || data.total > data.items.length)
+      data.total !== undefined &&
+      data.total > data.items.length
     ) {
       setObservedFirstPageSize(data.items.length)
     }

@@ -378,6 +378,37 @@ describe('useMcpInfinite object cursor cycle (round-18)', () => {
   })
 })
 
+describe('useMcpInfinite limit-only contract (round-27)', () => {
+  it('does not offer a next page (escalation prefixes would duplicate rows when appended)', async () => {
+    const client = fakeClient(async (_e, _verb, args) => {
+      const lim =
+        typeof (args as { limit?: unknown })?.limit === 'number'
+          ? (args as { limit: number }).limit
+          : 20
+      return { items: Array.from({ length: lim }, (_, i) => ({ id: String(i + 1) })), total: 100 }
+    })
+    const users = entity({
+      routeOps: {
+        list: {
+          toolName: 'users.list',
+          method: 'GET',
+          path: '/users',
+          querySchema: { type: 'object', properties: { limit: { type: 'number' } } }
+        }
+      }
+    } as never)
+    let result!: ReturnType<typeof useMcpInfinite>
+    function Probe() {
+      result = useMcpInfinite(users)
+      return null
+    }
+    render(Probe, client)
+    await flush(40)
+    expect(result.data?.pages).toHaveLength(1)
+    expect(result.hasNextPage).toBe(false)
+  })
+})
+
 describe('useMcpInfinite', () => {
   it('pages using the extracted nextCursor', async () => {
     const seenCursors: unknown[] = []

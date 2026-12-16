@@ -166,6 +166,7 @@ function fieldCodec(field: ManifestField): FieldCodec {
       // Form state is DOM-encoded for option fields: validate the typed value.
       const decoded = decodeOptionValue(field, value)
       const v = decoded.found ? decoded.value : value
+      if (v === null) return []
       const errors: string[] = []
       if ((field.type === 'number' || field.type === 'integer') && Number.isNaN(Number(v))) {
         errors.push(`${field.label} must be a number`)
@@ -222,15 +223,15 @@ export function coerceValues(entity: ManifestEntity, mode: FormMode, values: Row
       payload[field.name] = decoded.value
       continue
     }
-    if (field.enum?.length) {
-      payload[field.name] = raw
-      continue
-    }
     if (
       (field.type === 'number' || field.type === 'integer') &&
       typeof raw === 'string' &&
       Number.isNaN(Number(raw))
     ) {
+      continue
+    }
+    if (field.enum?.length) {
+      payload[field.name] = raw
       continue
     }
     payload[field.name] = fieldCodec(field).fromInput(raw)

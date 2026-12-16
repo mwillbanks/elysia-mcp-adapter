@@ -127,6 +127,9 @@ export function useMcpInfinite(entity: ManifestEntity, args?: Record<string, unk
         pageParam as Record<string, unknown>
       ) as Promise<ExtractedList>,
     getNextPageParam: (lastPage, allPages, lastPageParam, allPageParams) => {
+      // Limit-only contracts cannot page by appending (escalation refetches
+      // the prefix): one page via this hook; fetchAllRows walks the rest.
+      if (support.limitOnly) return undefined
       const fetchedBefore = allPages.slice(0, -1).reduce((n, p) => n + (p.items?.length ?? 0), 0)
       // Verbatim repeated page (server ignoring page args): stop everywhere.
       const seenPageSignatures = new Set(allPages.slice(0, -1).map((p) => pageSignature(p.items)))

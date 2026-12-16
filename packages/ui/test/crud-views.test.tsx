@@ -1623,7 +1623,7 @@ describe('capped limit list view (round-25)', () => {
       if (verb !== 'list') return {}
       const lim = Math.min(typeof args?.limit === 'number' ? args.limit : 5, 5)
       const page = typeof args?.page === 'number' ? args.page : 1
-      return { items: all.slice((page - 1) * lim, page * lim) }
+      return { items: all.slice((page - 1) * lim, page * lim), total: all.length }
     })
     render(<EntityListView entity={entity} entities={[entity]} />, client)
     await flush()
@@ -1694,7 +1694,7 @@ describe('capped limit with total/offset (round-26)', () => {
       if (verb !== 'list') return {}
       const lim = Math.min(typeof args?.limit === 'number' ? args.limit : 5, 5)
       const off = typeof args?.offset === 'number' ? args.offset : 0
-      return { items: all.slice(off, off + lim) }
+      return { items: all.slice(off, off + lim), total: all.length }
     })
     render(<EntityListView entity={entity} entities={[entity]} />, client)
     await flush()
@@ -1831,6 +1831,50 @@ describe('option codec + paging residuals (round-17post)', () => {
     await flush()
     const lastList = [...calls].reverse().find((c) => c.verb === 'list')
     expect(lastList?.args?.limit).toBe(10)
+  })
+})
+
+describe('codec validation residuals (round-27)', () => {
+  it('sentinel null validates clean on email/date format enum fields', () => {
+    const email = stateField({ type: 'string', format: 'email', enum: ['a@b.com', null] })
+    expect(validateFieldValue(email, '__mcp_ui_null__', 'create')).toEqual([])
+    const when = stateField({
+      type: 'string',
+      format: 'date-time',
+      enum: ['2026-01-01T00:00:00.000Z', null]
+    })
+    expect(validateFieldValue(when, '__mcp_ui_null__', 'create')).toEqual([])
+  })
+
+  it('coerceValues omits non-numeric values for enum-bearing numeric fields too', () => {
+    const entity = users({
+      fields: [
+        ...users().fields,
+        stateField({ name: 'age', type: 'integer', label: 'Age', enum: [1, 2] })
+      ]
+    })
+    const payload = coerceValues(entity, 'create', { age: 'abc' })
+    expect(payload).not.toHaveProperty('age')
+  })
+
+  it('small complete dataset without total does not enable a phantom Next', async () => {
+    const entity = users({
+      routeOps: {
+        list: {
+          toolName: 'users.list',
+          method: 'GET',
+          path: '/users',
+          querySchema: {
+            type: 'object',
+            properties: { page: { type: 'number' }, limit: { type: 'number' } }
+          }
+        }
+      }
+    })
+    const { client } = fakeClient(({ verb }) => (verb === 'list' ? { items: ROWS } : {}))
+    render(<EntityListView entity={entity} entities={[entity]} />, client)
+    await flush()
+    expect((buttonByText('Next') as HTMLButtonElement).disabled).toBe(true)
   })
 })
 
