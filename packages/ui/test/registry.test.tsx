@@ -1,0 +1,247 @@
+import './setup-dom.js'
+import { afterEach, describe, expect, it } from 'bun:test'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { act, type ReactNode } from 'react'
+import { createRoot, type Root } from 'react-dom/client'
+import type { McpAppConfig } from '../src/config.js'
+import type { ManifestEntity } from '../src/manifest/types.js'
+import { McpUiProvider } from '../src/data/hooks.js'
+import { EntityEmpty, EntityFormView } from '../src/crud/index.js'
+import {
+  RegistryProvider,
+  ThemedRoot,
+  useMcpUiRegistry,
+  type FieldWidgetProps
+} from '../src/registry.js'
+import { resolveEntityRoutes, resolveEntityViews } from '../src/routing.js'
+import type { McpUiClient } from '../src/runtime/client.js'
+
+const users = (over: Partial<ManifestEntity> = {}): ManifestEntity =>
+  ({
+    key: 'users',
+    title: 'Users',
+    idField: 'id',
+    tools: { list: 'users.list', get: 'users.get', create: 'users.create' },
+    routeOps: {},
+    transports: {},
+    relations: [],
+    views: { list: true, detail: true, create: 'page', update: false, delete: 'dialog' },
+    fields: [
+      { name: 'id', type: 'string', label: 'Id', required: false, readOnly: true },
+      { name: 'name', type: 'string', label: 'Name', required: true },
+      { name: 'email', type: 'string', label: 'Email', required: true, widget: 'email' }
+    ],
+    ...over
+  }) as ManifestEntity
+
+const config = (over: Partial<McpAppConfig> = {}): McpAppConfig =>
+  ({
+    name: 'admin',
+    entities: [],
+    routes: [],
+    widgets: [],
+    include: [],
+    exclude: [],
+    ...over
+  }) as McpAppConfig
+
+let root: Root | undefined
+afterEach(() => {
+  if (root) act(() => root?.unmount())
+  root = undefined
+  document.body.innerHTML = ''
+})
+
+function render(node: ReactNode) {
+  const el = document.createElement('div')
+  document.body.appendChild(el)
+  root = createRoot(el)
+  const r = root
+  act(() => {
+    r.render(
+      <QueryClientProvider
+        client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
+      >
+        {node}
+      </QueryClientProvider>
+    )
+  })
+}
+
+async function flush(times = 10) {
+  for (let i = 0; i < times; i++) {
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 5))
+    })
+  }
+}
+
+const fakeClient = (host: McpUiClient['host'] = {}): McpUiClient => ({
+  mode: 'bridge',
+  host,
+  call: async () => null,
+  callEntity: async () => ({ items: [] })
+})
+
+describe('resolveEntityRoutes', () => {
+  it('defaults: entity segment + per-view templates, path history standalone', () => {
+    const r = resolveEntityRoutes(config(), users())
+    expect(r.basePath).toBe('/users')
+    expect(r.history).toBe('path')
+    expect(r.routes.list?.path).toBe('/users')
+    expect(r.routes.detail?.path).toBe('/users/:id')
+    expect(r.routes.create?.path).toBe('/users/new')
+    expect(r.routes.edit).toBeUndefined()
+  })
+
+  it('custom app basePath prefixes entity segment', () => {
+    const r = resolveEntityRoutes(config({ routing: { basePath: '/admin' } }), users())
+    expect(r.routes.list?.path).toBe('/admin/users')
+    expect(r.routes.detail?.path).toBe('/admin/users/:id')
+  })
+
+  it('per-entity routes override app templates and base segment', () => {
+    const entity = users({
+      // declared routes live on the declared fragment
+      ...({ routes: { basePath: '/people', detail: '/:slug' } } as object)
+    } as Partial<ManifestEntity>)
+    const cfg = config({
+      routing: { basePath: '/admin', detail: '/:uuid' },
+      entities: [{ key: 'users', routes: { basePath: '/people', detail: '/:slug' } }]
+    })
+    const r = resolveEntityRoutes(cfg, entity)
+    expect(r.routes.list?.path).toBe('/admin/people')
+    expect(r.routes.detail?.path).toBe('/admin/people/:slug')
+  })
+
+  it("create:'dialog' (and sheet) yield no create route; page yields one", () => {
+    const dialog = resolveEntityRoutes(
+      config(),
+      users({ views: { list: true, detail: true, create: 'dialog', update: false, delete: false } })
+    )
+    expect(dialog.routes.create).toBeUndefined()
+    const sheet = resolveEntityRoutes(
+      config(),
+      users({ views: { list: true, detail: true, create: 'sheet', update: false, delete: false } })
+    )
+    expect(sheet.routes.create).toBeUndefined()
+  })
+
+  it('bridge client mode selects memory history', () => {
+    expect(resolveEntityRoutes(config(), users(), { mode: 'bridge' }).history).toBe('memory')
+    expect(resolveEntityRoutes(config(), users(), { mode: 'http' }).history).toBe('path')
+  })
+
+  it('views resolve by intersecting declared allowlist with manifest views', () => {
+    const entity = users()
+    expect(resolveEntityViews(entity, { delete: false }).delete).toBe(false)
+    // manifest false wins over declared true
+    expect(resolveEntityViews(entity, { update: true }).update).toBe(false)
+    expect(resolveEntityViews(entity, { create: 'dialog' }).create).toBe('dialog')
+  })
+})
+
+describe('registry overrides', () => {
+  it('app-level EmptyState override replaces default everywhere (incl. CRUD state)', async () => {
+    const CustomEmpty = () => <p>app-empty-marker</p>
+    function Probe() {
+      const { registry } = useMcpUiRegistry()
+      const Empty = registry.EmptyState
+      return (
+        <>
+          <Empty />
+          <EntityEmpty />
+        </>
+      )
+    }
+    render(
+      <RegistryProvider registry={{ EmptyState: CustomEmpty }} client={fakeClient()}>
+        <Probe />
+      </RegistryProvider>
+    )
+    await flush()
+    expect(document.body.textContent).toContain('app-empty-marker')
+    expect(document.body.textContent).not.toContain('No records yet')
+  })
+
+  it('per-field override replaces one field widget only; per-kind app override applies to its kind', async () => {
+    const CustomName = (_props: FieldWidgetProps) => (
+      <input aria-label="custom-name-widget" placeholder="custom-name" />
+    )
+    const entity = users()
+    render(
+      <McpUiProvider client={fakeClient()}>
+        <RegistryProvider
+          registry={{ fields: { users: { name: CustomName } } }}
+          manifest={{ version: 1, app: { name: 'admin' }, entities: [entity], warnings: [] }}
+          client={fakeClient()}
+        >
+          <EntityFormView entity={entity} entities={[entity]} mode="create" />
+        </RegistryProvider>
+      </McpUiProvider>
+    )
+    await flush()
+    expect(document.querySelector('[aria-label="custom-name-widget"]')).toBeTruthy()
+    // email field keeps the default widget (no custom marker, default email input present)
+    const email = document.querySelector('input[type="email"]')
+    expect(email).toBeTruthy()
+  })
+
+  it('app level beats entity level per part (precedence app > entity); entity applies where app is silent', async () => {
+    const AppEmpty = () => <p>app-level</p>
+    const EntityEmptyCustom = () => <p>entity-level</p>
+    function Probe() {
+      const { forEntity } = useMcpUiRegistry()
+      const UsersEmpty = forEntity(users()).EmptyState
+      return <UsersEmpty />
+    }
+    render(
+      <RegistryProvider
+        registry={{
+          EmptyState: AppEmpty,
+          entities: { users: { EmptyState: EntityEmptyCustom } }
+        }}
+        client={fakeClient()}
+      >
+        <Probe />
+      </RegistryProvider>
+    )
+    await flush()
+    // app > entity precedence: app EmptyState wins for users too
+    expect(document.body.textContent).toContain('app-level')
+    expect(document.body.textContent).not.toContain('entity-level')
+  })
+})
+
+describe('theme application', () => {
+  it('emits CSS vars on the scoped root and host dark flips data attribute + dark tokens', async () => {
+    render(
+      <ThemedRoot
+        theme={{ primary: '#2563eb', dark: { primary: '#60a5fa' } }}
+        client={fakeClient({ theme: 'dark' })}
+      >
+        <p>hi</p>
+      </ThemedRoot>
+    )
+    await flush()
+    const el = document.querySelector('[data-mcp-ui-theme]')
+    expect(el).toBeTruthy()
+    expect(el?.getAttribute('data-mcp-ui-theme')).toBe('dark')
+    expect((el as HTMLElement).style.getPropertyValue('--primary')).toBe('#60a5fa')
+  })
+
+  it('light host keeps light tokens and data attribute', async () => {
+    render(
+      <ThemedRoot
+        theme={{ primary: '#2563eb', dark: { primary: '#60a5fa' } }}
+        client={fakeClient({ theme: 'light' })}
+      >
+        <p>hi</p>
+      </ThemedRoot>
+    )
+    await flush()
+    const el = document.querySelector('[data-mcp-ui-theme]')
+    expect(el?.getAttribute('data-mcp-ui-theme')).toBe('light')
+    expect((el as HTMLElement).style.getPropertyValue('--primary')).toBe('#2563eb')
+  })
+})

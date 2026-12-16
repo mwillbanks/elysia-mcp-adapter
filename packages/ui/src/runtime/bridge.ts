@@ -1,3 +1,7 @@
+import type {
+  McpUiMessageRequest,
+  McpUiUpdateModelContextRequest
+} from '@modelcontextprotocol/ext-apps'
 import { useApp } from '@modelcontextprotocol/ext-apps/react'
 import { useMemo, useRef } from 'react'
 import {
@@ -19,8 +23,12 @@ export interface BridgeHostContext {
 export interface BridgeAppLike {
   callServerTool(params: { name: string; arguments?: Record<string, unknown> }): Promise<unknown>
   getHostContext?(): BridgeHostContext | undefined
-  sendMessage?(params: unknown): Promise<unknown>
-  updateModelContext?(params: unknown): Promise<unknown>
+  sendMessage?(
+    params: McpUiMessageRequest['params']
+  ): Promise<{ [key: string]: unknown; isError?: boolean }>
+  updateModelContext?(
+    params: McpUiUpdateModelContextRequest['params']
+  ): Promise<{ [key: string]: unknown }>
   openLink?(params: { url: string }): Promise<unknown>
 }
 
@@ -79,7 +87,7 @@ export function createBridgeClient(source: BridgeAppSource, host: HostContext = 
     bridgeHost.openLink = async (url) => {
       const a = app()
       if (!a?.openLink) throw new McpUiConnectionError('MCP host app does not support openLink')
-      return a.openLink({ url })
+      return a.openLink({ url }) as Promise<{ [key: string]: unknown }>
     }
 
   return makeClient({

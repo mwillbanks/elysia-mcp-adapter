@@ -1,6 +1,6 @@
 import type { McpUiTheme } from './tokens.js'
 
-const tokenVariables: Record<keyof McpUiTheme, string> = {
+const tokenVariables: Record<Exclude<keyof McpUiTheme, 'dark'>, string> = {
   background: '--background',
   foreground: '--foreground',
   card: '--card',
@@ -29,7 +29,10 @@ const tokenVariables: Record<keyof McpUiTheme, string> = {
 export function themeCssVariables(theme: McpUiTheme): Record<string, string> {
   const variables: Record<string, string> = {}
 
-  for (const [token, variable] of Object.entries(tokenVariables) as [keyof McpUiTheme, string][]) {
+  for (const [token, variable] of Object.entries(tokenVariables) as [
+    Exclude<keyof McpUiTheme, 'dark'>,
+    string
+  ][]) {
     const value = theme[token]
     if (value !== undefined) variables[variable] = value
   }

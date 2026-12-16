@@ -25,6 +25,9 @@ import { Label } from '../components/ui/label.js'
 import { Select } from '../components/ui/select.js'
 import { Switch } from '../components/ui/switch.js'
 import type { Row } from '../data/table.js'
+import { useOptionalMcpUiRegistry } from '../registry-context.js'
+import { defaultFieldWidgets } from './field-widgets.js'
+import { createElement } from 'react'
 import type { EntityFormViewProps } from './registry-parts.js'
 
 function relationFor(entity: ManifestEntity, fieldName: string): ManifestRelation | undefined {
@@ -94,6 +97,7 @@ function EntityFormInner({
   record,
   onSuccess
 }: Omit<EntityFormViewProps, 'client' | 'navigate'>) {
+  const registryCtx = useOptionalMcpUiRegistry()
   const mutation = useMcpMutation(entity, mode)
   const [unmapped, setUnmapped] = useState<ServerIssue[]>([])
   const [formError, setFormError] = useState<string | undefined>(undefined)
@@ -148,7 +152,22 @@ function EntityFormInner({
           const errors = errorText(f.state.meta.errors)
           const value = f.state.value
           let control: ReactNode
-          if (related && relation) {
+          const widget = registryCtx?.fieldWidgetFor(entity, field)
+          // Registry custom widget wins, except per-kind overrides on relation
+          // fields (which need the fetched options); per-field always wins.
+          if (widget?.custom && (widget.perField || !related)) {
+            const WidgetComp = widget.component
+            control = createElement(WidgetComp, {
+              field,
+              entity,
+              id,
+              label: field.label,
+              value,
+              disabled: Boolean(field.readOnly),
+              required: field.required,
+              onChange: (v: unknown) => f.handleChange(v)
+            })
+          } else if (related && relation) {
             control = (
               <RelationSelect
                 related={related}
@@ -159,22 +178,12 @@ function EntityFormInner({
               />
             )
           } else if (field.enum?.length || field.options?.length) {
-            const options =
-              field.options ?? field.enum!.map((v) => ({ value: v, label: String(v) }))
-            control = (
-              <Select
-                id={id}
-                value={String(value ?? '')}
-                onInput={(e) => f.handleChange(e.currentTarget.value)}
-              >
-                <option value="">Select…</option>
-                {options.map((o) => (
-                  <option key={String(o.value)} value={String(o.value)}>
-                    {o.label}
-                  </option>
-                ))}
-              </Select>
-            )
+            control = createElement(defaultFieldWidgets.select!, {
+              field,
+              id,
+              value,
+              onChange: (v: unknown) => f.handleChange(v)
+            })
           } else if (field.type === 'boolean' || field.widget === 'switch') {
             control = (
               <Switch

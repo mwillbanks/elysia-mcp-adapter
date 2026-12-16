@@ -21,7 +21,8 @@ export function createMcpApp(init: McpAppInit): McpAppConfig {
     include: [...(init.include ?? [])],
     exclude: [...(init.exclude ?? [])],
     ...(init.routing !== undefined ? { routing: { ...init.routing } } : {}),
-    ...(init.transport !== undefined ? { transport: init.transport } : {})
+    ...(init.transport !== undefined ? { transport: init.transport } : {}),
+    ...(init.registry !== undefined ? { registry: { ...init.registry } } : {})
   }
 }
 
@@ -83,6 +84,12 @@ export class McpAppBuilder {
 
   routing(defaults: RoutingDefaults): this {
     this.config.routing = { ...this.config.routing, ...defaults }
+    return this
+  }
+
+  // fallow-ignore-next-line unused-class-member
+  registry(overrides: import('./crud/registry-parts.js').RegistryOverrides): this {
+    this.config.registry = { ...this.config.registry, ...overrides }
     return this
   }
 

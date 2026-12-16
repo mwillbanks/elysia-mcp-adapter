@@ -1,4 +1,5 @@
 import type { ComponentType } from 'react'
+import type { RegistryOverrides } from './crud/registry-parts.js'
 import type { McpUiTheme } from './theme/tokens.js'
 
 export type { McpUiTheme } from './theme/tokens.js'
@@ -99,6 +100,8 @@ export interface DeclaredEntity {
     | (Partial<Record<EntityVerb, McpTransport>> & Record<string, McpTransport | undefined>)
   relations?: readonly DeclaredRelation[]
   can?: EntityCan
+  /** Per-entity registry overrides (entity layer; app-level registry wins per part). */
+  components?: RegistryOverrides
 }
 
 export interface AppRouteDefinition {
@@ -132,6 +135,8 @@ export interface McpAppConfig {
   routing?: RoutingDefaults
   /** Default transport for entities that do not override it. */
   transport?: McpTransport
+  /** App-level component registry overrides (highest precedence layer). */
+  registry?: RegistryOverrides
 }
 
 export type McpAppInit = Omit<

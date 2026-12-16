@@ -1,4 +1,11 @@
-export function EntityLoading({ label = 'Loading…' }: { label?: string }) {
+import { createElement } from 'react'
+import { useOptionalMcpUiRegistry } from '../registry-context.js'
+import type { ErrorStateProps, EmptyStateProps, LoadingStateProps } from './registry-parts.js'
+
+export function EntityLoading({ label = 'Loading…', entity }: LoadingStateProps) {
+  const ctx = useOptionalMcpUiRegistry()
+  const Comp = entity && ctx ? ctx.forEntity(entity).LoadingState : ctx?.registry.LoadingState
+  if (Comp && Comp !== EntityLoading) return createElement(Comp, { label, entity })
   return (
     <div role="status" className="py-8 text-center text-sm text-muted-foreground">
       {label}
@@ -6,7 +13,10 @@ export function EntityLoading({ label = 'Loading…' }: { label?: string }) {
   )
 }
 
-export function EntityError({ error }: { error: unknown }) {
+export function EntityError({ error, entity }: ErrorStateProps) {
+  const ctx = useOptionalMcpUiRegistry()
+  const Comp = entity && ctx ? ctx.forEntity(entity).ErrorState : ctx?.registry.ErrorState
+  if (Comp && Comp !== EntityError) return createElement(Comp, { error, entity })
   const message = error instanceof Error ? error.message : 'Something went wrong'
   return (
     <div
@@ -18,6 +28,9 @@ export function EntityError({ error }: { error: unknown }) {
   )
 }
 
-export function EntityEmpty({ label = 'No records yet' }: { label?: string }) {
+export function EntityEmpty({ label = 'No records yet', entity }: EmptyStateProps) {
+  const ctx = useOptionalMcpUiRegistry()
+  const Comp = entity && ctx ? ctx.forEntity(entity).EmptyState : ctx?.registry.EmptyState
+  if (Comp && Comp !== EntityEmpty) return createElement(Comp, { label, entity })
   return <div className="py-8 text-center text-sm text-muted-foreground">{label}</div>
 }

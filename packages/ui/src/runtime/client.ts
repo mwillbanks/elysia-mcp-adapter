@@ -1,15 +1,24 @@
+import type {
+  McpUiMessageRequest,
+  McpUiMessageResult,
+  McpUiUpdateModelContextRequest
+} from '@modelcontextprotocol/ext-apps'
 import { extractList, extractRecord } from '../manifest/extract.js'
 import type { ExtractedList, ManifestEntity, Verb } from '../manifest/types.js'
 
 export type ClientMode = 'bridge' | 'http' | 'rest'
 
+export type HostSendMessage = McpUiMessageRequest['params']
+export type HostSendMessageResult = McpUiMessageResult
+export type HostPublishModelContext = McpUiUpdateModelContextRequest['params']
+
 export interface HostContext {
   theme?: string
   locale?: string
   displayMode?: string
-  sendMessage?(message: unknown): Promise<unknown>
-  publishModelContext?(data: unknown): Promise<unknown>
-  openLink?(url: string): Promise<unknown>
+  sendMessage?(message: HostSendMessage): Promise<HostSendMessageResult>
+  publishModelContext?(data: HostPublishModelContext): Promise<{ [key: string]: unknown }>
+  openLink?(url: string): Promise<{ [key: string]: unknown }>
 }
 
 export interface McpUiClient {
