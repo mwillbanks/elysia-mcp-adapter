@@ -1,0 +1,19 @@
+.intent/review-state.json
+  s_9051c18bc70293::t_7c51d48fd19afe 6,8,27-29,33-51,70,72-73,615,617,619,621-622,675,677,679-682,913-1784
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "5f9a54e5b7561cbc78c05a92fdfb88d09ba0f8ac",
+  "prompts": {},
+  "sessions": {
+    "s_9051c18bc70293": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8b7abaed-feb2-4afc-a297-91cf20109db4",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Mike Willbanks <me@mike.engineer>"
+    }
+  }
+}
