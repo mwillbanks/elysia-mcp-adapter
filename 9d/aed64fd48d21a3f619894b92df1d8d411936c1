@@ -1,0 +1,29 @@
+examples/ui-widget/server.ts
+  s_3113ca9684543a::t_b6de72a9bf0ea8 17-37,39-49
+packages/ui/skills/elysia-mcp-adapter-ui/references/transports.md
+  s_3113ca9684543a::t_cfd055e5ea500e 26-32
+packages/ui/skills/elysia-mcp-adapter-ui/references/widgets-build.md
+  s_3113ca9684543a::t_fcd0c600396e08 28-30
+packages/ui/src/build/index.ts
+  s_3113ca9684543a::t_ffd5a2eb142f46 123,167-173
+packages/ui/src/client-app.tsx
+  s_3113ca9684543a::t_ac472504ba93bd 8,173-181,184
+website/content/docs/extensions/apps/ui-package/getting-started.mdx
+  s_3113ca9684543a::t_acfe6eb1dbb868 30-37
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "9daed64fd48d21a3f619894b92df1d8d411936c1",
+  "prompts": {},
+  "sessions": {
+    "s_3113ca9684543a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dfadd6a6-529a-4826-b2ac-79150af4dc18",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Mike Willbanks <me@mike.engineer>"
+    }
+  }
+}
