@@ -819,6 +819,67 @@ describe('search debounce', () => {
   })
 })
 
+describe('browser step validation (round-6)', () => {
+  it('datetime-local and number inputs carry step="any" so fractional/seconds values can submit', async () => {
+    const entity = users({
+      fields: [
+        ...users().fields,
+        {
+          name: 'startsAt',
+          type: 'string',
+          label: 'Starts At',
+          required: false,
+          format: 'date-time'
+        },
+        { name: 'score', type: 'number', label: 'Score', required: false }
+      ]
+    })
+    const { client } = fakeClient(() => ({ items: [] }))
+    const record = { ...ROWS[0], startsAt: '2026-01-01T12:00:30.500Z', score: 1.5 }
+    render(
+      <EntityFormView entity={entity} entities={[entity, teams()]} mode="update" record={record} />,
+      client
+    )
+    await flush()
+    expect(byLabel('Starts At')?.getAttribute('step')).toBe('any')
+    expect(byLabel('Score')?.getAttribute('step')).toBe('any')
+  })
+
+  it('switching the record prop resets a touched form to the new record', async () => {
+    const entity = users()
+    const { client } = fakeClient(({ verb }) => (verb === 'update' ? { id: '2' } : { items: [] }))
+    const el = document.createElement('div')
+    document.body.appendChild(el)
+    const r = createRoot(el)
+    root = r
+    const view = (record: Row) => (
+      <QueryClientProvider
+        client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
+      >
+        <EntityFormView
+          entity={entity}
+          entities={[entity, teams()]}
+          mode="update"
+          record={record}
+          client={client}
+        />
+      </QueryClientProvider>
+    )
+    act(() => {
+      r.render(view({ ...ROWS[0], id: '1', name: 'Ada' }))
+    })
+    await flush()
+    setValue(byLabel('Name')!, 'Ada Typed')
+    await flush()
+    expect(byLabel('Name')?.value).toBe('Ada Typed')
+    act(() => {
+      r.render(view({ ...ROWS[0], id: '2', name: 'Bo' }))
+    })
+    await flush()
+    expect(byLabel('Name')?.value).toBe('Bo')
+  })
+})
+
 describe('date-time round-trip and numeric options (round-4)', () => {
   it('prefills datetime-local format and coerces back to ISO on submit', () => {
     const entity = users({

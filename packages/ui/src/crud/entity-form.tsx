@@ -211,6 +211,11 @@ function EntityFormInner({
               <Input
                 id={id}
                 type={fieldInputType(field)}
+                step={
+                  fieldInputType(field) === 'number' || fieldInputType(field) === 'datetime-local'
+                    ? 'any'
+                    : undefined
+                }
                 value={value === undefined || value === null ? '' : String(value)}
                 onInput={(e) => f.handleChange(e.currentTarget.value)}
               />
@@ -277,10 +282,13 @@ export function EntityFormView({
   ...props
 }: EntityFormViewProps & { children?: ReactNode }) {
   void _ignored
-  if (!client) return <EntityFormInner {...props} />
+  // Remount on record switch: TanStack Form keeps touched values across
+  // defaultValues changes, which would submit record A's values under B's id.
+  const formKey = `${props.mode}:${props.record?.[props.entity.idField] ?? ''}`
+  if (!client) return <EntityFormInner key={formKey} {...props} />
   return (
     <McpUiProvider client={client as McpUiClient}>
-      <EntityFormInner {...props} />
+      <EntityFormInner key={formKey} {...props} />
     </McpUiProvider>
   )
 }

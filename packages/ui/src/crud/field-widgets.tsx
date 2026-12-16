@@ -22,6 +22,9 @@ function typedInput(type: string): FieldWidgetComponent {
       <Input
         id={id}
         type={type}
+        // Native step validation (60s / 1) would block fractional numbers and
+        // second/millisecond timestamps before submit; numeric coercion is ours.
+        step={type === 'number' || type === 'datetime-local' ? 'any' : undefined}
         value={value === undefined || value === null ? '' : String(value)}
         disabled={disabled}
         onInput={(e) => onChange?.(e.currentTarget.value)}
