@@ -100,9 +100,10 @@ transports are chosen per entity/verb from the manifest:
 - **HTTP** — standalone page with no host: calls go to your `/mcp` endpoint.
 - **REST** — direct route ops when the manifest carries route metadata.
 
-You normally never pick a transport by hand. Declare one per entity (or for
-the whole app) with `.transport("rest")` on the builder or `transport` in
-`crud(...)` when you specifically want REST route ops instead of MCP tools.
+You normally never pick a transport by hand. Declare one per entity with
+`transport` in `crud(...)`, or for the whole app with the `transport` field
+of `createMcpApp({...})` / `McpAppConfig`, when you specifically want REST
+route ops instead of MCP tools.
 See [Data and runtime](/docs/extensions/apps/ui-package/reference/data-and-runtime)
 for the client factories.
 

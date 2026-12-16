@@ -78,7 +78,6 @@ Errors: `McpUiError` base class with `code`, plus `McpUiToolError`,
 ```tsx
 import {
   McpUiProvider,
-  useMcpAllRows,
   useMcpInfinite,
   useMcpMutation,
   useMcpQuery,
@@ -88,16 +87,14 @@ import {
 ```
 
 - `useMcpQuery(entity, verb, args?, options?)` — one call, React Query-backed.
-- `useMcpAllRows(entity, args?)` — walks the list contract (page/limit/cursor)
-  and returns the full row set; this is what relation selects use.
 - `useMcpInfinite(entity, args?)` — cursor/page infinite query; limit-only
   contracts with no cursor do not fabricate pages.
 - `useMcpMutation(entity, verb)` — create/update/delete mutations that
   invalidate the entity's queries on success (`invalidateEntityQueries`
   exposes the same invalidation, and `mcpQueryKey(entity, verb, args)` the
   shared key scheme).
-- `useMcpUiClient()` / `useOptionalMcpUiClient()` — client access;
-  `useDebouncedValue(value, ms)` debounces search inputs.
+- `useMcpUiClient()` — client access from context (the optional variant,
+  `useOptionalMcpUiClient`, is exported from the package root only).
 
 ## Form codec
 
@@ -121,4 +118,4 @@ mode)` — StandardSchema-compatible validation (`~standard`).
 
 Table helpers (also `/data`): `entityColumns(entity)`, `formatCellValue`,
 `listSupport(entity)` (pagination/sorting/filtering capability detection),
-`serverListArgs(entity, state)`, `fetchAllRows`, `DEFAULT_PAGE_SIZE`.
+`serverListArgs(entity, state)`, `DEFAULT_PAGE_SIZE`.

@@ -45,7 +45,7 @@ if (import.meta.main) {
     const gates = phase === undefined ? await exampleGates(cwd) : [phase]
     for (const gate of gates) {
       const child = Bun.spawn(
-        [process.execPath, 'run', '--filter', await examplePackageName(cwd), gate],
+        [process.execPath, '--bun', 'run', '--filter', await examplePackageName(cwd), gate],
         {
           cwd: repository,
           stdin: 'inherit',

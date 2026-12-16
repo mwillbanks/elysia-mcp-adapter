@@ -269,8 +269,11 @@
       },
       "head": "5880a4021a778f77cf3d133a245fdc1435693f81",
       "outcome": "updated",
-      "reason": "Reviewed in this change: UI package documentation/metadata/workspace updates are reflected in the shipped docs and skill sources.",
-      "evidence": ["website/content/docs/extensions/tasks/examples.mdx"]
+      "reason": "Reviewed version-specific route order, dependency pins, shared MCP semantics, example commands, and export coverage; migration reference covers consumer decisions.",
+      "evidence": [
+        "website/content/docs/extensions/tasks/examples.mdx",
+        "skills/elysia-mcp-adapter/references/elysia-migration.md"
+      ]
     },
     "source:website/content/docs/core-concepts/route-backed-tools.mdx": {
       "fingerprint": "ca669f87ab2815c6b7ab50ccb98ce4ab591d4d9aa7bbf0b207d6aa3552c1ffc8",
@@ -303,8 +306,8 @@
       },
       "head": "5880a4021a778f77cf3d133a245fdc1435693f81",
       "outcome": "updated",
-      "reason": "Reviewed in this change: UI package documentation/metadata/workspace updates are reflected in the shipped docs and skill sources.",
-      "evidence": ["website/content/docs/extensions/experimental/action-metadata/examples.mdx"]
+      "reason": "Reviewed the extension guides for opt-in behavior, protocol era, preserved routes, and consistency with the shipped contracts.",
+      "evidence": ["website/src/lib/extension-docs.test.ts", "website/scripts/verify-build.ts"]
     },
     "source:website/content/docs/extensions/experimental/action-metadata/index.mdx": {
       "fingerprint": "18a02654304701b4f76de90c404f117f60bf0e402d8d7d19f10fdd1a0b103911",
@@ -363,8 +366,11 @@
       },
       "head": "5880a4021a778f77cf3d133a245fdc1435693f81",
       "outcome": "updated",
-      "reason": "Reviewed in this change: UI package documentation/metadata/workspace updates are reflected in the shipped docs and skill sources.",
-      "evidence": ["website/content/docs/extensions/experimental/events/examples.mdx"]
+      "reason": "Reviewed version-specific route order, dependency pins, shared MCP semantics, example commands, and export coverage; migration reference covers consumer decisions.",
+      "evidence": [
+        "website/content/docs/extensions/experimental/events/examples.mdx",
+        "skills/elysia-mcp-adapter/references/elysia-migration.md"
+      ]
     },
     "source:website/content/docs/extensions/experimental/events/index.mdx": {
       "fingerprint": "528b63a9a8461be2c30f4560eb755730a973f75fe26fe7fc7a16198d2f2c14e4",
@@ -416,8 +422,11 @@
       },
       "head": "5880a4021a778f77cf3d133a245fdc1435693f81",
       "outcome": "updated",
-      "reason": "Reviewed in this change: UI package documentation/metadata/workspace updates are reflected in the shipped docs and skill sources.",
-      "evidence": ["website/content/docs/extensions/experimental/interceptors/examples.mdx"]
+      "reason": "Reviewed version-specific route order, dependency pins, shared MCP semantics, example commands, and export coverage; migration reference covers consumer decisions.",
+      "evidence": [
+        "website/content/docs/extensions/experimental/interceptors/examples.mdx",
+        "skills/elysia-mcp-adapter/references/elysia-migration.md"
+      ]
     },
     "source:website/content/docs/extensions/experimental/interceptors/index.mdx": {
       "fingerprint": "bf43956d6a6e3c3413364c5675dbd0a311e6ff4b9158accaec9663b6bc989581",
@@ -479,8 +488,8 @@
       },
       "head": "5880a4021a778f77cf3d133a245fdc1435693f81",
       "outcome": "updated",
-      "reason": "Reviewed in this change: UI package documentation/metadata/workspace updates are reflected in the shipped docs and skill sources.",
-      "evidence": ["website/content/docs/extensions/experimental/server-variants/examples.mdx"]
+      "reason": "Reviewed the extension guides for opt-in behavior, protocol era, preserved routes, and consistency with the shipped contracts.",
+      "evidence": ["website/src/lib/extension-docs.test.ts", "website/scripts/verify-build.ts"]
     },
     "source:website/content/docs/extensions/experimental/server-variants/index.mdx": {
       "fingerprint": "fa6f65917d8e13850692d2c9cdabf16042fe8030c87f07761ef5334eef82374d",
@@ -532,8 +541,8 @@
       },
       "head": "5880a4021a778f77cf3d133a245fdc1435693f81",
       "outcome": "updated",
-      "reason": "Reviewed in this change: UI package documentation/metadata/workspace updates are reflected in the shipped docs and skill sources.",
-      "evidence": ["website/content/docs/extensions/experimental/trust-annotations/examples.mdx"]
+      "reason": "Reviewed the extension guides for opt-in behavior, protocol era, preserved routes, and consistency with the shipped contracts.",
+      "evidence": ["website/src/lib/extension-docs.test.ts", "website/scripts/verify-build.ts"]
     },
     "source:website/content/docs/extensions/experimental/trust-annotations/index.mdx": {
       "fingerprint": "448e80cc01f22b379906ea45cd35b7092a3b3d223883cfac949fff4430f54c1a",
@@ -702,8 +711,10 @@
       },
       "head": "5880a4021a778f77cf3d133a245fdc1435693f81",
       "outcome": "updated",
-      "reason": "Reviewed in this change: UI package documentation/metadata/workspace updates are reflected in the shipped docs and skill sources.",
-      "evidence": ["website/content/docs/extensions/authorization/examples.mdx"]
+      "reason": "Reviewed the authorization fixture and corrected the documented Better Auth pin to match the examples. Issuer, audience, token verification, MCP behavior, and the Intent integration guidance are unchanged.",
+      "evidence": [
+        "Changed: website/content/docs/extensions/authorization/examples.mdx at 01b8181413c3aa27e3ce2b389b3cbd73d2f1e998"
+      ]
     },
     "source:website/content/docs/extensions/skills/quick-start.mdx": {
       "fingerprint": "fc5d53a9946581737118637f35cc73491fa6e06f1542eed09422aac48eb842dc",

@@ -90,15 +90,15 @@ config directly, or a builder-shaped object exposing `.config`.
 ## Server `can` helpers
 
 ```ts
-function resolveServerPrincipal(
-  ctx: McpResourceInvocationContext,
+async function resolveServerPrincipal(
+  context: McpResourceInvocationContext | undefined,
   resolvePrincipal?: ResolvePrincipal,
-): Promise<McpPrincipalLike>;
+): Promise<McpPrincipalLike | undefined>;
 
 async function applyServerCan(
   manifest: McpUiManifest,
   config: McpAppConfig,
-  principal: McpPrincipalLike,
+  principal: McpPrincipalLike | undefined,
 ): Promise<{ manifest: McpUiManifest; stripped: StrippedEntry[] }>;
 ```
 

@@ -86,9 +86,10 @@ resolution with kind/per-field precedence).
   name="NavItem"
 />
 
-Functions: `resolveRegistry(app, entityOverrides)` (pure layer merge),
-`defaultRegistry` (the built-in parts), `buildRegistryContextValue(...)`
-(provider internals, exported for custom providers).
+Functions: `resolveRegistry(app, entityOverrides)` (pure layer merge) and
+`defaultRegistry` (the built-in parts), both exported from the package root.
+The provider's context assembly (`buildRegistryContextValue`) is internal,
+not a public export.
 
 ## Theme
 
