@@ -22,6 +22,8 @@
     "examples/experimental/smoke.ts",
     "examples/skills/server.test.ts",
     "examples/skills/smoke.ts",
+    "packages/ui/src/index.ts",
+    "packages/ui/test/builder.test.ts",
     "scripts/check-extension-drift.ts",
     "scripts/check-elysia2-examples.ts",
     "scripts/check-packed-consumer.ts",

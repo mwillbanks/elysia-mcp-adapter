@@ -7,6 +7,7 @@ Notable changes to the Elysia MCP Adapter are documented here. Each published ve
 ### Added
 
 - Export `getMcpRouteMetadata(app)`, returning per-slot route schemas (`paramsSchema`, `querySchema`, `bodySchema`, `responseSchema`) keyed by final, post-collision MCP tool name for route-backed tools.
+- Add workspace package `@mwillbanks/elysia-mcp-adapter-ui` skeleton: builder/config (`mcpApp`, `createMcpApp`, `crud`, `widget`), per-app theme tokens with Tailwind v4/shadcn CSS variables, and source-export subpaths (`.`, `./server`, `./build`, `./manifest`, `./styles.css`, `./crud`, `./widgets`) with generated `.d.ts` on `prepack`.
 
 ## [0.7.0] - 2026-11-30
 

@@ -5,6 +5,7 @@
   "description": "Expose Elysia HTTP routes, prompts, and resources through a native-feeling MCP adapter.",
   "type": "module",
   "workspaces": [
+    "packages/ui",
     "examples/tasks",
     "examples/auth",
     "examples/apps-vanilla",
