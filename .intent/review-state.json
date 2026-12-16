@@ -1001,13 +1001,13 @@
       "evidence": ["fallow-health-baseline.json"]
     },
     "source:packages/ui/src/args.ts": {
-      "fingerprint": "dfe2b81200dbebcc8db8a3dafa54591138b7f221e5195c4bb4ce686e13531cc0",
+      "fingerprint": "5fa09d3eb8cb030c1f5aa89ea38ed7d20ae3c91296f247a5df5d622a963789c5",
       "snapshot": {
-        "packages/ui/src/args.ts": "af852d91f0494c273e3a12ff9acb5deffc9cbfac80a519139bc9559db360ab58"
+        "packages/ui/src/args.ts": "28a0be2a93b4b8e1758526b756e9110a1ef490efff3509c551ff08f9613dc1ea"
       },
-      "head": "43dfd6055ac6f9c9e6536d8df2e1fbcb0ef124df",
+      "head": "27060b531ad3085b1c2e8eea1ed28528eb129e72",
       "outcome": "no-change",
-      "reason": "paging: internal decomposition for complexity thresholds only; public behavior and contracts unchanged, suites green.",
+      "reason": "Import facade collapsed: internal callers import paging/errors directly; public surfaces unchanged.",
       "evidence": ["packages/ui/src/args.ts"]
     },
     "source:packages/ui/src/client-app.tsx": {
@@ -1111,13 +1111,13 @@
       "evidence": ["packages/ui/src/crud/entity-delete-dialog.tsx"]
     },
     "source:packages/ui/src/crud/entity-detail.tsx": {
-      "fingerprint": "707bdfbf26b21a3c69db5bffa82581855341e3cc3fdb09706007e3b530102028",
+      "fingerprint": "6c4fa5ffd657218f489b5b7ad3896af361c58d50669bb67d7d0eaf6b22c2b54a",
       "snapshot": {
-        "packages/ui/src/crud/entity-detail.tsx": "cec1dc530a6ddee8698a057dc0e48d8b924da40d2fcefd4e46e1a2b8ee560575"
+        "packages/ui/src/crud/entity-detail.tsx": "33ef716865a4bda8fb03e39278d0c7e5515ca67536cc7a50260ae6b65652f8a6"
       },
-      "head": "43dfd6055ac6f9c9e6536d8df2e1fbcb0ef124df",
+      "head": "27060b531ad3085b1c2e8eea1ed28528eb129e72",
       "outcome": "no-change",
-      "reason": "detail view: internal decomposition for complexity thresholds only; public behavior and contracts unchanged, suites green.",
+      "reason": "detailRecordState rename and viewMode typing only; behavior unchanged.",
       "evidence": ["packages/ui/src/crud/entity-detail.tsx"]
     },
     "source:packages/ui/src/crud/entity-form.tsx": {
@@ -1191,23 +1191,23 @@
       "evidence": ["packages/ui/src/crud/states.tsx"]
     },
     "source:packages/ui/src/data/form.ts": {
-      "fingerprint": "849bf17fe371b536aa01f3c7855d7e9dc6ee1355effcd04710a9da7040131fe1",
+      "fingerprint": "94ac67055147fe6070fc21ae2947a3d314c4cf395763328f3a6f8f2d9a1c5ca2",
       "snapshot": {
-        "packages/ui/src/data/form.ts": "35eee15c04bda0d88c6d18d57937edd88cd573bf2aaa98783fc355c8c43cbb3c"
+        "packages/ui/src/data/form.ts": "d478f884991baefbdae52d0f444bdde889bb2575f1d2f72fe75da438ff36441e"
       },
-      "head": "43dfd6055ac6f9c9e6536d8df2e1fbcb0ef124df",
+      "head": "27060b531ad3085b1c2e8eea1ed28528eb129e72",
       "outcome": "no-change",
-      "reason": "form codec: internal decomposition for complexity thresholds only; public behavior and contracts unchanged, suites green.",
+      "reason": "date-time validation row restored; codec behavior otherwise unchanged.",
       "evidence": ["packages/ui/src/data/form.ts"]
     },
     "source:packages/ui/src/data/hooks.ts": {
-      "fingerprint": "a60f5e038a6e6b8950d6a432655ac28f487c7e5df796cbe8bb7b0213a68919ac",
+      "fingerprint": "7af139f7c6d7e830b9fceea0e8ff06c0744f9a8177df0be9007e3c8a75f3f46a",
       "snapshot": {
-        "packages/ui/src/data/hooks.ts": "c99fd686f873580a425dfeae8d17631364679744f0000387c09cbf0e2bda6224"
+        "packages/ui/src/data/hooks.ts": "503af50ed4b9d0dd0e4c93c0f132cc9d84aa4e16f573af5a3d9a48cdc924c785"
       },
-      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
-      "outcome": "updated",
-      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "head": "27060b531ad3085b1c2e8eea1ed28528eb129e72",
+      "outcome": "no-change",
+      "reason": "Import facade collapsed: internal callers import paging/errors directly; public surfaces unchanged.",
       "evidence": ["packages/ui/src/data/hooks.ts"]
     },
     "source:packages/ui/src/data/index.ts": {
@@ -1221,13 +1221,13 @@
       "evidence": ["packages/ui/src/data/index.ts"]
     },
     "source:packages/ui/src/data/table.ts": {
-      "fingerprint": "59192a97d2cf34f98212bc3ca75d7bd183c834f91c35e96a1fdd063354789d67",
+      "fingerprint": "b27c33caf52649ba1628cf51a64252d6c2447fc47b52fa43056fdd6a77afe965",
       "snapshot": {
-        "packages/ui/src/data/table.ts": "05d27ccf80c826569e8e51b33d93ea249996196791c95e3ed5d173f98eb8c8ce"
+        "packages/ui/src/data/table.ts": "d6b571299a84a1a1738d8d5e42e029cb1e2fce0da4ba9a0c043fa3d4991e76a0"
       },
-      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
-      "outcome": "updated",
-      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "head": "27060b531ad3085b1c2e8eea1ed28528eb129e72",
+      "outcome": "no-change",
+      "reason": "Import facade collapsed: internal callers import paging/errors directly; public surfaces unchanged.",
       "evidence": ["packages/ui/src/data/table.ts"]
     },
     "source:packages/ui/src/error-boundary.tsx": {
@@ -1271,13 +1271,13 @@
       "evidence": ["packages/ui/src/manifest/index.ts"]
     },
     "source:packages/ui/src/manifest/infer.ts": {
-      "fingerprint": "0c6b4a0306d7641bb8302ecbb546f30c9c2c0af4002a8d3ced8183b1a1cc5027",
+      "fingerprint": "b43afd6adda7db064b71a001459d0259db98fc592903449d0fe315418cb3f1f3",
       "snapshot": {
-        "packages/ui/src/manifest/infer.ts": "3d6dc58f3d8bdcf35296fa1d1ad47d319571f6db10db3f859da242c23d3f07b6"
+        "packages/ui/src/manifest/infer.ts": "308ab6c0f5d02599d99a3874f7873e5812e13645199c6fe3d74178319fff8c02"
       },
-      "head": "43dfd6055ac6f9c9e6536d8df2e1fbcb0ef124df",
+      "head": "27060b531ad3085b1c2e8eea1ed28528eb129e72",
       "outcome": "no-change",
-      "reason": "manifest inference: internal decomposition for complexity thresholds only; public behavior and contracts unchanged, suites green.",
+      "reason": "Re-export facade removed; infer-fields is the direct source. Behavior unchanged.",
       "evidence": ["packages/ui/src/manifest/infer.ts"]
     },
     "source:packages/ui/src/manifest/merge.ts": {
@@ -1351,13 +1351,13 @@
       "evidence": ["packages/ui/src/runtime/bridge.ts"]
     },
     "source:packages/ui/src/runtime/client.ts": {
-      "fingerprint": "02ff7a3acbda9fef86d34471cfd95105079638454761c472ea0a4af9dfe3a238",
+      "fingerprint": "33ba622dfd877aceb639b91239616e7fb7660c51ef1f0a5bec83a370c4e0433c",
       "snapshot": {
-        "packages/ui/src/runtime/client.ts": "4ff2b588beab56b85e4c5c5e8b00db4e14e0b8c30053225be8675269d2fc7a8c"
+        "packages/ui/src/runtime/client.ts": "52b5d1339853ed7c12b3ea73f9f367711f0f08d6b1cd33459a14994a17af4513"
       },
-      "head": "43dfd6055ac6f9c9e6536d8df2e1fbcb0ef124df",
+      "head": "27060b531ad3085b1c2e8eea1ed28528eb129e72",
       "outcome": "no-change",
-      "reason": "runtime client: internal decomposition for complexity thresholds only; public behavior and contracts unchanged, suites green.",
+      "reason": "Import facade collapsed: internal callers import paging/errors directly; public surfaces unchanged.",
       "evidence": ["packages/ui/src/runtime/client.ts"]
     },
     "source:packages/ui/src/runtime/http.ts": {
@@ -1381,13 +1381,13 @@
       "evidence": ["packages/ui/src/runtime/index.ts"]
     },
     "source:packages/ui/src/runtime/rest.ts": {
-      "fingerprint": "c248141cb17d047700f13d318fb9485754c18669d6993f51c4031c9286100ff9",
+      "fingerprint": "f454959b6660bdb0845cb0ea82a66d975d3f7816ac8b75776dec728c8d4d4201",
       "snapshot": {
-        "packages/ui/src/runtime/rest.ts": "e9c1a137cf5de6eee8ac67c3a35a5da89681fa1e8c21e15e0f98092c2f60670c"
+        "packages/ui/src/runtime/rest.ts": "2a685fd56c672149637cd405dcba81f4f232d0f11522785b4f13aa328fbbdff6"
       },
-      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
-      "outcome": "updated",
-      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "head": "27060b531ad3085b1c2e8eea1ed28528eb129e72",
+      "outcome": "no-change",
+      "reason": "Import facade collapsed: internal callers import paging/errors directly; public surfaces unchanged.",
       "evidence": ["packages/ui/src/runtime/rest.ts"]
     },
     "source:packages/ui/src/server/can.ts": {
@@ -1451,13 +1451,13 @@
       "evidence": ["packages/ui/src/shell/index.ts"]
     },
     "source:packages/ui/src/shell/shell.tsx": {
-      "fingerprint": "c358d189f750df9f87c2171bae62f56a897760519e2ea310384287bb4855ef7c",
+      "fingerprint": "8c8203d367e0414a6882970cc1c86db8b211cbb64497ae40efa888bebfaad06b",
       "snapshot": {
-        "packages/ui/src/shell/shell.tsx": "6bad10a8ab649034aca9b432487ed0d603a65961fc1d408fc201c05e4c188c71"
+        "packages/ui/src/shell/shell.tsx": "4c066c44feb583f49c9214f6724263a398f094fca69c77539bf923840dfe1537"
       },
-      "head": "43dfd6055ac6f9c9e6536d8df2e1fbcb0ef124df",
+      "head": "27060b531ad3085b1c2e8eea1ed28528eb129e72",
       "outcome": "no-change",
-      "reason": "shell: internal decomposition for complexity thresholds only; public behavior and contracts unchanged, suites green.",
+      "reason": "Page-mode delete precedence restored (replaces view); shell composition otherwise unchanged.",
       "evidence": ["packages/ui/src/shell/shell.tsx"]
     },
     "source:packages/ui/src/standalone.ts": {
@@ -1561,13 +1561,13 @@
       "evidence": ["packages/ui/test/builder.test.ts"]
     },
     "source:packages/ui/test/crud-views.test.tsx": {
-      "fingerprint": "74555077c4faa40ac16600e218f5c34b86fa70a67f7ee27fd34560eec6968a2f",
+      "fingerprint": "c01d2ee573cbb6f63a2c7847e60c78cdac508bfb492bdc710d83ff040e7d0ac0",
       "snapshot": {
-        "packages/ui/test/crud-views.test.tsx": "47e468cc7d196ec8cc66e37d7c916cff761cd0710ca578671511c75fee901589"
+        "packages/ui/test/crud-views.test.tsx": "11be807c3144ba9d0301f6ea63474be7ab7441a7c3a342a77271b3eb492128d3"
       },
-      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
-      "outcome": "updated",
-      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "head": "27060b531ad3085b1c2e8eea1ed28528eb129e72",
+      "outcome": "no-change",
+      "reason": "Regression tests pinning restored date-time validation and delete precedence.",
       "evidence": ["packages/ui/test/crud-views.test.tsx"]
     },
     "source:packages/ui/test/data-hooks.test.tsx": {
@@ -1691,13 +1691,13 @@
       "evidence": ["packages/ui/test/setup-dom.ts"]
     },
     "source:packages/ui/test/shell.test.tsx": {
-      "fingerprint": "702b062e9892a334dfd9b78037b9d65733386055d311ee0f37be0019810e6e78",
+      "fingerprint": "eca28ea8e0f396994035bc0c3bebaf0e2436357abfa711e2e2a19b67976e4fcd",
       "snapshot": {
-        "packages/ui/test/shell.test.tsx": "f1060eb1fb02a412c98033360069b90f8b8477b7b041ab31d07cf79008b9185b"
+        "packages/ui/test/shell.test.tsx": "895361c2ec9c437a3bbd1db3c3e5a1da4f35d01f47c6b3c24ff05f0df6680175"
       },
-      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
-      "outcome": "updated",
-      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "head": "27060b531ad3085b1c2e8eea1ed28528eb129e72",
+      "outcome": "no-change",
+      "reason": "Page-mode delete precedence restored (replaces view); shell composition otherwise unchanged.",
       "evidence": ["packages/ui/test/shell.test.tsx"]
     },
     "source:packages/ui/test/standalone.test.ts": {
@@ -1973,13 +1973,13 @@
       "evidence": ["website/content/docs/extensions/apps/ui-package/widgets.mdx"]
     },
     "source:packages/ui/src/crud/entity-list-hooks.tsx": {
-      "fingerprint": "fd311d034af24c648470e21b6d6cefc142c3e3677a6dabe957f8513cc2476d5f",
+      "fingerprint": "09d8a40a537b88ad8d025aa8a96492e4e6f0237e2b8bc0b53bdf2d222f4225d2",
       "snapshot": {
-        "packages/ui/src/crud/entity-list-hooks.tsx": "57ff7ab1beece579fee01dedb255e986f549b5096cc34e918466067db267a91b"
+        "packages/ui/src/crud/entity-list-hooks.tsx": "c27a362a46439061d8c7fccbc9347d6aaba7b90ee91af5e2885b0c9b2318dd13"
       },
-      "head": "43dfd6055ac6f9c9e6536d8df2e1fbcb0ef124df",
+      "head": "27060b531ad3085b1c2e8eea1ed28528eb129e72",
       "outcome": "no-change",
-      "reason": "list view: internal decomposition for complexity thresholds only; public behavior and contracts unchanged, suites green.",
+      "reason": "Imports paging helpers from their owning module. Behavior unchanged.",
       "evidence": ["packages/ui/src/crud/entity-list-hooks.tsx"]
     },
     "source:packages/ui/src/crud/entity-list-parts.tsx": {
@@ -2023,23 +2023,23 @@
       "evidence": ["packages/ui/src/manifest/infer-fields.ts"]
     },
     "source:packages/ui/src/manifest/merge-declared.ts": {
-      "fingerprint": "22946e1fc8fa5799e14b51c7f9737e62c9dd355fd62637985b957db69a7771bb",
+      "fingerprint": "c0c121c783810b319a4a171fde84023e93f8885f2b7f45873ef6e933466510e6",
       "snapshot": {
-        "packages/ui/src/manifest/merge-declared.ts": "dc9b3deba3d782cf148af3d2145a8f46483f86313eca906ad4a732bacefb462b"
+        "packages/ui/src/manifest/merge-declared.ts": "60f49b518b330669394de8e389b6d4830881752d6f103bbacdafd680a63e083b"
       },
-      "head": "43dfd6055ac6f9c9e6536d8df2e1fbcb0ef124df",
+      "head": "27060b531ad3085b1c2e8eea1ed28528eb129e72",
       "outcome": "no-change",
-      "reason": "manifest merge: internal decomposition for complexity thresholds only; public behavior and contracts unchanged, suites green.",
+      "reason": "Imports buildFields from its owning infer-fields module. Behavior unchanged.",
       "evidence": ["packages/ui/src/manifest/merge-declared.ts"]
     },
     "source:packages/ui/src/paging.ts": {
-      "fingerprint": "a9054efe5913192ddbfdf7f147db54e40cf777e78f44a045b47ea30e0743e615",
+      "fingerprint": "ac64ebc7f4f076aecb36d818b780922a473b4de1bb4f6bd648706ca99991869a",
       "snapshot": {
-        "packages/ui/src/paging.ts": "f0640c1dcf18b5cc3b06e6ba1899a31284428946c64fd12253ac7229acd7a511"
+        "packages/ui/src/paging.ts": "a153f9ae2712e835c3db40f28fd5fed0dab0d650c92dbed52041d378409b688b"
       },
-      "head": "43dfd6055ac6f9c9e6536d8df2e1fbcb0ef124df",
+      "head": "27060b531ad3085b1c2e8eea1ed28528eb129e72",
       "outcome": "no-change",
-      "reason": "paging: internal decomposition for complexity thresholds only; public behavior and contracts unchanged, suites green.",
+      "reason": "Import facade collapsed: internal callers import paging/errors directly; public surfaces unchanged.",
       "evidence": ["packages/ui/src/paging.ts"]
     },
     "source:packages/ui/src/shell/shell-views.tsx": {
