@@ -1,0 +1,14 @@
+packages/ui/src/routing.ts
+  h_0d88d2d82561a7 108-135,149-150,195-196,201-221,242-287,294,300
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b257a9c797107f4bec28f04740ee2ba8e0609fe1",
+  "prompts": {},
+  "humans": {
+    "h_0d88d2d82561a7": {
+      "author": "Mike Willbanks <me@mike.engineer>"
+    }
+  }
+}
