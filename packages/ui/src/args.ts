@@ -308,7 +308,9 @@ export function advanceListArgs(
   // Cursor mode engaged (we sent a cursor) but the server returned no next
   // cursor: exhausted — do not fall through to page/offset re-fetches.
   if (support.cursorArg && currentArgs[support.cursorArg] !== undefined) return undefined
-  if (support.pageArg === 'offset') {
+  const pageHasMore = () => {
+    if (items.length === 0) return false
+    if (lastPage.total !== undefined) return fetched < lastPage.total
     // Observed first-page size wins over the requested size: servers may cap
     // or ignore the declared size arg, and fullness is relative to what came back.
     const expected =
@@ -316,25 +318,13 @@ export function advanceListArgs(
       (support.pageSizeArg && typeof currentArgs[support.pageSizeArg] === 'number'
         ? (currentArgs[support.pageSizeArg] as number)
         : undefined)
-    const hasMore =
-      items.length > 0 &&
-      (lastPage.total !== undefined
-        ? fetched < lastPage.total
-        : expected !== undefined && items.length >= expected)
-    return hasMore ? { ...currentArgs, offset: fetched } : undefined
+    return expected !== undefined && items.length >= expected
+  }
+  if (support.pageArg === 'offset') {
+    return pageHasMore() ? { ...currentArgs, offset: fetched } : undefined
   }
   if (support.pageArg) {
-    const expected =
-      firstPageSize ??
-      (support.pageSizeArg && typeof currentArgs[support.pageSizeArg] === 'number'
-        ? (currentArgs[support.pageSizeArg] as number)
-        : undefined)
-    const hasMore =
-      items.length > 0 &&
-      (lastPage.total !== undefined
-        ? fetched < lastPage.total
-        : expected !== undefined && items.length >= expected)
-    if (!hasMore) return undefined
+    if (!pageHasMore()) return undefined
     const current =
       typeof currentArgs[support.pageArg] === 'number'
         ? (currentArgs[support.pageArg] as number)
@@ -381,6 +371,7 @@ export async function fetchAllRows(
   const seenIds = new Set<string>()
   const seenPageSignatures = new Set<string>()
   let prevReturnedCount = -1
+  let pendingNext: Record<string, unknown> | undefined
   for (let i = 0; i < maxPages; i++) {
     const res = (await client.callEntity(entity, 'list', args)) as ExtractedList
     const items = (res?.items ?? []) as Record<string, unknown>[]
@@ -432,8 +423,15 @@ export async function fetchAllRows(
       prevReturnedCount = items.length
     }
     if (!limitOnly) fetchedBefore += items.length
+    pendingNext = next
     if (!next) break
     args = next
+  }
+  if (pendingNext !== undefined) {
+    throw new McpUiError(
+      `fetchAllRows: stopped at the ${maxPages}-page cap for "${entity.key}" while more rows are reported — results would be truncated`,
+      'fetch-truncated'
+    )
   }
   return rows
 }

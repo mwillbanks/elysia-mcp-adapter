@@ -135,9 +135,7 @@ function filterValuesForSchema(schema: unknown, values: unknown[]): unknown[] {
   for (const group of ['anyOf', 'oneOf'] as const) {
     const branches = schema[group]
     if (!Array.isArray(branches)) continue
-    const live = branches.filter((b) => !isNullBranch(b))
-    if (live.length) out = out.filter((v) => live.some((b) => branchAllowsValue(b, v)))
-    else out = out.filter((v) => v === null)
+    if (branches.length) out = out.filter((v) => branches.some((b) => branchAllowsValue(b, v)))
   }
   return out
 }
@@ -162,7 +160,10 @@ function enumSetOf(schema: unknown): unknown[] | undefined {
     const branchSets: unknown[][] = []
     let exhaustive = true
     for (const branch of branches) {
-      if (isNullBranch(branch)) continue
+      if (isNullBranch(branch)) {
+        branchSets.push([null])
+        continue
+      }
       const sub = enumSetOf(branch)
       if (sub === undefined) {
         exhaustive = false

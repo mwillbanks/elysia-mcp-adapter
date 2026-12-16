@@ -567,6 +567,26 @@ describe('inferEntities', () => {
     expect(users.fields.find((f) => f.name === 'onlyNull')?.enum).toEqual([null])
   })
 
+  it('(t) nullable-union enums keep null among values', () => {
+    const out = objectSchema({
+      id: { type: 'string' },
+      a: { enum: ['x', null], anyOf: [{ type: 'string' }, { type: 'null' }] },
+      b: { anyOf: [{ const: 'y' }, { const: null }] }
+    })
+    const tools = [
+      tool('users.list', { source: 'route', outputSchema: out }),
+      tool('users.get', { source: 'route', outputSchema: out })
+    ]
+    const routeMeta = new Map([
+      meta('users.list', 'GET', '/users'),
+      meta('users.get', 'GET', '/users/:id')
+    ])
+    const { entities } = inferEntities(tools, routeMeta)
+    const users = entities.find((e) => e.key === 'users')!
+    expect(users.fields.find((f) => f.name === 'a')?.enum).toEqual(['x', null])
+    expect(users.fields.find((f) => f.name === 'b')?.enum).toEqual(['y', null])
+  })
+
   it('Review Focus #2: duplicate verb candidates drop the verb read-only, never guess writes', () => {
     const out = objectSchema({ id: { type: 'string' } })
     const tools = [

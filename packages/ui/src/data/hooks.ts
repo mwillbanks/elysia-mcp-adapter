@@ -103,6 +103,7 @@ export function useMcpInfinite(entity: ManifestEntity, args?: Record<string, unk
         pageParam as Record<string, unknown>
       ) as Promise<ExtractedList>,
     getNextPageParam: (lastPage, allPages, lastPageParam, allPageParams) => {
+      const fetchedBefore = allPages.slice(0, -1).reduce((n, p) => n + (p.items?.length ?? 0), 0)
       // Verbatim repeated page (server ignoring page args): stop everywhere.
       const lastSignature = JSON.stringify(lastPage.items ?? [])
       if (allPages.slice(0, -1).some((page) => JSON.stringify(page.items ?? []) === lastSignature))
@@ -117,7 +118,6 @@ export function useMcpInfinite(entity: ManifestEntity, args?: Record<string, unk
           usedCursors(support.cursorArg).includes(stableStringify(lastPage.nextCursor))
         )
           return undefined
-        const fetchedBefore = allPages.slice(0, -1).reduce((n, p) => n + (p.items?.length ?? 0), 0)
         return advanceListArgs(
           entity,
           lastPageParam as Record<string, unknown>,
@@ -133,7 +133,6 @@ export function useMcpInfinite(entity: ManifestEntity, args?: Record<string, unk
           ? { ...(lastPageParam as Record<string, unknown>), [cursorArg]: lastPage.nextCursor }
           : undefined
       }
-      const fetchedBefore = allPages.slice(0, -1).reduce((n, p) => n + (p.items?.length ?? 0), 0)
       return advanceListArgs(
         entity,
         lastPageParam as Record<string, unknown>,

@@ -1428,6 +1428,38 @@ describe('fetchAllRows repeated page without idField values (round-16)', () => {
   })
 })
 
+describe('fetchAllRows cap exhaustion (round-21)', () => {
+  it('throws typed instead of silently returning a truncated set at maxPages', async () => {
+    const entity = users({
+      routeOps: {
+        list: {
+          toolName: 'users.list',
+          method: 'GET',
+          path: '/users',
+          querySchema: {
+            type: 'object',
+            properties: { page: { type: 'number' }, limit: { type: 'number' } }
+          }
+        }
+      }
+    })
+    const fake = {
+      mode: 'bridge',
+      host: {},
+      call: async () => null,
+      callEntity: async (_e: unknown, _v: unknown, a?: Record<string, unknown>) => {
+        const page = typeof a?.page === 'number' ? a.page : 1
+        const lim = typeof a?.limit === 'number' ? a.limit : 100
+        return {
+          items: Array.from({ length: lim }, (_, i) => ({ id: String((page - 1) * lim + i + 1) })),
+          total: 100000
+        }
+      }
+    } as never
+    await expect(fetchAllRows(fake, entity, 3)).rejects.toThrow(/truncat/i)
+  })
+})
+
 describe('list capability detection', () => {
   const withQuery = (properties: Record<string, unknown>) =>
     users({
