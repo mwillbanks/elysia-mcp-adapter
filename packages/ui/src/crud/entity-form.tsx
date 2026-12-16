@@ -1,0 +1,264 @@
+import { useForm } from '@tanstack/react-form'
+import { useMemo, useState, type ReactNode } from 'react'
+import { McpUiProvider, useMcpMutation, useMcpQuery } from '../data/hooks.js'
+import {
+  applyServerIssues,
+  coerceValues,
+  editableFields,
+  extractServerIssues,
+  initialValues,
+  isSecretField,
+  validateFieldValue,
+  type FormLike,
+  type ServerIssue
+} from '../data/form.js'
+import type {
+  ExtractedList,
+  ManifestEntity,
+  ManifestField,
+  ManifestRelation
+} from '../manifest/index.js'
+import type { McpUiClient } from '../runtime/client.js'
+import { Button } from '../components/ui/button.js'
+import { Input } from '../components/ui/input.js'
+import { Label } from '../components/ui/label.js'
+import { Select } from '../components/ui/select.js'
+import { Switch } from '../components/ui/switch.js'
+import type { Row } from '../data/table.js'
+import type { EntityFormViewProps } from './registry-parts.js'
+
+function relationFor(entity: ManifestEntity, fieldName: string): ManifestRelation | undefined {
+  return entity.relations.find((r) => r.field === fieldName)
+}
+
+function relatedEntity(
+  entities: readonly ManifestEntity[] | undefined,
+  key: string
+): ManifestEntity | undefined {
+  return entities?.find((e) => e.key === key)
+}
+
+function optionLabel(item: Row, relation: ManifestRelation): string {
+  const labelField = relation.labelField ?? 'name'
+  const v = item[labelField] ?? item.title ?? item[relation.targetField]
+  return v === undefined ? String(item[relation.targetField] ?? '') : String(v)
+}
+
+function RelationSelect({
+  related,
+  relation,
+  id,
+  value,
+  onChange
+}: {
+  related: ManifestEntity
+  relation: ManifestRelation
+  id: string
+  value: unknown
+  onChange(value: unknown): void
+}) {
+  const query = useMcpQuery(related, 'list')
+  const items = ((query.data as ExtractedList | undefined)?.items ?? []) as Row[]
+  return (
+    <Select id={id} value={String(value ?? '')} onInput={(e) => onChange(e.currentTarget.value)}>
+      <option value="">Select…</option>
+      {items.map((item) => (
+        <option
+          key={String(item[relation.targetField])}
+          value={String(item[relation.targetField] ?? '')}
+        >
+          {optionLabel(item, relation)}
+        </option>
+      ))}
+    </Select>
+  )
+}
+
+function fieldInputType(field: ManifestField): string {
+  if (isSecretField(field)) return 'password'
+  if (field.format === 'email' || field.widget === 'email') return 'email'
+  if (field.format === 'date') return 'date'
+  if (field.format === 'date-time' || field.widget === 'datetime') return 'datetime-local'
+  if (field.type === 'number' || field.type === 'integer') return 'number'
+  return 'text'
+}
+
+function errorText(errors: readonly unknown[]): string[] {
+  return errors.map((e) => (typeof e === 'string' ? e : e instanceof Error ? e.message : String(e)))
+}
+
+function EntityFormInner({
+  entity,
+  entities,
+  mode,
+  record,
+  onSuccess
+}: Omit<EntityFormViewProps, 'client' | 'navigate'>) {
+  const mutation = useMcpMutation(entity, mode)
+  const [unmapped, setUnmapped] = useState<ServerIssue[]>([])
+  const [formError, setFormError] = useState<string | undefined>(undefined)
+  const fields = useMemo(() => editableFields(entity, mode), [entity, mode])
+  const defaults = useMemo(
+    () => initialValues(entity, mode, record),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [entity.key, mode, record?.[entity.idField]]
+  )
+
+  const form = useForm({
+    defaultValues: defaults,
+    onSubmit: async ({ value }) => {
+      setUnmapped([])
+      setFormError(undefined)
+      const payload = coerceValues(entity, mode, value)
+      const args: Row =
+        mode === 'update' && record
+          ? { [entity.idField]: record[entity.idField], ...payload }
+          : payload
+      try {
+        await mutation.mutateAsync(args)
+        onSuccess?.()
+      } catch (error) {
+        const issues = extractServerIssues(error)
+        if (issues.length) {
+          setUnmapped(
+            applyServerIssues(
+              form as unknown as FormLike,
+              issues,
+              fields.map((f) => f.name)
+            )
+          )
+        } else {
+          setFormError(error instanceof Error ? error.message : 'Submission failed')
+        }
+      }
+    }
+  })
+
+  const renderField = (field: ManifestField): ReactNode => {
+    const id = `${entity.key}-${field.name}`
+    const relation = relationFor(entity, field.name)
+    const related = relation ? relatedEntity(entities, relation.entity) : undefined
+    return (
+      <form.Field
+        key={field.name}
+        name={field.name}
+        validators={{ onChange: ({ value }) => validateFieldValue(field, value, mode) }}
+      >
+        {(f) => {
+          const errors = errorText(f.state.meta.errors)
+          const value = f.state.value
+          let control: ReactNode
+          if (related && relation) {
+            control = (
+              <RelationSelect
+                related={related}
+                relation={relation}
+                id={id}
+                value={value}
+                onChange={(v) => f.handleChange(v)}
+              />
+            )
+          } else if (field.enum?.length || field.options?.length) {
+            const options =
+              field.options ?? field.enum!.map((v) => ({ value: v, label: String(v) }))
+            control = (
+              <Select
+                id={id}
+                value={String(value ?? '')}
+                onInput={(e) => f.handleChange(e.currentTarget.value)}
+              >
+                <option value="">Select…</option>
+                {options.map((o) => (
+                  <option key={String(o.value)} value={String(o.value)}>
+                    {o.label}
+                  </option>
+                ))}
+              </Select>
+            )
+          } else if (field.type === 'boolean' || field.widget === 'switch') {
+            control = (
+              <Switch
+                id={id}
+                aria-label={field.label}
+                checked={value === true}
+                onCheckedChange={(v) => f.handleChange(v)}
+              />
+            )
+          } else {
+            control = (
+              <Input
+                id={id}
+                type={fieldInputType(field)}
+                value={value === undefined || value === null ? '' : String(value)}
+                onInput={(e) => f.handleChange(e.currentTarget.value)}
+              />
+            )
+          }
+          return (
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor={id}>
+                {field.label}
+                {field.required ? ' *' : ''}
+              </Label>
+              {control}
+              {errors.length ? (
+                <p role="alert" className="text-sm text-destructive">
+                  {errors.join(', ')}
+                </p>
+              ) : null}
+            </div>
+          )
+        }}
+      </form.Field>
+    )
+  }
+
+  return (
+    <form
+      className="flex flex-col gap-4"
+      onSubmit={(e) => {
+        e.preventDefault()
+        void form.handleSubmit()
+      }}
+    >
+      {fields.map(renderField)}
+      {unmapped.length ? (
+        <div
+          role="alert"
+          className="rounded-md border border-destructive/50 bg-destructive/10 p-3 text-sm text-destructive"
+        >
+          {unmapped.map((i) => (
+            <p key={`${i.path}-${i.message}`}>{i.message}</p>
+          ))}
+        </div>
+      ) : null}
+      {formError ? (
+        <div
+          role="alert"
+          className="rounded-md border border-destructive/50 bg-destructive/10 p-3 text-sm text-destructive"
+        >
+          {formError}
+        </div>
+      ) : null}
+      <div className="flex justify-end gap-2">
+        <Button type="submit" disabled={mutation.isPending}>
+          {mode === 'create' ? `Create ${entity.title}` : `Update ${entity.title}`}
+        </Button>
+      </div>
+    </form>
+  )
+}
+
+export function EntityFormView({
+  client,
+  children: _ignored,
+  ...props
+}: EntityFormViewProps & { children?: ReactNode }) {
+  void _ignored
+  if (!client) return <EntityFormInner {...props} />
+  return (
+    <McpUiProvider client={client as McpUiClient}>
+      <EntityFormInner {...props} />
+    </McpUiProvider>
+  )
+}

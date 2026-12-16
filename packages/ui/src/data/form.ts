@@ -1,0 +1,224 @@
+import type { ManifestEntity, ManifestField } from '../manifest/types.js'
+import type { Row } from './table.js'
+
+export type FormMode = 'create' | 'update'
+
+export interface ServerIssue {
+  path: string
+  message: string
+}
+
+/** Structural slice of a TanStack FormApi used by applyServerIssues. */
+export interface FormLike {
+  setFieldMeta(field: string, updater: (meta: never) => unknown): void
+  getFieldInfo?(field: string): unknown
+  getFieldMeta?(field: string): { errors?: readonly unknown[] } | undefined
+}
+
+const isRecord = (v: unknown): v is Record<string, unknown> =>
+  typeof v === 'object' && v !== null && !Array.isArray(v)
+
+/** Secret fields are never prefilled on update and omitted when left empty. */
+export function isSecretField(field: ManifestField): boolean {
+  return (
+    field.format === 'password' ||
+    field.widget === 'password' ||
+    /password|secret/i.test(field.name)
+  )
+}
+
+/** Editable fields for a mode: non-readOnly, identity excluded, ordered. */
+export function editableFields(entity: ManifestEntity, mode: FormMode): ManifestField[] {
+  return entity.fields
+    .filter((f) => !f.readOnly && f.name !== entity.idField)
+    .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+}
+
+function defaultValue(field: ManifestField): unknown {
+  if (field.type === 'boolean') return false
+  if (field.enum?.length) return ''
+  return ''
+}
+
+/** Initial form values; secrets start empty even on update (never prefilled). */
+export function initialValues(entity: ManifestEntity, mode: FormMode, record?: Row): Row {
+  const values: Row = {}
+  for (const field of editableFields(entity, mode)) {
+    if (mode === 'update' && record && !isSecretField(field) && record[field.name] !== undefined) {
+      values[field.name] = record[field.name]
+    } else {
+      values[field.name] = defaultValue(field)
+    }
+  }
+  return values
+}
+
+/** Coerce raw form strings to the typed payload the tool expects. */
+export function coerceValues(entity: ManifestEntity, mode: FormMode, values: Row): Row {
+  const payload: Row = {}
+  for (const field of editableFields(entity, mode)) {
+    const raw = values[field.name]
+    if (raw === undefined) continue
+    if (isSecretField(field) && mode === 'update' && (raw === '' || raw === null)) continue
+    if (raw === '' || raw === null) {
+      if (field.required) payload[field.name] = raw
+      continue
+    }
+    if (field.enum?.length) {
+      const match = field.enum.find((e) => String(e) === String(raw))
+      payload[field.name] = match ?? raw
+      continue
+    }
+    if (field.type === 'boolean') {
+      payload[field.name] = raw === true || raw === 'true'
+      continue
+    }
+    if (field.type === 'number' || field.type === 'integer') {
+      const n = Number(raw)
+      if (!Number.isNaN(n)) payload[field.name] = field.type === 'integer' ? Math.trunc(n) : n
+      continue
+    }
+    payload[field.name] = raw
+  }
+  return payload
+}
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+/** Client-side validation for one field from its manifest schema facts. */
+export function validateFieldValue(field: ManifestField, value: unknown, mode: FormMode): string[] {
+  const errors: string[] = []
+  const empty = value === undefined || value === null || value === ''
+  const required = field.required && !(mode === 'update' && isSecretField(field))
+  if (empty) {
+    if (required) errors.push(`${field.label} is required`)
+    return errors
+  }
+  if (field.enum?.length && !field.enum.some((e) => String(e) === String(value))) {
+    errors.push(`${field.label} must be one of: ${field.enum.join(', ')}`)
+  }
+  if ((field.type === 'number' || field.type === 'integer') && Number.isNaN(Number(value))) {
+    errors.push(`${field.label} must be a number`)
+  }
+  if (field.format === 'email' && !EMAIL_RE.test(String(value))) {
+    errors.push(`${field.label} must be a valid email`)
+  }
+  if (field.format === 'date' && Number.isNaN(Date.parse(String(value)))) {
+    errors.push(`${field.label} must be a valid date`)
+  }
+  if (field.format === 'date-time' && Number.isNaN(Date.parse(String(value)))) {
+    errors.push(`${field.label} must be a valid date-time`)
+  }
+  return errors
+}
+
+interface FormIssue {
+  message: string
+  path: readonly (string | number | { key: string })[]
+}
+
+/**
+ * StandardSchema-compatible validator derived from the manifest fields
+ * (required/enum/type/format). Hand-rolled: no Zod translation of TypeBox.
+ */
+export function entityFormSchema(entity: ManifestEntity, mode: FormMode) {
+  const fields = editableFields(entity, mode)
+  return {
+    '~standard': {
+      version: 1 as const,
+      vendor: 'mcp-ui',
+      validate(value: unknown) {
+        const record = isRecord(value) ? value : {}
+        const issues: FormIssue[] = []
+        for (const field of fields) {
+          for (const message of validateFieldValue(field, record[field.name], mode)) {
+            issues.push({ message, path: [field.name] })
+          }
+        }
+        return issues.length ? { issues } : { value: record as Row }
+      }
+    }
+  }
+}
+
+function issueFrom(raw: unknown): ServerIssue | undefined {
+  if (!isRecord(raw) || typeof raw.message !== 'string') return undefined
+  const p = raw.path
+  const path = Array.isArray(p) ? p.map(String).join('.') : typeof p === 'string' ? p : ''
+  return { path, message: raw.message }
+}
+
+/** Parse `{path,message}[]` server issues out of typed errors / tool-error JSON. */
+export function extractServerIssues(error: unknown): ServerIssue[] {
+  const direct = isRecord(error) ? error.issues : undefined
+  if (Array.isArray(direct)) return direct.map(issueFrom).filter((i): i is ServerIssue => !!i)
+  const message = error instanceof Error ? error.message : undefined
+  if (!message) return []
+  try {
+    const parsed: unknown = JSON.parse(message)
+    if (Array.isArray(parsed)) return parsed.map(issueFrom).filter((i): i is ServerIssue => !!i)
+    if (isRecord(parsed)) {
+      for (const key of ['issues', 'errors'] as const) {
+        const list = parsed[key]
+        if (Array.isArray(list)) return list.map(issueFrom).filter((i): i is ServerIssue => !!i)
+        if (isRecord(list)) {
+          return Object.entries(list).flatMap(([path, v]) =>
+            typeof v === 'string' ? [{ path, message: v }] : []
+          )
+        }
+      }
+    }
+  } catch {
+    return []
+  }
+  return []
+}
+
+/**
+ * Map server issues onto TanStack Form fields by dotted path. Known fields
+ * (present in `knownFields`, defaulting to an editable-field probe via the
+ * form itself) receive meta errors; the rest are returned for a form-level
+ * summary.
+ */
+export function applyServerIssues(
+  form: FormLike,
+  issues: readonly ServerIssue[],
+  knownFields?: readonly string[]
+): ServerIssue[] {
+  const unmapped: ServerIssue[] = []
+  for (const issue of issues) {
+    const known = knownFields ? knownFields.includes(issue.path) : isKnownField(form, issue.path)
+    if (!known) {
+      unmapped.push(issue)
+      continue
+    }
+    form.setFieldMeta(issue.path, ((
+      meta:
+        | {
+            errors?: readonly unknown[]
+            errorMap?: Record<string, unknown>
+          }
+        | undefined
+    ) => {
+      const base = meta ?? {}
+      const serverErrors = Array.isArray(base.errorMap?.onServer)
+        ? (base.errorMap.onServer as unknown[])
+        : []
+      return {
+        ...base,
+        errors: [...(base.errors ?? []), issue.message],
+        errorMap: { ...(base.errorMap ?? {}), onServer: [...serverErrors, issue.message] }
+      }
+    }) as never)
+  }
+  return unmapped
+}
+
+function isKnownField(form: FormLike, path: string): boolean {
+  try {
+    if (form.getFieldInfo) return !!form.getFieldInfo(path)
+  } catch {
+    return false
+  }
+  return false
+}

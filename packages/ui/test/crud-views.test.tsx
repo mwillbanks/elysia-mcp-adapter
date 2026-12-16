@@ -1,0 +1,471 @@
+import './setup-dom.js'
+import { afterEach, describe, expect, it } from 'bun:test'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { useForm } from '@tanstack/react-form'
+import { act, createElement, type ReactNode } from 'react'
+import { createRoot, type Root } from 'react-dom/client'
+import type { ExtractedList, ManifestEntity } from '../src/manifest/index.js'
+import type { McpUiClient } from '../src/runtime/client.js'
+import { McpUiToolError } from '../src/runtime/client.js'
+import { McpUiProvider } from '../src/data/hooks.js'
+import {
+  applyServerIssues,
+  entityFormSchema,
+  extractServerIssues,
+  type FormLike
+} from '../src/data/form.js'
+import { entityColumns, listSupport, serverListArgs } from '../src/data/table.js'
+import { EntityDetailView, EntityFormView, EntityListView } from '../src/crud/index.js'
+
+type Row = Record<string, unknown>
+
+const users = (over: Partial<ManifestEntity> = {}): ManifestEntity =>
+  ({
+    key: 'users',
+    title: 'Users',
+    idField: 'id',
+    collectionKey: 'users',
+    tools: {
+      list: 'users.list',
+      get: 'users.get',
+      create: 'users.create',
+      update: 'users.update',
+      delete: 'users.delete'
+    },
+    routeOps: {},
+    transports: {},
+    relations: [
+      { field: 'teamId', entity: 'teams', targetField: 'id', labelField: 'name', source: 'field' }
+    ],
+    views: { list: true, detail: true, create: 'dialog', update: 'dialog', delete: 'dialog' },
+    fields: [
+      { name: 'id', type: 'string', label: 'Id', required: false, readOnly: true },
+      { name: 'name', type: 'string', label: 'Name', required: true },
+      {
+        name: 'email',
+        type: 'string',
+        label: 'Email',
+        required: true,
+        format: 'email',
+        widget: 'email'
+      },
+      {
+        name: 'role',
+        type: 'string',
+        label: 'Role',
+        required: true,
+        enum: ['admin', 'member'],
+        widget: 'select'
+      },
+      { name: 'active', type: 'boolean', label: 'Active', required: false, widget: 'switch' },
+      { name: 'age', type: 'integer', label: 'Age', required: false },
+      { name: 'teamId', type: 'string', label: 'Team', required: false },
+      {
+        name: 'password',
+        type: 'string',
+        label: 'Password',
+        required: false,
+        format: 'password',
+        widget: 'password'
+      }
+    ],
+    ...over
+  }) as ManifestEntity
+
+const teams = (): ManifestEntity =>
+  ({
+    key: 'teams',
+    title: 'Teams',
+    idField: 'id',
+    tools: { list: 'teams.list', get: 'teams.get' },
+    routeOps: {},
+    transports: {},
+    relations: [],
+    views: { list: true, detail: true, create: false, update: false, delete: false },
+    fields: [
+      { name: 'id', type: 'string', label: 'Id', required: false, readOnly: true },
+      { name: 'name', type: 'string', label: 'Name', required: true }
+    ]
+  }) as ManifestEntity
+
+interface FakeCall {
+  entityKey: string
+  verb: string
+  args?: Row
+}
+
+function fakeClient(handler: (call: FakeCall) => unknown) {
+  const calls: FakeCall[] = []
+  const client: McpUiClient = {
+    mode: 'bridge',
+    host: {},
+    call: async () => null,
+    callEntity: async (entity, verb, args) => {
+      const entry: FakeCall = {
+        entityKey: entity.key,
+        verb: String(verb),
+        args: args as Row | undefined
+      }
+      calls.push(entry)
+      return handler(entry)
+    }
+  }
+  return { client, calls }
+}
+
+let root: Root | undefined
+afterEach(() => {
+  if (root) act(() => root?.unmount())
+  root = undefined
+  document.body.innerHTML = ''
+})
+
+function render(node: ReactNode, client: McpUiClient) {
+  const el = document.createElement('div')
+  document.body.appendChild(el)
+  root = createRoot(el)
+  const r = root
+  act(() => {
+    r.render(
+      <QueryClientProvider
+        client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
+      >
+        <McpUiProvider client={client}>{node}</McpUiProvider>
+      </QueryClientProvider>
+    )
+  })
+}
+
+async function flush(times = 20) {
+  for (let i = 0; i < times; i++) {
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 5))
+    })
+  }
+}
+
+const text = () => document.body.textContent ?? ''
+const byLabel = (label: string) =>
+  [...document.querySelectorAll('input,select,textarea')].find((el) => {
+    const id = el.id
+    return (
+      (id && document.querySelector(`label[for="${id}"]`)?.textContent?.includes(label)) ||
+      el.getAttribute('aria-label') === label
+    )
+  }) as HTMLInputElement | HTMLSelectElement | undefined
+
+function setValue(el: HTMLInputElement | HTMLSelectElement, value: string) {
+  const view = el.ownerDocument!.defaultView as unknown as {
+    HTMLInputElement: { prototype: object }
+    HTMLSelectElement: { prototype: object }
+    Event: typeof Event
+  }
+  const proto =
+    el.tagName === 'SELECT' ? view.HTMLSelectElement.prototype : view.HTMLInputElement.prototype
+  const setter = Object.getOwnPropertyDescriptor(proto, 'value')?.set
+  act(() => {
+    if (setter) setter.call(el, value)
+    else el.value = value
+    el.dispatchEvent(new view.Event('input', { bubbles: true }))
+    el.dispatchEvent(new view.Event('change', { bubbles: true }))
+  })
+}
+
+function click(el: Element) {
+  act(() => {
+    el.dispatchEvent(new el.ownerDocument!.defaultView!.MouseEvent('click', { bubbles: true }))
+  })
+}
+
+const buttonByText = (t: string) =>
+  [...document.querySelectorAll('button')].find((b) => b.textContent?.trim() === t)
+
+const ROWS: Row[] = [
+  { id: '1', name: 'Ada', email: 'ada@example.com', role: 'admin', active: true, teamId: 't1' },
+  { id: '2', name: 'Bo', email: 'bo@example.com', role: 'member', active: false, teamId: 't2' }
+]
+
+describe('data/table mapping', () => {
+  it('builds columns from entity fields', () => {
+    const cols = entityColumns(users()) as { accessorKey?: string; header?: unknown }[]
+    expect(cols.map((c) => c.accessorKey)).toContain('name')
+    expect(cols.map((c) => c.accessorKey)).toContain('email')
+  })
+
+  it('detects server pagination args from the list query schema', () => {
+    const entity = users({
+      routeOps: {
+        list: {
+          toolName: 'users.list',
+          method: 'GET',
+          path: '/users',
+          querySchema: {
+            type: 'object',
+            properties: {
+              page: { type: 'integer' },
+              pageSize: { type: 'integer' },
+              role: { type: 'string' }
+            }
+          }
+        }
+      } as ManifestEntity['routeOps']
+    })
+    expect(listSupport(entity).server).toBe(true)
+    expect(
+      serverListArgs(entity, {
+        pageIndex: 1,
+        pageSize: 2,
+        sorting: [],
+        columnFilters: [{ id: 'role', value: 'admin' }]
+      })
+    ).toEqual({
+      page: 2,
+      pageSize: 2,
+      role: 'admin'
+    })
+    expect(listSupport(users()).server).toBe(false)
+  })
+})
+
+describe('data/form mapping', () => {
+  it('entityFormSchema validates required/enum/format from manifest fields', () => {
+    const schema = entityFormSchema(users(), 'create') as {
+      '~standard': {
+        validate: (v: unknown) => { value?: unknown; issues?: { message: string; path: unknown }[] }
+      }
+    }
+    const ok = schema['~standard'].validate({ name: 'Ada', email: 'a@b.co', role: 'admin' })
+    expect(ok.issues).toBeUndefined()
+    const bad = schema['~standard'].validate({ email: 'nope', role: 'root' })
+    const paths = (bad.issues ?? []).map((i) => (i.path as unknown[])[0])
+    expect(paths).toContain('name')
+    expect(paths).toContain('email')
+    expect(paths).toContain('role')
+  })
+
+  it('extractServerIssues parses tool-error JSON and applies issues to fields', async () => {
+    const err = new McpUiToolError(
+      JSON.stringify({
+        issues: [
+          { path: 'email', message: 'taken' },
+          { path: 'unknown.deep', message: 'wat' }
+        ]
+      })
+    )
+    const issues = extractServerIssues(err)
+    expect(issues).toEqual([
+      { path: 'email', message: 'taken' },
+      { path: 'unknown.deep', message: 'wat' }
+    ])
+
+    let form!: FormLike & {
+      getFieldMeta(field: string): { errors?: readonly unknown[] } | undefined
+    }
+    function Probe() {
+      form = useForm({ defaultValues: { email: '' } }) as typeof form
+      return null
+    }
+    const { client } = fakeClient(() => null)
+    render(<Probe />, client)
+    const unmapped = applyServerIssues(form, issues, ['email', 'name'])
+    expect(unmapped).toEqual([{ path: 'unknown.deep', message: 'wat' }])
+    expect((form.getFieldMeta('email' as never)?.errors ?? []).join(' ')).toContain('taken')
+  })
+})
+
+describe('EntityListView', () => {
+  it('renders rows and server pagination controls', async () => {
+    const entity = users({
+      routeOps: {
+        list: {
+          toolName: 'users.list',
+          method: 'GET',
+          path: '/users',
+          querySchema: {
+            type: 'object',
+            properties: { page: { type: 'integer' }, pageSize: { type: 'integer' } }
+          }
+        }
+      } as ManifestEntity['routeOps']
+    })
+    const { client, calls } = fakeClient(({ verb, args }) => {
+      if (verb !== 'list') return {}
+      const page = (args?.page as number | undefined) ?? 1
+      const items =
+        page === 1 ? ROWS : [{ id: '3', name: 'Cy', email: 'cy@example.com', role: 'member' }]
+      return { items, page, total: 12 } satisfies ExtractedList
+    })
+    render(<EntityListView entity={entity} entities={[entity, teams()]} />, client)
+    await flush()
+    expect(text()).toContain('Ada')
+    expect(text()).toContain('Bo')
+    expect(text()).toContain('Page 1 of 2')
+    click(buttonByText('Next')!)
+    await flush()
+    expect(calls.some((c) => c.verb === 'list' && c.args?.page === 2)).toBe(true)
+    expect(text()).toContain('Cy')
+  })
+
+  it('read-only entity shows no create/edit/delete affordances', async () => {
+    const entity = users({
+      views: { list: true, detail: true, create: false, update: false, delete: false }
+    })
+    const { client } = fakeClient(() => ({ items: ROWS }))
+    render(<EntityListView entity={entity} entities={[entity]} />, client)
+    await flush()
+    expect(text()).toContain('Ada')
+    expect(buttonByText('Create')).toBeUndefined()
+    expect(buttonByText('Edit')).toBeUndefined()
+    expect(buttonByText('Delete')).toBeUndefined()
+    expect(text()).not.toContain('Create User')
+  })
+
+  it('delete requires confirm dialog then calls delete verb', async () => {
+    const entity = users()
+    const { client, calls } = fakeClient(({ verb }) =>
+      verb === 'list' ? { items: ROWS } : { ok: true }
+    )
+    render(<EntityListView entity={entity} entities={[entity, teams()]} />, client)
+    await flush()
+    click(buttonByText('Delete')!)
+    await flush()
+    expect(text()).toContain('Delete')
+    expect(calls.some((c) => c.verb === 'delete')).toBe(false)
+    click(buttonByText('Confirm delete')!)
+    await flush()
+    expect(calls).toContainEqual({ entityKey: 'users', verb: 'delete', args: { id: '1' } })
+  })
+})
+
+describe('EntityDetailView', () => {
+  it('renders fields including the relation label', async () => {
+    const entity = users()
+    const { client } = fakeClient(({ entityKey, verb }) => {
+      if (entityKey === 'teams' && verb === 'list')
+        return { items: [{ id: 't1', name: 'Platform' }] }
+      if (verb === 'get') return ROWS[0]
+      return { items: [] }
+    })
+    render(
+      <EntityDetailView entity={entity} entities={[entity, teams()]} record={ROWS[0]} />,
+      client
+    )
+    await flush()
+    expect(text()).toContain('Ada')
+    expect(text()).toContain('ada@example.com')
+    expect(text()).toContain('Platform')
+  })
+})
+
+describe('EntityFormView', () => {
+  it('create submits a typed payload with enum/boolean/number coercion', async () => {
+    const entity = users()
+    const { client, calls } = fakeClient(({ verb }) =>
+      verb === 'create' ? { id: '9' } : { items: [] }
+    )
+    let submitted = false
+    render(
+      <EntityFormView
+        entity={entity}
+        entities={[entity, teams()]}
+        mode="create"
+        onSuccess={() => {
+          submitted = true
+        }}
+      />,
+      client
+    )
+    await flush()
+    setValue(byLabel('Name')!, 'Ada')
+    setValue(byLabel('Email')!, 'ada@example.com')
+    setValue(byLabel('Role')!, 'admin')
+    setValue(byLabel('Age')!, '36')
+    const sw = document.querySelector('[role="switch"]')
+    expect(sw).toBeTruthy()
+    click(sw!)
+    await flush()
+    const form = document.querySelector('form')!
+    await act(async () => {
+      form.dispatchEvent(
+        new form.ownerDocument!.defaultView!.Event('submit', { bubbles: true, cancelable: true })
+      )
+    })
+    await flush()
+    const create = calls.find((c) => c.verb === 'create')
+    expect(create?.args).toMatchObject({
+      name: 'Ada',
+      email: 'ada@example.com',
+      role: 'admin',
+      active: true,
+      age: 36
+    })
+    expect(submitted).toBe(true)
+  })
+
+  it('relation field renders a select populated from the related list', async () => {
+    const entity = users()
+    const { client } = fakeClient(({ entityKey, verb }) =>
+      entityKey === 'teams' && verb === 'list'
+        ? { items: [{ id: 't1', name: 'Platform' }] }
+        : { items: [] }
+    )
+    render(<EntityFormView entity={entity} entities={[entity, teams()]} mode="create" />, client)
+    await flush()
+    const select = byLabel('Team')!
+    expect(select?.tagName).toBe('SELECT')
+    expect(select?.textContent).toContain('Platform')
+  })
+
+  it('server issue lands on the email field', async () => {
+    const entity = users()
+    const { client } = fakeClient(({ verb }) => {
+      if (verb === 'create')
+        throw new McpUiToolError(
+          JSON.stringify({ issues: [{ path: 'email', message: 'Email taken' }] })
+        )
+      return { items: [] }
+    })
+    render(<EntityFormView entity={entity} entities={[entity, teams()]} mode="create" />, client)
+    await flush()
+    setValue(byLabel('Name')!, 'Ada')
+    setValue(byLabel('Email')!, 'ada@example.com')
+    setValue(byLabel('Role')!, 'member')
+    await flush()
+    const form = document.querySelector('form')!
+    await act(async () => {
+      form.dispatchEvent(
+        new form.ownerDocument!.defaultView!.Event('submit', { bubbles: true, cancelable: true })
+      )
+    })
+    await flush()
+    expect(text()).toContain('Email taken')
+  })
+
+  it('update prefills values, never prefills secrets, and omits untouched secret', async () => {
+    const entity = users()
+    const { client, calls } = fakeClient(({ verb }) =>
+      verb === 'update' ? { id: '1' } : { items: [] }
+    )
+    const record = { ...ROWS[0], password: 'hashed-secret-value' }
+    render(
+      <EntityFormView entity={entity} entities={[entity, teams()]} mode="update" record={record} />,
+      client
+    )
+    await flush()
+    expect(byLabel('Name')?.value).toBe('Ada')
+    expect(byLabel('Password')?.value).toBe('')
+    setValue(byLabel('Name')!, 'Ada Lovelace')
+    await flush()
+    const form = document.querySelector('form')!
+    await act(async () => {
+      form.dispatchEvent(
+        new form.ownerDocument!.defaultView!.Event('submit', { bubbles: true, cancelable: true })
+      )
+    })
+    await flush()
+    const update = calls.find((c) => c.verb === 'update')
+    expect(update?.args?.id).toBe('1')
+    expect(update?.args?.name).toBe('Ada Lovelace')
+    expect(update?.args).not.toHaveProperty('password')
+  })
+})
