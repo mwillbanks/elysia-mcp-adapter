@@ -1,0 +1,14 @@
+packages/ui/src/data/form.ts
+  h_0d88d2d82561a7 79-93,103-104,145-160,162-164,181-227,233-234,254-294,299-300
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "26e96247be742bdf877a4cd386a9e55a48d74adb",
+  "prompts": {},
+  "humans": {
+    "h_0d88d2d82561a7": {
+      "author": "Mike Willbanks <me@mike.engineer>"
+    }
+  }
+}
