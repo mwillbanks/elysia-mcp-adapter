@@ -1,0 +1,14 @@
+package.json
+  h_0d88d2d82561a7 82
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "43dfd6055ac6f9c9e6536d8df2e1fbcb0ef124df",
+  "prompts": {},
+  "humans": {
+    "h_0d88d2d82561a7": {
+      "author": "Mike Willbanks <me@mike.engineer>"
+    }
+  }
+}
