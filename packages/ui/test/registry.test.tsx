@@ -468,4 +468,80 @@ describe('fix round: entity states threaded, kind precedence consistent', () => 
     expect(seen.resolvedEmail).toBe(AppEmail)
     expect(seen.resolvedName).toBe(PerFieldName)
   })
+
+  it('custom select widget can clear an optional enum field (round-32)', async () => {
+    const calls: { verb: string; args?: unknown }[] = []
+    const client: McpUiClient = {
+      mode: 'bridge',
+      host: {},
+      call: async () => null,
+      callEntity: async (_entity, verb, args) => {
+        calls.push({ verb: String(verb), args })
+        return { ok: true }
+      }
+    }
+    const ClearableRole = ({ value, onChange }: FieldWidgetProps) => (
+      <div>
+        <span>role:{String(value ?? '')}</span>
+        <button type="button" onClick={() => onChange?.('')}>
+          Clear role
+        </button>
+      </div>
+    )
+    const entity = users({
+      tools: {
+        list: 'users.list',
+        get: 'users.get',
+        create: 'users.create',
+        update: 'users.update'
+      },
+      fields: [
+        ...users().fields,
+        {
+          name: 'role',
+          type: 'string',
+          label: 'Role',
+          required: false,
+          enum: ['admin', 'member'],
+          widget: 'select'
+        }
+      ]
+    })
+    render(
+      <RegistryProvider
+        registry={{ fields: { users: { role: ClearableRole } } }}
+        manifest={{ version: 1, app: { name: 'admin' }, entities: [entity], warnings: [] }}
+        client={client}
+      >
+        <McpUiProvider client={client}>
+          <EntityFormView
+            entity={entity}
+            entities={[entity]}
+            mode="update"
+            record={{ id: '1', name: 'Ada', email: 'ada@example.com', role: 'admin' }}
+          />
+        </McpUiProvider>
+      </RegistryProvider>
+    )
+    await flush()
+    expect(document.body.textContent).toContain('role:admin')
+    const clear = [...document.querySelectorAll('button')].find(
+      (b) => b.textContent?.trim() === 'Clear role'
+    )!
+    act(() => {
+      clear.dispatchEvent(new window.MouseEvent('click', { bubbles: true }))
+    })
+    await flush()
+    const submit = [...document.querySelectorAll('button')].find(
+      (b) => b.textContent?.trim() === 'Update Users'
+    )!
+    act(() => {
+      submit.dispatchEvent(new window.MouseEvent('click', { bubbles: true }))
+    })
+    await flush()
+    expect(document.body.textContent).not.toContain('must be one of')
+    const update = calls.find((c) => c.verb === 'update')
+    expect(update).toBeTruthy()
+    expect((update!.args as Record<string, unknown>).role).toBeUndefined()
+  })
 })

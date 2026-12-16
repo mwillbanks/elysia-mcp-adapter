@@ -12,6 +12,7 @@ export {
   applyServerIssues,
   coerceValues,
   decodeOptionValue,
+  encodeOptionChange,
   encodeOptionValue,
   NULL_OPTION_VALUE,
   editableFields,

@@ -64,6 +64,17 @@ export function encodeOptionValue(field: ManifestField, value: unknown): string 
   return String(value)
 }
 
+/**
+ * Encode a typed widget change for form state, passing clear signals
+ * through: `''`/`undefined` mean "no selection" unless `''` is itself a
+ * declared option (then it encodes escaped, like any option value).
+ */
+export function encodeOptionChange(field: ManifestField, value: unknown): unknown {
+  if (value === undefined) return value
+  if (value === '' && !optionValues(field)?.includes('')) return value
+  return encodeOptionValue(field, value)
+}
+
 /** Decode a DOM/form value back to the typed option value, if it is one. */
 export function decodeOptionValue(
   field: ManifestField,

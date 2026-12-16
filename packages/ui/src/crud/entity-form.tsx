@@ -5,6 +5,7 @@ import {
   applyServerIssues,
   coerceValues,
   decodeOptionValue,
+  encodeOptionChange,
   encodeOptionValue,
   editableFields,
   extractServerIssues,
@@ -235,7 +236,7 @@ function EntityFormInner({
               disabled: Boolean(field.readOnly),
               required: field.required,
               onChange: (v: unknown) =>
-                f.handleChange(isOptionField ? encodeOptionValue(field, v) : v)
+                f.handleChange(isOptionField ? encodeOptionChange(field, v) : v)
             })
           } else if (related && relation) {
             // Same single-representation rule as custom widgets above: option
@@ -250,11 +251,7 @@ function EntityFormInner({
                 relation={relation}
                 id={id}
                 value={decoded.found ? decoded.value : value}
-                onChange={(v) =>
-                  f.handleChange(
-                    isOptionField && v !== '' && v !== undefined ? encodeOptionValue(field, v) : v
-                  )
-                }
+                onChange={(v) => f.handleChange(isOptionField ? encodeOptionChange(field, v) : v)}
               />
             )
           } else if (field.enum?.length || field.options?.length) {

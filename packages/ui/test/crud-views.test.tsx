@@ -12,6 +12,7 @@ import {
   applyServerIssues,
   coerceValues,
   decodeOptionValue,
+  encodeOptionChange,
   encodeOptionValue,
   entityFormSchema,
   extractServerIssues,
@@ -1041,6 +1042,16 @@ describe('option value codec (round-23)', () => {
       )
     ).toEqual([])
     expect(coerceValues(entity, 'update', initial).level).toBe('1')
+  })
+
+  it('encodeOptionChange passes clear signals through unencoded (round-32)', () => {
+    const field = stateField({ enum: ['a', 'b'] })
+    expect(encodeOptionChange(field, '')).toBe('')
+    expect(encodeOptionChange(field, undefined)).toBeUndefined()
+    expect(encodeOptionChange(field, 'a')).toBe('a')
+    expect(validateFieldValue(field, encodeOptionChange(field, ''), 'create')).toEqual([])
+    // '' as a declared option keeps its escaped encoding.
+    expect(encodeOptionChange(stateField({ enum: ['', 'x'] }), '')).toBe('string:')
   })
 
   it('declared options beyond the inferred enum decode and validate', () => {
