@@ -1,0 +1,24 @@
+packages/ui/src/build/index.ts
+  h_0d88d2d82561a7 80-96,108,113,118,121-135
+packages/ui/src/shell/shell.tsx
+  h_0d88d2d82561a7 175-177
+packages/ui/src/widgets/WidgetShell.tsx
+  h_0d88d2d82561a7 53-58
+packages/ui/test/build.test.ts
+  h_0d88d2d82561a7 8,10-11,134-138,143-170
+packages/ui/test/fixtures/build-def.tsx
+  h_0d88d2d82561a7 4-7,10-11,13-14
+packages/ui/test/widgets.test.tsx
+  h_0d88d2d82561a7 7-10,12-13,277-310
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ee2137f1cf4162886ba0c6fce0a99168d865a7a8",
+  "prompts": {},
+  "humans": {
+    "h_0d88d2d82561a7": {
+      "author": "Mike Willbanks <me@mike.engineer>"
+    }
+  }
+}
