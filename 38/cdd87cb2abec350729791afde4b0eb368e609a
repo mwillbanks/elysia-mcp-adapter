@@ -1,0 +1,16 @@
+packages/ui/src/crud/entity-form.tsx
+  h_0d88d2d82561a7 3,15,18,28-32,34,47-72,75-78,83-85,90-113,115-121,125-132,135-226,252,287-294
+packages/ui/src/crud/relation-select.tsx
+  h_0d88d2d82561a7 1-112
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "38cdd87cb2abec350729791afde4b0eb368e609a",
+  "prompts": {},
+  "humans": {
+    "h_0d88d2d82561a7": {
+      "author": "Mike Willbanks <me@mike.engineer>"
+    }
+  }
+}
