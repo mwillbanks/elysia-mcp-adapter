@@ -95,12 +95,6 @@ export interface SidebarProps {
   title?: string
 }
 
-export interface DataTableProps {
-  entity?: ManifestEntity
-  rows?: readonly Row[]
-  children?: ReactNode
-}
-
 export type FieldKind =
   | 'text'
   | 'email'
@@ -125,25 +119,6 @@ export interface FieldWidgetProps {
 }
 
 export type FieldWidgetComponent = ComponentType<FieldWidgetProps>
-
-export interface FormLayoutProps {
-  title?: string
-  children?: ReactNode
-}
-
-export interface DetailSectionProps {
-  entity?: ManifestEntity
-  record?: Row
-  title?: string
-  children?: ReactNode
-}
-
-export interface DialogPartProps {
-  open: boolean
-  onOpenChange?(open: boolean): void
-  title?: string
-  children?: ReactNode
-}
 
 export interface EmptyStateProps {
   entity?: ManifestEntity
@@ -187,11 +162,7 @@ export function fieldKindFor(field: ManifestField): FieldKind {
 export interface ResolvedRegistry {
   Shell: ComponentType<ShellProps>
   Sidebar: ComponentType<SidebarProps>
-  DataTable: ComponentType<DataTableProps>
   FieldWidget: Record<string, FieldWidgetComponent>
-  FormLayout: ComponentType<FormLayoutProps>
-  DetailSection: ComponentType<DetailSectionProps>
-  Dialog: ComponentType<DialogPartProps>
   EmptyState: ComponentType<EmptyStateProps>
   LoadingState: ComponentType<LoadingStateProps>
   ErrorState: ComponentType<ErrorStateProps>
@@ -210,11 +181,7 @@ export interface ResolvedRegistry {
 export interface RegistryOverrides {
   Shell?: ComponentType<ShellProps>
   Sidebar?: ComponentType<SidebarProps>
-  DataTable?: ComponentType<DataTableProps>
   FieldWidget?: Partial<Record<string, FieldWidgetComponent>>
-  FormLayout?: ComponentType<FormLayoutProps>
-  DetailSection?: ComponentType<DetailSectionProps>
-  Dialog?: ComponentType<DialogPartProps>
   EmptyState?: ComponentType<EmptyStateProps>
   LoadingState?: ComponentType<LoadingStateProps>
   ErrorState?: ComponentType<ErrorStateProps>

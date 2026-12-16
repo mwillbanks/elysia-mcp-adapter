@@ -121,12 +121,6 @@ export interface WidgetOptions {
   tool?: string
   views?: readonly string[]
   sizes?: readonly string[]
-  /**
-   * Reserved: per-widget bundle grouping is not honored yet — `buildMcpApp`'s
-   * global `mode` governs every surface, and a value differing from it warns
-   * at build time instead of silently doing nothing.
-   */
-  bundle?: 'per-surface' | 'shared'
 }
 
 export interface WidgetDefinition extends WidgetOptions {

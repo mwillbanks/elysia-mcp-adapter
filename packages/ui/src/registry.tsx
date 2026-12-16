@@ -12,15 +12,11 @@ export type { RegistryContextValue } from './registry-context.js'
 export { defaultRegistry, resolveRegistry } from './registry-resolve.js'
 export type {
   CrudRegistryParts,
-  DataTableProps,
-  DetailSectionProps,
-  DialogPartProps,
   EmptyStateProps,
   ErrorStateProps,
   FieldKind,
   FieldWidgetComponent,
   FieldWidgetProps,
-  FormLayoutProps,
   LoadingStateProps,
   McpUiRegistry,
   NavItem,

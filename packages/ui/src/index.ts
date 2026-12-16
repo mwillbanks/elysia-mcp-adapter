@@ -64,15 +64,11 @@ export {
 } from './registry.js'
 export type {
   CrudRegistryParts,
-  DataTableProps,
-  DetailSectionProps,
-  DialogPartProps,
   EmptyStateProps,
   ErrorStateProps,
   FieldKind,
   FieldWidgetComponent,
   FieldWidgetProps,
-  FormLayoutProps,
   LoadingStateProps,
   McpUiRegistry,
   NavItem,

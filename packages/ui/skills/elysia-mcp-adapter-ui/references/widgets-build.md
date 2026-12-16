@@ -15,18 +15,19 @@ Builds (`@mwillbanks/elysia-mcp-adapter-ui/build`):
 ```ts
 await buildMcpApp(def, {
   outdir: './dist/mcp-ui',
-  defModule: new URL('./def.tsx', import.meta.url).pathname
+  defModule: fileURLToPath(new URL('./def.tsx', import.meta.url))
 })
 ```
 
-- **Primary path: `defModule`** — generated entries import widget
-  components from your def module, so multi-file components keep their
-  imports. Without it, components embed via `toString()` and break on any
-  import/closure; `buildMcpApp` warns naming every affected surface.
+- **`defModule` is required whenever the config carries components or
+  functions** (widgets, custom routes, component overrides, client `can`) —
+  generated entries import components from your def module, so multi-file
+  components keep their imports. Without it, `buildMcpApp` throws naming
+  every offending path. A component-less config (pure generated CRUD) builds
+  from the serialized config subset alone.
 - Default `per-surface` mode: one self-contained HTML per surface
   (`index.html` plus `<widget>.html`). `mode: 'shared'`: one HTML, surface
-  id injected at read time. A per-widget `bundle` differing from the
-  global mode warns as reserved/ignored.
+  id injected at read time. Bundle grouping is the global `mode` only.
 - Feed outputs to `registerMcpApp(app, def, { html: { perSurface: { index, 'orders.track': html } } })`
   (filenames minus `.html` are the keys), or `html: string` / `{ shared }`.
   Add `standalone: { basePath: '/admin' }` to also serve the index surface

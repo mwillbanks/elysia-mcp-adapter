@@ -892,4 +892,44 @@ describe('Dialog a11y', () => {
     expect(document.querySelector('[role="dialog"]')).toBeNull()
     expect(document.activeElement).toBe(trigger)
   })
+
+  it('traps Tab inside the dialog (wraps last→first and first→last on Shift+Tab)', async () => {
+    function Probe() {
+      const [open, setOpen] = useState(false)
+      return (
+        <>
+          <button type="button" onClick={() => setOpen(true)}>
+            Open thing
+          </button>
+          <Dialog open={open} onOpenChange={setOpen} title="Thing">
+            <button type="button">First inside</button>
+            <button type="button">Second inside</button>
+          </Dialog>
+        </>
+      )
+    }
+    const { client } = fakeClient(() => null)
+    render(<Probe />, client)
+    await flush()
+    click(buttonByText('Open thing')!)
+    await flush()
+    const first = buttonByText('First inside')!
+    const close = buttonByText('Close')!
+    expect(document.activeElement).toBe(first)
+
+    const view = document.defaultView as unknown as { KeyboardEvent: typeof KeyboardEvent }
+    const tab = (shiftKey: boolean) =>
+      act(async () => {
+        document.dispatchEvent(
+          new view.KeyboardEvent('keydown', { key: 'Tab', shiftKey, bubbles: true })
+        )
+      })
+    // Shift+Tab on the first focusable wraps to the last (Close).
+    await tab(true)
+    expect(document.activeElement).toBe(close)
+    // Tab on the last focusable wraps back to the first — never leaves the dialog.
+    await tab(false)
+    expect(document.activeElement).toBe(first)
+    expect(document.querySelector('[role="dialog"]')!.contains(document.activeElement)).toBe(true)
+  })
 })

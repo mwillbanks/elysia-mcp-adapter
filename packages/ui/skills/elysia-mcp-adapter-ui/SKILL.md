@@ -41,8 +41,9 @@ Rules that bite if ignored:
   explicit `exclude` decision via `inspectMcpUiManifest`) is required.
 - Server `can` is visibility only. Tools and routes still enforce
   authorization; never treat a stripped manifest entry as a security gate.
-- Build widgets through `defModule`; `toString`-embedded components break
-  as soon as they import anything or close over a binding.
+- Build with components through `defModule` (required whenever the config
+  carries widgets/routes/overrides or client `can`); `buildMcpApp` throws
+  without it instead of embedding component source that breaks on imports.
 
 Verify with `inspectMcpUiManifest(app, def, principal)` (inferred entities,
 warnings, stripped-by-`can` hides) and by exercising the opener tool call

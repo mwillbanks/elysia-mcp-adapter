@@ -7,6 +7,7 @@ import type { McpUiManifest } from '../src/manifest/types.js'
 import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { entrySource } from '../src/build/index.js'
 import { mountMcpUiSurface, readInjectedUi, type InjectedUi } from '../src/client-app.js'
 import { createMcpApp, widget } from '../src/index.js'
@@ -275,18 +276,15 @@ describe('mountMcpUiSurface (injected client, no bridge)', () => {
 })
 
 describe('built entry end-to-end (generated entrySource executed)', () => {
-  it('toString index entry: serialized config reaches AppShell (theme + route nav)', async () => {
-    const def = createMcpApp({
-      name: 'admin',
-      title: 'Admin',
-      theme: { primary: '#123456' },
-      include: ['users.*'],
-      routes: [{ path: '/settings', component: () => null }],
-      widgets: [widget('orders.track', FixtureWidget, { tool: 'orders.track' })]
-    })
+  it('defModule index entry: def config reaches AppShell (theme + route nav)', async () => {
     const dir = await mkdtemp(join(tmpdir(), 'mcp-ui-entry-test-'))
     const entryPath = join(dir, 'entry.tsx')
-    await writeFile(entryPath, entrySource('index', def, {}))
+    await writeFile(
+      entryPath,
+      entrySource('index', createMcpApp({ name: 'admin' }), {
+        defModule: fileURLToPath(new URL('./fixtures/build-def.tsx', import.meta.url))
+      })
+    )
     document.body.innerHTML =
       `<script type="application/json" data-mcp-ui-manifest>${JSON.stringify(manifest)}</script>` +
       `<script type="application/json" data-mcp-ui-surface>"index"</script>` +

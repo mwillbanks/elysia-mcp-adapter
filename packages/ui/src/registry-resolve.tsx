@@ -1,16 +1,11 @@
 import type { McpAppConfig } from './config.js'
 import type {
-  DataTableProps,
-  DetailSectionProps,
-  DialogPartProps,
   FieldWidgetComponent,
-  FormLayoutProps,
   RegistryOverrides,
   ResolvedRegistry
 } from './crud/registry-parts.js'
 import { fieldKindFor } from './crud/registry-parts.js'
 import { defaultFieldWidgets } from './crud/field-widgets.js'
-import { Dialog } from './components/ui/dialog.js'
 import { EntityDeleteDialog } from './crud/entity-delete-dialog.js'
 import { EntityDetailView } from './crud/entity-detail.js'
 import { EntityFormView } from './crud/entity-form.js'
@@ -20,81 +15,11 @@ import { DefaultShell, DefaultSidebar } from './shell/defaults.js'
 import type { RegistryContextValue } from './registry-context.js'
 import type { ManifestEntity, McpUiManifest } from './manifest/types.js'
 import type { McpUiClient } from './runtime/client.js'
-import { formatCellValue } from './data/table.js'
-
-function DefaultDataTable({ entity, rows, children }: DataTableProps) {
-  if (children) return <>{children}</>
-  if (!entity || !rows?.length) return null
-  return (
-    <table className="w-full text-sm">
-      <thead>
-        <tr>
-          {entity.fields.map((f) => (
-            <th key={f.name} className="border-b border-border px-2 py-1 text-left font-medium">
-              {f.label}
-            </th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((row, i) => (
-          <tr key={i}>
-            {entity.fields.map((f) => (
-              <td key={f.name} className="border-b border-border px-2 py-1">
-                {formatCellValue(row[f.name])}
-              </td>
-            ))}
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  )
-}
-
-function DefaultFormLayout({ title, children }: FormLayoutProps) {
-  return (
-    <section aria-label={title} className="flex flex-col gap-4">
-      {title ? <h3 className="font-semibold">{title}</h3> : null}
-      {children}
-    </section>
-  )
-}
-
-function DefaultDetailSection({ entity, record, title, children }: DetailSectionProps) {
-  return (
-    <section aria-label={title ?? entity?.title} className="flex flex-col gap-2">
-      {title ? <h3 className="font-semibold">{title}</h3> : null}
-      {children ??
-        (entity && record ? (
-          <dl className="grid grid-cols-[10rem_1fr] gap-x-4 gap-y-2 text-sm">
-            {entity.fields.map((f) => (
-              <div key={f.name} className="contents">
-                <dt className="font-medium text-muted-foreground">{f.label}</dt>
-                <dd>{formatCellValue(record[f.name])}</dd>
-              </div>
-            ))}
-          </dl>
-        ) : null)}
-    </section>
-  )
-}
-
-function DefaultDialogPart({ open, onOpenChange, title, children }: DialogPartProps) {
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange} title={title}>
-      {children}
-    </Dialog>
-  )
-}
 
 export const defaultRegistry: ResolvedRegistry = {
   Shell: DefaultShell,
   Sidebar: DefaultSidebar,
-  DataTable: DefaultDataTable,
   FieldWidget: { ...defaultFieldWidgets },
-  FormLayout: DefaultFormLayout,
-  DetailSection: DefaultDetailSection,
-  Dialog: DefaultDialogPart,
   EmptyState: EntityEmpty,
   LoadingState: EntityLoading,
   ErrorState: EntityError,
@@ -107,17 +32,7 @@ export const defaultRegistry: ResolvedRegistry = {
   }
 }
 
-const PART_KEYS = [
-  'Shell',
-  'Sidebar',
-  'DataTable',
-  'FormLayout',
-  'DetailSection',
-  'Dialog',
-  'EmptyState',
-  'LoadingState',
-  'ErrorState'
-] as const
+const PART_KEYS = ['Shell', 'Sidebar', 'EmptyState', 'LoadingState', 'ErrorState'] as const
 
 /**
  * Merge override layers over defaults with precedence app > entity > defaults

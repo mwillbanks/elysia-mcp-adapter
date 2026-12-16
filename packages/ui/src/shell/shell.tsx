@@ -177,8 +177,8 @@ function ShellInner({
 
   /** Resolve what to render for the current path. Custom routes win, then entity routes. */
   const renderContent = (): ReactNode => {
-    // Component-less routes come from serialized built-entry config (toString
-    // path): their nav links exist, but rendering falls through to entities.
+    // Component-less routes (serialized built-entry config) keep their nav
+    // links, but rendering falls through to entities.
     const customRoute = (config?.routes ?? []).find((r) => r.path === currentPath && r.component)
     if (customRoute) {
       const Comp = customRoute.component as ComponentType<any>

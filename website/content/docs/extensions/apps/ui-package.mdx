@@ -34,7 +34,7 @@ export default mcpApp({ name: "admin", title: "Admin" })
 ```ts
 await buildMcpApp(def, {
   outdir: "./dist/mcp-ui",
-  defModule: new URL("./def.tsx", import.meta.url).pathname,
+  defModule: fileURLToPath(new URL("./def.tsx", import.meta.url)),
 });
 
 registerMcpApp(app, def, {
@@ -55,10 +55,12 @@ registerMcpApp(app, def, {
   else allow-all). Tools and routes still enforce authorization — `can`
   never unregisters anything. Debug with `inspectMcpUiManifest(app, def)`,
   which lists inferred entities, warnings, and `can`-stripped entries.
-- **Build widgets via `defModule`.** Generated entries import components
-  from your def module, so multi-file components keep their imports. The
-  fallback embeds `component.toString()` source and warns loudly; it only
-  survives self-contained components.
+- **Build with components via `defModule`.** Generated entries import
+  components from your def module, so multi-file components keep their
+  imports. It is required whenever the config carries widgets, custom
+  routes, component overrides, or a client `can`; without it the build
+  throws. A component-less config (pure generated CRUD) builds from the
+  serialized config subset alone.
 - **Transports follow the manifest.** Bridge (inside a host iframe), HTTP
   MCP to `/mcp`, or REST route ops, per entity/verb. Standalone auth is
   your Elysia app's own configuration.

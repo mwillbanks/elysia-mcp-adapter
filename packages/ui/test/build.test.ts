@@ -2,6 +2,7 @@ import { describe, expect, it } from 'bun:test'
 import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { createMcpApp, widget } from '../src/index.js'
 import {
   buildMcpApp,
@@ -47,7 +48,10 @@ describe('buildMcpApp', () => {
   it('per-surface (default): one self-contained HTML per surface with both placeholders', async () => {
     const outdir = await tempOutdir()
     try {
-      const { outputs } = await buildMcpApp(fixtureDef(), { outdir })
+      const { outputs } = await buildMcpApp(buildDef, {
+        outdir,
+        defModule: fileURLToPath(new URL('./fixtures/build-def.tsx', import.meta.url))
+      })
       expect(outputs.length).toBe(2)
       const byName = new Map(outputs.map((p) => [p.split('/').pop(), p]))
       expect([...byName.keys()].sort()).toEqual(['index.html', 'orders.track.html'])
@@ -59,10 +63,10 @@ describe('buildMcpApp', () => {
         expect(html).toContain(MCP_UI_MANIFEST_PLACEHOLDER)
         expect(html).toContain(MCP_UI_SURFACE_PLACEHOLDER)
       }
-      // Per-surface isolation: the widget bundle does not carry the app shell
-      // placeholder copy of the other surface, and vice versa.
-      expect(widgetHtml).toContain('fixture-widget-marker')
-      expect(indexHtml).not.toContain('fixture-widget-marker')
+      // The widget surface carries its component. The index entry imports the
+      // def module (defModule path), so widget code may also be present there —
+      // per-surface isolation is about separate files/URIs, not code exclusion.
+      expect(widgetHtml).toContain('order-widget-card')
     } finally {
       await rm(outdir, { recursive: true, force: true })
     }
@@ -71,49 +75,33 @@ describe('buildMcpApp', () => {
   it('shared mode: exactly one HTML output', async () => {
     const outdir = await tempOutdir()
     try {
-      const { outputs } = await buildMcpApp(fixtureDef(), { outdir, mode: 'shared' })
+      const { outputs } = await buildMcpApp(buildDef, {
+        outdir,
+        mode: 'shared',
+        defModule: fileURLToPath(new URL('./fixtures/build-def.tsx', import.meta.url))
+      })
       expect(outputs.length).toBe(1)
       expect(outputs[0]!.endsWith('index.html')).toBe(true)
       const html = await readFile(outputs[0]!, 'utf8')
       assertSelfContained(html)
       expect(html).toContain(MCP_UI_MANIFEST_PLACEHOLDER)
       expect(html).toContain(MCP_UI_SURFACE_PLACEHOLDER)
-      expect(html).toContain('fixture-widget-marker')
+      expect(html).toContain('order-widget-card')
     } finally {
       await rm(outdir, { recursive: true, force: true })
     }
   }, 60_000)
 
-  it('warnings: toString-embedded widgets warn loudly naming the surface + defModule', async () => {
-    const outdir = await tempOutdir()
-    const original = console.warn
-    const seen: string[] = []
-    console.warn = (...args: unknown[]) => {
-      seen.push(args.map(String).join(' '))
-    }
-    try {
-      const { warnings } = await buildMcpApp(fixtureDef(), { outdir })
-      expect(warnings.length).toBe(1)
-      expect(warnings[0]).toContain('orders.track')
-      expect(warnings[0]).toContain('defModule')
-      expect(seen.join('\n')).toContain('orders.track')
-    } finally {
-      console.warn = original
-      await rm(outdir, { recursive: true, force: true })
-    }
-  }, 60_000)
-
-  it('warnings: per-widget bundle mismatching the global mode is reserved, not silent', async () => {
+  it('components without defModule throw before building, naming the surface + defModule', async () => {
     const outdir = await tempOutdir()
     try {
-      const def = createMcpApp({
-        name: 'admin',
-        include: ['users.*'],
-        widgets: [widget('orders.track', FixtureWidget, { bundle: 'shared' })]
-      })
-      const { outputs, warnings } = await buildMcpApp(def, { outdir })
-      expect(outputs.length).toBe(2)
-      expect(warnings.some((w) => w.includes('orders.track') && w.includes('bundle'))).toBe(true)
+      const err = await buildMcpApp(fixtureDef(), { outdir }).catch((e: unknown) => e)
+      expect(err).toBeInstanceOf(Error)
+      expect(String((err as Error).message)).toContain('widgets[0].component')
+      expect(String((err as Error).message)).toContain('defModule')
+      // Nothing was written: no partial output from the rejected build.
+      const { readdir } = await import('node:fs/promises')
+      expect(await readdir(outdir)).toEqual([])
     } finally {
       await rm(outdir, { recursive: true, force: true })
     }
@@ -124,7 +112,7 @@ describe('buildMcpApp', () => {
     try {
       const { outputs } = await buildMcpApp(buildDef, {
         outdir,
-        defModule: new URL('./fixtures/build-def.tsx', import.meta.url).pathname
+        defModule: fileURLToPath(new URL('./fixtures/build-def.tsx', import.meta.url))
       })
       expect(outputs.length).toBe(2)
       const widgetOut = outputs.find((p) => p.endsWith('orders.track.html'))!
@@ -172,7 +160,7 @@ describe('buildMcpApp', () => {
     }
   }, 60_000)
 
-  it('entrySource passes config on every path (defModule + toString + shared)', () => {
+  it('entrySource passes config on every path (defModule + shared)', () => {
     const config = fixtureDef()
     const defModule = '/abs/def.tsx'
     for (const surface of [null, 'index', 'orders.track'] as const) {
@@ -181,22 +169,21 @@ describe('buildMcpApp', () => {
       expect(src).toContain('config: __config')
       expect(src).toContain('mountMcpUiSurface')
     }
-    for (const surface of [null, 'index', 'orders.track'] as const) {
-      const src = entrySource(surface, config, {})
-      expect(src).toContain('const __config = {')
-      expect(src).toContain('config: __config')
-    }
-    // toString path embeds the serialized subset (functions/components dropped).
+    // Without defModule, component-bearing configs throw instead of embedding.
+    expect(() => entrySource('index', config, {})).toThrow(/defModule/)
+    expect(() => entrySource('orders.track', config, {})).toThrow(/defModule/)
+    // Component-less configs still build from the serialized subset.
     const serialized = serializeConfigForEntry({
-      ...config,
+      ...createMcpApp({ name: 'admin', include: ['users.*'] }),
       theme: { primary: '#123456' },
       routes: [{ path: '/settings', component: () => null }]
     })
     expect(serialized.theme?.primary).toBe('#123456')
     expect(JSON.stringify(serialized.routes)).toBe('[{"path":"/settings"}]')
-    expect(JSON.stringify(serialized.widgets)).toBe('[{"name":"orders.track"}]')
-    const src = entrySource('index', serialized, {})
+    const componentLess = { ...serialized, routes: [{ path: '/settings' } as never] }
+    const src = entrySource('index', componentLess, {})
     expect(src).toContain('"primary":"#123456"')
     expect(src).toContain('"/settings"')
+    expect(src).not.toContain('toString()')
   })
 })

@@ -2,6 +2,7 @@ import tailwind from 'bun-plugin-tailwind'
 import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import type { McpAppConfig } from '../config.js'
 import { MCP_UI_MANIFEST_PLACEHOLDER, MCP_UI_SURFACE_PLACEHOLDER } from '../server/register.js'
 import { resolveAppConfig, type McpAppDefinition } from '../server/inspect.js'
@@ -18,12 +19,12 @@ export interface BuildMcpAppOptions {
   mode?: 'per-surface' | 'shared'
   /**
    * Absolute path to a module exporting the def (default export, or named `def`).
-   * This is the primary path for widgets with imports: the generated browser
-   * entries import widget components from it, so multi-file components keep
-   * their own imports. Without it, component function source is embedded via
-   * `toString()` — only self-contained components survive that (any import or
-   * closed-over binding breaks at runtime), so `buildMcpApp` warns loudly
-   * naming every affected surface.
+   * Required whenever the config carries any component or function (widgets,
+   * custom routes, field/view/registry component overrides, client `can`):
+   * generated browser entries import components from this module, so
+   * multi-file components keep their own imports. Without it, only a
+   * component-less config (pure generated CRUD + theme/routing) builds, from
+   * the serialized config subset; anything else throws before building.
    */
   defModule?: string
 }
@@ -53,58 +54,45 @@ export function assertNoSurfaceCollision(config: McpAppConfig): void {
   }
 }
 
-/**
- * Loud warnings for the silent-failure footguns: toString-embedded components
- * (widgets, custom routes, entity/registry component overrides — all break or
- * vanish without `defModule`) and per-widget `bundle` values that differ
- * from the global mode (currently reserved; the global mode governs).
- */
-export function buildWarnings(config: McpAppConfig, options: BuildMcpAppOptions): string[] {
-  const warnings: string[] = []
-  if (!options.defModule) {
-    const affected: string[] = config.widgets.map((w) => w.name)
-    for (const route of config.routes ?? []) {
-      if (route.component) affected.push(`route ${route.path}`)
-    }
-    for (const entity of config.entities ?? []) {
-      for (const [field, override] of Object.entries(entity.fields ?? {})) {
-        if (override?.component) affected.push(`${entity.key}.${field}`)
-      }
-      for (const [view, comp] of Object.entries(entity.components?.views ?? {})) {
-        if (comp) affected.push(`${entity.key} view ${view}`)
-      }
-      for (const part of [
-        'Shell',
-        'Sidebar',
-        'DataTable',
-        'FormLayout',
-        'DetailSection',
-        'Dialog'
-      ] as const) {
-        if (entity.components?.[part]) affected.push(`${entity.key} ${part}`)
-      }
-    }
-    for (const [view, comp] of Object.entries(config.registry?.views ?? {})) {
-      if (comp) affected.push(`registry view ${view}`)
-    }
-    if (affected.length > 0) {
-      warnings.push(
-        `buildMcpApp: surface(s)/component(s) ${affected.join(', ')} rely on component.toString() embedding (or are dropped from the serialized config) without defModule; components with imports or closures will break at runtime — pass defModule (a module exporting the def) as the primary path`
-      )
-    }
+/** Paths of every function value in config (components, client `can`, …) — none survive JSON serialization. */
+function findFunctionPaths(
+  value: unknown,
+  path: string,
+  out: string[],
+  seen: WeakSet<object>
+): void {
+  if (typeof value === 'function') {
+    out.push(path)
+    return
   }
-  const globalMode = options.mode ?? 'per-surface'
-  for (const w of config.widgets) {
-    if (w.bundle !== undefined && w.bundle !== globalMode) {
-      warnings.push(
-        `buildMcpApp: widget "${w.name}" bundle: '${w.bundle}' is reserved and ignored; global mode '${globalMode}' governs all surfaces`
-      )
-    }
+  if (!value || typeof value !== 'object' || seen.has(value)) return
+  seen.add(value)
+  if (Array.isArray(value)) {
+    value.forEach((item, i) => findFunctionPaths(item, `${path}[${i}]`, out, seen))
+    return
   }
-  return warnings
+  for (const [key, item] of Object.entries(value)) {
+    findFunctionPaths(item, path ? `${path}.${key}` : key, out, seen)
+  }
 }
 
-const clientAppPath = (): string => new URL('../client-app.tsx', import.meta.url).pathname
+/**
+ * Throw when the config carries components/functions but no `defModule` was
+ * given: there is no safe way to embed component source (imports/closures
+ * break at runtime), so building without one is an error, not a warning.
+ */
+export function assertComponentBuildable(config: McpAppConfig, options: BuildMcpAppOptions): void {
+  if (options.defModule) return
+  const affected: string[] = []
+  findFunctionPaths(config, '', affected, new WeakSet())
+  if (affected.length > 0) {
+    throw new Error(
+      `buildMcpApp: component(s)/function(s) ${affected.join(', ')} require defModule (a module exporting the def) so entries can import them; pass defModule — embedding component source is not supported`
+    )
+  }
+}
+
+const clientAppPath = (): string => fileURLToPath(new URL('../client-app.tsx', import.meta.url))
 
 const escapeHtmlTitle = (title: string): string =>
   title.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
@@ -128,11 +116,11 @@ function htmlShell(config: McpAppConfig, title: string): string {
 }
 
 /**
- * Serializable config subset embedded in generated entries (toString path):
- * everything AppShell/WidgetShell read that survives JSON — name/title,
- * theme (incl. dark), routing, transport, entity declarations minus
- * functions, route paths, widget tool bindings. Functions and `component`
- * refs are dropped; components themselves travel via embedding/defModule.
+ * Serializable config subset embedded in generated entries when no
+ * `defModule` is used (component-less configs only — `assertComponentBuildable`
+ * throws otherwise): everything AppShell/WidgetShell read that survives JSON —
+ * name/title, theme (incl. dark), routing, transport, entity declarations,
+ * route paths. Functions and `component` refs never occur here by construction.
  */
 export function serializeConfigForEntry(config: McpAppConfig): McpAppConfig {
   return JSON.parse(
@@ -168,20 +156,16 @@ export function entrySource(
       mount = `mountMcpUiSurface({ surface: ${JSON.stringify(surface)}, component: __widget, config: __config })`
     }
   } else {
+    assertComponentBuildable(config, opts)
     imports.push(`const __config = ${JSON.stringify(serializeConfigForEntry(config))}`)
-    if (surface === null) {
-      const entries = config.widgets
-        .map((w) => `  ${JSON.stringify(w.name)}: (${w.component.toString()}),`)
-        .join('\n')
-      imports.push(`const __components = {\n${entries}\n}`)
-      mount = 'mountMcpUiSurface({ components: __components, config: __config })'
-    } else if (surface === 'index') {
-      mount = "mountMcpUiSurface({ surface: 'index', config: __config })"
+    if (surface === null || surface === 'index') {
+      mount = `mountMcpUiSurface({ surface: 'index', config: __config })`
     } else {
-      const widgetDef = config.widgets.find((w) => w.name === surface)
-      if (!widgetDef) throw new Error(`buildMcpApp: unknown widget surface ${surface}`)
-      imports.push(`const __widget = (${widgetDef.component.toString()})`)
-      mount = `mountMcpUiSurface({ surface: ${JSON.stringify(surface)}, component: __widget, config: __config })`
+      // Unreachable for real widgets (they carry components, rejected above);
+      // kept as a hard error instead of embedding component source.
+      throw new Error(
+        `buildMcpApp: widget surface "${surface}" requires defModule (components cannot be embedded without it)`
+      )
     }
   }
   return [...imports, mount, ''].join('\n')
@@ -234,8 +218,8 @@ export async function buildMcpApp(
 ): Promise<BuildMcpAppResult> {
   const config = resolveAppConfig(def)
   assertNoSurfaceCollision(config)
-  const warnings = buildWarnings(config, options)
-  for (const warning of warnings) console.warn(`[mcp-ui] ${warning}`)
+  assertComponentBuildable(config, options)
+  const warnings: string[] = []
   const outdir = resolve(options.outdir ?? './dist/mcp-ui')
   await mkdir(outdir, { recursive: true })
   const outputs: string[] = []

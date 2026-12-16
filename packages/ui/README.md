@@ -32,12 +32,13 @@ export default mcpApp({ name: 'admin', title: 'Admin' })
 
 ```ts
 // build.ts — defModule is the primary widget path (imports stay intact)
+import { fileURLToPath } from 'node:url'
 import { buildMcpApp } from '@mwillbanks/elysia-mcp-adapter-ui/build'
 import def from './def.js'
 
 await buildMcpApp(def, {
   outdir: './dist/mcp-ui',
-  defModule: new URL('./def.tsx', import.meta.url).pathname
+  defModule: fileURLToPath(new URL('./def.tsx', import.meta.url))
 })
 ```
 
