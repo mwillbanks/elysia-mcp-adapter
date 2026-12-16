@@ -1,0 +1,20 @@
+packages/ui/src/crud/entity-list.tsx
+  h_0d88d2d82561a7 193-196,198-206,211-219,312-314
+packages/ui/src/manifest/merge.ts
+  h_0d88d2d82561a7 169-170,174-181,184-188,285,299-307
+packages/ui/test/crud-views.test.tsx
+  h_0d88d2d82561a7 1924-1968
+packages/ui/test/manifest-merge.test.ts
+  h_0d88d2d82561a7 224-239
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "28e1f7a07873d80a6bab52a200e5aafce6f6a314",
+  "prompts": {},
+  "humans": {
+    "h_0d88d2d82561a7": {
+      "author": "Mike Willbanks <me@mike.engineer>"
+    }
+  }
+}
