@@ -625,6 +625,7 @@ export type McpToolHandlerResult = McpToolResult | McpInputRequiredResult
 
 export interface McpToolDefinition {
   source: 'route' | 'explicit'
+  route?: McpRouteOperation
   name: string
   title?: string
   description?: string

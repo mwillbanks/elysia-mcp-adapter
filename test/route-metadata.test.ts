@@ -126,4 +126,30 @@ describe('getMcpRouteMetadata', () => {
     expect(registry.tools.get('dup_2')?.source).toBe('route')
     expect(registry.tools.get('explicit-only')?.source).toBe('explicit')
   })
+
+  it('joins by operation reference despite explicit, filtered, and hidden routes ahead of tools', () => {
+    const app = new Elysia()
+      .use(mcp({ server, transport: { validateOrigin: false } }))
+      .mcpTool('first', () => 'explicit')
+      .get('/hidden', () => ({ ok: true }), { mcp: false, detail: { operationId: 'hidden' } })
+      .get('/also-hidden', () => ({ ok: true }), {
+        detail: { operationId: 'also-hidden', hide: true }
+      })
+      .get('/kept', () => ({ ok: true }), { detail: { operationId: 'kept' } })
+      .post('/kept-2', () => ({ ok: true }), { detail: { operationId: 'kept-2' } })
+
+    const metadata = getMcpRouteMetadata(app)
+    const registry = getMcpRegistry(app)
+
+    expect([...metadata.keys()].sort()).toEqual(['kept', 'kept-2'])
+    expect(metadata.get('kept')).toMatchObject({ toolName: 'kept', method: 'GET', path: '/kept' })
+    expect(metadata.get('kept-2')).toMatchObject({
+      toolName: 'kept-2',
+      method: 'POST',
+      path: '/kept-2'
+    })
+    expect(registry.tools.get('kept')?.route).toMatchObject({ method: 'GET', path: '/kept' })
+    expect(registry.tools.get('kept-2')?.route).toMatchObject({ method: 'POST', path: '/kept-2' })
+    expect(registry.tools.get('first')?.route).toBeUndefined()
+  })
 })

@@ -1,32 +1,22 @@
 import { normalizeOptions } from './options.js'
 import { getMcpRegistry } from './registry.js'
-import { shouldExposeRoute } from './route-filters.js'
-import { listRouteOperations } from './route-inspector.js'
 import { composeRouteOutputSchema, normalizeRouteInputSchema } from './schema/compose.js'
 import { ensureMcpState } from './state.js'
 import type { AnyElysiaApp, McpRouteMetadata } from './types.js'
 
 /**
  * Per-slot route schemas keyed by final (post-collision) tool name.
- * Route tools appear in the registry in operation order after explicit
- * tools, so joining exposed tool operations to route-sourced registry
- * tools by position yields the exact names the registry assigned.
+ * Joins each registry tool to its operation via the `route` reference
+ * set by `createRouteTool`, so filtering, explicit tools, and name
+ * collisions cannot shift the association.
  */
 export function getMcpRouteMetadata(app: AnyElysiaApp): Map<string, McpRouteMetadata> {
   const options = ensureMcpState(app).pluginOptions ?? normalizeOptions()
-  const routeTools = [...getMcpRegistry(app).tools.values()].filter(
-    (tool) => tool.source === 'route'
-  )
   const metadata = new Map<string, McpRouteMetadata>()
-  let index = 0
 
-  for (const operation of listRouteOperations(app)) {
-    if (!shouldExposeRoute(operation, options)) continue
-    const routeMcp = operation.mcp === false ? undefined : operation.mcp
-    if ((routeMcp?.kind ?? options.defaultRouteKind) !== 'tool') continue
-
-    const tool = routeTools[index++]
-    if (!tool) break
+  for (const tool of getMcpRegistry(app).tools.values()) {
+    const operation = tool.route
+    if (!operation) continue
     metadata.set(tool.name, {
       toolName: tool.name,
       method: operation.method,
