@@ -1,0 +1,33 @@
+bun.lock
+  s_9051c18bc70293::t_60c0289a7e8177 20,79,90,101,112,123,136,217
+examples/auth/package.json
+  s_9051c18bc70293::t_5a9ed9b692a7ed 20
+examples/core/package.json
+  s_9051c18bc70293::t_5c6bacc7813bac 17
+examples/events/package.json
+  s_9051c18bc70293::t_b02e970d047520 17
+examples/experimental/package.json
+  s_9051c18bc70293::t_7d1604276497c2 17
+examples/skills/package.json
+  s_9051c18bc70293::t_ffdb96793cc873 16
+examples/tasks/package.json
+  s_9051c18bc70293::t_616fba4138bccd 18
+package.json
+  s_9051c18bc70293::t_e9653b4b6828e9 32-33,122
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "4a477623e84ac25346d07217bd0eccace19fe7bd",
+  "prompts": {},
+  "sessions": {
+    "s_9051c18bc70293": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8b7abaed-feb2-4afc-a297-91cf20109db4",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Mike Willbanks <me@mike.engineer>"
+    }
+  }
+}
