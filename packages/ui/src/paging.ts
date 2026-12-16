@@ -213,6 +213,23 @@ function limitAdvance(input: {
   return items.length >= sizeSent ? { ...input.currentArgs, [sizeArg]: sizeSent * 10 } : undefined
 }
 
+function pageAdvance(input: {
+  support: ListSupport
+  currentArgs: Record<string, unknown>
+  lastPage: PageResultLike
+  fetched: number
+  firstPageSize?: number
+}): Record<string, unknown> | undefined {
+  const { support, currentArgs } = input
+  if (!pageHasMore(input)) return undefined
+  if (support.pageArg === 'offset') return { ...currentArgs, offset: input.fetched }
+  const current =
+    typeof currentArgs[support.pageArg!] === 'number'
+      ? (currentArgs[support.pageArg!] as number)
+      : 1
+  return { ...currentArgs, [support.pageArg!]: current + 1 }
+}
+
 export function advanceListArgs(
   entity: ManifestEntity,
   currentArgs: Record<string, unknown>,
@@ -236,18 +253,8 @@ export function advanceListArgs(
   // Cursor mode engaged (we sent a cursor) but the server returned no next
   // cursor: exhausted — do not fall through to page/offset re-fetches.
   if (cursorArg && currentArgs[cursorArg] !== undefined) return undefined
-  if (support.pageArg === 'offset') {
-    return pageHasMore({ support, currentArgs, lastPage, fetched, firstPageSize })
-      ? { ...currentArgs, offset: fetched }
-      : undefined
-  }
   if (support.pageArg) {
-    if (!pageHasMore({ support, currentArgs, lastPage, fetched, firstPageSize })) return undefined
-    const current =
-      typeof currentArgs[support.pageArg] === 'number'
-        ? (currentArgs[support.pageArg] as number)
-        : 1
-    return { ...currentArgs, [support.pageArg]: current + 1 }
+    return pageAdvance({ support, currentArgs, lastPage, fetched, firstPageSize })
   }
   return support.limitOnly ? limitAdvance({ support, currentArgs, lastPage, fetched }) : undefined
 }
@@ -323,6 +330,43 @@ function assertLimitProgress(
   )
 }
 
+function advanceStep(input: {
+  entity: ManifestEntity
+  support: ListSupport
+  args: Record<string, unknown>
+  res: ExtractedList
+  itemsLength: number
+  limitOnly: boolean
+  fetchedBefore: number
+  firstPageSize: number | undefined
+  seenCursors: Set<string>
+  prevReturnedCount: number
+}): {
+  next: Record<string, unknown> | undefined
+  fetchedBefore: number
+  prevReturnedCount: number
+} {
+  const next = advanceListArgs(
+    input.entity,
+    input.args,
+    input.res,
+    input.limitOnly ? 0 : input.fetchedBefore,
+    input.firstPageSize,
+    { seenCursors: input.seenCursors }
+  )
+  assertCursorFresh(input.support, input.res, input.seenCursors)
+  let prevReturnedCount = input.prevReturnedCount
+  if (input.limitOnly && next) {
+    assertLimitProgress(input.support, input.itemsLength, prevReturnedCount)
+    prevReturnedCount = input.itemsLength
+  }
+  return {
+    next,
+    fetchedBefore: input.limitOnly ? input.fetchedBefore : input.fetchedBefore + input.itemsLength,
+    prevReturnedCount
+  }
+}
+
 export async function fetchAllRows(
   client: McpUiClient,
   entity: ManifestEntity,
@@ -346,19 +390,24 @@ export async function fetchAllRows(
     if (!limitOnly && items.length > 0) assertPageFresh(entity, items, seenPageSignatures, seenIds)
     firstPageSize ??= items.length
     // Limit-escalation calls return the full prefix each time: replace, don't append.
-    if (limitOnly) rows = items
-    else rows.push(...items)
+    rows = limitOnly ? items : [...rows, ...items]
     // Advance against the cursors sent for earlier pages, then record this
     // response's cursor.
-    const next = advanceListArgs(entity, args, res, limitOnly ? 0 : fetchedBefore, firstPageSize, {
-      seenCursors
+    const step = advanceStep({
+      entity,
+      support,
+      args,
+      res,
+      itemsLength: items.length,
+      limitOnly,
+      fetchedBefore,
+      firstPageSize,
+      seenCursors,
+      prevReturnedCount
     })
-    assertCursorFresh(support, res, seenCursors)
-    if (limitOnly && next) {
-      assertLimitProgress(support, items.length, prevReturnedCount)
-      prevReturnedCount = items.length
-    }
-    if (!limitOnly) fetchedBefore += items.length
+    fetchedBefore = step.fetchedBefore
+    prevReturnedCount = step.prevReturnedCount
+    const next = step.next
     pendingNext = next
     if (!next) break
     args = next
