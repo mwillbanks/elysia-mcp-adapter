@@ -48,13 +48,7 @@ export const defaultFieldWidgets: Record<string, FieldWidgetComponent> = {
     return (
       <Select
         id={id}
-        value={
-          value === null
-            ? NULL_OPTION_VALUE
-            : value === undefined
-              ? ''
-              : encodeOptionValue(field, value)
-        }
+        value={value === null ? NULL_OPTION_VALUE : value === undefined ? '' : String(value)}
         disabled={disabled}
         onInput={(e) => onChange?.(e.currentTarget.value)}
       >

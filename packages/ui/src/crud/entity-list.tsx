@@ -7,7 +7,7 @@ import {
   type Updater
 } from '@tanstack/react-table'
 import { useEffect, useMemo, useState } from 'react'
-import { McpUiProvider, useMcpAllRows, useMcpQuery } from '../data/hooks.js'
+import { McpUiProvider, useDebouncedValue, useMcpAllRows, useMcpQuery } from '../data/hooks.js'
 import { stableStringify } from '../shared.js'
 import type { ExtractedList } from '../manifest/index.js'
 import {
@@ -63,11 +63,10 @@ function DebouncedFilterInput({
   useEffect(() => {
     setText(value)
   }, [value])
+  const debounced = useDebouncedValue(text)
   useEffect(() => {
-    if (text === value) return
-    const t = setTimeout(() => onCommit(text), 250)
-    return () => clearTimeout(t)
-  }, [text, value, onCommit])
+    if (debounced !== value) onCommit(debounced)
+  }, [debounced, value, onCommit])
   return (
     <Input
       aria-label={`Filter ${arg}`}
@@ -92,14 +91,7 @@ function EntityListInner({ entity, entities, navigate, client }: EntityListViewP
   const [sorting, setSortingState] = useState<SortingState>([])
   const [columnFilters, setColumnFiltersState] = useState<ColumnFiltersState>([])
   const [searchInput, setSearchInput] = useState('')
-  const [search, setSearch] = useState('')
-  // Debounce search keystrokes (~250ms): each keystroke would otherwise fire
-  // a list tool call per character.
-  useEffect(() => {
-    if (searchInput === search) return
-    const t = setTimeout(() => setSearch(searchInput), 250)
-    return () => clearTimeout(t)
-  }, [searchInput, search])
+  const search = useDebouncedValue(searchInput)
   /** Cursor stored per page index: cursors[n] is sent when fetching page n (0-based). */
   const [cursors, setCursors] = useState<Record<number, unknown>>({})
   const [formState, setFormState] = useState<{
@@ -163,6 +155,15 @@ function EntityListInner({ entity, entities, navigate, client }: EntityListViewP
   const total = data?.total
   const pageCount =
     total !== undefined ? Math.max(1, Math.ceil(total / pagination.pageSize)) : undefined
+
+  // Observed first-page size (servers may cap the requested size): the
+  // fullness reference for page-mode Next, mirroring fetchAllRows.
+  const [observedFirstPageSize, setObservedFirstPageSize] = useState<number | undefined>(undefined)
+  useEffect(() => {
+    if (pagination.pageIndex === 0 && !query.isFetching && data?.items?.length) {
+      setObservedFirstPageSize(data.items.length)
+    }
+  }, [data, pagination.pageIndex, query.isFetching])
 
   // Remember the cursor that fetches the next page. Guarded while fetching:
   // during a page transition `data` still holds the previous page, and
@@ -289,7 +290,7 @@ function EntityListInner({ entity, entities, navigate, client }: EntityListViewP
             args ?? {},
             data ?? {},
             pagination.pageIndex * pagination.pageSize,
-            pagination.pageSize
+            observedFirstPageSize ?? pagination.pageSize
           ) !== undefined)
     : table.getCanNextPage()
 

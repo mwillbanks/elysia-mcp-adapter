@@ -139,7 +139,12 @@ export function initialValues(entity: ManifestEntity, mode: FormMode, record?: R
   const values: Row = {}
   for (const field of editableFields(entity, mode)) {
     if (mode === 'update' && record && !isSecretField(field) && record[field.name] !== undefined) {
-      values[field.name] = inputValue(field, record[field.name])
+      // Option fields store the DOM-encoded form in state (single
+      // representation): typed tag-shaped/sentinel values would otherwise
+      // be mis-decoded on submit by the tag-first decoder.
+      values[field.name] = optionValues(field)
+        ? encodeOptionValue(field, record[field.name])
+        : inputValue(field, record[field.name])
     } else {
       values[field.name] = defaultValue(field)
     }
@@ -205,7 +210,8 @@ export function validateFieldValue(field: ManifestField, value: unknown, mode: F
     return errors
   }
   if (field.enum?.length && !decodeOptionValue(field, value).found) {
-    errors.push(`${field.label} must be one of: ${field.enum.join(', ')}`)
+    const allowed = (optionValues(field) ?? []).map((v) => (v === null ? '(null)' : String(v)))
+    errors.push(`${field.label} must be one of: ${allowed.join(', ')}`)
   }
   if ((field.type === 'number' || field.type === 'integer') && Number.isNaN(Number(value))) {
     errors.push(`${field.label} must be a number`)

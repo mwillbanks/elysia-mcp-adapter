@@ -7,7 +7,14 @@ import {
   type UseMutationResult,
   type UseQueryResult
 } from '@tanstack/react-query'
-import { createContext, createElement, useContext, type ReactNode } from 'react'
+import {
+  createContext,
+  createElement,
+  useContext,
+  useEffect,
+  useState,
+  type ReactNode
+} from 'react'
 import type { ExtractedList, ManifestEntity, Verb } from '../manifest/types.js'
 import type { McpUiClient } from '../runtime/client.js'
 import { advanceListArgs, fetchAllRows, initialListArgs, listSupport } from '../args.js'
@@ -31,6 +38,17 @@ export function useOptionalMcpUiClient(): McpUiClient | null {
 }
 
 export { stableStringify } from '../shared.js'
+
+/** Debounce a rapidly changing value (~250ms): search/filter inputs cost one call per pause, not per keystroke. */
+export function useDebouncedValue<T>(value: T, delay = 250): T {
+  const [debounced, setDebounced] = useState(value)
+  useEffect(() => {
+    if (debounced === value) return
+    const t = setTimeout(() => setDebounced(value), delay)
+    return () => clearTimeout(t)
+  }, [value, debounced, delay])
+  return debounced
+}
 
 /** Stable query key: `[entity.key, verb, stable-args-hash]`. */
 export function mcpQueryKey(

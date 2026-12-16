@@ -103,6 +103,15 @@ const teams = (over: Partial<ManifestEntity> = {}): ManifestEntity =>
     ...over
   }) as ManifestEntity
 
+const stateField = (over: Partial<ManifestEntity['fields'][number]> = {}) =>
+  ({
+    name: 'state',
+    type: 'string',
+    label: 'State',
+    required: false,
+    ...over
+  }) as ManifestEntity['fields'][number]
+
 interface FakeCall {
   entityKey: string
   verb: string
@@ -912,15 +921,6 @@ describe('nullable enum submission (round-22)', () => {
 })
 
 describe('option value codec (round-23)', () => {
-  const stateField = (over: Partial<ManifestEntity['fields'][number]> = {}) =>
-    ({
-      name: 'state',
-      type: 'string',
-      label: 'State',
-      required: false,
-      ...over
-    }) as ManifestEntity['fields'][number]
-
   it('actual null coerces to null and validates when a null option exists', () => {
     const entity = users({
       fields: [...users().fields, stateField({ required: true, enum: ['x', null] })]
@@ -988,6 +988,35 @@ describe('option value codec (round-23)', () => {
     })
     expect(decodeOptionValue(field, '3')).toEqual({ found: true, value: 3 })
     expect(validateFieldValue(field, '3', 'create')).toEqual([])
+  })
+})
+
+describe('typed record values round-trip through initialValues (round-25)', () => {
+  it('coerce(initialValues(record)) preserves typed tag-shaped/sentinel/empty values', () => {
+    for (const [field, recordValue] of [
+      [stateField({ enum: [1, 'number:1'] }), 'number:1'],
+      [stateField({ enum: ['__mcp_ui_null__', null] }), '__mcp_ui_null__'],
+      [stateField({ enum: ['__mcp_ui_null__', null] }), null],
+      [stateField({ enum: ['', 'x'] }), '']
+    ] as const) {
+      const entity = users({ fields: [...users().fields, field] })
+      const record = { ...ROWS[0], [field.name]: recordValue }
+      const roundTripped = coerceValues(entity, 'update', initialValues(entity, 'update', record))[
+        field.name
+      ]
+      expect(roundTripped).toEqual(recordValue)
+    }
+  })
+
+  it('enum validation message lists declared options beyond the enum', () => {
+    const field = stateField({
+      enum: [1, 2],
+      options: [
+        { value: 1, label: 'One' },
+        { value: 3, label: 'Three' }
+      ]
+    })
+    expect(validateFieldValue(field, 'nope', 'create').join(' ')).toContain('3')
   })
 })
 
@@ -1567,6 +1596,44 @@ describe('fetchAllRows cap exhaustion (round-21)', () => {
       }
     } as never
     await expect(fetchAllRows(fake, entity, 3)).rejects.toThrow(/truncat/i)
+  })
+})
+
+describe('capped limit list view (round-25)', () => {
+  it('Next stays enabled when the server caps limit below the requested size', async () => {
+    const entity = users({
+      routeOps: {
+        list: {
+          toolName: 'users.list',
+          method: 'GET',
+          path: '/users',
+          querySchema: {
+            type: 'object',
+            properties: { page: { type: 'number' }, limit: { type: 'number' } }
+          }
+        }
+      }
+    })
+    const all = Array.from({ length: 12 }, (_, i) => ({
+      ...ROWS[0],
+      id: String(i + 1),
+      name: `User${i + 1}`
+    }))
+    const { client, calls } = fakeClient(({ verb, args }) => {
+      if (verb !== 'list') return {}
+      const lim = Math.min(typeof args?.limit === 'number' ? args.limit : 5, 5)
+      const page = typeof args?.page === 'number' ? args.page : 1
+      return { items: all.slice((page - 1) * lim, page * lim) }
+    })
+    render(<EntityListView entity={entity} entities={[entity]} />, client)
+    await flush()
+    expect(text()).toContain('User1')
+    const next = buttonByText('Next') as HTMLButtonElement
+    expect(next.disabled).toBe(false)
+    click(next)
+    await flush()
+    expect(calls.some((c) => c.verb === 'list' && c.args?.page === 2)).toBe(true)
+    expect(text()).toContain('User6')
   })
 })
 

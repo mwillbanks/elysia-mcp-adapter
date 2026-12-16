@@ -80,7 +80,7 @@ export function classifySlot(op: RouteOp, key: string): 'params' | 'query' | 'bo
   return undefined
 }
 
-const QUERY_METHODS = new Set(['GET', 'HEAD', 'DELETE'])
+export const QUERY_METHODS = new Set(['GET', 'HEAD', 'DELETE'])
 
 /**
  * Wrap flat entity args into the core envelope shape (`{params, query, body}`)

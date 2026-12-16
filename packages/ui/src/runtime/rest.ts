@@ -1,5 +1,5 @@
 import type { ManifestEntity, McpRouteMetadata } from '../manifest/types.js'
-import { classifySlot, hasSlotSchemas, McpUiTransportError } from '../args.js'
+import { classifySlot, hasSlotSchemas, McpUiTransportError, QUERY_METHODS } from '../args.js'
 import { isScalarId } from '../shared.js'
 import {
   authorizationHeader,
@@ -84,8 +84,6 @@ function appendQuery(
     query.set(key, String(value))
   }
 }
-
-const QUERY_METHODS = new Set(['GET', 'HEAD', 'DELETE'])
 
 function placeArgs(
   entityKey: string,
