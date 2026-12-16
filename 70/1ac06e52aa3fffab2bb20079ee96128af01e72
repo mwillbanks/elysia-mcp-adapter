@@ -1,0 +1,30 @@
+packages/ui/src/components/ui/dialog.tsx
+  h_0d88d2d82561a7 1,10-65,68-70,78-79,83
+packages/ui/src/components/ui/sheet.tsx
+  h_0d88d2d82561a7 1-40
+packages/ui/src/crud/entity-delete-dialog.tsx
+  h_0d88d2d82561a7 1,5,13-14,30-31,48-69
+packages/ui/src/crud/entity-detail.tsx
+  h_0d88d2d82561a7 1,6-7,11-15,50-53,63-123,130,135,160-161,166-171
+packages/ui/src/crud/entity-list.tsx
+  h_0d88d2d82561a7 9,22,36-40,46-47,57-67,70-75,78-85,87-96,105-140,153,158,163,172,187-189,200,203,209-258,265,273,278-287,289,342,377,379,383-385,387,389
+packages/ui/src/crud/index.ts
+  h_0d88d2d82561a7 8,16-17
+packages/ui/src/crud/registry-parts.ts
+  h_0d88d2d82561a7 11-15,22-37,63-64
+packages/ui/src/data/table.ts
+  h_0d88d2d82561a7 30-41,43,45-47,54-55,65-66,78-82,84-89,105-106,115
+packages/ui/test/crud-views.test.tsx
+  h_0d88d2d82561a7 5,18-24,478-712
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "701ac06e52aa3fffab2bb20079ee96128af01e72",
+  "prompts": {},
+  "humans": {
+    "h_0d88d2d82561a7": {
+      "author": "Mike Willbanks <me@mike.engineer>"
+    }
+  }
+}
