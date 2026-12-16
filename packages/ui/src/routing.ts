@@ -119,17 +119,14 @@ function templateForView(
   declaredRoutes: RoutingDefaults | undefined,
   appRouting: RoutingDefaults | undefined
 ): string {
+  const entityRoutes = routable.routes ?? {}
+  const declared = declaredRoutes ?? {}
+  const app = appRouting ?? {}
   const fromEntity =
     view === 'edit'
-      ? firstDefined([
-          routable.routes?.edit,
-          routable.routes?.update,
-          declaredRoutes?.edit,
-          declaredRoutes?.update
-        ])
-      : firstDefined([routable.routes?.[view], declaredRoutes?.[view]])
-  const fromApp =
-    view === 'edit' ? firstDefined([appRouting?.edit, appRouting?.update]) : appRouting?.[view]
+      ? firstDefined([entityRoutes.edit, entityRoutes.update, declared.edit, declared.update])
+      : firstDefined([entityRoutes[view], declared[view]])
+  const fromApp = view === 'edit' ? firstDefined([app.edit, app.update]) : app[view]
   return fromEntity ?? fromApp ?? DEFAULT_TEMPLATES[view]
 }
 
