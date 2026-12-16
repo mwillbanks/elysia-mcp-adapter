@@ -1,0 +1,20 @@
+packages/ui/src/manifest/infer.ts
+  h_0d88d2d82561a7 64,83,175
+packages/ui/src/manifest/types.ts
+  h_0d88d2d82561a7 27
+packages/ui/src/shared.ts
+  h_0d88d2d82561a7 95-118,121-122,129,140
+packages/ui/test/manifest-infer.test.ts
+  h_0d88d2d82561a7 529-569
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "491a1dbbc318484ba1a22e8005e660f1e95b2038",
+  "prompts": {},
+  "humans": {
+    "h_0d88d2d82561a7": {
+      "author": "Mike Willbanks <me@mike.engineer>"
+    }
+  }
+}
