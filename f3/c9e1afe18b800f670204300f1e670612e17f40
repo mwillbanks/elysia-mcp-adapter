@@ -1,0 +1,22 @@
+packages/ui/src/args.ts
+  h_0d88d2d82561a7 311-313,321-324,327,374,426,430-435
+packages/ui/src/data/hooks.ts
+  h_0d88d2d82561a7 106
+packages/ui/src/shared.ts
+  h_0d88d2d82561a7 138,163-166
+packages/ui/test/crud-views.test.tsx
+  h_0d88d2d82561a7 1431-1462
+packages/ui/test/manifest-infer.test.ts
+  h_0d88d2d82561a7 570-589
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "f3c9e1afe18b800f670204300f1e670612e17f40",
+  "prompts": {},
+  "humans": {
+    "h_0d88d2d82561a7": {
+      "author": "Mike Willbanks <me@mike.engineer>"
+    }
+  }
+}
