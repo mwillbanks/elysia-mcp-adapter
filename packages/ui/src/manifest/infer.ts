@@ -21,8 +21,16 @@ type Schema = Record<string, unknown>
 
 const propsOf = (s: Schema | undefined): Record<string, Schema> =>
   schemaProperties(s) as Record<string, Schema>
-const requiredOf = (s: Schema | undefined): string[] =>
-  Array.isArray(s?.required) ? (s.required as string[]) : []
+const requiredOf = (s: Schema | undefined): string[] => {
+  if (!isRecord(s)) return []
+  const own = Array.isArray(s.required)
+    ? s.required.filter((v): v is string => typeof v === 'string')
+    : []
+  const fromLayers = Array.isArray(s.allOf)
+    ? s.allOf.flatMap((layer) => requiredOf(layer as Schema))
+    : []
+  return [...new Set([...own, ...fromLayers])]
+}
 const singularize = (key: string): string =>
   key.endsWith('ies')
     ? `${key.slice(0, -3)}y`

@@ -189,6 +189,38 @@ describe('inferEntities', () => {
     expect(nested.entities).toEqual([])
   })
 
+  it('(f) allOf-layered body schemas contribute required fields from every layer', () => {
+    const out = objectSchema({ id: { type: 'string' }, name: { type: 'string' } }, ['id'])
+    const layeredBody = {
+      allOf: [
+        {
+          type: 'object',
+          properties: { name: { type: 'string' } },
+          required: ['name']
+        },
+        {
+          type: 'object',
+          properties: { tenantId: { type: 'string' } },
+          required: ['tenantId']
+        }
+      ]
+    }
+    const tools = [
+      tool('users.list', { source: 'route', outputSchema: out }),
+      tool('users.create', { source: 'route', inputSchema: layeredBody, outputSchema: out })
+    ]
+    const routeMeta = new Map([
+      meta('users.list', 'GET', '/users'),
+      meta('users.create', 'POST', '/users', { bodySchema: layeredBody })
+    ])
+    const { entities } = inferEntities(tools, routeMeta)
+    const users = entities.find((e) => e.key === 'users')!
+    expect(users).toBeTruthy()
+    expect(users.fields.find((f) => f.name === 'name')?.required).toBe(true)
+    expect(users.fields.find((f) => f.name === 'tenantId')).toBeTruthy()
+    expect(users.fields.find((f) => f.name === 'tenantId')?.required).toBe(true)
+  })
+
   it('Review Focus #2: duplicate verb candidates drop the verb read-only, never guess writes', () => {
     const out = objectSchema({ id: { type: 'string' } })
     const tools = [

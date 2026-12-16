@@ -52,7 +52,11 @@ function inputValue(field: ManifestField, value: unknown): unknown {
     const d = value instanceof Date ? value : new Date(value)
     if (!Number.isNaN(d.getTime())) {
       const pad = (n: number) => String(n).padStart(2, '0')
-      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
+      const base = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
+      const sec = d.getSeconds()
+      const ms = d.getMilliseconds()
+      // Keep precision: dropping seconds/millis would zero them on resubmit.
+      return sec || ms ? `${base}:${pad(sec)}${ms ? `.${String(ms).padStart(3, '0')}` : ''}` : base
     }
   }
   if (field.format === 'date' && typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(value)) {

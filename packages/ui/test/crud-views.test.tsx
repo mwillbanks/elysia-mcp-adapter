@@ -838,6 +838,13 @@ describe('date-time round-trip and numeric options (round-4)', () => {
     expect(String(initial.startsAt)).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/)
     const payload = coerceValues(entity, 'update', { ...initial, startsAt: '2026-01-01T12:00' })
     expect(String(payload.startsAt)).toMatch(/^2026-01-01T12:00:00\.000Z$/)
+
+    // Seconds/milliseconds survive the round-trip (unrelated edits must not zero them).
+    const precise = { ...record, startsAt: '2026-01-01T12:00:30.500Z' }
+    const preciseInitial = initialValues(entity, 'update', precise)
+    expect(String(preciseInitial.startsAt)).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:30(\.500)?$/)
+    const precisePayload = coerceValues(entity, 'update', preciseInitial)
+    expect(String(precisePayload.startsAt)).toBe('2026-01-01T12:00:30.500Z')
   })
 
   it('coerces declared numeric options to numbers, not strings', () => {

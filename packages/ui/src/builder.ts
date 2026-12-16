@@ -65,7 +65,6 @@ export class McpAppBuilder {
     return this
   }
 
-  // fallow-ignore-next-line unused-class-member
   widget(name: string, component: ComponentType<any>, opts?: WidgetOptions): this {
     this.config.widgets.push(widget(name, component, opts))
     return this
