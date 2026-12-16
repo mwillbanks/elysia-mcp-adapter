@@ -1,38 +1,37 @@
 import { useForm } from '@tanstack/react-form'
 import { useMemo, useState, type ReactNode } from 'react'
-import { McpUiProvider, useMcpAllRows, useMcpMutation } from '../data/hooks.js'
+import { McpUiProvider, useMcpMutation } from '../data/hooks.js'
 import {
   applyServerIssues,
   coerceValues,
   decodeOptionValue,
   encodeOptionChange,
-  encodeOptionValue,
   editableFields,
   extractServerIssues,
   initialValues,
   isSecretField,
   validateFieldValue,
   type FormLike,
+  type FormMode,
   type ServerIssue
 } from '../data/form.js'
-import type {
-  ExtractedList,
-  ManifestEntity,
-  ManifestField,
-  ManifestRelation
-} from '../manifest/index.js'
+import type { ManifestEntity, ManifestField, ManifestRelation } from '../manifest/index.js'
 import type { McpUiClient } from '../runtime/client.js'
 import { Button } from '../components/ui/button.js'
 import { Input } from '../components/ui/input.js'
 import { Label } from '../components/ui/label.js'
-import { Select } from '../components/ui/select.js'
 import { Switch } from '../components/ui/switch.js'
 import type { Row } from '../data/table.js'
 import { useOptionalMcpUiRegistry } from '../registry-context.js'
 import { defaultFieldWidgets } from './field-widgets.js'
 import { createElement } from 'react'
-import { entityViewKey, type EntityFormViewProps } from './registry-parts.js'
+import {
+  entityViewKey,
+  type EntityFormViewProps,
+  type FieldWidgetComponent
+} from './registry-parts.js'
 import { idArgKey } from '../args.js'
+import { RelationSelect } from './relation-select.js'
 
 function relationFor(entity: ManifestEntity, fieldName: string): ManifestRelation | undefined {
   return entity.relations.find((r) => r.field === fieldName)
@@ -43,97 +42,6 @@ function relatedEntity(
   key: string
 ): ManifestEntity | undefined {
   return entities?.find((e) => e.key === key)
-}
-
-function optionLabel(item: Row, relation: ManifestRelation): string {
-  const labelField = relation.labelField ?? 'name'
-  const v = item[labelField] ?? item.title ?? item[relation.targetField]
-  return v === undefined ? String(item[relation.targetField] ?? '') : String(v)
-}
-
-function RelationSelect({
-  related,
-  relation,
-  id,
-  value,
-  onChange
-}: {
-  related: ManifestEntity
-  relation: ManifestRelation
-  id: string
-  value: unknown
-  onChange(value: unknown): void
-}) {
-  const query = useMcpAllRows(related)
-  const items = (query.data ?? []) as Row[]
-  // Option values go through the shared codec with the fetched id set as the
-  // enum: cross-type collisions (1 vs "1") stay distinct DOM values, and
-  // onChange decodes back to the typed id.
-  const idField = {
-    name: relation.field,
-    type: 'string',
-    label: relation.field,
-    required: false,
-    enum: items.map((i) => i[relation.targetField])
-  } as ManifestField
-  const encodeId = (v: unknown) => encodeOptionValue(idField, v)
-  const currentMissing =
-    value !== null &&
-    value !== undefined &&
-    value !== '' &&
-    !items.some(
-      (item) =>
-        item[relation.targetField] === value || String(item[relation.targetField]) === String(value)
-    )
-  // Display encoding follows the matched option's own id (cross-type FK
-  // `1` vs `"1"`); form state keeps the record's typed value untouched.
-  // `undefined` is the clear signal, never a genuine id: it must not
-  // exact-match rows that lack the target field.
-  const exactItem =
-    value === undefined ? undefined : items.find((item) => item[relation.targetField] === value)
-  const matchedItem =
-    exactItem ?? items.find((item) => String(item[relation.targetField]) === String(value))
-  // Clear-looking values (''/null) display their genuine option when an item
-  // exactly matches; only unmatched ones fall back to the placeholder.
-  const displayValue = exactItem
-    ? encodeId(exactItem[relation.targetField])
-    : value === null || value === undefined || value === ''
-      ? ''
-      : encodeId(matchedItem ? matchedItem[relation.targetField] : value)
-  return (
-    <>
-      {query.error ? (
-        <p role="alert" className="text-sm text-destructive">
-          {query.error instanceof Error ? query.error.message : 'Could not load options'}
-        </p>
-      ) : null}
-      <Select
-        id={id}
-        value={displayValue}
-        onInput={(e) => {
-          const raw = e.currentTarget.value
-          // Placeholder is a clear signal (undefined), distinct from a
-          // genuine '' id, which arrives decoded from its escaped DOM value.
-          if (raw === '') onChange(undefined)
-          else {
-            const decoded = decodeOptionValue(idField, raw)
-            onChange(decoded.found ? decoded.value : raw)
-          }
-        }}
-      >
-        <option value="">Select…</option>
-        {currentMissing ? <option value={encodeId(value)}>{String(value)}</option> : null}
-        {items.map((item) => (
-          <option
-            key={encodeId(item[relation.targetField])}
-            value={encodeId(item[relation.targetField])}
-          >
-            {optionLabel(item, relation)}
-          </option>
-        ))}
-      </Select>
-    </>
-  )
 }
 
 function fieldInputType(field: ManifestField): string {
@@ -149,6 +57,175 @@ function errorText(errors: readonly unknown[]): string[] {
   return errors.map((e) => (typeof e === 'string' ? e : e instanceof Error ? e.message : String(e)))
 }
 
+const isOptionField = (field: ManifestField): boolean =>
+  Boolean(field.enum?.length || field.options?.length)
+
+/** Single-representation decode for option fields: state stays DOM-encoded,
+ * typed widgets/relations receive the decoded value. */
+function decodedOptionValue(field: ManifestField, value: unknown): unknown {
+  if (!isOptionField(field)) return value
+  const decoded = decodeOptionValue(field, value)
+  return decoded.found ? decoded.value : value
+}
+
+function encodeTypedChange(field: ManifestField, value: unknown): unknown {
+  return isOptionField(field) ? encodeOptionChange(field, value) : value
+}
+
+function CustomWidgetControl({
+  widget,
+  entity,
+  field,
+  id,
+  value,
+  onChange
+}: {
+  widget: { component: FieldWidgetComponent }
+  entity: ManifestEntity
+  field: ManifestField
+  id: string
+  value: unknown
+  onChange(value: unknown): void
+}) {
+  return createElement(widget.component, {
+    field,
+    entity,
+    id,
+    label: field.label,
+    value: decodedOptionValue(field, value),
+    disabled: Boolean(field.readOnly),
+    required: field.required,
+    onChange: (v: unknown) => onChange(encodeTypedChange(field, v))
+  })
+}
+
+function TextFieldControl({
+  field,
+  id,
+  value,
+  onChange
+}: {
+  field: ManifestField
+  id: string
+  value: unknown
+  onChange(value: unknown): void
+}) {
+  const inputType = fieldInputType(field)
+  return (
+    <Input
+      id={id}
+      type={inputType}
+      step={inputType === 'number' || inputType === 'datetime-local' ? 'any' : undefined}
+      value={value === undefined || value === null ? '' : String(value)}
+      onInput={(e) => onChange(e.currentTarget.value)}
+    />
+  )
+}
+
+/** Registry custom widget wins, except per-kind overrides on relation
+ * fields (which need the fetched options); per-field always wins. */
+function isCustomWidget(
+  widget: { component: FieldWidgetComponent; custom: boolean; perField: boolean } | undefined,
+  hasRelated: boolean
+): widget is { component: FieldWidgetComponent; custom: boolean; perField: boolean } {
+  if (!widget?.custom) return false
+  return widget.perField || !hasRelated
+}
+
+function FieldControl({
+  entity,
+  entities,
+  field,
+  id,
+  value,
+  onChange
+}: {
+  entity: ManifestEntity
+  entities: readonly ManifestEntity[] | undefined
+  field: ManifestField
+  id: string
+  value: unknown
+  onChange(value: unknown): void
+}) {
+  const registryCtx = useOptionalMcpUiRegistry()
+  const relation = relationFor(entity, field.name)
+  const related = relation ? relatedEntity(entities, relation.entity) : undefined
+  const widget = registryCtx?.fieldWidgetFor(entity, field)
+
+  // Registry custom widget wins, except per-kind overrides on relation
+  // fields (which need the fetched options); per-field always wins.
+  if (isCustomWidget(widget, Boolean(related))) {
+    return (
+      <CustomWidgetControl
+        widget={widget}
+        entity={entity}
+        field={field}
+        id={id}
+        value={value}
+        onChange={onChange}
+      />
+    )
+  }
+  if (related && relation) {
+    return (
+      <RelationSelect
+        related={related}
+        relation={relation}
+        id={id}
+        value={decodedOptionValue(field, value)}
+        onChange={(v) => onChange(encodeTypedChange(field, v))}
+      />
+    )
+  }
+  if (isOptionField(field)) {
+    return createElement(defaultFieldWidgets.select!, {
+      field,
+      id,
+      value,
+      onChange: (v: unknown) => onChange(v)
+    })
+  }
+  if (field.widget === 'textarea') {
+    return createElement(defaultFieldWidgets.textarea!, {
+      field,
+      id,
+      value,
+      disabled: Boolean(field.readOnly),
+      onChange: (v: unknown) => onChange(v)
+    })
+  }
+  if (field.type === 'boolean' || field.widget === 'switch') {
+    return (
+      <Switch
+        id={id}
+        aria-label={field.label}
+        checked={value === true}
+        onCheckedChange={(v) => onChange(v)}
+      />
+    )
+  }
+  return <TextFieldControl field={field} id={id} value={value} onChange={onChange} />
+}
+
+/** Payload + id arg for a submit. Array/object fields are not editable in
+ * v1; resubmit their original values untouched so a replace-style update
+ * cannot blank them. */
+function buildSubmitArgs(
+  entity: ManifestEntity,
+  mode: FormMode,
+  record: Row | undefined,
+  value: Row
+): Row {
+  const payload = coerceValues(entity, mode, value)
+  if (mode !== 'update' || !record) return payload
+  for (const field of entity.fields) {
+    if ((field.type === 'array' || field.type === 'object') && record[field.name] !== undefined) {
+      payload[field.name] = record[field.name]
+    }
+  }
+  return { [idArgKey(entity, 'update')]: record[entity.idField], ...payload }
+}
+
 function EntityFormInner({
   entity,
   entities,
@@ -156,7 +233,6 @@ function EntityFormInner({
   record,
   onSuccess
 }: Omit<EntityFormViewProps, 'client' | 'navigate'>) {
-  const registryCtx = useOptionalMcpUiRegistry()
   const mutation = useMcpMutation(entity, mode)
   const [unmapped, setUnmapped] = useState<ServerIssue[]>([])
   const [formError, setFormError] = useState<string | undefined>(undefined)
@@ -172,25 +248,8 @@ function EntityFormInner({
     onSubmit: async ({ value }) => {
       setUnmapped([])
       setFormError(undefined)
-      const payload = coerceValues(entity, mode, value)
-      // Array/object fields are not editable in v1; resubmit their original
-      // values untouched so a replace-style update cannot blank them.
-      if (mode === 'update' && record) {
-        for (const field of entity.fields) {
-          if (
-            (field.type === 'array' || field.type === 'object') &&
-            record[field.name] !== undefined
-          ) {
-            payload[field.name] = record[field.name]
-          }
-        }
-      }
-      const args: Row =
-        mode === 'update' && record
-          ? { [idArgKey(entity, 'update')]: record[entity.idField], ...payload }
-          : payload
       try {
-        await mutation.mutateAsync(args)
+        await mutation.mutateAsync(buildSubmitArgs(entity, mode, record, value))
         onSuccess?.()
       } catch (error) {
         const issues = extractServerIssues(error)
@@ -211,8 +270,6 @@ function EntityFormInner({
 
   const renderField = (field: ManifestField): ReactNode => {
     const id = `${entity.key}-${field.name}`
-    const relation = relationFor(entity, field.name)
-    const related = relation ? relatedEntity(entities, relation.entity) : undefined
     return (
       <form.Field
         key={field.name}
@@ -221,93 +278,20 @@ function EntityFormInner({
       >
         {(f) => {
           const errors = errorText(f.state.meta.errors)
-          const value = f.state.value
-          let control: ReactNode
-          const widget = registryCtx?.fieldWidgetFor(entity, field)
-          // Registry custom widget wins, except per-kind overrides on relation
-          // fields (which need the fetched options); per-field always wins.
-          if (widget?.custom && (widget.perField || !related)) {
-            const WidgetComp = widget.component
-            // Custom widgets work in typed values; form state for option
-            // fields is DOM-encoded, so decode on the way in and encode
-            // typed changes on the way out (single representation inside).
-            const isOptionField = Boolean(field.enum?.length || field.options?.length)
-            const decoded = isOptionField
-              ? decodeOptionValue(field, value)
-              : { found: false as const }
-            control = createElement(WidgetComp, {
-              field,
-              entity,
-              id,
-              label: field.label,
-              value: decoded.found ? decoded.value : value,
-              disabled: Boolean(field.readOnly),
-              required: field.required,
-              onChange: (v: unknown) =>
-                f.handleChange(isOptionField ? encodeOptionChange(field, v) : v)
-            })
-          } else if (related && relation) {
-            // Same single-representation rule as custom widgets above: option
-            // fields hold DOM-encoded state, relations match typed ids.
-            const isOptionField = Boolean(field.enum?.length || field.options?.length)
-            const decoded = isOptionField
-              ? decodeOptionValue(field, value)
-              : { found: false as const }
-            control = (
-              <RelationSelect
-                related={related}
-                relation={relation}
-                id={id}
-                value={decoded.found ? decoded.value : value}
-                onChange={(v) => f.handleChange(isOptionField ? encodeOptionChange(field, v) : v)}
-              />
-            )
-          } else if (field.enum?.length || field.options?.length) {
-            control = createElement(defaultFieldWidgets.select!, {
-              field,
-              id,
-              value,
-              onChange: (v: unknown) => f.handleChange(v)
-            })
-          } else if (field.widget === 'textarea') {
-            control = createElement(defaultFieldWidgets.textarea!, {
-              field,
-              id,
-              value,
-              disabled: Boolean(field.readOnly),
-              onChange: (v: unknown) => f.handleChange(v)
-            })
-          } else if (field.type === 'boolean' || field.widget === 'switch') {
-            control = (
-              <Switch
-                id={id}
-                aria-label={field.label}
-                checked={value === true}
-                onCheckedChange={(v) => f.handleChange(v)}
-              />
-            )
-          } else {
-            control = (
-              <Input
-                id={id}
-                type={fieldInputType(field)}
-                step={
-                  fieldInputType(field) === 'number' || fieldInputType(field) === 'datetime-local'
-                    ? 'any'
-                    : undefined
-                }
-                value={value === undefined || value === null ? '' : String(value)}
-                onInput={(e) => f.handleChange(e.currentTarget.value)}
-              />
-            )
-          }
           return (
             <div className="flex flex-col gap-1.5">
               <Label htmlFor={id}>
                 {field.label}
                 {field.required ? ' *' : ''}
               </Label>
-              {control}
+              <FieldControl
+                entity={entity}
+                entities={entities}
+                field={field}
+                id={id}
+                value={f.state.value}
+                onChange={(v) => f.handleChange(v)}
+              />
               {errors.length ? (
                 <p role="alert" className="text-sm text-destructive">
                   {errors.join(', ')}
