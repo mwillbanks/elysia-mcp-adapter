@@ -1,0 +1,16 @@
+packages/ui/src/manifest/merge-declared.ts
+  h_0d88d2d82561a7 1-339
+packages/ui/src/manifest/merge.ts
+  h_0d88d2d82561a7 2-12,20-21,23-29,32-48,50-58,61-67,69-92,95-105,109,111-117,119-120,122-123,125-137,139-148,167-175,180-187,191
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "36706f41667bf3c325177101fae4023efef0bf43",
+  "prompts": {},
+  "humans": {
+    "h_0d88d2d82561a7": {
+      "author": "Mike Willbanks <me@mike.engineer>"
+    }
+  }
+}
