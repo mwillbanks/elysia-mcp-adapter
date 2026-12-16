@@ -1,0 +1,36 @@
+examples/ui-admin/build.ts
+  h_0d88d2d82561a7 1,5-6,8-9
+examples/ui-widget/build.ts
+  h_0d88d2d82561a7 1,5,8-9
+packages/ui/README.md
+  h_0d88d2d82561a7 35,41
+packages/ui/skills/elysia-mcp-adapter-ui/SKILL.md
+  h_0d88d2d82561a7 44-46
+packages/ui/skills/elysia-mcp-adapter-ui/references/widgets-build.md
+  h_0d88d2d82561a7 18,22-27,30
+packages/ui/src/build/index.ts
+  h_0d88d2d82561a7 5,22-27,57-78,80-82,84-91,95,119-123,159,161-162,164-168,221-222
+packages/ui/src/registry-resolve.tsx
+  h_0d88d2d82561a7 35
+packages/ui/src/shell/shell.tsx
+  h_0d88d2d82561a7 180-181
+packages/ui/test/build.test.ts
+  h_0d88d2d82561a7 5,51-54,66-69,78-82,89,95,98-104,115,163,172-175,177,183-184,187
+packages/ui/test/crud-views.test.tsx
+  h_0d88d2d82561a7 895-934
+packages/ui/test/widgets.test.tsx
+  h_0d88d2d82561a7 10,279,282-287
+website/content/docs/extensions/apps/ui-package.mdx
+  h_0d88d2d82561a7 37,58-63
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "291cf519075d424e89ad39d87f72f4c1fc5eb328",
+  "prompts": {},
+  "humans": {
+    "h_0d88d2d82561a7": {
+      "author": "Mike Willbanks <me@mike.engineer>"
+    }
+  }
+}
