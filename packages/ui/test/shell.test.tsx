@@ -322,7 +322,7 @@ describe('pathForView/matchEntityRoute round-trip (round-15)', () => {
     expect(matchEntityRoute(custom, path!)).toEqual({ view: 'detail', id: '7' })
   })
 
-  it('multi-param edit template leaves no literal param tokens', () => {
+  it('multi-param edit template with distinct param names yields no fabricated path', () => {
     const e = entity('users', {
       views: { list: true, detail: true, create: 'page', update: 'page', delete: false }
     })
@@ -331,9 +331,15 @@ describe('pathForView/matchEntityRoute round-trip (round-15)', () => {
       e,
       { mode: 'bridge' }
     )
-    const path = pathForView(custom, 'edit', '7')
-    expect(path).not.toContain(':')
-    expect(matchEntityRoute(custom, path!)).toEqual({ view: 'edit', id: '7' })
+    // One id value cannot honestly fill two distinct params: refuse to navigate.
+    expect(pathForView(custom, 'edit', '7')).toBeUndefined()
+    // Identical repeated tokens are the same param: substitution is honest.
+    const repeated = resolveEntityRoutes(
+      config({ entities: [{ key: 'users', routes: { edit: '/:id/:id/edit' } } as never] }),
+      e,
+      { mode: 'bridge' }
+    )
+    expect(pathForView(repeated, 'edit', '7')).toBe('/users/7/7/edit')
   })
 })
 

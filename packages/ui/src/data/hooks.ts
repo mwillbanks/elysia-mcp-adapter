@@ -111,6 +111,10 @@ export function useMcpInfinite(entity: ManifestEntity, args?: Record<string, unk
         pageParam as Record<string, unknown>
       ) as Promise<ExtractedList>,
     getNextPageParam: (lastPage, allPages, lastPageParam, allPageParams) => {
+      // Verbatim repeated page (server ignoring page args): stop everywhere.
+      const lastSignature = JSON.stringify(lastPage.items ?? [])
+      if (allPages.slice(0, -1).some((page) => JSON.stringify(page.items ?? []) === lastSignature))
+        return undefined
       const usedCursors = (key: string) =>
         allPageParams.map((p) => (p as Record<string, unknown> | undefined)?.[key])
       if (support.cursorArg) {

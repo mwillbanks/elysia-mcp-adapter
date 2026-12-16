@@ -1400,6 +1400,34 @@ describe('fetchAllRows repeated page (round-15)', () => {
   })
 })
 
+describe('fetchAllRows repeated page without idField values (round-16)', () => {
+  it('throws on a verbatim repeated page keyed by a non-idField field', async () => {
+    const entity = users({
+      idField: 'id',
+      routeOps: {
+        list: {
+          toolName: 'users.list',
+          method: 'GET',
+          path: '/users',
+          querySchema: { type: 'object', properties: { page: { type: 'number' } } }
+        }
+      }
+    })
+    let count = 0
+    const fake = {
+      mode: 'bridge',
+      host: {},
+      call: async () => null,
+      callEntity: async () => {
+        count++
+        return { items: [{ uid: 'a' }, { uid: 'b' }], total: 100 }
+      }
+    } as never
+    await expect(fetchAllRows(fake, entity)).rejects.toThrow(/truncat|repeated/i)
+    expect(count).toBeLessThanOrEqual(3)
+  })
+})
+
 describe('list capability detection', () => {
   const withQuery = (properties: Record<string, unknown>) =>
     users({

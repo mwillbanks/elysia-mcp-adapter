@@ -378,11 +378,20 @@ export async function fetchAllRows(
   let args = { ...baseArgs, ...initialListArgs(entity, 100) }
   const seenCursors = new Set<string>()
   const seenIds = new Set<string>()
+  const seenPageSignatures = new Set<string>()
   let prevReturnedCount = -1
   for (let i = 0; i < maxPages; i++) {
     const res = (await client.callEntity(entity, 'list', args)) as ExtractedList
     const items = (res?.items ?? []) as Record<string, unknown>[]
     if (!limitOnly && items.length > 0) {
+      const signature = JSON.stringify(items)
+      if (seenPageSignatures.has(signature)) {
+        throw new McpUiError(
+          `fetchAllRows: server repeated a page of "${entity.key}" rows — results would be duplicated or truncated`,
+          'fetch-truncated'
+        )
+      }
+      seenPageSignatures.add(signature)
       const ids = items
         .map((item) => item?.[entity.idField])
         .filter((v) => v !== undefined)
