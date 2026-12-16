@@ -1,0 +1,23 @@
+packages/ui/src/data/form.ts
+  s_3271c896bb59c1::t_36eefc829d646d 67-77
+packages/ui/src/data/index.ts
+  s_3271c896bb59c1::t_7fbb1e0aa6f2f3 15
+packages/ui/test/crud-views.test.tsx
+  s_3271c896bb59c1::t_02abdb754a3f51 15,1047-1056
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d242b2e1f772c3c851db1b07ff03df4bd4657372",
+  "prompts": {},
+  "sessions": {
+    "s_3271c896bb59c1": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27b28-5744-70c1-a1b3-d633e96f0990",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Mike Willbanks <me@mike.engineer>"
+    }
+  }
+}
