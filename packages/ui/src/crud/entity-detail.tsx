@@ -85,6 +85,10 @@ function DetailFieldRow({
   )
 }
 
+function isSettledNotFound(needsFetch: boolean, query: ReturnType<typeof useMcpQuery>): boolean {
+  return needsFetch && !query.isPending && !query.error
+}
+
 function useDetailRecord(
   entity: ManifestEntity,
   recordProp: Row | undefined,
@@ -99,7 +103,7 @@ function useDetailRecord(
   if (record) return { record }
   // A fetch that settled with no record is not-found, not perpetual loading
   // (mirrors the shell's EditRoute guard).
-  if (needsFetch && !query.isPending && !query.error) {
+  if (isSettledNotFound(needsFetch, query)) {
     return {
       early: <EntityError entity={entity} error={new Error(`Record ${String(id)} not found`)} />
     }
@@ -159,6 +163,67 @@ function EditChrome({
   )
 }
 
+function DetailHeader({
+  entity,
+  canUpdate,
+  canDelete,
+  onEdit,
+  onDelete
+}: {
+  entity: ManifestEntity
+  canUpdate: boolean
+  canDelete: boolean
+  onEdit(): void
+  onDelete(): void
+}) {
+  return (
+    <div className="flex items-center justify-between">
+      <h2 className="text-lg font-semibold">{entity.title}</h2>
+      <div className="flex gap-2">
+        {canUpdate ? (
+          <Button variant="outline" size="sm" onClick={onEdit}>
+            Edit
+          </Button>
+        ) : null}
+        {canDelete ? (
+          <Button variant="outline" size="sm" onClick={onDelete}>
+            Delete
+          </Button>
+        ) : null}
+      </div>
+    </div>
+  )
+}
+
+function DetailDeleteDialog({
+  entity,
+  entities,
+  record,
+  presentation,
+  onClose
+}: {
+  entity: ManifestEntity
+  entities: readonly ManifestEntity[] | undefined
+  record: Row
+  presentation: 'dialog' | 'sheet' | 'page' | null
+  onClose(): void
+}) {
+  if (!presentation) return null
+  return (
+    <EntityDeleteDialog
+      entity={entity}
+      entities={entities}
+      record={record}
+      presentation={presentation}
+      open
+      onOpenChange={(open) => {
+        if (!open) onClose()
+      }}
+      onSuccess={onClose}
+    />
+  )
+}
+
 function EntityDetailInner({
   entity,
   entities,
@@ -187,47 +252,31 @@ function EntityDetailInner({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between">
-        <h2 className="text-lg font-semibold">{entity.title}</h2>
-        <div className="flex gap-2">
-          {canUpdate ? (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() =>
-                openSurface({
-                  view: 'update',
-                  viewMode: entity.views.update,
-                  navigate,
-                  entity,
-                  recordId: record[entity.idField],
-                  show: setEditPresentation
-                })
-              }
-            >
-              Edit
-            </Button>
-          ) : null}
-          {canDelete ? (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() =>
-                openSurface({
-                  view: 'delete',
-                  viewMode: entity.views.delete,
-                  navigate,
-                  entity,
-                  recordId: record[entity.idField],
-                  show: setDeletePresentation
-                })
-              }
-            >
-              Delete
-            </Button>
-          ) : null}
-        </div>
-      </div>
+      <DetailHeader
+        entity={entity}
+        canUpdate={canUpdate}
+        canDelete={canDelete}
+        onEdit={() =>
+          openSurface({
+            view: 'update',
+            viewMode: entity.views.update,
+            navigate,
+            entity,
+            recordId: record[entity.idField],
+            show: setEditPresentation
+          })
+        }
+        onDelete={() =>
+          openSurface({
+            view: 'delete',
+            viewMode: entity.views.delete,
+            navigate,
+            entity,
+            recordId: record[entity.idField],
+            show: setDeletePresentation
+          })
+        }
+      />
       <dl className="grid grid-cols-[10rem_1fr] gap-x-4 gap-y-2 text-sm">
         {entity.fields.map((field) => (
           <DetailFieldRow
@@ -246,19 +295,13 @@ function EntityDetailInner({
         presentation={editPresentation}
         onClose={() => setEditPresentation('none')}
       />
-      {canDelete && deletePresentation ? (
-        <EntityDeleteDialog
-          entity={entity}
-          entities={entities}
-          record={record}
-          presentation={deletePresentation}
-          open
-          onOpenChange={(open) => {
-            if (!open) setDeletePresentation(null)
-          }}
-          onSuccess={() => setDeletePresentation(null)}
-        />
-      ) : null}
+      <DetailDeleteDialog
+        entity={entity}
+        entities={entities}
+        record={record}
+        presentation={canDelete ? deletePresentation : null}
+        onClose={() => setDeletePresentation(null)}
+      />
     </div>
   )
 }

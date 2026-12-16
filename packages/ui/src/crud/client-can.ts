@@ -16,6 +16,25 @@ function isThenable(result: unknown): boolean {
   return typeof (result as { then?: unknown }).then === 'function'
 }
 
+function hasHostSession(host: HostContext | undefined): boolean {
+  return host?.scopes !== undefined || host?.user !== undefined
+}
+
+function canContextFor(
+  host: HostContext | undefined,
+  entityKey: string,
+  action: CanAction,
+  record?: unknown
+) {
+  return {
+    entity: entityKey,
+    action,
+    scopes: host?.scopes ?? [],
+    user: host?.user,
+    ...(record !== undefined ? { record } : {})
+  }
+}
+
 function clientCanAllows(
   can: EntityCan | undefined,
   host: HostContext | undefined,
@@ -28,15 +47,9 @@ function clientCanAllows(
   // the server already applied this same `can` with the real principal when
   // building the manifest, so re-denying with empty scopes would hide
   // server-granted actions. Tools still enforce per-record rules.
-  if (host?.scopes === undefined && host?.user === undefined) return true
+  if (!hasHostSession(host)) return true
   try {
-    const result = can({
-      entity: entityKey,
-      action,
-      scopes: host?.scopes ?? [],
-      user: host?.user,
-      ...(record !== undefined ? { record } : {})
-    })
+    const result = can(canContextFor(host, entityKey, action, record))
     if (isThenable(result)) return false
     return Boolean(result)
   } catch {
