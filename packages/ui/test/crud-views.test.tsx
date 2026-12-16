@@ -2165,6 +2165,58 @@ describe('relation placeholder clear (round-33)', () => {
   })
 })
 
+describe('relation select genuine empty/null ids (round-34)', () => {
+  it("displays the ''-id option instead of the placeholder", async () => {
+    const entity = users()
+    const { client } = fakeClient(({ entityKey, verb }) =>
+      entityKey === 'teams' && verb === 'list'
+        ? {
+            items: [
+              { id: '', name: 'Empty Team' },
+              { id: 't1', name: 'Platform' }
+            ]
+          }
+        : { items: [] }
+    )
+    render(
+      <EntityFormView
+        entity={entity}
+        entities={[entity, teams()]}
+        mode="update"
+        record={{ ...ROWS[0], teamId: '' }}
+      />,
+      client
+    )
+    await flush()
+    expect((byLabel('Team') as HTMLSelectElement | undefined)?.value).toBe('string:')
+  })
+
+  it('displays the null-id option instead of the placeholder', async () => {
+    const entity = users()
+    const { client } = fakeClient(({ entityKey, verb }) =>
+      entityKey === 'teams' && verb === 'list'
+        ? {
+            items: [
+              { id: null, name: 'No Team' },
+              { id: 't1', name: 'Platform' }
+            ]
+          }
+        : { items: [] }
+    )
+    render(
+      <EntityFormView
+        entity={entity}
+        entities={[entity, teams()]}
+        mode="update"
+        record={{ ...ROWS[0], teamId: null }}
+      />,
+      client
+    )
+    await flush()
+    expect((byLabel('Team') as HTMLSelectElement | undefined)?.value).toBe('__mcp_ui_null__')
+  })
+})
+
 describe('list capability detection', () => {
   const withQuery = (properties: Record<string, unknown>) =>
     users({

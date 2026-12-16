@@ -87,9 +87,16 @@ function RelationSelect({
     )
   // Display encoding follows the matched option's own id (cross-type FK
   // `1` vs `"1"`); form state keeps the record's typed value untouched.
+  const exactItem = items.find((item) => item[relation.targetField] === value)
   const matchedItem =
-    items.find((item) => item[relation.targetField] === value) ??
-    items.find((item) => String(item[relation.targetField]) === String(value))
+    exactItem ?? items.find((item) => String(item[relation.targetField]) === String(value))
+  // Clear-looking values (''/null) display their genuine option when an item
+  // exactly matches; only unmatched ones fall back to the placeholder.
+  const displayValue = exactItem
+    ? encodeId(exactItem[relation.targetField])
+    : value === null || value === undefined || value === ''
+      ? ''
+      : encodeId(matchedItem ? matchedItem[relation.targetField] : value)
   return (
     <>
       {query.error ? (
@@ -99,11 +106,7 @@ function RelationSelect({
       ) : null}
       <Select
         id={id}
-        value={
-          value === null || value === undefined || value === ''
-            ? ''
-            : encodeId(matchedItem ? matchedItem[relation.targetField] : value)
-        }
+        value={displayValue}
         onInput={(e) => {
           const raw = e.currentTarget.value
           // Placeholder is a clear signal (undefined), distinct from a
