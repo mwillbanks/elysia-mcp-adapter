@@ -1,0 +1,18 @@
+packages/ui/src/registry-resolve.tsx
+  h_0d88d2d82561a7 61-78,83-84,86-87,92-132,156-157,163-164,171
+packages/ui/src/runtime/client.ts
+  h_0d88d2d82561a7 230-249,257,264
+packages/ui/src/server/register.ts
+  h_0d88d2d82561a7 138-258,281-283,285,287,290
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c84750817b45ae37f6bb4742f3f7bf822d1f2fbe",
+  "prompts": {},
+  "humans": {
+    "h_0d88d2d82561a7": {
+      "author": "Mike Willbanks <me@mike.engineer>"
+    }
+  }
+}
