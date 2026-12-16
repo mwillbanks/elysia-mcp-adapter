@@ -1,6 +1,10 @@
-import { MCP_APPS_RESOURCE_MIME_TYPE, getMcpRegistry } from '@mwillbanks/elysia-mcp-adapter'
+import {
+  MCP_APPS_RESOURCE_MIME_TYPE,
+  getMcpRegistry,
+  type McpResourceInvocationContext
+} from '@mwillbanks/elysia-mcp-adapter'
 import type { Elysia } from 'elysia'
-import type { McpAppConfig } from '../config.js'
+import type { McpAppConfig, McpTransport } from '../config.js'
 import type { McpUiManifest } from '../manifest/types.js'
 import { resolveServerPrincipal, type ResolvePrincipal } from './can.js'
 import {
@@ -14,9 +18,31 @@ import {
 export const MCP_UI_MANIFEST_PLACEHOLDER = '<!--mcp-ui-manifest-->'
 export const MCP_UI_SURFACE_PLACEHOLDER = '<!--mcp-ui-surface-->'
 
-/** Reserved for standalone serving (later task); accepted and currently inert. */
+/**
+ * Standalone serving: also register Elysia GET routes serving the app/index
+ * HTML at `basePath` and `basePath/*` (SPA fallback to index) with the
+ * per-request manifest injected. `transport` is the default for entities
+ * without a declared transport (per-entity declared transport wins).
+ *
+ * Auth boundary: standalone auth is the host app's own Elysia auth/Origin
+ * configuration — this package invents none. Plain HTTP reads here have no
+ * auth-extension invocation context, so the manifest principal comes from
+ * `resolvePrincipal(request)` (same precedence assembly as resources/read:
+ * auth-ext principal if present, else resolver, else allow-all visibility).
+ */
 export interface StandaloneOptions {
-  [key: string]: unknown
+  basePath: string
+  transport?: McpTransport
+}
+
+function normalizeStandaloneBasePath(basePath: string): string {
+  if (!basePath.startsWith('/')) {
+    throw new TypeError(
+      `registerMcpApp standalone.basePath must start with "/": ${JSON.stringify(basePath)}`
+    )
+  }
+  const trimmed = basePath.length > 1 ? basePath.replace(/\/+$/, '') : basePath
+  return trimmed === '' ? '/' : trimmed
 }
 
 export interface RegisterMcpAppOptions {
@@ -83,6 +109,12 @@ function surfacesFor(config: McpAppConfig, html: RegisterMcpAppOptions['html']):
 const jsonScript = (attr: string, value: unknown): string =>
   `<script type="application/json" ${attr}>${JSON.stringify(value).replaceAll('<', '\\u003c')}</script>`
 
+function injectHtml(surface: Surface, manifest: McpUiManifest): string {
+  return surface.html
+    .replaceAll(MCP_UI_MANIFEST_PLACEHOLDER, () => jsonScript('data-mcp-ui-manifest', manifest))
+    .replaceAll(MCP_UI_SURFACE_PLACEHOLDER, () => jsonScript('data-mcp-ui-surface', surface.id))
+}
+
 function registryHas(app: Elysia, kind: 'tools' | 'resources', key: string): boolean {
   try {
     return getMcpRegistry(app as never)[kind].has(key)
@@ -94,7 +126,9 @@ function registryHas(app: Elysia, kind: 'tools' | 'resources', key: string): boo
 /**
  * Register one MCP App on an Elysia app: the `<app>.open` opener tool plus one
  * `ui://` resource per surface. Each resource read builds the live manifest,
- * applies server `can`, and injects it into the HTML shell placeholder.
+ * applies server `can`, and injects it into the HTML shell placeholder. With
+ * `standalone`, the same index HTML is also served over plain HTTP GETs at
+ * `basePath` (SPA fallback) — see {@link StandaloneOptions} for the auth boundary.
  *
  * Collision behavior: core `.mcpTool()`/`.mcpResource()` registrations are
  * last-wins maps, so a pre-existing `<app>.open` (or surface URI) is left
@@ -133,13 +167,7 @@ export function registerMcpApp(
       async (context) => {
         const principal = await resolveServerPrincipal(context, options.resolvePrincipal)
         const { manifest } = await resolveUiManifest(app, config, principal)
-        const text = surface.html
-          .replaceAll(MCP_UI_MANIFEST_PLACEHOLDER, () =>
-            jsonScript('data-mcp-ui-manifest', manifest)
-          )
-          .replaceAll(MCP_UI_SURFACE_PLACEHOLDER, () =>
-            jsonScript('data-mcp-ui-surface', surface.id)
-          )
+        const text = injectHtml(surface, manifest)
         return {
           contents: [{ uri: surface.uri, mimeType: MCP_APPS_RESOURCE_MIME_TYPE, text }]
         }
@@ -153,6 +181,39 @@ export function registerMcpApp(
         }
       }
     )
+  }
+
+  if (options.standalone) {
+    const { transport } = options.standalone
+    if (transport !== undefined && transport !== 'mcp' && transport !== 'rest') {
+      throw new TypeError(
+        `registerMcpApp standalone.transport must be "mcp" or "rest": ${JSON.stringify(transport)}`
+      )
+    }
+    const basePath = normalizeStandaloneBasePath(options.standalone.basePath)
+    const indexSurface = surfaces.find((s) => s.id === 'index' || s.id === config.name)
+    if (!indexSurface) {
+      throw new TypeError(
+        'registerMcpApp standalone serving requires an index surface: pass string or shared html, or a perSurface entry for "index" (or the app name)'
+      )
+    }
+    // Standalone default transport feeds manifest generation exactly like the
+    // app-level `transport` default: a declared per-entity transport wins.
+    const standaloneConfig = transport !== undefined ? { ...config, transport } : config
+    const serveStandalone = async ({ request }: { request: Request }) => {
+      const context = {
+        request,
+        uri: indexSurface.uri,
+        variables: {}
+      } as McpResourceInvocationContext
+      const principal = await resolveServerPrincipal(context, options.resolvePrincipal)
+      const { manifest } = await resolveUiManifest(app, standaloneConfig, principal)
+      return new Response(injectHtml(indexSurface, manifest), {
+        headers: { 'content-type': 'text/html; charset=utf-8' }
+      })
+    }
+    app.get(basePath, serveStandalone)
+    app.get(basePath === '/' ? '/*' : `${basePath}/*`, serveStandalone)
   }
 
   return {

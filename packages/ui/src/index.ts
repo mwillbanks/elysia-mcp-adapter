@@ -47,6 +47,11 @@ export {
 export { createHttpClient, type HttpClientOptions } from './runtime/http.js'
 export { createRestClient, type RestClientOptions } from './runtime/rest.js'
 export {
+  createStandaloneClient,
+  resolveStandaloneTransport,
+  type StandaloneClientOptions
+} from './standalone.js'
+export {
   RegistryProvider,
   ThemedRoot,
   defaultRegistry,
