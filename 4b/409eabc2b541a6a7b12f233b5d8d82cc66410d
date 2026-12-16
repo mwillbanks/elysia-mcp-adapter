@@ -1,0 +1,18 @@
+_artifacts/domain_map.yaml
+  h_0d88d2d82561a7 10-11,16-34
+_artifacts/skill_spec.md
+  h_0d88d2d82561a7 31-32
+_artifacts/skill_tree.yaml
+  h_0d88d2d82561a7 12-15,36-51
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "4b409eabc2b541a6a7b12f233b5d8d82cc66410d",
+  "prompts": {},
+  "humans": {
+    "h_0d88d2d82561a7": {
+      "author": "Mike Willbanks <me@mike.engineer>"
+    }
+  }
+}
