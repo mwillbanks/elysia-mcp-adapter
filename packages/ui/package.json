@@ -1,20 +1,31 @@
 {
   "name": "@mwillbanks/elysia-mcp-adapter-ui",
   "version": "0.1.0",
-  "description": "React UI surfaces for Elysia MCP servers: MCP Apps, widgets, and schema-driven CRUD.",
+  "description": "React UI surfaces for Elysia MCP servers: schema-generated CRUD apps, MCP App widgets, standalone admin dashboards, builder, manifest, and transport APIs.",
   "type": "module",
   "license": "MIT",
   "author": "Mike Willbanks",
   "repository": {
     "type": "git",
-    "url": "https://github.com/mwillbanks/elysia-mcp-adapter.git"
+    "url": "https://github.com/mwillbanks/elysia-mcp-adapter.git",
+    "directory": "packages/ui"
+  },
+  "homepage": "https://mwillbanks.github.io/elysia-mcp-adapter/docs/extensions/apps/ui-package/",
+  "bugs": {
+    "url": "https://github.com/mwillbanks/elysia-mcp-adapter/issues"
   },
   "sideEffects": false,
   "keywords": [
     "elysia",
+    "elysiajs",
     "mcp",
+    "model-context-protocol",
+    "mcp-apps",
     "react",
-    "tanstack-intent"
+    "crud",
+    "admin-dashboard",
+    "tanstack-query",
+    "tanstack-form"
   ],
   "exports": {
     ".": {
@@ -76,8 +87,8 @@
     "prepack": "bun --bun run typecheck && bun --bun run build:types"
   },
   "dependencies": {
-    "bun-plugin-tailwind": "^0.1.2",
-    "tailwindcss": "^4.3.5"
+    "bun-plugin-tailwind": "catalog:",
+    "tailwindcss": "catalog:"
   },
   "peerDependencies": {
     "@modelcontextprotocol/ext-apps": "^2.0.0",
@@ -101,16 +112,16 @@
     "node": ">=22.18"
   },
   "devDependencies": {
-    "@modelcontextprotocol/ext-apps": "2.0.4",
+    "@modelcontextprotocol/ext-apps": "catalog:",
     "@mwillbanks/elysia-mcp-adapter": "link:@mwillbanks/elysia-mcp-adapter",
     "@tanstack/react-form": "1.33.6",
-    "@tanstack/react-query": "5.108.7",
+    "@tanstack/react-query": "catalog:",
     "@tanstack/react-table": "9.3.1",
-    "@types/react": "19.3.4",
-    "@types/react-dom": "19.3.0",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
     "happy-dom": "^21.0.4",
-    "react": "19.3.1",
-    "react-dom": "19.3.1",
-    "typescript": "7.0.2"
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "typescript": "catalog:"
   }
 }

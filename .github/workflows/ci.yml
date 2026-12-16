@@ -45,7 +45,7 @@ jobs:
       # core package through its dist exports) need dist/ to exist.
       - run: bun --bun run build
       - run: bun test --bail --coverage --coverage-reporter=lcov --coverage-dir=coverage
-      - run: bun --bun run --cwd packages/ui test
+      - run: bun --bun run --filter @mwillbanks/elysia-mcp-adapter-ui test
       - run: bun --bun run fallow
       - name: Check Agent Skill and source reviews
         run: bun run intent:check --github-summary
