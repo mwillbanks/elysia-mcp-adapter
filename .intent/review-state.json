@@ -1821,13 +1821,13 @@
       "evidence": ["website/content/docs/extensions/apps/ui-package/index.mdx"]
     },
     "source:website/content/docs/extensions/apps/ui-package/mcp-apps.mdx": {
-      "fingerprint": "70c0ff673b00f6e18ff6a2c68d8ef7cdc38b7aaf0a280988ee862b9320eaaa57",
+      "fingerprint": "36328b3a1a607f2b6895e42a0a5f92fbcf789396c5a73a117fdc3c42936df1e8",
       "snapshot": {
-        "website/content/docs/extensions/apps/ui-package/mcp-apps.mdx": "0a6d50a59bed7d147a56332a1fd615ad8051bcedcef9a130e20d6edb0497ecd1"
+        "website/content/docs/extensions/apps/ui-package/mcp-apps.mdx": "9e6f5ce95eb29b3a6726cc6ed59e32fe8f6176957675887fc53c0b7e9c6a1db2"
       },
-      "head": "5880a4021a778f77cf3d133a245fdc1435693f81",
+      "head": "2578e587f3c3b1b2580fb751d890c70f6deb489c",
       "outcome": "updated",
-      "reason": "Reviewed in this change: UI package documentation/metadata/workspace updates are reflected in the shipped docs and skill sources.",
+      "reason": "App-level transport corrected to the config field; no builder transport() method exists.",
       "evidence": ["website/content/docs/extensions/apps/ui-package/mcp-apps.mdx"]
     },
     "source:website/content/docs/extensions/apps/ui-package/meta.json": {
@@ -1861,13 +1861,13 @@
       "evidence": ["website/content/docs/extensions/apps/ui-package/reference/builder.mdx"]
     },
     "source:website/content/docs/extensions/apps/ui-package/reference/data-and-runtime.mdx": {
-      "fingerprint": "8dd803521bab9f47d0c51696b2c02e26c53890e9abdcf22ad765a0bb7b758889",
+      "fingerprint": "16a5c5b4f7ee33e226b437d08333f7ae9a5bcab5413342bdc40f2f4f22dc6711",
       "snapshot": {
-        "website/content/docs/extensions/apps/ui-package/reference/data-and-runtime.mdx": "7f8db6357675bd4cb7631561b4311b5fc86b0b3b443c977a5d0def5016fb5baf"
+        "website/content/docs/extensions/apps/ui-package/reference/data-and-runtime.mdx": "841742f77f0da0b9ea4bcccbc6a2aea14d0a68042485d201e078ab9ab5321a3c"
       },
-      "head": "5880a4021a778f77cf3d133a245fdc1435693f81",
+      "head": "2578e587f3c3b1b2580fb751d890c70f6deb489c",
       "outcome": "updated",
-      "reason": "Reviewed in this change: UI package documentation/metadata/workspace updates are reflected in the shipped docs and skill sources.",
+      "reason": "Removed /data claims for non-exported hooks/helpers; docs now match the public surface.",
       "evidence": ["website/content/docs/extensions/apps/ui-package/reference/data-and-runtime.mdx"]
     },
     "source:website/content/docs/extensions/apps/ui-package/reference/field-widgets.mdx": {
@@ -1911,13 +1911,13 @@
       "evidence": ["website/content/docs/extensions/apps/ui-package/reference/meta.json"]
     },
     "source:website/content/docs/extensions/apps/ui-package/reference/registry-and-theme.mdx": {
-      "fingerprint": "23d7ee1ff57595ad3c9bc0ec05f806127098b3f5f52d53f7cfc006a813d05891",
+      "fingerprint": "e35f2a772da262549f7ffaebb3ce48d2f15c3e0eb795d48ff97e7ad211aa7fbb",
       "snapshot": {
-        "website/content/docs/extensions/apps/ui-package/reference/registry-and-theme.mdx": "ed07372f4deebf14be7eac427d4fa20b6cf407d619fe48f0167c4e4294f5d11b"
+        "website/content/docs/extensions/apps/ui-package/reference/registry-and-theme.mdx": "dc7831be6ede77a90502828307cb113c9c6b37cebe5a9158d5e0b1e987e913e8"
       },
-      "head": "5880a4021a778f77cf3d133a245fdc1435693f81",
+      "head": "2578e587f3c3b1b2580fb751d890c70f6deb489c",
       "outcome": "updated",
-      "reason": "Reviewed in this change: UI package documentation/metadata/workspace updates are reflected in the shipped docs and skill sources.",
+      "reason": "buildRegistryContextValue corrected to internal-only; public registry functions unchanged.",
       "evidence": [
         "website/content/docs/extensions/apps/ui-package/reference/registry-and-theme.mdx"
       ]
@@ -1933,13 +1933,13 @@
       "evidence": ["website/content/docs/extensions/apps/ui-package/reference/routing.mdx"]
     },
     "source:website/content/docs/extensions/apps/ui-package/reference/server.mdx": {
-      "fingerprint": "a68041e400cf7ac19378297c104ebd61c1003dac60d5340fad153d5d821ad890",
+      "fingerprint": "a3aa9de64658ecd68bc790bc9c2f0f9a5bbd4204eb998f2bc95316a4fe9166b9",
       "snapshot": {
-        "website/content/docs/extensions/apps/ui-package/reference/server.mdx": "efa7d64106882e9d8a363ea22b661e5b78313689bfe582f1a2aa569a36c201ef"
+        "website/content/docs/extensions/apps/ui-package/reference/server.mdx": "b40db03ac1eac554b66f27ec058cd8daa8b97cb4265f19c94c33a820499d0ed8"
       },
-      "head": "5880a4021a778f77cf3d133a245fdc1435693f81",
+      "head": "2578e587f3c3b1b2580fb751d890c70f6deb489c",
       "outcome": "updated",
-      "reason": "Reviewed in this change: UI package documentation/metadata/workspace updates are reflected in the shipped docs and skill sources.",
+      "reason": "resolveServerPrincipal/applyServerCan signatures corrected to source, including undefined allow-all.",
       "evidence": ["website/content/docs/extensions/apps/ui-package/reference/server.mdx"]
     },
     "source:website/content/docs/extensions/apps/ui-package/reference/shell-and-views.mdx": {
