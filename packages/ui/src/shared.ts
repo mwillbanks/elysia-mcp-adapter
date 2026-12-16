@@ -37,49 +37,56 @@ function forEachAllOfLayer(schema: unknown, fn: (layer: unknown) => void): void 
  * Merged `properties` across a schema and its `allOf` layers, via the core
  * adapter's own projection (the same code that builds MCP input schemas).
  */
+function fillMissingProperties(
+  out: Record<string, unknown>,
+  source: Record<string, unknown>
+): void {
+  for (const [key, value] of Object.entries(source)) {
+    if (!(key in out)) out[key] = value
+  }
+}
+
 export function schemaProperties(schema: unknown): Record<string, unknown> {
   const out = objectSchemaProperties(isRecord(schema) ? (schema as JsonSchema) : undefined)
-  if (isRecord(schema)) {
-    // Unions nested inside allOf layers are invisible to the core projection:
-    // recurse with this helper, filling only keys the core merge missed.
-    forEachAllOfLayer(schema, (layer) => {
-      for (const [key, value] of Object.entries(schemaProperties(layer))) {
-        if (!(key in out)) out[key] = value
-      }
-    })
-    for (const group of ['anyOf', 'oneOf'] as const) {
-      const branches = schema[group]
-      if (!Array.isArray(branches)) continue
-      for (const branch of branches) {
-        if (isNullBranch(branch)) continue
-        for (const [key, value] of Object.entries(schemaProperties(branch))) {
-          if (!(key in out)) out[key] = value
-        }
-      }
+  if (!isRecord(schema)) return out
+  // Unions nested inside allOf layers are invisible to the core projection:
+  // recurse with this helper, filling only keys the core merge missed.
+  forEachAllOfLayer(schema, (layer) => fillMissingProperties(out, schemaProperties(layer)))
+  for (const group of ['anyOf', 'oneOf'] as const) {
+    const branches = schema[group]
+    if (!Array.isArray(branches)) continue
+    for (const branch of branches) {
+      if (!isNullBranch(branch)) fillMissingProperties(out, schemaProperties(branch))
     }
   }
   return out
 }
 
 /** Required keys across a schema and its `allOf` layers (core `schemaRequiredKeys`). */
+function appendMissingKeys(out: string[], keys: readonly string[]): void {
+  for (const key of keys) if (!out.includes(key)) out.push(key)
+}
+
+function appendUnionRequiredKeys(out: string[], schema: Record<string, unknown>): void {
+  for (const group of ['anyOf', 'oneOf'] as const) {
+    const branches = schema[group]
+    if (!Array.isArray(branches)) continue
+    const branchKeys = branches.filter((b) => !isNullBranch(b)).map((b) => requiredKeys(b))
+    if (!branchKeys.length) continue
+    // Union variants are alternatives: only keys required by EVERY
+    // non-null variant are required overall (intersection, not union).
+    appendMissingKeys(
+      out,
+      branchKeys[0]!.filter((key) => branchKeys.every((keys) => keys.includes(key)))
+    )
+  }
+}
+
 export function requiredKeys(schema: unknown): string[] {
   const out = schemaRequiredKeys(isRecord(schema) ? (schema as JsonSchema) : undefined)
-  if (isRecord(schema)) {
-    forEachAllOfLayer(schema, (layer) => {
-      for (const key of requiredKeys(layer)) if (!out.includes(key)) out.push(key)
-    })
-    for (const group of ['anyOf', 'oneOf'] as const) {
-      const branches = schema[group]
-      if (!Array.isArray(branches)) continue
-      const branchKeys = branches.filter((b) => !isNullBranch(b)).map((b) => requiredKeys(b))
-      if (!branchKeys.length) continue
-      // Union variants are alternatives: only keys required by EVERY
-      // non-null variant are required overall (intersection, not union).
-      for (const key of branchKeys[0]!) {
-        if (branchKeys.every((keys) => keys.includes(key)) && !out.includes(key)) out.push(key)
-      }
-    }
-  }
+  if (!isRecord(schema)) return out
+  forEachAllOfLayer(schema, (layer) => appendMissingKeys(out, requiredKeys(layer)))
+  appendUnionRequiredKeys(out, schema)
   return out
 }
 
@@ -94,28 +101,19 @@ export function schemaEnumValues(schema: unknown): unknown[] | undefined {
   return values?.length ? values : undefined
 }
 
+const TYPE_CHECKS: Record<string, (value: unknown) => boolean> = {
+  string: (v) => typeof v === 'string',
+  integer: (v) => Number.isInteger(v),
+  number: (v) => typeof v === 'number',
+  boolean: (v) => typeof v === 'boolean',
+  array: (v) => Array.isArray(v),
+  object: (v) => typeof v === 'object' && v !== null && !Array.isArray(v),
+  null: (v) => v === null
+}
+
 function typeAllows(type: unknown, value: unknown): boolean {
   const types = Array.isArray(type) ? type : [type]
-  return types.some((t) => {
-    switch (t) {
-      case 'string':
-        return typeof value === 'string'
-      case 'integer':
-        return Number.isInteger(value)
-      case 'number':
-        return typeof value === 'number'
-      case 'boolean':
-        return typeof value === 'boolean'
-      case 'array':
-        return Array.isArray(value)
-      case 'object':
-        return typeof value === 'object' && value !== null && !Array.isArray(value)
-      case 'null':
-        return value === null
-      default:
-        return true
-    }
-  })
+  return types.some((t) => TYPE_CHECKS[t as string]?.(value) ?? true)
 }
 
 function branchAllowsValue(branch: unknown, value: unknown): boolean {
@@ -134,6 +132,10 @@ function filterValuesForSchema(schema: unknown, values: unknown[]): unknown[] {
   if (Array.isArray(schema.allOf)) {
     for (const layer of schema.allOf) out = filterValuesForSchema(layer, out)
   }
+  return filterByUnionGroups(schema, out)
+}
+
+function filterByUnionGroups(schema: Record<string, unknown>, out: unknown[]): unknown[] {
   for (const group of ['anyOf', 'oneOf'] as const) {
     const branches = schema[group]
     if (!Array.isArray(branches)) continue
@@ -142,43 +144,63 @@ function filterValuesForSchema(schema: unknown, values: unknown[]): unknown[] {
   return out
 }
 
-function enumSetOf(schema: unknown): unknown[] | undefined {
-  if (!isRecord(schema)) return undefined
-  let result: unknown[] | undefined
-  const intersectWith = (vals: unknown[]) => {
-    result = result === undefined ? [...new Set(vals)] : result.filter((v) => vals.includes(v))
-  }
-  if (Array.isArray(schema.enum)) intersectWith(schema.enum)
-  if ('const' in schema) intersectWith([schema.const])
-  if (Array.isArray(schema.allOf)) {
-    for (const layer of schema.allOf) {
-      const sub = enumSetOf(layer)
-      if (sub !== undefined) intersectWith(sub)
+function intersectEnum(result: unknown[] | undefined, vals: readonly unknown[]): unknown[] {
+  return result === undefined ? [...new Set(vals)] : result.filter((v) => vals.includes(v))
+}
+
+function unionBranchSets(branches: readonly unknown[]): unknown[][] | undefined {
+  const branchSets: unknown[][] = []
+  for (const branch of branches) {
+    if (isNullBranch(branch)) {
+      branchSets.push([null])
+      continue
     }
+    const sub = enumSetOf(branch)
+    if (sub === undefined) return undefined
+    branchSets.push(sub)
   }
+  return branchSets
+}
+
+function unionOfSets(branchSets: readonly unknown[][]): unknown[] {
+  const union: unknown[] = []
+  for (const set of branchSets) for (const v of set) if (!union.includes(v)) union.push(v)
+  return union
+}
+
+function intersectAllOfLayers(
+  result: unknown[] | undefined,
+  layers: readonly unknown[]
+): unknown[] | undefined {
+  let out = result
+  for (const layer of layers) {
+    const sub = enumSetOf(layer)
+    if (sub !== undefined) out = intersectEnum(out, sub)
+  }
+  return out
+}
+
+function intersectUnionGroups(
+  result: unknown[] | undefined,
+  schema: Record<string, unknown>
+): unknown[] | undefined {
+  let out = result
   for (const group of ['anyOf', 'oneOf'] as const) {
     const branches = schema[group]
     if (!Array.isArray(branches)) continue
-    const branchSets: unknown[][] = []
-    let exhaustive = true
-    for (const branch of branches) {
-      if (isNullBranch(branch)) {
-        branchSets.push([null])
-        continue
-      }
-      const sub = enumSetOf(branch)
-      if (sub === undefined) {
-        exhaustive = false
-        break
-      }
-      branchSets.push(sub)
-    }
-    if (exhaustive && branchSets.length) {
-      const union: unknown[] = []
-      for (const set of branchSets) for (const v of set) if (!union.includes(v)) union.push(v)
-      intersectWith(union)
-    }
+    const branchSets = unionBranchSets(branches)
+    if (branchSets?.length) out = intersectEnum(out, unionOfSets(branchSets))
   }
+  return out
+}
+
+function enumSetOf(schema: unknown): unknown[] | undefined {
+  if (!isRecord(schema)) return undefined
+  let result: unknown[] | undefined
+  if (Array.isArray(schema.enum)) result = intersectEnum(result, schema.enum)
+  if ('const' in schema) result = intersectEnum(result, [schema.const])
+  if (Array.isArray(schema.allOf)) result = intersectAllOfLayers(result, schema.allOf)
+  result = intersectUnionGroups(result, schema)
   // A sibling closed enum next to a non-exhaustive union must not offer
   // values no branch admits (see filterValuesForSchema).
   if (result !== undefined) result = filterValuesForSchema(schema, result)
@@ -186,24 +208,32 @@ function enumSetOf(schema: unknown): unknown[] | undefined {
 }
 
 /** First defined value of `key` on a schema or any of its `allOf` layers (recursive). */
+function firstPropInLayers(
+  layers: readonly unknown[],
+  key: string,
+  skipNullBranches: boolean
+): unknown {
+  for (const layer of layers) {
+    if (skipNullBranches && isNullBranch(layer)) continue
+    const value = schemaProp(layer, key)
+    if (value !== undefined) return value
+  }
+  return undefined
+}
+
 export function schemaProp(schema: unknown, key: string): unknown {
   if (!isRecord(schema)) return undefined
   if (schema[key] !== undefined) return schema[key]
   if (Array.isArray(schema.allOf)) {
-    for (const layer of schema.allOf) {
-      const value = schemaProp(layer, key)
-      if (value !== undefined) return value
-    }
+    const fromLayer = firstPropInLayers(schema.allOf, key, false)
+    if (fromLayer !== undefined) return fromLayer
   }
   // Unions: nullable scalars resolve to their non-null branch's value.
   for (const group of ['anyOf', 'oneOf'] as const) {
     const branches = schema[group]
     if (!Array.isArray(branches)) continue
-    for (const layer of branches) {
-      if (isNullBranch(layer)) continue
-      const value = schemaProp(layer, key)
-      if (value !== undefined) return value
-    }
+    const fromBranch = firstPropInLayers(branches, key, true)
+    if (fromBranch !== undefined) return fromBranch
   }
   return undefined
 }
