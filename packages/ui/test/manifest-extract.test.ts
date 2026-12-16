@@ -30,11 +30,15 @@ describe('extractList (Review Focus #1: identical across payload shapes)', () =>
     expect(extractList(entity(), { items: rows })).toEqual({ items: rows })
   })
 
-  it('(g) {<collectionKey>} envelope via entity key and via inferred key', () => {
+  it('(g) {<collectionKey>} envelope via entity collectionKey only', () => {
     expect(extractList(entity({ collectionKey: 'users' }), { users: rows })).toEqual({
       items: rows
     })
-    expect(extractList(entity(), { users: rows })).toEqual({ items: rows })
+  })
+
+  it('record with an array field is a bare object, not a list (single item)', () => {
+    const record = { id: '1', name: 'Ada', roles: [] as string[] }
+    expect(extractList(entity(), record)).toEqual({ items: [record] })
   })
 
   it('(g) cursor envelope passes nextCursor through opaquely', () => {
@@ -42,7 +46,7 @@ describe('extractList (Review Focus #1: identical across payload shapes)', () =>
       items: rows,
       nextCursor: 'cur_123'
     })
-    expect(extractList(entity(), { users: rows, cursor: 42 })).toEqual({
+    expect(extractList(entity({ collectionKey: 'users' }), { users: rows, cursor: 42 })).toEqual({
       items: rows,
       nextCursor: 42
     })
@@ -75,5 +79,9 @@ describe('extractRecord', () => {
     expect(extractRecord(entity(), { item: rows[0] })).toEqual(rows[0])
     expect(extractRecord(entity(), { record: rows[0] })).toEqual(rows[0])
     expect(extractRecord(entity(), rows)).toEqual(rows[0])
+  })
+
+  it('collectionKey holding an array unwraps to its first element', () => {
+    expect(extractRecord(entity({ collectionKey: 'users' }), { users: rows })).toEqual(rows[0])
   })
 })

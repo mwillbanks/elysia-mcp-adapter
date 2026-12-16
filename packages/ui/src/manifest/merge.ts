@@ -1,6 +1,6 @@
 import type { McpRouteMetadata, McpToolDefinition } from '@mwillbanks/elysia-mcp-adapter'
 import type { DeclaredEntity, McpAppConfig, McpTransport } from '../config.js'
-import { buildFields, inferEntities, relationsFor } from './infer.js'
+import { buildFields, inferEntities, relationsFor, type FieldToolEntry } from './infer.js'
 import type { ManifestEntity, ManifestWarning, McpUiManifest, ResolvedViews } from './types.js'
 
 export interface BuildManifestInput {
@@ -51,24 +51,26 @@ function scopedEntity(
   return { ...entity, tools, routeOps, views }
 }
 
+const toolKeyForView = (view: string): string => (view === 'detail' ? 'get' : view)
+const defaultModeForView = (view: string): boolean | 'page' | 'dialog' =>
+  view === 'delete' ? 'dialog' : view === 'create' || view === 'update' ? 'page' : true
+
 function resolveViews(entity: ManifestEntity, declared?: DeclaredEntity): ResolvedViews {
   const views: ResolvedViews = { ...entity.views }
-  if (!declared?.views) return views
-  for (const [view, value] of Object.entries(declared.views)) {
+  for (const [view, value] of Object.entries(declared?.views ?? {})) {
+    const hasTool = Boolean(entity.tools[toolKeyForView(view)])
     if (value === false) {
       views[view] = false
     } else if (value === true) {
-      views[view] = view === 'detail' ? Boolean(entity.tools.get) : Boolean(entity.tools[view])
+      views[view] = hasTool ? defaultModeForView(view) : false
     } else if (value !== undefined) {
-      views[view] = entity.tools[view] ? value : false
+      views[view] = hasTool ? value : false
     }
   }
-  // Intersection invariant: no view without its tool.
-  if (!entity.tools.list) views.list = false
-  if (!entity.tools.get) views.detail = false
-  if (!entity.tools.create) views.create = false
-  if (!entity.tools.update) views.update = false
-  if (!entity.tools.delete) views.delete = false
+  // Intersection invariant (unconditional): no view without its tool.
+  for (const view of Object.keys(views)) {
+    if (!entity.tools[toolKeyForView(view)]) views[view] = false
+  }
   return views
 }
 
@@ -113,7 +115,7 @@ function declaredOnlyEntity(
 ): ManifestEntity {
   const tools: ManifestEntity['tools'] = {}
   const routeOps: ManifestEntity['routeOps'] = {}
-  const referenced: McpToolDefinition[] = []
+  const referenced: FieldToolEntry[] = []
   for (const [key, toolName] of Object.entries(declared.tools ?? {})) {
     if (!toolName) continue
     const tool = toolsByName.get(toolName)
@@ -127,7 +129,7 @@ function declaredOnlyEntity(
       continue
     }
     tools[key] = toolName
-    referenced.push(tool)
+    referenced.push({ tool, verb: key })
     const meta = routeMeta.get(toolName)
     if (
       meta &&
@@ -246,25 +248,43 @@ export function buildManifest(input: BuildManifestInput): McpUiManifest {
 
   const inferredByKey = new Map(inferred.map((e) => [e.key, e]))
   const declaredByKey = new Map(config.entities.map((e) => [e.key, e]))
+  const excludedByPattern = (entity: ManifestEntity, declared?: DeclaredEntity): boolean =>
+    anyMatch(config.exclude, entity.key) ||
+    Object.values(entity.tools).some((n) => n !== undefined && anyMatch(config.exclude, n)) ||
+    Object.values(declared?.tools ?? {}).some((n) => n !== undefined && anyMatch(config.exclude, n))
   for (const declared of config.entities) {
-    const inferred = included.get(declared.key) ?? inferredByKey.get(declared.key)
+    const inferredUnscoped = inferredByKey.get(declared.key)
+    // Unscoped inferred base only when it was absent by non-inclusion; an
+    // exclude() match must not resurrect inferred tools for a declared entity.
+    const inferred =
+      included.get(declared.key) ??
+      (inferredUnscoped && !excludedByPattern(inferredUnscoped, declared)
+        ? inferredUnscoped
+        : undefined)
     if (inferred) {
       included.set(
         declared.key,
         mergeDeclared(inferred, declared, toolsByName, routeMeta, warnings)
       )
     } else {
-      // No inferred base: declaredOnlyEntity already applied the declared tools.
+      // No usable inferred base: declaredOnlyEntity already applied the declared tools.
+      const wasExcluded =
+        (inferredUnscoped !== undefined && excludedByPattern(inferredUnscoped, declared)) ||
+        excludedByPattern(
+          { key: declared.key, tools: declared.tools ?? {} } as ManifestEntity,
+          declared
+        )
+      const declaredOnly = declaredOnlyEntity(declared, toolsByName, routeMeta, warnings)
+      for (const [key, toolName] of Object.entries(declaredOnly.tools)) {
+        if (toolName !== undefined && anyMatch(config.exclude, toolName)) {
+          delete declaredOnly.tools[key]
+          delete declaredOnly.routeOps[key as keyof ManifestEntity['routeOps']]
+        }
+      }
+      if (wasExcluded && Object.keys(declaredOnly.tools).length === 0) continue
       included.set(
         declared.key,
-        mergeDeclared(
-          declaredOnlyEntity(declared, toolsByName, routeMeta, warnings),
-          declared,
-          toolsByName,
-          routeMeta,
-          warnings,
-          false
-        )
+        mergeDeclared(declaredOnly, declared, toolsByName, routeMeta, warnings, false)
       )
     }
   }

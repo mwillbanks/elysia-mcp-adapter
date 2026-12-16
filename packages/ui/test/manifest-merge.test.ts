@@ -150,9 +150,62 @@ describe('buildManifest declared merge', () => {
     const users = manifest.entities.find((e) => e.key === 'users')
 
     expect(users?.tools.list).toBeUndefined()
+    // view∩tool invariant holds even with no declared views
+    expect(users?.views.list).toBe(false)
     expect(manifest.warnings).toEqual([
       expect.objectContaining({ code: 'unknown-tool', entity: 'users' })
     ])
+  })
+
+  it('declared views true maps to default modes; string views key off the mapped tool', () => {
+    const { tools, routeMeta } = fixture()
+    const config = createMcpApp({
+      name: 'admin',
+      include: ['users.*'],
+      entities: [
+        {
+          key: 'users',
+          tools: { exportCsv: 'custom.users' },
+          views: { create: true, update: true, delete: true, detail: true, exportCsv: 'dialog' }
+        }
+      ]
+    })
+    const manifest = buildManifest({ config, tools, routeMeta })
+    const users = manifest.entities.find((e) => e.key === 'users')
+
+    expect(users?.views.create).toBe('page')
+    expect(users?.views.update).toBe('page')
+    expect(users?.views.delete).toBe('dialog')
+    expect(users?.views.detail).toBe(true)
+    expect(users?.views.exportCsv).toBe('dialog')
+  })
+
+  it('declared + excluded entity stays excluded (inferred tools do not resurrect)', () => {
+    const { tools, routeMeta } = fixture()
+    const config = createMcpApp({
+      name: 'admin',
+      include: ['*'],
+      exclude: ['secrets.*'],
+      entities: [{ key: 'secrets' }]
+    })
+    const manifest = buildManifest({ config, tools, routeMeta })
+
+    expect(manifest.entities.map((e) => e.key)).toEqual(['users'])
+  })
+
+  it('excluded declared entity keeps only explicitly declared non-excluded tools', () => {
+    const { tools, routeMeta } = fixture()
+    const config = createMcpApp({
+      name: 'admin',
+      include: ['*'],
+      exclude: ['secrets.*'],
+      entities: [{ key: 'secrets', tools: { list: 'custom.users' } }]
+    })
+    const manifest = buildManifest({ config, tools, routeMeta })
+    const secrets = manifest.entities.find((e) => e.key === 'secrets')
+
+    expect(secrets?.tools).toEqual({ list: 'custom.users' })
+    expect(secrets?.tools.get).toBeUndefined()
   })
 
   it('declared columns order leads the field list', () => {

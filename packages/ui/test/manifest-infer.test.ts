@@ -174,14 +174,16 @@ describe('inferEntities', () => {
     expect(warnings.some((w) => w.code === 'ambiguous-verb' && w.entity === 'users')).toBe(true)
   })
 
-  it('Review Focus #2: conflicting item param names withhold update/delete', () => {
+  it('Review Focus #2: conflicting item param names withhold ALL mutations (R7)', () => {
     const tools = [
       tool('users.get', { source: 'route' }),
+      tool('users.create', { source: 'route' }),
       tool('users.update', { source: 'route' }),
       tool('users.delete', { source: 'route' })
     ]
     const routeMeta = new Map([
       meta('users.get', 'GET', '/users/:id'),
+      meta('users.create', 'POST', '/users'),
       meta('users.update', 'PUT', '/users/:userId'),
       meta('users.delete', 'DELETE', '/users/:userId')
     ])
@@ -189,11 +191,58 @@ describe('inferEntities', () => {
     const users = entities[0]
 
     expect(users?.tools.get).toBe('users.get')
+    expect(users?.tools.create).toBeUndefined()
     expect(users?.tools.update).toBeUndefined()
     expect(users?.tools.delete).toBeUndefined()
+    expect(users?.views.create).toBe(false)
     expect(users?.views.update).toBe(false)
     expect(users?.views.delete).toBe(false)
     expect(warnings.some((w) => w.code === 'ambiguous-id')).toBe(true)
+  })
+
+  it('R7: duplicate create withholds an otherwise unambiguous update too', () => {
+    const out = objectSchema({ id: { type: 'string' } })
+    const tools = [
+      tool('a.create', { source: 'route' }),
+      tool('b.create', { source: 'route' }),
+      tool('users.list', { source: 'route', outputSchema: out }),
+      tool('users.update', { source: 'route', outputSchema: out })
+    ]
+    const routeMeta = new Map([
+      meta('a.create', 'POST', '/users'),
+      meta('b.create', 'POST', '/users'),
+      meta('users.list', 'GET', '/users'),
+      meta('users.update', 'PUT', '/users/:id')
+    ])
+    const { entities, warnings } = inferEntities(tools, routeMeta)
+    const users = entities.find((e) => e.key === 'users')
+
+    expect(users?.tools.list).toBe('users.list')
+    expect(users?.tools.create).toBeUndefined()
+    expect(users?.tools.update).toBeUndefined()
+    expect(users?.views.create).toBe(false)
+    expect(users?.views.update).toBe(false)
+    expect(warnings.some((w) => w.code === 'ambiguous-verb' && w.entity === 'users')).toBe(true)
+  })
+
+  it('GET-only entity: form fields/required never harvested from GET inputs', () => {
+    const out = objectSchema({ id: { type: 'string' }, name: { type: 'string' } }, ['id', 'name'])
+    const getInput = objectSchema({ verbose: { type: 'boolean' } }, ['verbose'])
+    const tools = [
+      tool('users.list', {
+        source: 'explicit',
+        inputSchema: getInput,
+        outputSchema: { type: 'array', items: out }
+      }),
+      tool('users.get', { source: 'explicit', inputSchema: getInput, outputSchema: out })
+    ]
+    const { entities } = inferEntities(tools, new Map())
+    const users = entities.find((e) => e.key === 'users')
+
+    expect(users?.fields.map((f) => f.name)).toEqual(['id', 'name'])
+    expect(users?.fields.find((f) => f.name === 'id')?.required).toBe(true)
+    expect(users?.fields.find((f) => f.name === 'name')?.required).toBe(true)
+    expect(users?.fields.some((f) => f.readOnly)).toBe(false)
   })
 
   it('relations come from $ref only when the target entity exists', () => {

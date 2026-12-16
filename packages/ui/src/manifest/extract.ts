@@ -15,14 +15,8 @@ export function extractList(entity: EntityRef, payload: unknown): ExtractedList 
   if (Array.isArray(payload)) return { items: payload }
   if (!isRecord(payload)) return { items: [] }
 
-  let items: unknown[] | undefined
   const keyed = (entity.collectionKey ? payload[entity.collectionKey] : undefined) ?? payload.items
-  if (Array.isArray(keyed)) {
-    items = keyed
-  } else {
-    const arrayProp = Object.values(payload).find(Array.isArray)
-    items = arrayProp ?? [payload]
-  }
+  const items = Array.isArray(keyed) ? keyed : [payload]
 
   const result: ExtractedList = { items }
   if (typeof payload.page === 'number') result.page = payload.page
@@ -37,7 +31,9 @@ export function extractRecord(entity: EntityRef, payload: unknown): unknown {
   if (Array.isArray(payload)) return payload[0]
   if (isRecord(payload)) {
     for (const key of [entity.collectionKey, 'item', 'record'] as const) {
-      if (key && isRecord(payload[key])) return payload[key]
+      if (!key) continue
+      if (isRecord(payload[key])) return payload[key]
+      if (Array.isArray(payload[key])) return payload[key][0]
     }
     if (Array.isArray(payload.items)) return payload.items[0]
   }

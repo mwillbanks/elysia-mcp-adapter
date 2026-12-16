@@ -81,30 +81,39 @@ function fieldType(schema: Schema): ManifestField['type'] {
       : 'unknown'
 }
 
+export interface FieldToolEntry {
+  tool: McpToolDefinition
+  verb?: string
+}
+
 /**
  * Fields from the detail/list output schema (columns/detail), enriched with
- * required/widget/readOnly from create/update form schemas.
+ * required/widget/readOnly from create/update form schemas ONLY — read tools
+ * never contribute form fields, so read-only entities keep output `required`.
+ * A create/update schema with no properties counts as no form.
  */
 export function buildFields(
-  orderedTools: McpToolDefinition[],
+  entries: readonly FieldToolEntry[],
   metas: ReadonlyMap<string, McpRouteMetadata>
 ): ManifestField[] {
   let itemSchema: Schema | undefined
-  for (const tool of orderedTools) {
+  for (const { tool, verb } of entries) {
     const meta = metas.get(tool.name)
     const output =
       (isRecord(tool.outputSchema) ? tool.outputSchema : undefined) ?? meta?.responseSchema
     if (!output) continue
     itemSchema = unwrapListSchema(output).item ?? output
-    if (tool.name.endsWith('.get') || meta?.method === 'GET') break
+    if (verb === 'get' || verb === 'list' || tool.name.endsWith('.get') || meta?.method === 'GET')
+      break
   }
 
   const formProps: Record<string, Schema> = {}
   const formRequired = new Set<string>()
   let hasForm = false
-  for (const tool of orderedTools) {
+  for (const { tool, verb } of entries) {
+    if (verb !== 'create' && verb !== 'update') continue
     const body = bodySchemaOf(tool, metas.get(tool.name))
-    if (!body) continue
+    if (!body || Object.keys(propsOf(body)).length === 0) continue
     hasForm = true
     for (const [name, prop] of Object.entries(propsOf(body))) formProps[name] ??= prop
     for (const name of requiredOf(body)) formRequired.add(name)
@@ -136,10 +145,10 @@ export function buildFields(
 }
 
 function collectionKeyOf(
-  orderedTools: McpToolDefinition[],
+  entries: readonly FieldToolEntry[],
   metas: ReadonlyMap<string, McpRouteMetadata>
 ): string | undefined {
-  for (const tool of orderedTools) {
+  for (const { tool } of entries) {
     const output = isRecord(tool.outputSchema)
       ? tool.outputSchema
       : metas.get(tool.name)?.responseSchema
@@ -164,6 +173,8 @@ interface Draft {
   tools: Partial<Record<EntityVerb, McpToolDefinition>>
   dropped: Set<EntityVerb>
   params: string[]
+  /** Genuine ambiguity (duplicate verb / conflicting params): withhold ALL mutations. */
+  ambiguous: boolean
 }
 
 function routeVerb(
@@ -237,13 +248,18 @@ export function inferEntities(
   const drafts = new Map<string, Draft>()
   const draftFor = (key: string): Draft => {
     let draft = drafts.get(key)
-    if (!draft) drafts.set(key, (draft = { key, tools: {}, dropped: new Set(), params: [] }))
+    if (!draft)
+      drafts.set(
+        key,
+        (draft = { key, tools: {}, dropped: new Set(), params: [], ambiguous: false })
+      )
     return draft
   }
   const assign = (key: string, verb: EntityVerb, tool: McpToolDefinition, param?: string) => {
     const draft = draftFor(key)
     if (param && !draft.params.includes(param)) draft.params.push(param)
     if (draft.tools[verb] || draft.dropped.has(verb)) {
+      draft.ambiguous = true
       if (!draft.dropped.has(verb)) {
         draft.dropped.add(verb)
         delete draft.tools[verb]
@@ -251,7 +267,7 @@ export function inferEntities(
           code: 'ambiguous-verb',
           entity: key,
           tool: tool.name,
-          message: `Multiple tools map to ${key}.${verb}; the verb was withheld. Declare it explicitly to enable it.`
+          message: `Multiple tools map to ${key}.${verb}; the group is ambiguous, so all mutations are withheld (read-only). Declare tools explicitly to enable writes.`
         })
       }
       return
@@ -285,18 +301,25 @@ export function inferEntities(
   const entities: ManifestEntity[] = []
   for (const draft of drafts.values()) {
     if (draft.params.length > 1) {
+      draft.ambiguous = true
       warnings.push({
         code: 'ambiguous-id',
         entity: draft.key,
-        message: `Item routes for ${draft.key} disagree on the id parameter (${draft.params.join(', ')}); update/delete withheld.`
+        message: `Item routes for ${draft.key} disagree on the id parameter (${draft.params.join(', ')}); all mutations withheld (read-only).`
       })
-      delete draft.tools.update
-      delete draft.tools.delete
-      draft.dropped.add('update').add('delete')
     }
-    const ordered = ['get', 'list', 'create', 'update', 'delete']
-      .map((v) => draft.tools[v as EntityVerb])
-      .filter((t): t is McpToolDefinition => Boolean(t))
+    if (draft.ambiguous) {
+      for (const verb of MUTATIONS) {
+        delete draft.tools[verb]
+        draft.dropped.add(verb)
+      }
+    }
+    const ordered: FieldToolEntry[] = (
+      ['get', 'list', 'create', 'update', 'delete'] as EntityVerb[]
+    ).flatMap((verb) => {
+      const tool = draft.tools[verb]
+      return tool ? [{ tool, verb }] : []
+    })
     const fields = buildFields(ordered, routeMeta)
     const paramId = draft.params.length === 1 ? draft.params[0] : undefined
     const idField = fields.some((f) => f.name === 'id') ? 'id' : (paramId ?? 'id')
