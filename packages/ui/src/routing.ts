@@ -1,7 +1,7 @@
 import type { McpAppConfig, RoutingDefaults, EntityViews, EntityViewMode } from './config.js'
 import type { ManifestEntity, ResolvedViews } from './manifest/types.js'
 import type { ClientMode } from './runtime/client.js'
-import { fillPathTemplate } from './args.js'
+import { fillPathTemplate, pathParamNames } from './args.js'
 import { isScalarId } from './shared.js'
 
 /**
@@ -268,7 +268,7 @@ export function pathForView(
 ): string | undefined {
   const route = resolved.routes[view]
   if (!route) return undefined
-  const paramNames = [...route.path.matchAll(/:([A-Za-z0-9_]+)/g)].map((m) => m[1]!)
+  const paramNames = pathParamNames(route.path)
   if (paramNames.length && !isScalarId(id)) return undefined
   if (id === undefined) return route.path
   // One id value cannot honestly fill two distinct params: refuse to fabricate.

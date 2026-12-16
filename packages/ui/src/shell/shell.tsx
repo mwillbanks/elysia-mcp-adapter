@@ -1,6 +1,7 @@
 import { DefaultShell, DefaultSidebar } from './defaults.js'
 export { DefaultShell, DefaultSidebar }
 import {
+  Component,
   createElement,
   useEffect,
   useMemo,
@@ -104,6 +105,20 @@ function EditRoute({
     mode: 'update',
     ...(record ? { record } : {})
   })
+}
+
+/** Catches render errors from custom views/widgets so one bad view cannot blank the whole shell. */
+class ViewErrorBoundary extends Component<
+  { fallback: (error: Error) => ReactNode; children: ReactNode; key?: string },
+  { error: Error | null }
+> {
+  state: { error: Error | null } = { error: null }
+  static getDerivedStateFromError(error: Error): { error: Error } {
+    return { error }
+  }
+  render(): ReactNode {
+    return this.state.error ? this.props.fallback(this.state.error) : this.props.children
+  }
 }
 
 /** Stateful shell content; must run inside RegistryProvider (AppShell sets it up). */
@@ -374,7 +389,15 @@ function ShellInner({
       header: renderSlot('header'),
       pageActions: renderSlot('pageActions')
     },
-    renderContent()
+    <ViewErrorBoundary
+      key={`boundary:${effectivePath}`}
+      fallback={(error: Error): ReactNode => {
+        const ErrorComp = (currentEntity ? ctx.forEntity(currentEntity) : ctx.registry).ErrorState
+        return <ErrorComp entity={currentEntity} error={error} />
+      }}
+    >
+      {renderContent()}
+    </ViewErrorBoundary>
   )
 }
 

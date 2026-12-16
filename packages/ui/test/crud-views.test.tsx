@@ -357,6 +357,49 @@ describe('EntityListView', () => {
     await flush()
     expect(calls).toContainEqual({ entityKey: 'users', verb: 'delete', args: { id: '1' } })
   })
+
+  it('deleting the sole row of the last page steps back instead of stranding on an empty page', async () => {
+    const entity = users({
+      routeOps: {
+        list: {
+          toolName: 'users.list',
+          method: 'GET',
+          path: '/users',
+          querySchema: {
+            type: 'object',
+            properties: { page: { type: 'integer' }, pageSize: { type: 'integer' } }
+          }
+        }
+      } as ManifestEntity['routeOps']
+    })
+    let deleted = false
+    const { client } = fakeClient(({ verb, args }) => {
+      if (verb === 'delete') {
+        deleted = true
+        return { ok: true }
+      }
+      if (verb !== 'list') return {}
+      const live = deleted
+        ? ROWS
+        : [...ROWS, { id: '3', name: 'Cy', email: 'cy@example.com', role: 'member' }]
+      const page = (args?.page as number | undefined) ?? 1
+      const lim = 2 // server-capped page size (view requests 10)
+      return { items: live.slice((page - 1) * lim, page * lim), total: live.length }
+    })
+    render(<EntityListView entity={entity} entities={[entity, teams()]} />, client)
+    await flush()
+    expect(text()).toContain('Page 1 of 2')
+    click(buttonByText('Next')!)
+    await flush()
+    expect(text()).toContain('Cy')
+    click(buttonByText('Delete')!)
+    await flush()
+    click(buttonByText('Confirm delete')!)
+    await flush()
+    // Page 2 settled empty after the delete: clamp back to page 1.
+    expect(text()).toContain('Page 1 of 1')
+    expect(text()).toContain('Ada')
+  })
 })
 
 describe('client-side declared can (per-record gating)', () => {

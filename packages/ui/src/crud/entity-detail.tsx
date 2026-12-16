@@ -34,7 +34,9 @@ function RelationValue({
     return <>{formatCellValue(rec[labelField] ?? rec.name ?? rec.title ?? value)}</>
   }
   const items = (query.data ?? []) as Row[]
-  const found = items.find((i) => String(i[relation.targetField]) === String(value))
+  const found =
+    items.find((i) => i[relation.targetField] === value) ??
+    items.find((i) => String(i[relation.targetField]) === String(value))
   if (!found) return <>{formatCellValue(value)}</>
   const labelField = relation.labelField ?? 'name'
   return <>{formatCellValue(found[labelField] ?? found.name ?? found.title ?? value)}</>

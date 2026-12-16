@@ -63,15 +63,24 @@ export function createBridgeClient(source: BridgeAppSource, host: HostContext = 
   const callTool = async (tool: string, args?: Record<string, unknown>) =>
     requireApp().callServerTool({ name: tool, arguments: args ?? {} })
 
+  // A throwing host context getter must not take down rendering: fall back
+  // to the mount-supplied host values.
+  const safeHostContext = () => {
+    try {
+      return resolveApp(source)?.getHostContext?.()
+    } catch {
+      return undefined
+    }
+  }
   const bridgeHost: HostContext = {
     get theme() {
-      return resolveApp(source)?.getHostContext?.()?.theme ?? host.theme
+      return safeHostContext()?.theme ?? host.theme
     },
     get locale() {
-      return resolveApp(source)?.getHostContext?.()?.locale ?? host.locale
+      return safeHostContext()?.locale ?? host.locale
     },
     get displayMode() {
-      return resolveApp(source)?.getHostContext?.()?.displayMode ?? host.displayMode
+      return safeHostContext()?.displayMode ?? host.displayMode
     },
     sendMessage: host.sendMessage,
     publishModelContext: host.publishModelContext,

@@ -65,11 +65,25 @@ function RelationSelect({
 }) {
   const query = useMcpAllRows(related)
   const items = (query.data ?? []) as Row[]
+  // Option values go through the shared codec with the fetched id set as the
+  // enum: cross-type collisions (1 vs "1") stay distinct DOM values, and
+  // onChange decodes back to the typed id.
+  const idField = {
+    name: relation.field,
+    type: 'string',
+    label: relation.field,
+    required: false,
+    enum: items.map((i) => i[relation.targetField])
+  } as ManifestField
+  const encodeId = (v: unknown) => encodeOptionValue(idField, v)
   const currentMissing =
     value !== null &&
     value !== undefined &&
     value !== '' &&
-    !items.some((item) => String(item[relation.targetField]) === String(value))
+    !items.some(
+      (item) =>
+        item[relation.targetField] === value || String(item[relation.targetField]) === String(value)
+    )
   return (
     <>
       {query.error ? (
@@ -77,13 +91,24 @@ function RelationSelect({
           {query.error instanceof Error ? query.error.message : 'Could not load options'}
         </p>
       ) : null}
-      <Select id={id} value={String(value ?? '')} onInput={(e) => onChange(e.currentTarget.value)}>
+      <Select
+        id={id}
+        value={value === null || value === undefined || value === '' ? '' : encodeId(value)}
+        onInput={(e) => {
+          const raw = e.currentTarget.value
+          if (raw === '') onChange('')
+          else {
+            const decoded = decodeOptionValue(idField, raw)
+            onChange(decoded.found ? decoded.value : raw)
+          }
+        }}
+      >
         <option value="">Select…</option>
-        {currentMissing ? <option value={String(value)}>{String(value)}</option> : null}
+        {currentMissing ? <option value={encodeId(value)}>{String(value)}</option> : null}
         {items.map((item) => (
           <option
-            key={String(item[relation.targetField])}
-            value={String(item[relation.targetField] ?? '')}
+            key={encodeId(item[relation.targetField])}
+            value={encodeId(item[relation.targetField])}
           >
             {optionLabel(item, relation)}
           </option>

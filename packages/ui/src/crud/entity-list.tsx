@@ -190,6 +190,18 @@ function EntityListInner({ entity, entities, navigate, client }: EntityListViewP
     )
   }, [data, pagination.pageIndex, query.isFetching])
 
+  // Settled on an empty page past the end (last row deleted, or rows removed
+  // externally): step back instead of stranding on a phantom empty page.
+  // One step per settle terminates at page 0 or the first non-empty page.
+  useEffect(() => {
+    if (query.isFetching || items.length > 0 || pagination.pageIndex === 0) return
+    if (total === 0) return
+    const target = pageCount !== undefined ? pageCount - 1 : pagination.pageIndex - 1
+    if (target >= 0 && target !== pagination.pageIndex) {
+      setPaginationState((p) => ({ ...p, pageIndex: target }))
+    }
+  }, [query.isFetching, items.length, pagination.pageIndex, pageCount, total])
+
   // Remember the cursor that fetches the next page. Guarded while fetching:
   // during a page transition `data` still holds the previous page, and
   // storing its cursor under the new index would poison the next fetch.
