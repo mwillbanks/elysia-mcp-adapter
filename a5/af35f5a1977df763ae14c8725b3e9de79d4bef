@@ -1,0 +1,16 @@
+packages/ui/src/crud/client-can.ts
+  h_0d88d2d82561a7 12-18,40
+packages/ui/src/crud/entity-detail.tsx
+  h_0d88d2d82561a7 1,3,19-40,53-54,56,58-159,178,183,194-207,212-225,232-240,242-248
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a5af35f5a1977df763ae14c8725b3e9de79d4bef",
+  "prompts": {},
+  "humans": {
+    "h_0d88d2d82561a7": {
+      "author": "Mike Willbanks <me@mike.engineer>"
+    }
+  }
+}
