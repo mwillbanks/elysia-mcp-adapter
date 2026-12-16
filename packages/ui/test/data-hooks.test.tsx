@@ -346,6 +346,38 @@ describe('useMcpInfinite repeated page (round-16)', () => {
   })
 })
 
+describe('useMcpInfinite object cursor cycle (round-18)', () => {
+  it('stops when an object cursor repeats by value, not reference', async () => {
+    const client = fakeClient(async (_e, _verb, args) => {
+      const a = args as { cursor?: { after: number } } | undefined
+      const after = a?.cursor?.after
+      return {
+        items: [{ id: String(after ?? 'start') }],
+        nextCursor: { after: after === 1 ? 2 : 1 }
+      }
+    })
+    const users = entity()
+    let result!: ReturnType<typeof useMcpInfinite>
+    function Probe() {
+      result = useMcpInfinite(users)
+      return null
+    }
+    render(Probe, client)
+    await flush(40)
+    expect(result.data?.pages).toHaveLength(1)
+    await act(async () => {
+      await result.fetchNextPage()
+    })
+    await flush()
+    await act(async () => {
+      await result.fetchNextPage()
+    })
+    await flush()
+    expect(result.data?.pages).toHaveLength(3)
+    expect(result.hasNextPage).toBe(false)
+  })
+})
+
 describe('useMcpInfinite', () => {
   it('pages using the extracted nextCursor', async () => {
     const seenCursors: unknown[] = []

@@ -211,6 +211,12 @@ describe('REST null/empty path params (round-17)', () => {
     await expect(client.callEntity(restEntity, 'get', { id: '' })).rejects.toThrow(
       /missing path param "id"/i
     )
+    await expect(client.callEntity(restEntity, 'get', { id: [] as never })).rejects.toThrow(
+      /missing path param "id"/i
+    )
+    await expect(client.callEntity(restEntity, 'get', { id: {} as never })).rejects.toThrow(
+      /missing path param "id"/i
+    )
   })
 })
 

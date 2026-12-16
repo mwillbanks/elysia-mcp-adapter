@@ -120,12 +120,26 @@ export function buildFields(
       break
     }
     if (effectiveVerb === 'get') {
-      // Sole {item|record} envelope: fields live under that one property
-      // (mirrors runtime extractRecord); a bare record stays verbatim.
+      // {item}/{record} envelope (siblings like meta allowed, mirroring
+      // runtime extractRecord): fields live under that property when it is
+      // an object schema or an array-of-objects schema.
       const props = propsOf(output)
-      const keys = Object.keys(props)
-      const inner = keys.length === 1 ? props[keys[0]!] : undefined
-      itemSchema = inner && (keys[0] === 'item' || keys[0] === 'record') ? inner : output
+      const envKey = (['item', 'record'] as const).find((k) => {
+        const candidate = props[k]
+        return (
+          candidate !== undefined &&
+          (Object.keys(propsOf(candidate)).length > 0 || schemaProp(candidate, 'type') === 'array')
+        )
+      })
+      if (envKey) {
+        const candidate = props[envKey]!
+        itemSchema =
+          schemaProp(candidate, 'type') === 'array'
+            ? ((schemaProp(candidate, 'items') as Schema | undefined) ?? output)
+            : candidate
+      } else {
+        itemSchema = output
+      }
       break
     }
   }

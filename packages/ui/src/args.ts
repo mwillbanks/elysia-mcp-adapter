@@ -1,7 +1,7 @@
 import type { McpRouteMetadata } from '@mwillbanks/elysia-mcp-adapter'
 import type { ExtractedList, ManifestEntity, Verb } from './manifest/types.js'
 import type { McpUiClient } from './runtime/client.js'
-import { isRecord, schemaProp, schemaProperties } from './shared.js'
+import { isRecord, schemaProp, schemaProperties, stableStringify } from './shared.js'
 
 /**
  * The single home for transport argument placement and pagination contracts.
@@ -301,7 +301,8 @@ export function advanceListArgs(
   if (support.cursorArg && lastPage.nextCursor != null) {
     // No progress: server repeated the cursor we just sent — stop instead
     // of paging over identical rows forever.
-    if (lastPage.nextCursor === currentArgs[support.cursorArg]) return undefined
+    if (stableStringify(lastPage.nextCursor) === stableStringify(currentArgs[support.cursorArg]))
+      return undefined
     return { ...currentArgs, [support.cursorArg]: lastPage.nextCursor }
   }
   // Cursor mode engaged (we sent a cursor) but the server returned no next
@@ -409,7 +410,7 @@ export async function fetchAllRows(
     if (limitOnly) rows = items
     else rows.push(...items)
     if (support.cursorArg && res?.nextCursor != null) {
-      const cursorKey = JSON.stringify(res.nextCursor)
+      const cursorKey = stableStringify(res.nextCursor)
       if (seenCursors.has(cursorKey)) {
         throw new McpUiError(
           `fetchAllRows: server repeated cursor ${cursorKey} — results would be truncated or duplicated`,

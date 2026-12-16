@@ -296,6 +296,9 @@ describe('pathForView param substitution (round-14)', () => {
     expect(pathForView(resolved, 'detail', null)).toBeUndefined()
     expect(pathForView(resolved, 'detail', '')).toBeUndefined()
     expect(pathForView(resolved, 'detail', 0)).toBe('/users/0')
+    expect(pathForView(resolved, 'detail', [])).toBeUndefined()
+    expect(pathForView(resolved, 'detail', {})).toBeUndefined()
+    expect(pathForView(resolved, 'detail', Number.NaN)).toBeUndefined()
     expect(pathForView(resolved, 'detail', '7')).toBe('/users/7')
     expect(pathForView(resolved, 'list')).toBe('/users')
 

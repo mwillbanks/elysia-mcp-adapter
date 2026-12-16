@@ -1,5 +1,6 @@
 import type { ManifestEntity, McpRouteMetadata } from '../manifest/types.js'
 import { classifySlot, hasSlotSchemas, McpUiTransportError } from '../args.js'
+import { isScalarId } from '../shared.js'
 import {
   authorizationHeader,
   errorMessageFrom,
@@ -37,7 +38,7 @@ function fillPathParams(
   let filled = path
   for (const name of params) {
     const value = input[name]
-    if (value === undefined || value === null || value === '') {
+    if (!isScalarId(value)) {
       throw new McpUiTransportError(
         `Entity "${entity.key}" verb "${verb}" is missing path param "${name}"`,
         { entity: entity.key, verb }

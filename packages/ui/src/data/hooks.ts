@@ -11,6 +11,7 @@ import { createContext, createElement, useContext, type ReactNode } from 'react'
 import type { ExtractedList, ManifestEntity, Verb } from '../manifest/types.js'
 import type { McpUiClient } from '../runtime/client.js'
 import { advanceListArgs, fetchAllRows, initialListArgs, listSupport } from '../args.js'
+import { stableStringify } from '../shared.js'
 
 const ClientContext = createContext<McpUiClient | null>(null)
 
@@ -29,16 +30,7 @@ export function useOptionalMcpUiClient(): McpUiClient | null {
   return useContext(ClientContext)
 }
 
-/** Deterministic stringify with recursively sorted object keys (stable query-key hash). */
-export function stableStringify(value: unknown): string {
-  if (value === undefined) return ''
-  if (value === null || typeof value !== 'object') return JSON.stringify(value) ?? ''
-  if (Array.isArray(value)) return `[${value.map(stableStringify).join(',')}]`
-  const entries = Object.entries(value as Record<string, unknown>)
-    .filter(([, v]) => v !== undefined)
-    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
-  return `{${entries.map(([k, v]) => `${JSON.stringify(k)}:${stableStringify(v)}`).join(',')}}`
-}
+export { stableStringify } from '../shared.js'
 
 /** Stable query key: `[entity.key, verb, stable-args-hash]`. */
 export function mcpQueryKey(
@@ -116,13 +108,13 @@ export function useMcpInfinite(entity: ManifestEntity, args?: Record<string, unk
       if (allPages.slice(0, -1).some((page) => JSON.stringify(page.items ?? []) === lastSignature))
         return undefined
       const usedCursors = (key: string) =>
-        allPageParams.map((p) => (p as Record<string, unknown> | undefined)?.[key])
+        allPageParams.map((p) => stableStringify((p as Record<string, unknown> | undefined)?.[key]))
       if (support.cursorArg) {
         // History-aware stop: a cycling cursor (A→B→A) never trips the
         // immediate-repeat check in advanceListArgs.
         if (
           lastPage.nextCursor != null &&
-          usedCursors(support.cursorArg).includes(lastPage.nextCursor)
+          usedCursors(support.cursorArg).includes(stableStringify(lastPage.nextCursor))
         )
           return undefined
         const fetchedBefore = allPages.slice(0, -1).reduce((n, p) => n + (p.items?.length ?? 0), 0)
@@ -136,7 +128,8 @@ export function useMcpInfinite(entity: ManifestEntity, args?: Record<string, unk
       }
       if (cursorArg) {
         // Fallback 'cursor' name (undeclared contract): same history stop.
-        return lastPage.nextCursor != null && !usedCursors(cursorArg).includes(lastPage.nextCursor)
+        return lastPage.nextCursor != null &&
+          !usedCursors(cursorArg).includes(stableStringify(lastPage.nextCursor))
           ? { ...(lastPageParam as Record<string, unknown>), [cursorArg]: lastPage.nextCursor }
           : undefined
       }

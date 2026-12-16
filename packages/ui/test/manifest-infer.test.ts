@@ -434,6 +434,53 @@ describe('inferEntities', () => {
     expect(users.fields.find((f) => f.name === 'state')?.enum).toEqual(['a', 'b', 'c', 'd'])
   })
 
+  it('(p) get envelope with sibling meta still unwraps item/record', () => {
+    const record = objectSchema({ id: { type: 'string' }, name: { type: 'string' } }, ['id'])
+    const tools = [
+      tool('users.list', {
+        source: 'route',
+        outputSchema: { type: 'object', properties: { users: { type: 'array', items: record } } }
+      }),
+      tool('users.get', {
+        source: 'route',
+        outputSchema: {
+          type: 'object',
+          properties: { item: record, meta: { type: 'object' } }
+        }
+      })
+    ]
+    const routeMeta = new Map([
+      meta('users.list', 'GET', '/users'),
+      meta('users.get', 'GET', '/users/:id')
+    ])
+    const { entities } = inferEntities(tools, routeMeta)
+    const users = entities.find((e) => e.key === 'users')!
+    expect(users.collectionKey).toBe('users')
+    expect(users.fields.map((f) => f.name)).toContain('name')
+    expect(users.fields.map((f) => f.name)).not.toContain('item')
+  })
+
+  it('(q) mixed unions are not exhaustive enums; allOf intersections narrow', () => {
+    const out = objectSchema({
+      id: { type: 'string' },
+      mixed: { anyOf: [{ enum: ['a', 'b'] }, { type: 'integer' }] },
+      narrowed: { allOf: [{ enum: ['a', 'b'] }, { const: 'a' }] }
+    })
+    const tools = [
+      tool('users.list', { source: 'route', outputSchema: out }),
+      tool('users.get', { source: 'route', outputSchema: out })
+    ]
+    const routeMeta = new Map([
+      meta('users.list', 'GET', '/users'),
+      meta('users.get', 'GET', '/users/:id')
+    ])
+    const { entities } = inferEntities(tools, routeMeta)
+    const users = entities.find((e) => e.key === 'users')!
+    expect(users.fields.find((f) => f.name === 'mixed')?.enum).toBeUndefined()
+    expect(users.fields.find((f) => f.name === 'mixed')?.type).toBe('integer')
+    expect(users.fields.find((f) => f.name === 'narrowed')?.enum).toEqual(['a'])
+  })
+
   it('Review Focus #2: duplicate verb candidates drop the verb read-only, never guess writes', () => {
     const out = objectSchema({ id: { type: 'string' } })
     const tools = [

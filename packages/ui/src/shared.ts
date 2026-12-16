@@ -4,6 +4,24 @@ import { objectSchemaProperties, schemaRequiredKeys } from '@mwillbanks/elysia-m
 export const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v)
 
+/** Deterministic stringify with recursively sorted object keys (cursor/query-key equality by value). */
+export function stableStringify(value: unknown): string {
+  if (value === undefined) return ''
+  if (value === null || typeof value !== 'object') return JSON.stringify(value) ?? ''
+  if (Array.isArray(value)) return `[${value.map(stableStringify).join(',')}]`
+  const entries = Object.entries(value as Record<string, unknown>)
+    .filter(([, v]) => v !== undefined)
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+  return `{${entries.map(([k, v]) => `${JSON.stringify(k)}:${stableStringify(v)}`).join(',')}}`
+}
+
+/** A usable scalar id: string/number/boolean, finite, non-empty when stringified. */
+export function isScalarId(value: unknown): boolean {
+  if (typeof value === 'string') return value !== ''
+  if (typeof value === 'number') return Number.isFinite(value)
+  return typeof value === 'boolean'
+}
+
 /**
  * Merged `properties` across a schema and its `allOf` layers, via the core
  * adapter's own projection (the same code that builds MCP input schemas).
@@ -60,29 +78,52 @@ export function requiredKeys(schema: unknown): string[] {
   return out
 }
 
-/** All enum/const values across a schema and its union branches (deduped, order-stable). */
+/**
+ * Exhaustive enum values for a schema, or `undefined` when the schema's
+ * values are not a closed set. `allOf` layers intersect; a union contributes
+ * only when EVERY non-null branch is exhaustive (union of branch values);
+ * `const: null` branches count as null branches and are skipped in unions.
+ */
 export function schemaEnumValues(schema: unknown): unknown[] | undefined {
+  const values = enumSetOf(schema)
+  return values?.length ? values : undefined
+}
+
+function enumSetOf(schema: unknown): unknown[] | undefined {
   if (!isRecord(schema)) return undefined
-  const out: unknown[] = []
-  const push = (v: unknown) => {
-    if (!out.includes(v)) out.push(v)
+  let result: unknown[] | undefined
+  const intersectWith = (vals: unknown[]) => {
+    result = result === undefined ? [...new Set(vals)] : result.filter((v) => vals.includes(v))
   }
-  const collect = (s: unknown): void => {
-    if (!isRecord(s)) return
-    if (Array.isArray(s.enum)) for (const v of s.enum) push(v)
-    if ('const' in s) push(s.const)
-    if (Array.isArray(s.allOf)) for (const layer of s.allOf) collect(layer)
-    for (const group of ['anyOf', 'oneOf'] as const) {
-      const branches = s[group]
-      if (!Array.isArray(branches)) continue
-      for (const branch of branches) {
-        if (isRecord(branch) && branch.type === 'null') continue
-        collect(branch)
-      }
+  if (Array.isArray(schema.enum)) intersectWith(schema.enum)
+  if ('const' in schema) intersectWith([schema.const])
+  if (Array.isArray(schema.allOf)) {
+    for (const layer of schema.allOf) {
+      const sub = enumSetOf(layer)
+      if (sub !== undefined) intersectWith(sub)
     }
   }
-  collect(schema)
-  return out.length ? out : undefined
+  for (const group of ['anyOf', 'oneOf'] as const) {
+    const branches = schema[group]
+    if (!Array.isArray(branches)) continue
+    const branchSets: unknown[][] = []
+    let exhaustive = true
+    for (const branch of branches) {
+      if (isRecord(branch) && (branch.type === 'null' || branch.const === null)) continue
+      const sub = enumSetOf(branch)
+      if (sub === undefined) {
+        exhaustive = false
+        break
+      }
+      branchSets.push(sub)
+    }
+    if (exhaustive && branchSets.length) {
+      const union: unknown[] = []
+      for (const set of branchSets) for (const v of set) if (!union.includes(v)) union.push(v)
+      intersectWith(union)
+    }
+  }
+  return result
 }
 
 /** Literal values when every non-null union branch (or the schema itself) is a `const`. */
@@ -94,7 +135,7 @@ export function schemaLiteralEnum(schema: unknown): unknown[] | undefined {
     if (!Array.isArray(branches)) continue
     const values: unknown[] = []
     for (const branch of branches) {
-      if (!isRecord(branch) || branch.type === 'null') continue
+      if (!isRecord(branch) || branch.type === 'null' || branch.const === null) continue
       if (!('const' in branch)) return undefined
       values.push(branch.const)
     }

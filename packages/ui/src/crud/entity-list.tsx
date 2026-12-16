@@ -8,6 +8,7 @@ import {
 } from '@tanstack/react-table'
 import { useEffect, useMemo, useState } from 'react'
 import { McpUiProvider, useMcpAllRows, useMcpQuery } from '../data/hooks.js'
+import { stableStringify } from '../shared.js'
 import type { ExtractedList } from '../manifest/index.js'
 import {
   DEFAULT_PAGE_SIZE,
@@ -171,7 +172,8 @@ function EntityListInner({ entity, entities, navigate, client }: EntityListViewP
     const next = data?.nextCursor
     if (next === undefined || next === null) return
     setCursors((prev) =>
-      prev[pagination.pageIndex + 1] === next || Object.values(prev).includes(next)
+      prev[pagination.pageIndex + 1] === next ||
+      Object.values(prev).some((c) => stableStringify(c) === stableStringify(next))
         ? prev
         : { ...prev, [pagination.pageIndex + 1]: next }
     )
@@ -274,7 +276,9 @@ function EntityListInner({ entity, entities, navigate, client }: EntityListViewP
     data?.nextCursor !== undefined &&
     data?.nextCursor !== null &&
     Object.entries(cursors).some(
-      ([index, cursor]) => Number(index) <= pagination.pageIndex && cursor === data.nextCursor
+      ([index, cursor]) =>
+        Number(index) <= pagination.pageIndex &&
+        stableStringify(cursor) === stableStringify(data.nextCursor)
     )
   const canNext = support.serverPagination
     ? !query.isFetching &&
