@@ -289,6 +289,129 @@ describe('REST adapter placement', () => {
       client.callEntity(entity({ transports: { get: 'rest' } }), 'get', { id: '9' })
     ).rejects.toThrow('user not found')
   })
+
+  it('sends a JSON body for DELETE args classified in bodySchema', async () => {
+    const calls: { url: string; method: string; body?: unknown }[] = []
+    const client = createRestClient({
+      fetch: (async (u: unknown, i: RequestInit) => {
+        calls.push({
+          url: String(u),
+          method: i.method ?? 'GET',
+          body: i.body ? JSON.parse(String(i.body)) : undefined
+        })
+        return jsonResponse({ ok: true })
+      }) as unknown as typeof fetch
+    })
+    const e = entity({
+      transports: { delete: 'rest' },
+      tools: { delete: 'users.delete' },
+      routeOps: {
+        delete: {
+          toolName: 'users.delete',
+          method: 'DELETE',
+          path: '/users/:id',
+          paramsSchema: { type: 'object', properties: { id: { type: 'string' } } },
+          bodySchema: { type: 'object', properties: { reason: { type: 'string' } } }
+        }
+      }
+    })
+    await client.callEntity(e, 'delete', { id: '1', reason: 'duplicate' })
+    expect(calls[0]).toEqual({
+      url: '/users/1',
+      method: 'DELETE',
+      body: { reason: 'duplicate' }
+    })
+  })
+
+  it('rejects a POST arg absent from all defined slot schemas, naming entity/verb/key', async () => {
+    const client = createRestClient({
+      fetch: (async () => jsonResponse({})) as unknown as typeof fetch
+    })
+    const err = await client
+      .callEntity(entity({ transports: { create: 'rest' } }), 'create', {
+        name: 'Ada',
+        q: 'search-ish'
+      })
+      .catch((e: unknown) => e)
+    expect(err).toBeInstanceOf(McpUiTransportError)
+    expect((err as McpUiTransportError).entity).toBe('users')
+    expect((err as McpUiTransportError).verb).toBe('create')
+    expect(String((err as Error).message)).toContain('"q"')
+  })
+
+  it('rejects a GET arg classified as body instead of dropping it', async () => {
+    const client = createRestClient({
+      fetch: (async () => jsonResponse({})) as unknown as typeof fetch
+    })
+    const e = entity({
+      transports: { get: 'rest' },
+      routeOps: {
+        get: {
+          toolName: 'users.get',
+          method: 'GET',
+          path: '/users/:id',
+          paramsSchema: { type: 'object', properties: { id: { type: 'string' } } },
+          bodySchema: { type: 'object', properties: { filter: { type: 'string' } } }
+        }
+      }
+    })
+    const err = await client
+      .callEntity(e, 'get', { id: '1', filter: 'active' })
+      .catch((e2: unknown) => e2)
+    expect(err).toBeInstanceOf(McpUiTransportError)
+    expect(String((err as Error).message)).toContain('"filter"')
+  })
+
+  it('fills path params by whole name (:id does not clobber :id2)', async () => {
+    let url = ''
+    const client = createRestClient({
+      fetch: (async (u: unknown) => {
+        url = String(u)
+        return jsonResponse({ ok: true })
+      }) as unknown as typeof fetch
+    })
+    const e = entity({
+      transports: { get: 'rest' },
+      routeOps: {
+        get: {
+          toolName: 'users.get',
+          method: 'GET',
+          path: '/users/:id/sub/:id2',
+          paramsSchema: {
+            type: 'object',
+            properties: { id: { type: 'string' }, id2: { type: 'string' } }
+          }
+        }
+      }
+    })
+    await client.callEntity(e, 'get', { id: '1', id2: '2' })
+    expect(url).toBe('/users/1/sub/2')
+  })
+
+  it('documented fallback when no slot schemas are defined: GET args -> query, other methods -> body', async () => {
+    const calls: { url: string; method: string; body?: unknown }[] = []
+    const client = createRestClient({
+      fetch: (async (u: unknown, i: RequestInit) => {
+        calls.push({
+          url: String(u),
+          method: i.method ?? 'GET',
+          body: i.body ? JSON.parse(String(i.body)) : undefined
+        })
+        return jsonResponse({ users: [], ok: true })
+      }) as unknown as typeof fetch
+    })
+    const e = entity({
+      transports: { list: 'rest', create: 'rest' },
+      routeOps: {
+        list: { toolName: 'users.list', method: 'GET', path: '/users' },
+        create: { toolName: 'users.create', method: 'POST', path: '/users' }
+      }
+    })
+    await client.callEntity(e, 'list', { limit: 2 })
+    expect(calls[0]).toEqual({ url: '/users?limit=2', method: 'GET', body: undefined })
+    await client.callEntity(e, 'create', { name: 'Ada' })
+    expect(calls[1]).toEqual({ url: '/users', method: 'POST', body: { name: 'Ada' } })
+  })
 })
 
 describe('transport resolution', () => {
