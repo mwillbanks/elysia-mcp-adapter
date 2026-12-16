@@ -41,10 +41,12 @@ jobs:
       - run: bun --bun run lint
       - run: bun --bun run typecheck
       - run: bun --bun run --cwd website typecheck
+      # Build core first: workspace consumers (packages/ui tests resolve the
+      # core package through its dist exports) need dist/ to exist.
+      - run: bun --bun run build
       - run: bun test --bail --coverage --coverage-reporter=lcov --coverage-dir=coverage
       - run: bun --bun run --cwd packages/ui test
       - run: bun --bun run fallow
-      - run: bun --bun run build
       - name: Check Agent Skill and source reviews
         run: bun run intent:check --github-summary
       - run: bun --bun run pack:check

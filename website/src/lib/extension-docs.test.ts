@@ -24,7 +24,7 @@ describe("extension documentation", () => {
         "structured-denials",
         "examples",
       ],
-      apps: standard,
+      apps: [...standard, "ui-package"],
     };
     for (const [extension, expected] of Object.entries(pages)) {
       expect(JSON.parse(read(`${extension}/meta.json`)).pages).toEqual(expected);
