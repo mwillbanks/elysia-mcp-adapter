@@ -30,7 +30,7 @@
       "evidence": ["skills/elysia-mcp-adapter/SKILL.md"]
     },
     "planning:_artifacts": {
-      "fingerprint": "064afa5f284082972e93c46d2f270b0fe755a3c2cb9df056c939695e8799bb55",
+      "fingerprint": "56908763b44f1711537679aca882f71d0ffdbf720bab67c0c35a84d9c39936b1",
       "snapshot": {
         "README.md": "92337f53af2db1cbfd46689686921ae64cab58576db45430f8ac9ee56d7703a6",
         "_artifacts/domain_map.yaml": "1394b796ee05b31a80cc059cb0cd2e01781ed43218760eb41fd19481f7b59b7b",
@@ -46,8 +46,8 @@
         "packages/ui/src/build/index.ts": "108f67fd77f59751db42a938eb55bc3d383e24eb7fc6d0236dc3313d7617d86c",
         "packages/ui/src/builder.ts": "a120216118e5a47e994be2a9224b1daaf9e561e6e2ad53e81d7daebf20fa0221",
         "packages/ui/src/config.ts": "aa7925f47ed231de1ec9d454efdf1b73a14be62200c5293956e796c173e2a0a7",
-        "packages/ui/src/crud/client-can.ts": "da4efddb36c8c15897d5252572eb634b8a5136e385c0fa54dcc3e332e1453ee8",
-        "packages/ui/src/server/register.ts": "8bc8ad0871071df9d3df3bbb1aef0333c7e67815075a09121b842d505b7d890f",
+        "packages/ui/src/crud/client-can.ts": "63f0e35db0347e32cf0690f73c10a7945aa35bd190bd6e17ba873a81b69f2f13",
+        "packages/ui/src/server/register.ts": "a3c565cc54fba580e7e88e05b6db853205ad54d8a0d382e9a1010a7ac60648c3",
         "packages/ui/src/widgets/WidgetShell.tsx": "6e299593637fa20c25fc520b5ba366777aa8bd12d441702038ea0bc8bfdcb96b",
         "skills/elysia-mcp-adapter/SKILL.md": "ffd5a9d414b53662e7a8a472e9e08441cba2fd48f4a586ad354682c94c01e720",
         "skills/elysia-mcp-adapter/references/elysia-migration.md": "77a819efbae0d2b01b3e5fc682e83ffec1a34bae6fae3ad98c88d7f575464d66",
@@ -67,10 +67,10 @@
         "website/content/docs/extensions/versioning.mdx": "8c8b3690248ee90322f9fcfd8934371c0c280593b1a227b166aa9cf2679a716a",
         "website/content/docs/getting-started/migration-elysia-2.mdx": "8a6146dc4fb438b731d89f2231edca7aded1af70818ad2c23c511b56f383360d"
       },
-      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
-      "outcome": "updated",
-      "reason": "Skill tree entry now lists the UI skill reference files; planning records updated accordingly.",
-      "evidence": ["_artifacts/skill_tree.yaml"]
+      "head": "43dfd6055ac6f9c9e6536d8df2e1fbcb0ef124df",
+      "outcome": "no-change",
+      "reason": "Planning records unchanged in substance; triggered only by source-file refactors under review.",
+      "evidence": ["_artifacts"]
     },
     "source:examples/events/README.md": {
       "fingerprint": "46889c63ed023df14bc29ce56f8bd5bbabbeafeb4758a932ae89f3b1ddbb1876",
@@ -909,7 +909,7 @@
       "evidence": ["website/content/docs/releases/meta.json"]
     },
     "skill:packages/ui/skills/elysia-mcp-adapter-ui/SKILL.md": {
-      "fingerprint": "b169919af3b8c5d0e3528efb1eeb0abe1adc6ac1cfcaccc7f6df81309061353d",
+      "fingerprint": "6a929449e9bfe9e2604860d3d13e3cd30f40901a5bbd1e26255f712eb6434f37",
       "snapshot": {
         "packages/ui/README.md": "901d102a8fd2d6af7449cb62bfe43658b2902056214f0c44149ed126425021ca",
         "packages/ui/skills/elysia-mcp-adapter-ui/SKILL.md": "c033cae489715eef0738cdc5c5e5504a341376f15dffd01e30758f243392a957",
@@ -921,13 +921,13 @@
         "packages/ui/src/build/index.ts": "108f67fd77f59751db42a938eb55bc3d383e24eb7fc6d0236dc3313d7617d86c",
         "packages/ui/src/builder.ts": "a120216118e5a47e994be2a9224b1daaf9e561e6e2ad53e81d7daebf20fa0221",
         "packages/ui/src/config.ts": "aa7925f47ed231de1ec9d454efdf1b73a14be62200c5293956e796c173e2a0a7",
-        "packages/ui/src/crud/client-can.ts": "da4efddb36c8c15897d5252572eb634b8a5136e385c0fa54dcc3e332e1453ee8",
-        "packages/ui/src/server/register.ts": "8bc8ad0871071df9d3df3bbb1aef0333c7e67815075a09121b842d505b7d890f",
+        "packages/ui/src/crud/client-can.ts": "63f0e35db0347e32cf0690f73c10a7945aa35bd190bd6e17ba873a81b69f2f13",
+        "packages/ui/src/server/register.ts": "a3c565cc54fba580e7e88e05b6db853205ad54d8a0d382e9a1010a7ac60648c3",
         "packages/ui/src/widgets/WidgetShell.tsx": "6e299593637fa20c25fc520b5ba366777aa8bd12d441702038ea0bc8bfdcb96b"
       },
-      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
-      "outcome": "updated",
-      "reason": "New UI skill authored and registered in this change, with package-internal evidence sources resolving cleanly.",
+      "head": "43dfd6055ac6f9c9e6536d8df2e1fbcb0ef124df",
+      "outcome": "no-change",
+      "reason": "Source files changed only by internal decomposition (fallow thresholds); documented can/registration behavior in the skill is unchanged.",
       "evidence": ["packages/ui/skills/elysia-mcp-adapter-ui/SKILL.md"]
     },
     "source:docs/superpowers/plans/2026-12-15-elysia-mcp-adapter-ui.md": {
@@ -1001,13 +1001,13 @@
       "evidence": ["fallow-health-baseline.json"]
     },
     "source:packages/ui/src/args.ts": {
-      "fingerprint": "3175fc35b1cf9e929e42981ae4e3d03a7203b875e03820c445357f7ba5252efa",
+      "fingerprint": "dfe2b81200dbebcc8db8a3dafa54591138b7f221e5195c4bb4ce686e13531cc0",
       "snapshot": {
-        "packages/ui/src/args.ts": "5caf0318b1156bfd60e818c7b0b37e616b6518bd49fa06c4091bb444902e6f51"
+        "packages/ui/src/args.ts": "af852d91f0494c273e3a12ff9acb5deffc9cbfac80a519139bc9559db360ab58"
       },
-      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
-      "outcome": "updated",
-      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "head": "43dfd6055ac6f9c9e6536d8df2e1fbcb0ef124df",
+      "outcome": "no-change",
+      "reason": "paging: internal decomposition for complexity thresholds only; public behavior and contracts unchanged, suites green.",
       "evidence": ["packages/ui/src/args.ts"]
     },
     "source:packages/ui/src/client-app.tsx": {
@@ -1111,33 +1111,33 @@
       "evidence": ["packages/ui/src/crud/entity-delete-dialog.tsx"]
     },
     "source:packages/ui/src/crud/entity-detail.tsx": {
-      "fingerprint": "f0e3d00e6d44e93b08a8574646cc62499837581e1929c2c49f4cd0fa52911350",
+      "fingerprint": "707bdfbf26b21a3c69db5bffa82581855341e3cc3fdb09706007e3b530102028",
       "snapshot": {
-        "packages/ui/src/crud/entity-detail.tsx": "e55f29e10629e79309260ff4176afb38e96be24b49e15416c0da61e60394d1d7"
+        "packages/ui/src/crud/entity-detail.tsx": "cec1dc530a6ddee8698a057dc0e48d8b924da40d2fcefd4e46e1a2b8ee560575"
       },
-      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
-      "outcome": "updated",
-      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "head": "43dfd6055ac6f9c9e6536d8df2e1fbcb0ef124df",
+      "outcome": "no-change",
+      "reason": "detail view: internal decomposition for complexity thresholds only; public behavior and contracts unchanged, suites green.",
       "evidence": ["packages/ui/src/crud/entity-detail.tsx"]
     },
     "source:packages/ui/src/crud/entity-form.tsx": {
-      "fingerprint": "bcde9212125767015113742cb279cf5f285112fef64fca012625521efc7aadf1",
+      "fingerprint": "74f91109331439f3ae386da8c2248286577bb3b0409250545d6eaac451ba54f4",
       "snapshot": {
-        "packages/ui/src/crud/entity-form.tsx": "45cfd5e206c5f09a696e92ef240dfeb6f80ec14b6ba7a85419cd24287616836f"
+        "packages/ui/src/crud/entity-form.tsx": "5ab5ec6e9d3084b7f4486d1e33ee32801ee86c7335fc0b6ae9d5bb7aec391386"
       },
-      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
-      "outcome": "updated",
-      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "head": "43dfd6055ac6f9c9e6536d8df2e1fbcb0ef124df",
+      "outcome": "no-change",
+      "reason": "form/RrelationSelect: internal decomposition for complexity thresholds only; public behavior and contracts unchanged, suites green.",
       "evidence": ["packages/ui/src/crud/entity-form.tsx"]
     },
     "source:packages/ui/src/crud/entity-list.tsx": {
-      "fingerprint": "e0d57cf47bfde583acd3678cc2f778bab38cc5b013a6d901e4c4c4f4bc0ad144",
+      "fingerprint": "066045fe747709b3ddf98b67b248589ecc1d9a73f21189b6fe9b6a250f05832f",
       "snapshot": {
-        "packages/ui/src/crud/entity-list.tsx": "a4163d0a48198c0a2d753e82f79d0eed995118142497a3efdad6d7c1a5a3607d"
+        "packages/ui/src/crud/entity-list.tsx": "133a09d54850cec24b63b39522a60e3be171eb376292d9091ba466d9239c6e2b"
       },
-      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
-      "outcome": "updated",
-      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "head": "43dfd6055ac6f9c9e6536d8df2e1fbcb0ef124df",
+      "outcome": "no-change",
+      "reason": "list view: internal decomposition for complexity thresholds only; public behavior and contracts unchanged, suites green.",
       "evidence": ["packages/ui/src/crud/entity-list.tsx"]
     },
     "source:packages/ui/src/crud/field-widgets.tsx": {
@@ -1191,13 +1191,13 @@
       "evidence": ["packages/ui/src/crud/states.tsx"]
     },
     "source:packages/ui/src/data/form.ts": {
-      "fingerprint": "e4386425448e6b31f342971ab51cde3bb6f073599f1d4434d783f9021357f9db",
+      "fingerprint": "849bf17fe371b536aa01f3c7855d7e9dc6ee1355effcd04710a9da7040131fe1",
       "snapshot": {
-        "packages/ui/src/data/form.ts": "f93356248ae6d75dae3a7c803fb491c7b18eb2cdf5e054e9c22f9ce247f9e317"
+        "packages/ui/src/data/form.ts": "35eee15c04bda0d88c6d18d57937edd88cd573bf2aaa98783fc355c8c43cbb3c"
       },
-      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
-      "outcome": "updated",
-      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "head": "43dfd6055ac6f9c9e6536d8df2e1fbcb0ef124df",
+      "outcome": "no-change",
+      "reason": "form codec: internal decomposition for complexity thresholds only; public behavior and contracts unchanged, suites green.",
       "evidence": ["packages/ui/src/data/form.ts"]
     },
     "source:packages/ui/src/data/hooks.ts": {
@@ -1271,23 +1271,23 @@
       "evidence": ["packages/ui/src/manifest/index.ts"]
     },
     "source:packages/ui/src/manifest/infer.ts": {
-      "fingerprint": "1984b3da35cbb045d96bdcb848df1728ea9e146812428927d0a8fc90a6be781b",
+      "fingerprint": "0c6b4a0306d7641bb8302ecbb546f30c9c2c0af4002a8d3ced8183b1a1cc5027",
       "snapshot": {
-        "packages/ui/src/manifest/infer.ts": "67684ebfeecf179d62e527712891b97ed3bfee84419843c6e5210b07ad40169c"
+        "packages/ui/src/manifest/infer.ts": "3d6dc58f3d8bdcf35296fa1d1ad47d319571f6db10db3f859da242c23d3f07b6"
       },
-      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
-      "outcome": "updated",
-      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "head": "43dfd6055ac6f9c9e6536d8df2e1fbcb0ef124df",
+      "outcome": "no-change",
+      "reason": "manifest inference: internal decomposition for complexity thresholds only; public behavior and contracts unchanged, suites green.",
       "evidence": ["packages/ui/src/manifest/infer.ts"]
     },
     "source:packages/ui/src/manifest/merge.ts": {
-      "fingerprint": "be785d57341c09d3d9565c42f40b5214378e549dc8d46661e6e6afa6e3c567af",
+      "fingerprint": "0e0bb8c2f1b33b8c2f7bb2b46609177353ed20fafda4c66a03a4ef2dca14f3ff",
       "snapshot": {
-        "packages/ui/src/manifest/merge.ts": "626aa47d1302d168bedc2353e13be9014879d93ad64ee7bd48221db1a8bdb74d"
+        "packages/ui/src/manifest/merge.ts": "706e8b05fa206eeacf16d6aa567e3699a9207c1663001455bbd1d6a2478167d2"
       },
-      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
-      "outcome": "updated",
-      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "head": "43dfd6055ac6f9c9e6536d8df2e1fbcb0ef124df",
+      "outcome": "no-change",
+      "reason": "manifest merge: internal decomposition for complexity thresholds only; public behavior and contracts unchanged, suites green.",
       "evidence": ["packages/ui/src/manifest/merge.ts"]
     },
     "source:packages/ui/src/manifest/types.ts": {
@@ -1311,13 +1311,13 @@
       "evidence": ["packages/ui/src/registry-context.ts"]
     },
     "source:packages/ui/src/registry-resolve.tsx": {
-      "fingerprint": "14e5191819be1656b3609dd519eac802ea3efc9360d6faa66c040b95585307a0",
+      "fingerprint": "cab6cde65fda04771fb7e65de4d2fee56b32ab7281c0fd512c46f80e260821f7",
       "snapshot": {
-        "packages/ui/src/registry-resolve.tsx": "73c718019598ae57024dce48efe8e09dee1575f9ce41e5cbd9464b3f8b5bdb82"
+        "packages/ui/src/registry-resolve.tsx": "a61b21c3b98de6c244844f70a9458ce92c3e04f729c8940bd06c81f02dc2d62f"
       },
-      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
-      "outcome": "updated",
-      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "head": "43dfd6055ac6f9c9e6536d8df2e1fbcb0ef124df",
+      "outcome": "no-change",
+      "reason": "registry: internal decomposition for complexity thresholds only; public behavior and contracts unchanged, suites green.",
       "evidence": ["packages/ui/src/registry-resolve.tsx"]
     },
     "source:packages/ui/src/registry.tsx": {
@@ -1331,13 +1331,13 @@
       "evidence": ["packages/ui/src/registry.tsx"]
     },
     "source:packages/ui/src/routing.ts": {
-      "fingerprint": "6c10117b2cd41979b93a4b77d54f6f6df789a6a02c1c3ebbd39d5437934579cc",
+      "fingerprint": "65d11caa8f22fe10ac1d31f4757947fbcd47017d846bb51747e438a041c2fe88",
       "snapshot": {
-        "packages/ui/src/routing.ts": "3b64d77754328e1fb3920853856b57593b87807009158558905ed10c46cfe0cc"
+        "packages/ui/src/routing.ts": "c0355565b2303977bffaebe0387fe617a0a3356274ef76ddf7212c861e7e1de5"
       },
-      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
-      "outcome": "updated",
-      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "head": "43dfd6055ac6f9c9e6536d8df2e1fbcb0ef124df",
+      "outcome": "no-change",
+      "reason": "routing: internal decomposition for complexity thresholds only; public behavior and contracts unchanged, suites green.",
       "evidence": ["packages/ui/src/routing.ts"]
     },
     "source:packages/ui/src/runtime/bridge.ts": {
@@ -1351,13 +1351,13 @@
       "evidence": ["packages/ui/src/runtime/bridge.ts"]
     },
     "source:packages/ui/src/runtime/client.ts": {
-      "fingerprint": "53a2cd0c1c67a99e559015b5f84bf24f924e771f6cc0e50df6471dbd6c61b218",
+      "fingerprint": "02ff7a3acbda9fef86d34471cfd95105079638454761c472ea0a4af9dfe3a238",
       "snapshot": {
-        "packages/ui/src/runtime/client.ts": "9bfd327cc0495bbafbaec780091b34837e91b10177f0cf68f022161deb5e8423"
+        "packages/ui/src/runtime/client.ts": "4ff2b588beab56b85e4c5c5e8b00db4e14e0b8c30053225be8675269d2fc7a8c"
       },
-      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
-      "outcome": "updated",
-      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "head": "43dfd6055ac6f9c9e6536d8df2e1fbcb0ef124df",
+      "outcome": "no-change",
+      "reason": "runtime client: internal decomposition for complexity thresholds only; public behavior and contracts unchanged, suites green.",
       "evidence": ["packages/ui/src/runtime/client.ts"]
     },
     "source:packages/ui/src/runtime/http.ts": {
@@ -1421,13 +1421,13 @@
       "evidence": ["packages/ui/src/server/inspect.ts"]
     },
     "source:packages/ui/src/shared.ts": {
-      "fingerprint": "cc579c043078f85cf2d8bf769c204808d8bafc89d1748ac638f9549a63329339",
+      "fingerprint": "a82c3db05c5a4a7b00e93e369a2a693abd703d0afbab691ac1e242dd5a96d265",
       "snapshot": {
-        "packages/ui/src/shared.ts": "ec59d28a6e1eae7838f7c8782442b8eeb4a3846833e2c742973974a30641701c"
+        "packages/ui/src/shared.ts": "f803a9b535274dc23d6afee486c995813403ea2096c51146b1120eab93f04292"
       },
-      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
-      "outcome": "updated",
-      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "head": "43dfd6055ac6f9c9e6536d8df2e1fbcb0ef124df",
+      "outcome": "no-change",
+      "reason": "schema helpers: internal decomposition for complexity thresholds only; public behavior and contracts unchanged, suites green.",
       "evidence": ["packages/ui/src/shared.ts"]
     },
     "source:packages/ui/src/shell/defaults.tsx": {
@@ -1451,13 +1451,13 @@
       "evidence": ["packages/ui/src/shell/index.ts"]
     },
     "source:packages/ui/src/shell/shell.tsx": {
-      "fingerprint": "2b2fc135ba06adc755a2757ebc75f068615683dabb21f81e3696c5387566a70b",
+      "fingerprint": "c358d189f750df9f87c2171bae62f56a897760519e2ea310384287bb4855ef7c",
       "snapshot": {
-        "packages/ui/src/shell/shell.tsx": "473f9167f00da77cb7e48109e91da8699b1df08717bd69a64f68aabde71f8fe8"
+        "packages/ui/src/shell/shell.tsx": "6bad10a8ab649034aca9b432487ed0d603a65961fc1d408fc201c05e4c188c71"
       },
-      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
-      "outcome": "updated",
-      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "head": "43dfd6055ac6f9c9e6536d8df2e1fbcb0ef124df",
+      "outcome": "no-change",
+      "reason": "shell: internal decomposition for complexity thresholds only; public behavior and contracts unchanged, suites green.",
       "evidence": ["packages/ui/src/shell/shell.tsx"]
     },
     "source:packages/ui/src/standalone.ts": {
@@ -1971,6 +1971,86 @@
       "outcome": "updated",
       "reason": "Reviewed in this change: UI package documentation/metadata/workspace updates are reflected in the shipped docs and skill sources.",
       "evidence": ["website/content/docs/extensions/apps/ui-package/widgets.mdx"]
+    },
+    "source:packages/ui/src/crud/entity-list-hooks.tsx": {
+      "fingerprint": "fd311d034af24c648470e21b6d6cefc142c3e3677a6dabe957f8513cc2476d5f",
+      "snapshot": {
+        "packages/ui/src/crud/entity-list-hooks.tsx": "57ff7ab1beece579fee01dedb255e986f549b5096cc34e918466067db267a91b"
+      },
+      "head": "43dfd6055ac6f9c9e6536d8df2e1fbcb0ef124df",
+      "outcome": "no-change",
+      "reason": "list view: internal decomposition for complexity thresholds only; public behavior and contracts unchanged, suites green.",
+      "evidence": ["packages/ui/src/crud/entity-list-hooks.tsx"]
+    },
+    "source:packages/ui/src/crud/entity-list-parts.tsx": {
+      "fingerprint": "0d721d52178478eae52d3b498e201ba7295f9b16598f587ff3dceec1c04f73dd",
+      "snapshot": {
+        "packages/ui/src/crud/entity-list-parts.tsx": "7ddfeaec88153212e1a8062bfd9dc7cf0e4f16e37e2958afbf2ca97189f85afe"
+      },
+      "head": "43dfd6055ac6f9c9e6536d8df2e1fbcb0ef124df",
+      "outcome": "no-change",
+      "reason": "list view: internal decomposition for complexity thresholds only; public behavior and contracts unchanged, suites green.",
+      "evidence": ["packages/ui/src/crud/entity-list-parts.tsx"]
+    },
+    "source:packages/ui/src/crud/relation-select.tsx": {
+      "fingerprint": "e3c4b23b9b2e559db2a887a92aebccd842ac103f3f68079ce83cb43b81c6aa41",
+      "snapshot": {
+        "packages/ui/src/crud/relation-select.tsx": "acf5e88caa1fece5bd95f2ad79ca1bc3e46ebcf744ff1d5703c9fd09eb22726f"
+      },
+      "head": "43dfd6055ac6f9c9e6536d8df2e1fbcb0ef124df",
+      "outcome": "no-change",
+      "reason": "form/RrelationSelect: internal decomposition for complexity thresholds only; public behavior and contracts unchanged, suites green.",
+      "evidence": ["packages/ui/src/crud/relation-select.tsx"]
+    },
+    "source:packages/ui/src/errors.ts": {
+      "fingerprint": "e248a7cf0551b59fedc3fe00fc30d60c9acefb5af28ceaaf2c9760289de2b676",
+      "snapshot": {
+        "packages/ui/src/errors.ts": "304ebec3308e9a644da5cf8015ffe022574d93421b7e59e9651b7887f45a6a66"
+      },
+      "head": "43dfd6055ac6f9c9e6536d8df2e1fbcb0ef124df",
+      "outcome": "no-change",
+      "reason": "paging: internal decomposition for complexity thresholds only; public behavior and contracts unchanged, suites green.",
+      "evidence": ["packages/ui/src/errors.ts"]
+    },
+    "source:packages/ui/src/manifest/infer-fields.ts": {
+      "fingerprint": "97ff97f8086b3d804270ed649fe2c72da9b0f7b506143e839e897ceb0f484188",
+      "snapshot": {
+        "packages/ui/src/manifest/infer-fields.ts": "4dd5e38077f945723c5dafc41870e032787ba4e862a6f92da77ebe6cb7a47415"
+      },
+      "head": "43dfd6055ac6f9c9e6536d8df2e1fbcb0ef124df",
+      "outcome": "no-change",
+      "reason": "manifest inference: internal decomposition for complexity thresholds only; public behavior and contracts unchanged, suites green.",
+      "evidence": ["packages/ui/src/manifest/infer-fields.ts"]
+    },
+    "source:packages/ui/src/manifest/merge-declared.ts": {
+      "fingerprint": "22946e1fc8fa5799e14b51c7f9737e62c9dd355fd62637985b957db69a7771bb",
+      "snapshot": {
+        "packages/ui/src/manifest/merge-declared.ts": "dc9b3deba3d782cf148af3d2145a8f46483f86313eca906ad4a732bacefb462b"
+      },
+      "head": "43dfd6055ac6f9c9e6536d8df2e1fbcb0ef124df",
+      "outcome": "no-change",
+      "reason": "manifest merge: internal decomposition for complexity thresholds only; public behavior and contracts unchanged, suites green.",
+      "evidence": ["packages/ui/src/manifest/merge-declared.ts"]
+    },
+    "source:packages/ui/src/paging.ts": {
+      "fingerprint": "a9054efe5913192ddbfdf7f147db54e40cf777e78f44a045b47ea30e0743e615",
+      "snapshot": {
+        "packages/ui/src/paging.ts": "f0640c1dcf18b5cc3b06e6ba1899a31284428946c64fd12253ac7229acd7a511"
+      },
+      "head": "43dfd6055ac6f9c9e6536d8df2e1fbcb0ef124df",
+      "outcome": "no-change",
+      "reason": "paging: internal decomposition for complexity thresholds only; public behavior and contracts unchanged, suites green.",
+      "evidence": ["packages/ui/src/paging.ts"]
+    },
+    "source:packages/ui/src/shell/shell-views.tsx": {
+      "fingerprint": "afc4441a937bd1da71e64e2a7c9d741a7d03a1bb01f4e11b88a7f3eff1181f58",
+      "snapshot": {
+        "packages/ui/src/shell/shell-views.tsx": "cbfbd9c084722cdc98e1001810f8b2e4bba8f8f496bd23bce5f3a3beba876e5f"
+      },
+      "head": "43dfd6055ac6f9c9e6536d8df2e1fbcb0ef124df",
+      "outcome": "no-change",
+      "reason": "shell: internal decomposition for complexity thresholds only; public behavior and contracts unchanged, suites green.",
+      "evidence": ["packages/ui/src/shell/shell-views.tsx"]
     }
   }
 }
