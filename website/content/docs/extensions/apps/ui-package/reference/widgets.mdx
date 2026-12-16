@@ -1,0 +1,81 @@
+---
+title: Widgets reference
+description: WidgetShell, useWidget, mountMcpUiSurface, and the widget context types.
+---
+
+Import from `@mwillbanks/elysia-mcp-adapter-ui/widgets`. `mountMcpUiSurface`
+and `readInjectedUi` are the generated-entry runtime: generated bundles
+import them from the package's client-app module, so you normally never call
+them directly.
+
+## `WidgetShell`
+
+Widget chrome without the app shell: theme (with host light/dark), registry,
+React Query provider when a client is injected, and the `useWidget` context.
+A throwing widget is caught by an internal error boundary showing the
+registry error state; fresh data (prop change or bridge toolresult) retries
+it, and the shell's subscriptions survive the error.
+
+```tsx
+import { useWidget, WidgetShell } from "@mwillbanks/elysia-mcp-adapter-ui/widgets";
+import { createHttpClient } from "@mwillbanks/elysia-mcp-adapter-ui";
+
+function OrderCard() {
+  const { data } = useWidget<{ id: string }>();
+  return <p>Order {data?.id ?? "…"}</p>;
+}
+
+<WidgetShell
+  client={createHttpClient({ endpoint: "/mcp" })}
+  surface="orders.track"
+  data={{ id: "42" }}
+>
+  <OrderCard />
+</WidgetShell>;
+```
+
+<auto-type-table
+  path="../../../../../../../packages/ui/src/widgets/WidgetShell.tsx"
+  name="WidgetShellProps"
+/>
+
+## `useWidget`
+
+```ts
+function useWidget<TData = unknown>(): WidgetContextValue<TData>;
+```
+
+Throws outside `<WidgetShell>`. `call` enforces the app-visible allowlist
+(manifest tools + widget tools + opener + explicit extras) and throws
+`McpUiForbiddenToolError` otherwise; without a manifest and without extras
+it passes through to the injected client.
+
+<auto-type-table
+  path="../../../../../../../packages/ui/src/widgets/context.tsx"
+  name="WidgetContextValue"
+/>
+
+Helpers: `widgetForTool(manifest, toolName)` resolves the manifest widget a
+tool feeds; `appVisibleTools(manifest, extra?)` computes the allowlist set
+(`undefined` when unrestricted).
+
+## Mounting built surfaces
+
+```ts
+function mountMcpUiSurface(options?: MountMcpUiSurfaceOptions): void;
+function readInjectedUi(): InjectedUi;
+```
+
+Generated entries call `mountMcpUiSurface({ component, components })`: the
+app surface mounts `AppShell`, a widget surface mounts its component inside
+`WidgetShell`, connected via the host bridge by default. Inject `client`
+(and optionally `data`/`host`) to mount standalone or in tests. Missing
+injected scripts are tolerated, so built HTML also runs in a dev page
+without registration.
+
+<auto-type-table path="../../../../../../../packages/ui/src/client-app.tsx" name="InjectedUi" />
+
+<auto-type-table
+  path="../../../../../../../packages/ui/src/client-app.tsx"
+  name="MountMcpUiSurfaceOptions"
+/>

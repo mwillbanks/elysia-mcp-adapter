@@ -1,0 +1,93 @@
+---
+title: UI package overview
+description: Build MCP Apps, widgets, and standalone admin surfaces from Elysia schemas with one definition.
+---
+
+`@mwillbanks/elysia-mcp-adapter-ui` builds interactive surfaces on top of the
+[MCP Apps](/docs/extensions/apps) contract. You declare your routes once on
+Elysia; the package infers a manifest from the same route and tool schemas
+your adapter already validates, and renders working CRUD, widgets, and a
+standalone admin app from it. The core adapter still owns transport,
+validation, hooks, and authorization — route-backed calls always run through
+`app.handle(...)`, so Elysia guards, plugins, and error mapping apply exactly
+as they do for HTTP callers.
+
+## The three surfaces
+
+One app definition drives three kinds of surface:
+
+| Surface        | Where it runs                                     | Built from                       |
+| -------------- | ------------------------------------------------- | -------------------------------- |
+| MCP App        | Inside a host iframe (`ui://` resource)           | `buildMcpApp` + `registerMcpApp` |
+| Standalone app | A normal browser page served by your Elysia app   | `registerMcpApp` `standalone`    |
+| Widget         | A focused card inside an MCP App or your own page | `.widget(...)` + `useWidget`     |
+
+Start with [Getting started](/docs/extensions/apps/ui-package/getting-started)
+for a complete runnable path, then the
+[MCP Apps guide](/docs/extensions/apps/ui-package/mcp-apps) or the
+[Widgets guide](/docs/extensions/apps/ui-package/widgets) for the surface you
+need. [Schema-generated CRUD](/docs/extensions/apps/ui-package/crud) explains
+inference and scoping, and
+[Customization](/docs/extensions/apps/ui-package/customization) covers themes,
+registry overrides, and writing your own components and types. The full API
+surface — every exported component, hook, and type, generated from the TypeScript
+sources — is in the [Reference](/docs/extensions/apps/ui-package/reference).
+
+## Install and peers
+
+```bash
+bun add @mwillbanks/elysia-mcp-adapter-ui
+bun add react react-dom @tanstack/react-query
+bun add -d @tanstack/react-form @tanstack/react-table @types/react @types/react-dom
+```
+
+React, React DOM, and TanStack Query are required peers. React Form and React
+Table are optional peers: entity forms and lists degrade to plain inputs and
+tables without them. `@mwillbanks/elysia-mcp-adapter` and
+`@modelcontextprotocol/ext-apps` (for host-bridge surfaces) are peers as well.
+Node `>=22.18` or Bun is required, matching the core adapter.
+
+## Subpath exports
+
+| Import                                         | Contents                                                        |
+| ---------------------------------------------- | --------------------------------------------------------------- |
+| `@mwillbanks/elysia-mcp-adapter-ui`            | Builder, config types, clients, hooks, shell, registry, routing |
+| `@mwillbanks/elysia-mcp-adapter-ui/server`     | `registerMcpApp`, manifest inspection, server `can`             |
+| `@mwillbanks/elysia-mcp-adapter-ui/build`      | `buildMcpApp` single-HTML bundling                              |
+| `@mwillbanks/elysia-mcp-adapter-ui/manifest`   | `buildManifest`, manifest types                                 |
+| `@mwillbanks/elysia-mcp-adapter-ui/crud`       | Generated CRUD views and state components                       |
+| `@mwillbanks/elysia-mcp-adapter-ui/widgets`    | `WidgetShell`, `useWidget`, widget helpers                      |
+| `@mwillbanks/elysia-mcp-adapter-ui/data`       | Query/mutation hooks, form codec, table helpers                 |
+| `@mwillbanks/elysia-mcp-adapter-ui/shell`      | `AppShell`, default shell/sidebar                               |
+| `@mwillbanks/elysia-mcp-adapter-ui/registry`   | `RegistryProvider`, `ThemedRoot`, registry hooks                |
+| `@mwillbanks/elysia-mcp-adapter-ui/routing`    | Route resolution and path helpers                               |
+| `@mwillbanks/elysia-mcp-adapter-ui/runtime`    | Client factories and client types                               |
+| `@mwillbanks/elysia-mcp-adapter-ui/styles.css` | Tailwind theme stylesheet for standalone pages                  |
+
+The package ships TypeScript sources for the subpaths above and generated
+declarations, so your editor resolves types without a build step.
+
+## Rules worth knowing
+
+- **Inference never ships unscoped.** A canonical REST set infers an entity
+  with all verbs and mapped fields, but it only enters a manifest when an
+  `.include('users.*')` pattern matches it. Declared entities merge over
+  inference and ship on their own declaration.
+- **Server `can` is visibility only.** It strips manifest tools and views per
+  principal. Tools and routes still enforce authorization — `can` never
+  unregisters anything.
+- **Build with components via `defModule`.** Generated entries import
+  components from your def module, so multi-file components keep their
+  imports. It is required whenever the config carries widgets, custom routes,
+  component overrides, or a client `can`; without it the build throws. A
+  component-less config (pure generated CRUD) builds from the serialized
+  config subset alone.
+- **Transports follow the manifest.** Bridge inside a host iframe, HTTP MCP
+  to `/mcp`, or direct REST route ops — per entity and verb. Standalone auth
+  is your Elysia app's own configuration.
+
+The runnable examples are the fastest reference:
+[ui-admin](https://github.com/mwillbanks/elysia-mcp-adapter/tree/main/examples/ui-admin)
+(inferred + declared entities, a widget, and standalone serving at `/admin`)
+and [ui-widget](https://github.com/mwillbanks/elysia-mcp-adapter/tree/main/examples/ui-widget)
+(a widget-only surface).

@@ -1,0 +1,16 @@
+{
+  "title": "Reference",
+  "pages": [
+    "index",
+    "builder",
+    "server",
+    "manifest",
+    "shell-and-views",
+    "field-widgets",
+    "widgets",
+    "data-and-runtime",
+    "registry-and-theme",
+    "routing",
+    "build"
+  ]
+}

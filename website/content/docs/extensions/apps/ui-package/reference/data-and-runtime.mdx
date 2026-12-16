@@ -1,0 +1,124 @@
+---
+title: Data and runtime reference
+description: Client factories, McpUiClient, query and mutation hooks, and the form codec.
+---
+
+One client interface (`McpUiClient`) fronts three transports. Factories are
+exported from the package root; types from `/runtime`; hooks and the form
+codec from `/data` (hooks also from the root).
+
+## Client factories
+
+```ts
+import {
+  createBridgeClient,
+  createHttpClient,
+  createRestClient,
+  createStandaloneClient,
+} from "@mwillbanks/elysia-mcp-adapter-ui";
+
+const bridge = createBridgeClient(extAppsApp, { theme: "dark" }); // inside a host iframe
+const http = createHttpClient({ endpoint: "/mcp", manifest }); // standalone page -> /mcp
+const rest = createRestClient({ baseUrl: "", manifest }); // direct route ops
+const standalone = createStandaloneClient({ manifest }); // transport resolved per entity
+```
+
+- `createBridgeClient(source, host?)` — adapts an ext-apps `App`/bridge
+  source (`BridgeAppLike` or a source factory) to `McpUiClient`;
+  `useBridgeClient(options)` is the React-hook variant.
+- `createHttpClient(options)` — JSON-RPC over HTTP to your MCP endpoint, with
+  optional bearer-token getter (`getToken`/`authorization`) and fetch
+  overrides (`FetchClientOptions`).
+- `createRestClient(options)` — calls route ops directly over HTTP using the
+  manifest's route metadata (params/query/body placement per `inputMode`).
+- `createStandaloneClient(options)` — resolves per entity: REST when the
+  manifest carries route ops for the verb, HTTP MCP otherwise; pair with
+  `resolveStandaloneTransport(entity, verb, manifest)` to inspect the choice.
+
+All factories accept a `manifest` (for argument wrapping and transport
+resolution) and an optional `host` session (scopes/user for client `can`).
+
+<auto-type-table path="../../../../../../../packages/ui/src/runtime/client.ts" name="McpUiClient" />
+
+<auto-type-table path="../../../../../../../packages/ui/src/runtime/client.ts" name="HostContext" />
+
+<auto-type-table path="../../../../../../../packages/ui/src/runtime/client.ts" name="ClientMode" />
+
+<auto-type-table
+  path="../../../../../../../packages/ui/src/runtime/client.ts"
+  name="FetchClientOptions"
+/>
+
+<auto-type-table
+  path="../../../../../../../packages/ui/src/runtime/http.ts"
+  name="HttpClientOptions"
+/>
+
+<auto-type-table
+  path="../../../../../../../packages/ui/src/runtime/rest.ts"
+  name="RestClientOptions"
+/>
+
+<auto-type-table
+  path="../../../../../../../packages/ui/src/standalone.ts"
+  name="StandaloneClientOptions"
+/>
+
+<auto-type-table
+  path="../../../../../../../packages/ui/src/runtime/bridge.ts"
+  name="BridgeAppLike"
+/>
+
+Errors: `McpUiError` base class with `code`, plus `McpUiToolError`,
+`McpUiTransportError`, `McpUiConnectionError`, and
+`McpUiForbiddenToolError` (widget allowlist violations).
+
+## Hooks
+
+```tsx
+import {
+  McpUiProvider,
+  useMcpAllRows,
+  useMcpInfinite,
+  useMcpMutation,
+  useMcpQuery,
+} from "@mwillbanks/elysia-mcp-adapter-ui/data";
+
+<McpUiProvider client={client}>{/* surfaces */}</McpUiProvider>;
+```
+
+- `useMcpQuery(entity, verb, args?, options?)` — one call, React Query-backed.
+- `useMcpAllRows(entity, args?)` — walks the list contract (page/limit/cursor)
+  and returns the full row set; this is what relation selects use.
+- `useMcpInfinite(entity, args?)` — cursor/page infinite query; limit-only
+  contracts with no cursor do not fabricate pages.
+- `useMcpMutation(entity, verb)` — create/update/delete mutations that
+  invalidate the entity's queries on success (`invalidateEntityQueries`
+  exposes the same invalidation, and `mcpQueryKey(entity, verb, args)` the
+  shared key scheme).
+- `useMcpUiClient()` / `useOptionalMcpUiClient()` — client access;
+  `useDebouncedValue(value, ms)` debounces search inputs.
+
+## Form codec
+
+The generated forms share one per-field codec between prefill, validation,
+and submission. These are exported from `/data` for custom form surfaces:
+
+- `editableFields(entity, mode)` — editable fields for create/update.
+- `initialValues(entity, mode, record)` — DOM-encoded initial state
+  (secrets never prefilled).
+- `coerceValues(entity, mode, values)` — typed payload (option decoding,
+  date-time ISO normalization, integer truncation, secret omission).
+- `validateFieldValue(field, value, mode)` and `entityFormSchema(entity,
+mode)` — StandardSchema-compatible validation (`~standard`).
+- `encodeOptionValue` / `encodeOptionChange` / `decodeOptionValue` /
+  `NULL_OPTION_VALUE` — the option encoding contract (sentinel for declared
+  `null`, type tags for cross-type collisions, clear-signal pass-through).
+- `applyServerIssues(form, issues, knownFields?)` /
+  `extractServerIssues(error)` — map server `{path, message}` issues onto
+  TanStack Form fields.
+- `isSecretField(field)`.
+
+Table helpers (also `/data`): `entityColumns(entity)`, `formatCellValue`,
+`listSupport(entity)` (pagination/sorting/filtering capability detection),
+`serverListArgs(entity, state)`, `fetchAllRows`, `DEFAULT_PAGE_SIZE`.

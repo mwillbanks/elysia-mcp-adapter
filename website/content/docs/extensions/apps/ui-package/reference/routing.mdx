@@ -1,0 +1,67 @@
+---
+title: Routing reference
+description: Entity route and view resolution, path templates, matching, and history modes.
+---
+
+Import from `@mwillbanks/elysia-mcp-adapter-ui/routing` (also re-exported from
+the package root). Routing answers three questions: which views an entity
+gets (`resolveEntityViews`), which paths they live at
+(`resolveEntityRoutes`), and which entity/view a concrete path belongs to
+(`matchEntityRoute`).
+
+```ts
+import {
+  matchEntityRoute,
+  pathForView,
+  resolveEntityRoutes,
+} from "@mwillbanks/elysia-mcp-adapter-ui/routing";
+
+const routes = resolveEntityRoutes(config, usersEntity);
+routes.basePath; // "/users"
+routes.routes.list?.path; // "/users"
+routes.routes.detail?.path; // "/users/:id"
+routes.routes.create?.path; // "/users/new"
+
+pathForView(routes, "detail", { id: "42" }); // "/users/42"
+matchEntityRoute(routesByKey, "/users/42"); // { entity, view: "detail", params: { id: "42" } }
+```
+
+Defaults: entity segment = entity key, templates `/:id` (detail) and `/new`
+(create); app `routing.basePath` prefixes everything; per-entity
+`routes.basePath` overrides the segment; per-entity templates override
+app templates. `create: 'dialog'`/`'sheet'` views get no route (they render
+inline); `edit` is an alias of `update` and resolving it never resurrects a
+denied update. `resolveConcretePath(routes, path, entities)` is the
+shell-internal matcher that also handles serialized (component-less)
+configs — `matchEntityRoute` is the public equivalent.
+
+<auto-type-table
+  path="../../../../../../../packages/ui/src/routing.ts"
+  name="ResolvedEntityRoutes"
+/>
+
+<auto-type-table
+  path="../../../../../../../packages/ui/src/routing.ts"
+  name="ResolvedEntityRoute"
+/>
+
+<auto-type-table
+  path="../../../../../../../packages/ui/src/routing.ts"
+  name="ResolveEntityRoutesOptions"
+/>
+
+<auto-type-table path="../../../../../../../packages/ui/src/routing.ts" name="RoutableEntity" />
+
+<auto-type-table path="../../../../../../../packages/ui/src/routing.ts" name="EntityRouteView" />
+
+<auto-type-table path="../../../../../../../packages/ui/src/routing.ts" name="RoutingHistoryMode" />
+
+<auto-type-table
+  path="../../../../../../../packages/ui/src/routing.ts"
+  name="ConcretePathResolution"
+/>
+
+History modes: `path` (real URL paths, standalone serving), `hash`
+(`#/users/42`, file-friendly), and `memory` (in-memory stack, tests/embeds).
+The shell selects from config routing; standalone serving defaults to paths
+under your `basePath`.

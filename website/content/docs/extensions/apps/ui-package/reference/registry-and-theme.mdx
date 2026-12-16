@@ -1,0 +1,102 @@
+---
+title: Registry and theme reference
+description: RegistryProvider, ThemedRoot, registry hooks, override types, and theme tokens.
+---
+
+Import from `@mwillbanks/elysia-mcp-adapter-ui` or
+`@mwillbanks/elysia-mcp-adapter-ui/registry`. The registry resolves every
+named component part (shell chrome, views, states, field widgets, slots)
+through app > entity > field > default layers; the theme resolves design
+tokens into CSS variables on a themed root element.
+
+```tsx
+import {
+  RegistryProvider,
+  ThemedRoot,
+  useMcpUiRegistry,
+} from "@mwillbanks/elysia-mcp-adapter-ui/registry";
+
+function Probe() {
+  const ctx = useMcpUiRegistry();
+  const registry = ctx.forEntity(usersEntity);
+  return <p>{registry.views.list.name}</p>;
+}
+
+<ThemedRoot theme={def.theme} hostTheme={host.theme}>
+  <RegistryProvider manifest={manifest} client={client} config={def} registry={overrides}>
+    <Probe />
+  </RegistryProvider>
+</ThemedRoot>;
+```
+
+`RegistryProvider` props: `manifest`, `client`, `config` (supplies
+config-entity registry layers), and `registry` (app-level overrides).
+`ThemedRoot` props: `theme`, `hostTheme` (`"light" | "dark"` from the host),
+`client` (host session for client `can`), and `children`.
+
+Hooks: `useMcpUiRegistry()` (throws outside a provider),
+`useOptionalMcpUiRegistry()`, `ctx.forEntity(entity)` (fully resolved
+registry for an entity), and `ctx.fieldWidgetFor(entity, field)` (widget
+resolution with kind/per-field precedence).
+
+<auto-type-table
+  path="../../../../../../../packages/ui/src/registry.tsx"
+  name="RegistryProviderProps"
+/>
+
+<auto-type-table path="../../../../../../../packages/ui/src/registry.tsx" name="ThemedRootProps" />
+
+<auto-type-table
+  path="../../../../../../../packages/ui/src/registry-context.ts"
+  name="RegistryContextValue"
+/>
+
+<auto-type-table
+  path="../../../../../../../packages/ui/src/crud/registry-parts.ts"
+  name="RegistryOverrides"
+/>
+
+<auto-type-table
+  path="../../../../../../../packages/ui/src/crud/registry-parts.ts"
+  name="ResolvedRegistry"
+/>
+
+<auto-type-table
+  path="../../../../../../../packages/ui/src/crud/registry-parts.ts"
+  name="McpUiRegistry"
+/>
+
+<auto-type-table
+  path="../../../../../../../packages/ui/src/crud/registry-parts.ts"
+  name="SlotProps"
+/>
+
+<auto-type-table
+  path="../../../../../../../packages/ui/src/crud/registry-parts.ts"
+  name="ShellProps"
+/>
+
+<auto-type-table
+  path="../../../../../../../packages/ui/src/crud/registry-parts.ts"
+  name="SidebarProps"
+/>
+
+<auto-type-table
+  path="../../../../../../../packages/ui/src/crud/registry-parts.ts"
+  name="NavItem"
+/>
+
+Functions: `resolveRegistry(app, entityOverrides)` (pure layer merge),
+`defaultRegistry` (the built-in parts), `buildRegistryContextValue(...)`
+(provider internals, exported for custom providers).
+
+## Theme
+
+<auto-type-table path="../../../../../../../packages/ui/src/theme/tokens.ts" name="McpUiTheme" />
+
+`defaultTheme` / `defaultDarkTheme` are the frozen package defaults.
+`themeCssVariables(theme, mode)` renders a resolved theme to a CSS custom
+property map; `resolveTheme(theme, mode)` layers your tokens over the
+defaults for the mode. Tokens are shadcn variable names without `--`
+(`background`, `foreground`, `primary`, `radius`, `fontSans`, …); `dark` is
+a recursive override applied when the host reports a dark theme.

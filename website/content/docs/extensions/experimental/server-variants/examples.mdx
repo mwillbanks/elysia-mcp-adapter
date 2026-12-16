@@ -8,10 +8,10 @@ The [experimental workspace](https://github.com/mwillbanks/elysia-mcp-adapter/tr
 Run the workspace checks from the repository root:
 
 ```bash
-bun --bun run --cwd examples/experimental typecheck
-bun --bun run --cwd examples/experimental test
-bun --bun run --cwd examples/experimental build
-bun --bun run --cwd examples/experimental smoke
+bun --bun run --filter @examples/experimental typecheck
+bun --bun run --filter @examples/experimental test
+bun --bun run --filter @examples/experimental build
+bun --bun run --filter @examples/experimental smoke
 ```
 
 The [variant app](https://github.com/mwillbanks/elysia-mcp-adapter/tree/main/examples/experimental/server.ts) exercises discovery, session binding, principal-bound registries, resource subscriptions, and teardown. Treat it as a compatibility example while migrating to distinct endpoints.

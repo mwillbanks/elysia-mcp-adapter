@@ -1,0 +1,149 @@
+---
+title: MCP Apps guide
+description: Build and register iframe MCP App surfaces, choose build modes, and serve standalone.
+---
+
+An MCP App surface is a self-contained HTML document served as a `ui://`
+resource. This guide covers everything between an app definition and a
+running surface: the two build modes, registration, the host bridge, and
+standalone serving. For the canonical example, see
+[examples/ui-admin](https://github.com/mwillbanks/elysia-mcp-adapter/tree/main/examples/ui-admin).
+
+## Build modes
+
+`buildMcpApp(def, options)` (from `@mwillbanks/elysia-mcp-adapter-ui/build`)
+emits the browser bundles. The `mode` option is the only grouping decision:
+
+- **`per-surface` (default)** — one HTML file per surface: `index.html` for
+  the app and `<widget-name>.html` per widget. Each file is fully
+  self-contained; the server injects the manifest and surface id at read
+  time by replacing the build placeholders.
+- **`shared`** — one HTML file for everything. At read time the server
+  injects the surface id, and the bundle mounts the right surface. Use this
+  when you want a single artifact to deploy.
+
+Both modes are tools-independent: registration maps surface ids to files, so
+switching modes is a build option plus a registration shape change.
+
+```ts
+import { buildMcpApp } from "@mwillbanks/elysia-mcp-adapter-ui/build";
+
+await buildMcpApp(def, {
+  outdir: "./dist/mcp-ui",
+  defModule: fileURLToPath(new URL("./def.tsx", import.meta.url)),
+  mode: "per-surface", // or "shared"
+});
+```
+
+### When `defModule` is required
+
+Generated browser entries are tiny bootstrap modules. If your config carries
+_any_ component or function — widget components, custom routes, registry
+overrides, field widget overrides, or a client-side `can` — those entries
+must import the components from _your_ module, so the bundler follows your
+real import graph (relative imports, CSS, helpers). That module is
+`defModule`: an absolute path to a module whose default export (or named
+`def` export) is the app definition.
+
+Without `defModule`, only a component-less config (pure generated CRUD plus
+theme/routing) can build, from the serialized config subset. Anything else
+throws before building, naming the offending slots — this is deliberate:
+silently dropping components would ship a broken surface.
+
+## Register surfaces
+
+`registerMcpApp(app, def, options)` (from
+`@mwillbanks/elysia-mcp-adapter-ui/server`) wires a built definition into
+your Elysia app. The `html` option accepts a single string (index surface
+only), a `perSurface` map, or a `shared` bundle:
+
+```ts
+registerMcpApp(app, def, {
+  html: {
+    perSurface: {
+      index: indexHtml,
+      "orders.track": widgetHtml,
+    },
+  },
+});
+
+// shared mode:
+registerMcpApp(app, def, { html: { shared: sharedHtml } });
+```
+
+Registration:
+
+- creates one `ui://<app-name>/index.html` resource for the app and one
+  `ui://<app-name>/<surface>.html` per widget surface, with the MCP Apps
+  MIME type and the adapter's validated Apps metadata;
+- registers an app-visible `<app-name>.open` opener tool so hosts (and the
+  shell's own navigation) can launch the app;
+- injects, per request, the JSON manifest and surface id into the built HTML
+  placeholders (`<!--mcp-ui-manifest-->`, `<!--mcp-ui-surface-->`), after
+  server-side `can` stripping for the requesting principal;
+- returns `{ resourceUris, openerTool, inspect() }`, where `inspect()`
+  resolves the current manifest for debugging.
+
+Surface names must not collide with the app surface: a widget named `index`
+or named after the app throws at build time
+(`McpUiBuildCollisionError`) instead of silently overwriting a file.
+
+## How the surface talks back
+
+Inside the iframe, the built bundle connects to the host over the MCP Apps
+bridge (`createBridgeClient`, from the package root). The generated CRUD
+views, your custom views, and widgets all share one client interface;
+transports are chosen per entity/verb from the manifest:
+
+- **Bridge** — host iframe: calls go through the host's app bridge, enqueue
+  as app-visible tool calls, and results arrive as tool-result updates.
+- **HTTP** — standalone page with no host: calls go to your `/mcp` endpoint.
+- **REST** — direct route ops when the manifest carries route metadata.
+
+You normally never pick a transport by hand. Declare one per entity (or for
+the whole app) with `.transport("rest")` on the builder or `transport` in
+`crud(...)` when you specifically want REST route ops instead of MCP tools.
+See [Data and runtime](/docs/extensions/apps/ui-package/reference/data-and-runtime)
+for the client factories.
+
+## Standalone serving
+
+With `standalone: { basePath }`, `registerMcpApp` also registers Elysia GET
+routes serving the app at `basePath` and `basePath/*` (SPA fallback to the
+index surface), with the same per-request manifest injection:
+
+```ts
+registerMcpApp(app, def, {
+  html: indexHtml,
+  standalone: { basePath: "/admin", transport: "mcp" },
+});
+```
+
+Auth boundary: standalone auth is _your_ Elysia app's own configuration
+(auth plugin, Origin validation, guards). The package invents none. Plain
+HTTP reads have no auth-extension invocation context, so the manifest
+principal comes from `resolvePrincipal(request)` if you provide one, else
+allow-all visibility. Put your auth in front of `basePath` like any other
+route group.
+
+For a standalone page, include the stylesheet subpath in your own bundling
+or serve `theme.css` through your normal asset pipeline:
+`@mwillbanks/elysia-mcp-adapter-ui/styles.css`.
+
+## Debugging a surface
+
+- `inspectMcpUiManifest(app, def)` lists inferred entities, merge warnings,
+  and `can`-stripped tools/views — the fastest way to answer "why isn't this
+  entity in my manifest".
+- Build throws (`McpUiBuildCollisionError`, missing `defModule`) name the
+  exact slot to fix.
+- The manifest is deterministic per principal: if two users see different
+  apps, the difference is server `can`, by design.
+
+## Next
+
+- [Widgets](/docs/extensions/apps/ui-package/widgets) for tool-linked cards.
+- [Reference: Server](/docs/extensions/apps/ui-package/reference/server)
+  for `registerMcpApp` options and result types.
+- [Reference: Build](/docs/extensions/apps/ui-package/reference/build) for
+  `buildMcpApp` options and entry generation.

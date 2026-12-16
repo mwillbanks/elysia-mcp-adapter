@@ -1,0 +1,4 @@
+{
+  "title": "UI package",
+  "pages": ["index", "getting-started", "mcp-apps", "widgets", "crud", "customization", "reference"]
+}

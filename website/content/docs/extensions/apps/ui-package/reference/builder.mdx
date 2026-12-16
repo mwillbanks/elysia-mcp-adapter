@@ -1,0 +1,95 @@
+---
+title: Builder reference
+description: mcpApp, createMcpApp, crud, widget, McpAppBuilder, and the configuration types.
+---
+
+Import from `@mwillbanks/elysia-mcp-adapter-ui`. The builder is a fluent view
+over a plain `McpAppConfig` object — every method only appends to or sets a
+field on that object, so the chain and the equivalent `createMcpApp({...})`
+literal produce identical configs, and the config object is itself a public,
+serializable-shaped value you can build by hand.
+
+## Functions
+
+```ts
+function mcpApp(init: McpAppInit): McpAppBuilder;
+function createMcpApp(init: McpAppInit): McpAppConfig;
+function crud(key: string, declared?: Omit<DeclaredEntity, "key">): DeclaredEntity;
+function widget(
+  name: string,
+  component: ComponentType<any>,
+  opts?: WidgetOptions,
+): WidgetDefinition;
+```
+
+```tsx
+import { createMcpApp, crud, mcpApp, widget } from "@mwillbanks/elysia-mcp-adapter-ui";
+import { OrderCard } from "./order-card.js";
+
+const viaBuilder = mcpApp({ name: "admin", title: "Admin" })
+  .theme({ primary: "#2563eb" })
+  .include("users.*")
+  .exclude("secrets.*")
+  .entity(crud("orders", { fields: { total: { label: "Order total" } } }))
+  .route("/settings", SettingsPage)
+  .widget("orders.track", OrderCard, { tool: "orders.track" })
+  .routing({ basePath: "/admin" })
+  .registry({ ErrorState: MyErrorState })
+  .build();
+
+const viaConfig = createMcpApp({
+  name: "admin",
+  title: "Admin",
+  theme: { primary: "#2563eb" },
+  include: ["users.*"],
+  exclude: ["secrets.*"],
+  entities: [crud("orders", { fields: { total: { label: "Order total" } } })],
+  widgets: [widget("orders.track", OrderCard, { tool: "orders.track" })],
+});
+```
+
+`McpAppBuilder` methods: `theme(theme)`, `entity(entity)`,
+`route(path, component)`, `widget(name, component, opts?)`,
+`include(...patterns)`, `exclude(...patterns)`, `routing(defaults)`,
+`registry(overrides)`, `build(): McpAppConfig`. All return `this` except
+`build()`. Include/exclude patterns are segment globs (`users.*`, `*`).
+
+## Types
+
+<auto-type-table path="../../../../../../../packages/ui/src/config.ts" name="McpAppConfig" />
+
+<auto-type-table path="../../../../../../../packages/ui/src/config.ts" name="McpAppInit" />
+
+<auto-type-table path="../../../../../../../packages/ui/src/config.ts" name="DeclaredEntity" />
+
+<auto-type-table
+  path="../../../../../../../packages/ui/src/config.ts"
+  name="DeclaredFieldOverride"
+/>
+
+<auto-type-table path="../../../../../../../packages/ui/src/config.ts" name="DeclaredRelation" />
+
+<auto-type-table path="../../../../../../../packages/ui/src/config.ts" name="EntityViews" />
+
+<auto-type-table
+  path="../../../../../../../packages/ui/src/config.ts"
+  name="EntityRouteTemplates"
+/>
+
+<auto-type-table path="../../../../../../../packages/ui/src/config.ts" name="RoutingDefaults" />
+
+<auto-type-table path="../../../../../../../packages/ui/src/config.ts" name="WidgetDefinition" />
+
+<auto-type-table path="../../../../../../../packages/ui/src/config.ts" name="WidgetOptions" />
+
+<auto-type-table path="../../../../../../../packages/ui/src/config.ts" name="CanContext" />
+
+<auto-type-table path="../../../../../../../packages/ui/src/config.ts" name="EntityCan" />
+
+<auto-type-table path="../../../../../../../packages/ui/src/config.ts" name="CanAction" />
+
+<auto-type-table path="../../../../../../../packages/ui/src/config.ts" name="EntityVerb" />
+
+<auto-type-table path="../../../../../../../packages/ui/src/config.ts" name="EntityViewMode" />
+
+<auto-type-table path="../../../../../../../packages/ui/src/config.ts" name="McpTransport" />

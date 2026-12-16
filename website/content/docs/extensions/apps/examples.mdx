@@ -15,7 +15,7 @@ parent transport and bounded request timeouts.
 ```bash
 bun run examples:setup
 bun run build
-bun run --cwd examples/apps-vanilla smoke
+bun run --filter elysia-mcp-apps-vanilla-example smoke
 ```
 
 ## React and shadcn app
@@ -28,7 +28,7 @@ an app-only task mutation.
 ```bash
 bun run examples:setup
 bun run build
-bun run --cwd examples/apps-react smoke
+bun run --filter elysia-mcp-apps-react-example smoke
 ```
 
 Both examples use the split `@modelcontextprotocol/client` and `@modelcontextprotocol/ext-apps`

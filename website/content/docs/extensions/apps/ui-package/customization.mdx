@@ -1,0 +1,143 @@
+---
+title: Customization and your own types
+description: Themes, registry layers, custom views and field widgets, custom routes, and declaring your own entity types.
+---
+
+Everything generated can be replaced at four levels of increasing power:
+theme tokens, slots and states, the component registry, and whole views.
+This page also covers declaring your own entity/field types on top of
+inference. Nothing here requires forking the package.
+
+## Theme: your own design tokens
+
+Themes are shadcn CSS-variable tokens (without the `--` prefix), layered
+over `defaultTheme`/`defaultDarkTheme`:
+
+```ts
+mcpApp({ name: "admin" })
+  .theme({
+    primary: "#2563eb",
+    radius: "0.5rem",
+    fontSans: "Inter, system-ui, sans-serif",
+    dark: { primary: "#60a5fa", background: "#0a0a0a" },
+  })
+  .build();
+```
+
+`McpUiTheme` (all tokens optional, `dark` recursive) is a plain data type —
+declaring your own theme is just supplying this object, via `.theme(...)` on
+the builder or `theme` in `createMcpApp`. The generated surfaces read tokens
+through CSS variables (`themeCssVariables(theme, mode)`), so token _values_
+can also be overridden in your own stylesheet on top of
+`@mwillbanks/elysia-mcp-adapter-ui/styles.css`. See
+[Reference: Registry and theme](/docs/extensions/apps/ui-package/reference/registry-and-theme)
+for `resolveTheme` and the full token list.
+
+## Registry layers and precedence
+
+Components resolve per part through layers, highest precedence first:
+
+1. **App-level registry** — `registry` in the config / `.registry(...)` on
+   the builder.
+2. **Entity-level registry** — `components` on a `crud(...)` declaration.
+3. **Per-field overrides** — field widgets only: `fields: { users: { email:
+MyEmailField } }` at app level, entity `components.fields`, or a config
+   entity's `fields.<name>.component`.
+4. **Built-in defaults** — the generated views and default field widgets.
+
+Resolution is per part: overriding `ErrorState` at app level does not shadow
+an entity-level `EmptyState`. The types are `RegistryOverrides` (input) and
+`ResolvedRegistry` (fully defaulted output).
+
+### Slots and states
+
+The lightest customization: `slots.header`, `slots.sidebarFooter`, and
+`slots.pageActions` render around every app page; `EmptyState`,
+`LoadingState`, and `ErrorState` replace the generated list/form feedback
+surfaces. Each receives the entity (when known) plus its part-specific props
+(`label` for loading, `error` for error).
+
+### Custom field widgets
+
+Field widgets render one editable field inside generated forms. A field
+widget is a `ComponentType<FieldWidgetProps>`; register it by kind
+(`FieldWidget: { email: MyEmailField }`) or per field (precedence above).
+`fieldKindFor(field)` maps a manifest field to its kind (`email`, `select`,
+`switch`, `number`, `date`, `datetime`, `password`, `textarea`, `text`, or a
+custom kind from `field.widget`).
+
+Inside generated forms, custom widgets work in _typed_ values: the form
+decodes option state before handing it to your widget and encodes your
+`onChange` values back — including clear signals (`""`/`undefined`/`null`
+pass through as clears, unless that value is itself a declared option).
+Relation fields are the exception: per-kind overrides do not replace the
+relation select, which needs fetched options; per-field overrides always
+win.
+
+```tsx
+function MoneyField({ field, id, value, onChange }: FieldWidgetProps) {
+  return (
+    <input
+      id={id}
+      inputMode="decimal"
+      value={value === null || value === undefined ? "" : String(value)}
+      onChange={(e) => onChange?.(Number(e.currentTarget.value) || "")}
+    />
+  );
+}
+
+mcpApp({ name: "admin" }).registry({ fields: { orders: { total: MoneyField } } });
+```
+
+### Whole-view replacement
+
+`views` in the registry replaces entire CRUD views
+(`{ list, detail, form, deleteDialog }`) at app or entity level — the escape
+hatch when generated behavior is not the shape you want. Replacements
+receive the standard view props (`entity`, `client`, `entities`, `navigate`,
+and view-specific extras) and own their data fetching through the same
+hooks, so transports and `can` still apply unless you bypass them yourself.
+
+## Custom routes
+
+App-level routes add non-CRUD pages to the shell:
+
+```ts
+mcpApp({ name: "admin" }).route("/settings", SettingsPage).build();
+```
+
+Routes are path → component pairs rendered inside the shell (with the same
+error boundary as generated views: a throwing custom page shows the error
+state instead of blanking the app). Entity route _templates_ are separate —
+see `routing` in [Reference: Routing](/docs/extensions/apps/ui-package/reference/routing).
+
+## Your own entity and field types
+
+Declared entities are plain data (`DeclaredEntity`); there is no subclass to
+write. Your levers, in order of specificity:
+
+1. **Route schemas** — change the Elysia/TypeBox schema and inference
+   follows (types, formats, enums, required fields). Explicit
+   `mcp.inputSchema`/`outputSchema` override per-slot inference.
+2. **Field overrides** — `crud(key, { fields: { ... } })` relabels, hides,
+   reorders, re-widgets, or attaches options/relations per field
+   (`DeclaredFieldOverride`). A field override `component` is your own
+   per-field widget.
+3. **Entity declaration** — `title`, `idField`, `collectionKey`, `columns`,
+   `views`, `routes`, `transport`, `relations`, `can`, `components`.
+4. **Plain config** — `createMcpApp({...})` accepts the same objects without
+   the builder; the builder is only a fluent view over `McpAppConfig`.
+
+For manifest-level types in your own code (for example a typed helper that
+consumes `McpUiManifest`), import them from
+`@mwillbanks/elysia-mcp-adapter-ui/manifest` — they are the same types the
+generated views render from, documented in
+[Reference: Manifest](/docs/extensions/apps/ui-package/reference/manifest).
+
+## Precedence summary
+
+Display name: field override `label` > inferred label > humanized field name.
+Field widget: per-field component > per-kind registry (app > entity) >
+built-in default for the field kind. Entity config: declared > inferred, per
+property. Visibility: exclude > include; server `can` strips regardless of
+views config. Theme: app theme > dark/light defaults; CSS variables last.

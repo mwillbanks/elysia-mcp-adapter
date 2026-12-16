@@ -24,10 +24,15 @@ describe("extension documentation", () => {
         "structured-denials",
         "examples",
       ],
-      apps: [...standard, "ui-package"],
+      apps: [...standard, "ui-package/index"],
     };
     for (const [extension, expected] of Object.entries(pages)) {
-      expect(JSON.parse(read(`${extension}/meta.json`)).pages).toEqual(expected);
+      // Folder sections are listed by folder name in meta.json but resolve
+      // to their index page on disk.
+      const metaExpected = expected.map((page) =>
+        page.endsWith("/index") ? page.slice(0, -"/index".length) : page,
+      );
+      expect(JSON.parse(read(`${extension}/meta.json`)).pages).toEqual(metaExpected);
       for (const page of expected) {
         expect(existsSync(resolve(extensionsRoot, extension, `${page}.mdx`))).toBe(true);
       }
