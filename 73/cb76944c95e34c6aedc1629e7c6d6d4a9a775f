@@ -1,0 +1,27 @@
+packages/ui/src/crud/entity-detail.tsx
+  s_3271c896bb59c1::t_22e0447a882714 66-73
+packages/ui/src/data/table.ts
+  s_3271c896bb59c1::t_8bdee4b524918e 110,139-141,146-148,151-152,161-162
+packages/ui/src/runtime/client.ts
+  s_3271c896bb59c1::t_14999e1d468516 7,240-249,265-266,279-295
+packages/ui/src/widgets/WidgetShell.tsx
+  s_3271c896bb59c1::t_969544d1f9503b 21,122
+packages/ui/test/widgets.test.tsx
+  s_3271c896bb59c1::t_6e545b5be8c888 200-229
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "73cb76944c95e34c6aedc1629e7c6d6d4a9a775f",
+  "prompts": {},
+  "sessions": {
+    "s_3271c896bb59c1": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27b28-5744-70c1-a1b3-d633e96f0990",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Mike Willbanks <me@mike.engineer>"
+    }
+  }
+}
