@@ -6,7 +6,8 @@ import { McpUiError } from './errors.js'
 /**
  * List paging contracts: detection from the list query schema, next-page
  * advancement (cursor/page/offset/limit escalation), and `fetchAllRows`.
- * Re-exported from args.ts, the single import home for transport contracts.
+ * The /data surface re-exports the public pieces via data/table.ts and
+ * data/hooks.ts; internal callers import this module directly.
  */
 
 // --- List contract detection and paging ---------------------------------
@@ -390,7 +391,8 @@ export async function fetchAllRows(
     if (!limitOnly && items.length > 0) assertPageFresh(entity, items, seenPageSignatures, seenIds)
     firstPageSize ??= items.length
     // Limit-escalation calls return the full prefix each time: replace, don't append.
-    rows = limitOnly ? items : [...rows, ...items]
+    if (limitOnly) rows = items
+    else rows.push(...items)
     // Advance against the cursors sent for earlier pages, then record this
     // response's cursor.
     const step = advanceStep({

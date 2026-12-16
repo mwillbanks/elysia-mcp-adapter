@@ -89,7 +89,7 @@ function isSettledNotFound(needsFetch: boolean, query: ReturnType<typeof useMcpQ
   return needsFetch && !query.isPending && !query.error
 }
 
-function useDetailRecord(
+function detailRecordState(
   entity: ManifestEntity,
   recordProp: Row | undefined,
   id: unknown,
@@ -240,7 +240,7 @@ function EntityDetailInner({
     { [idArgKey(entity, 'get')]: id },
     { enabled: needsFetch }
   )
-  const { record, early } = useDetailRecord(entity, recordProp, id, needsFetch, query)
+  const { record, early } = detailRecordState(entity, recordProp, id, needsFetch, query)
   const [editPresentation, setEditPresentation] = useState<ViewPresentation>('none')
   const [deletePresentation, setDeletePresentation] = useState<'dialog' | 'sheet' | 'page' | null>(
     null

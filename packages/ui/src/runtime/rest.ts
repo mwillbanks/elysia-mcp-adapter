@@ -3,10 +3,10 @@ import {
   classifySlot,
   fillPathTemplate,
   hasSlotSchemas,
-  McpUiTransportError,
   pathParamNames,
   QUERY_METHODS
 } from '../args.js'
+import { McpUiTransportError } from '../errors.js'
 import { isScalarId } from '../shared.js'
 import {
   authorizationHeader,

@@ -10,8 +10,6 @@ import type {
 } from './types.js'
 import { buildFields, collectionKeyOf, type FieldToolEntry } from './infer-fields.js'
 
-export { buildFields, type FieldToolEntry } from './infer-fields.js'
-
 export interface InferResult {
   entities: ManifestEntity[]
   warnings: ManifestWarning[]

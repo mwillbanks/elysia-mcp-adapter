@@ -5,7 +5,7 @@ import type {
   McpAppConfig,
   McpTransport
 } from '../config.js'
-import { buildFields, type FieldToolEntry } from './infer.js'
+import { buildFields, type FieldToolEntry } from './infer-fields.js'
 import type { ManifestEntity, ManifestField, ManifestWarning, ResolvedViews } from './types.js'
 import { humanize } from '../shared.js'
 

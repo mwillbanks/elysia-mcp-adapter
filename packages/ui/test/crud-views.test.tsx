@@ -1155,6 +1155,16 @@ describe('typed record values round-trip through initialValues (round-25)', () =
   })
 })
 
+describe('date-time validation (refactor regression)', () => {
+  it('garbage date-time values fail validation with the date-time message', () => {
+    const field = stateField({ name: 'when', label: 'When', format: 'date-time' })
+    expect(validateFieldValue(field, 'not-a-date', 'create')).toEqual([
+      'When must be a valid date-time'
+    ])
+    expect(validateFieldValue(field, '2026-01-01T12:00', 'create')).toEqual([])
+  })
+})
+
 describe('date-time round-trip and numeric options (round-4)', () => {
   it('prefills datetime-local format and coerces back to ISO on submit', () => {
     const entity = users({

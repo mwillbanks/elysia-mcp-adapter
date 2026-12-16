@@ -4,24 +4,12 @@ import type { McpUiClient } from './runtime/client.js'
 import { isRecord, isScalarId, schemaProp, schemaProperties, stableStringify } from './shared.js'
 
 import { McpUiTransportError } from './errors.js'
-export { McpUiConnectionError, McpUiError, McpUiTransportError } from './errors.js'
-export {
-  advanceListArgs,
-  fetchAllRows,
-  initialListArgs,
-  listPageArgs,
-  listSupport,
-  pageSignature,
-  seenVisitorState,
-  type ListSupport,
-  type TableStateArgs
-} from './paging.js'
 
 /**
- * The single home for transport argument placement and pagination contracts.
- * MCP envelope wrapping, REST placement, list args, infinite queries, and
- * `fetchAllRows` all classify args and advance pages through here, so a
- * contract behaves identically on every transport.
+ * MCP envelope wrapping and slot classification for route-backed verbs.
+ * List paging contracts live in paging.ts and transport error types in
+ * errors.ts; this module owns how flat entity args are placed into
+ * params/query/body so a contract behaves identically on every transport.
  */
 
 export type RouteOp = McpRouteMetadata

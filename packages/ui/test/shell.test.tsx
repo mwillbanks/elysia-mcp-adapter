@@ -236,6 +236,8 @@ describe('delete page navigation trap (round-9)', () => {
     })
     await flush()
     expect(document.body.textContent).toContain('Confirm delete')
+    // Page-mode delete replaces the underlying view, not stacked beside it.
+    expect(document.body.textContent).not.toContain('Users row')
     const usersLink = [...document.querySelectorAll('a')].find(
       (a) => a.textContent?.trim() === 'Users'
     )!

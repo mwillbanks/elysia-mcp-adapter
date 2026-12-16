@@ -258,6 +258,21 @@ function ShellInner({
         />
       )
     }
+    if (deleteTarget) {
+      return (
+        <DeleteTargetView
+          target={deleteTarget}
+          entities={manifest.entities}
+          client={client}
+          forEntity={ctx.forEntity}
+          listPathFor={(entity) => resolvedByKey.get(entity.key)?.routes.list?.path ?? '/'}
+          onClose={(listPath) => {
+            setDeleteTarget(null)
+            navigateTo(listPath)
+          }}
+        />
+      )
+    }
     const landing = resolveLanding({
       manifest,
       resolvedByKey,
@@ -278,20 +293,6 @@ function ShellInner({
       />
     )
   }
-
-  const renderDeleteTarget = (): ReactNode => (
-    <DeleteTargetView
-      target={deleteTarget}
-      entities={manifest.entities}
-      client={client}
-      forEntity={ctx.forEntity}
-      listPathFor={(entity) => resolvedByKey.get(entity.key)?.routes.list?.path ?? '/'}
-      onClose={(listPath) => {
-        setDeleteTarget(null)
-        navigateTo(listPath)
-      }}
-    />
-  )
 
   const Shell = ctx.registry.Shell
   const Sidebar = ctx.registry.Sidebar
@@ -320,7 +321,6 @@ function ShellInner({
       }}
     >
       {renderContent()}
-      {renderDeleteTarget()}
     </ViewErrorBoundary>
   )
 }

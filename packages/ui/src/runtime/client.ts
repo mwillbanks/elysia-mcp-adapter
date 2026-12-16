@@ -5,15 +5,11 @@ import type {
 } from '@modelcontextprotocol/ext-apps'
 import { extractList, extractRecord } from '../manifest/extract.js'
 import type { ExtractedList, ManifestEntity, McpUiManifest, Verb } from '../manifest/types.js'
-import {
-  McpUiConnectionError,
-  McpUiError,
-  McpUiTransportError,
-  wrapEntityArgs,
-  wrapToolArgs
-} from '../args.js'
+import { McpUiConnectionError, McpUiError, McpUiTransportError } from '../errors.js'
+import { wrapEntityArgs, wrapToolArgs } from '../args.js'
 import { isRecord } from '../shared.js'
-export { McpUiConnectionError, McpUiError, McpUiTransportError, wrapToolArgs } from '../args.js'
+export { McpUiConnectionError, McpUiError, McpUiTransportError } from '../errors.js'
+export { wrapToolArgs } from '../args.js'
 
 export type ClientMode = 'bridge' | 'http' | 'rest'
 

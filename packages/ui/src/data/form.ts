@@ -212,6 +212,10 @@ function formatErrors(field: ManifestField, v: unknown): string[] {
     [
       field.format === 'date' && Number.isNaN(Date.parse(String(v))),
       `${field.label} must be a valid date`
+    ],
+    [
+      field.format === 'date-time' && Number.isNaN(Date.parse(String(v))),
+      `${field.label} must be a valid date-time`
     ]
   ]
   return checks.filter(([fails]) => fails).map(([, message]) => message)

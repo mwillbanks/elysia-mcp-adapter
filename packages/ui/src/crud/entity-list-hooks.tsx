@@ -20,7 +20,7 @@ import {
   type Row
 } from '../data/table.js'
 import { ListActionsCell, type ListActions } from './entity-list-parts.js'
-import { advanceListArgs, pageSignature, seenVisitorState } from '../args.js'
+import { advanceListArgs, pageSignature, seenVisitorState } from '../paging.js'
 
 /** Servers may cap the requested size: once page 1 settles, the observed
  * size is the effective one for pageCount and offset derivation. */

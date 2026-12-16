@@ -23,7 +23,7 @@ import {
   initialListArgs,
   listSupport,
   pageSignature
-} from '../args.js'
+} from '../paging.js'
 import { stableStringify } from '../shared.js'
 
 const ClientContext = createContext<McpUiClient | null>(null)
