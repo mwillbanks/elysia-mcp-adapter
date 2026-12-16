@@ -132,6 +132,18 @@ describe('buildMcpApp', () => {
     }
   })
 
+  it('duplicate widget names throw a collision error naming the widget', async () => {
+    const def = createMcpApp({
+      name: 'admin',
+      include: ['users.*'],
+      widgets: [widget('card', FixtureWidget), widget('card', FixtureWidget)]
+    })
+    const err = await buildMcpApp(def, { outdir: await tempOutdir() }).catch((e: unknown) => e)
+    expect(err).toBeInstanceOf(Error)
+    expect(String((err as Error).message)).toContain('card')
+    expect(String((err as Error).message)).toContain('collid')
+  })
+
   it('title with < & > is escaped in output HTML shell', async () => {
     const outdir = await tempOutdir()
     try {

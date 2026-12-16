@@ -60,6 +60,31 @@ export function requiredKeys(schema: unknown): string[] {
   return out
 }
 
+/** All enum/const values across a schema and its union branches (deduped, order-stable). */
+export function schemaEnumValues(schema: unknown): unknown[] | undefined {
+  if (!isRecord(schema)) return undefined
+  const out: unknown[] = []
+  const push = (v: unknown) => {
+    if (!out.includes(v)) out.push(v)
+  }
+  const collect = (s: unknown): void => {
+    if (!isRecord(s)) return
+    if (Array.isArray(s.enum)) for (const v of s.enum) push(v)
+    if ('const' in s) push(s.const)
+    if (Array.isArray(s.allOf)) for (const layer of s.allOf) collect(layer)
+    for (const group of ['anyOf', 'oneOf'] as const) {
+      const branches = s[group]
+      if (!Array.isArray(branches)) continue
+      for (const branch of branches) {
+        if (isRecord(branch) && branch.type === 'null') continue
+        collect(branch)
+      }
+    }
+  }
+  collect(schema)
+  return out.length ? out : undefined
+}
+
 /** Literal values when every non-null union branch (or the schema itself) is a `const`. */
 export function schemaLiteralEnum(schema: unknown): unknown[] | undefined {
   if (!isRecord(schema)) return undefined

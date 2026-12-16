@@ -397,6 +397,43 @@ describe('inferEntities', () => {
     expect(users.fields.find((f) => f.name === 'b')?.type).toBe('boolean')
   })
 
+  it('(n) get envelope {item}/{record} unwraps to the record fields', () => {
+    const record = objectSchema({ id: { type: 'string' }, name: { type: 'string' } }, ['id'])
+    const tools = [
+      tool('users.list', { source: 'route', outputSchema: record }),
+      tool('users.get', {
+        source: 'route',
+        outputSchema: { type: 'object', properties: { item: record } }
+      })
+    ]
+    const routeMeta = new Map([
+      meta('users.list', 'GET', '/users'),
+      meta('users.get', 'GET', '/users/:id')
+    ])
+    const { entities } = inferEntities(tools, routeMeta)
+    const users = entities.find((e) => e.key === 'users')!
+    expect(users.fields.map((f) => f.name)).toContain('name')
+    expect(users.fields.map((f) => f.name)).not.toContain('item')
+  })
+
+  it('(o) enum values collect across union branches', () => {
+    const out = objectSchema({
+      id: { type: 'string' },
+      state: { anyOf: [{ enum: ['a', 'b'] }, { enum: ['c'] }, { const: 'd' }] }
+    })
+    const tools = [
+      tool('users.list', { source: 'route', outputSchema: out }),
+      tool('users.get', { source: 'route', outputSchema: out })
+    ]
+    const routeMeta = new Map([
+      meta('users.list', 'GET', '/users'),
+      meta('users.get', 'GET', '/users/:id')
+    ])
+    const { entities } = inferEntities(tools, routeMeta)
+    const users = entities.find((e) => e.key === 'users')!
+    expect(users.fields.find((f) => f.name === 'state')?.enum).toEqual(['a', 'b', 'c', 'd'])
+  })
+
   it('Review Focus #2: duplicate verb candidates drop the verb read-only, never guess writes', () => {
     const out = objectSchema({ id: { type: 'string' } })
     const tools = [

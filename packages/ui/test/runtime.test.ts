@@ -198,6 +198,22 @@ describe('REST object query values (round-11)', () => {
   })
 })
 
+describe('REST null/empty path params (round-17)', () => {
+  it('rejects typed instead of requesting /users/null', async () => {
+    const client = createRestClient({
+      baseUrl: 'https://api.example.com/',
+      fetch: (async () => jsonResponse({ id: '1' })) as unknown as typeof fetch
+    })
+    const restEntity = entity({ transports: { get: 'rest' } })
+    await expect(client.callEntity(restEntity, 'get', { id: null as never })).rejects.toThrow(
+      /missing path param "id"/i
+    )
+    await expect(client.callEntity(restEntity, 'get', { id: '' })).rejects.toThrow(
+      /missing path param "id"/i
+    )
+  })
+})
+
 describe('normalizeToolResult', () => {
   it('prefers structuredContent over text content', () => {
     expect(

@@ -202,7 +202,8 @@ export function pathForView(
   const route = resolved.routes[view]
   if (!route) return undefined
   const paramNames = [...route.path.matchAll(/:([A-Za-z0-9_]+)/g)].map((m) => m[1]!)
-  if (id === undefined) return paramNames.length ? undefined : route.path
+  if (paramNames.length && (id === undefined || id === null || id === '')) return undefined
+  if (id === undefined) return route.path
   // One id value cannot honestly fill two distinct params: refuse to fabricate.
   if (new Set(paramNames).size > 1) return undefined
   return route.path.replace(/:[A-Za-z0-9_]+/g, encodeURIComponent(String(id)))

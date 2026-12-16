@@ -43,10 +43,13 @@ export class McpUiBuildCollisionError extends Error {
   }
 }
 
-/** Throw before building when any widget would overwrite the app surface file/URI. */
+/** Throw before building when any widget would overwrite the app surface file/URI or a sibling widget. */
 function assertNoSurfaceCollision(config: McpAppConfig): void {
+  const seen = new Set<string>()
   for (const w of config.widgets) {
-    if (w.name === 'index' || w.name === config.name) throw new McpUiBuildCollisionError(w.name)
+    if (w.name === 'index' || w.name === config.name || seen.has(w.name))
+      throw new McpUiBuildCollisionError(w.name)
+    seen.add(w.name)
   }
 }
 

@@ -4,6 +4,7 @@ import {
   humanize,
   isRecord,
   requiredKeys,
+  schemaEnumValues,
   schemaLiteralEnum,
   schemaProp,
   schemaProperties
@@ -119,7 +120,12 @@ export function buildFields(
       break
     }
     if (effectiveVerb === 'get') {
-      itemSchema = output
+      // Sole {item|record} envelope: fields live under that one property
+      // (mirrors runtime extractRecord); a bare record stays verbatim.
+      const props = propsOf(output)
+      const keys = Object.keys(props)
+      const inner = keys.length === 1 ? props[keys[0]!] : undefined
+      itemSchema = inner && (keys[0] === 'item' || keys[0] === 'record') ? inner : output
       break
     }
   }
@@ -153,7 +159,7 @@ export function buildFields(
     if (widget) field.widget = widget
     const format = schemaProp(merged, 'format')
     if (typeof format === 'string') field.format = format
-    const enumValues = schemaProp(merged, 'enum') ?? schemaLiteralEnum(merged)
+    const enumValues = schemaEnumValues(merged) ?? schemaLiteralEnum(merged)
     if (Array.isArray(enumValues)) field.enum = enumValues as ManifestField['enum']
     if (hasForm && !(name in formProps)) field.readOnly = true
     fields.push(field)

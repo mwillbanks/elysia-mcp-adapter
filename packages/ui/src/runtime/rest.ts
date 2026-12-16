@@ -37,7 +37,7 @@ function fillPathParams(
   let filled = path
   for (const name of params) {
     const value = input[name]
-    if (value === undefined) {
+    if (value === undefined || value === null || value === '') {
       throw new McpUiTransportError(
         `Entity "${entity.key}" verb "${verb}" is missing path param "${name}"`,
         { entity: entity.key, verb }
