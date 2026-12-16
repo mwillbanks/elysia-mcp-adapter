@@ -552,6 +552,38 @@ describe('EntityDetailView', () => {
     expect(text()).toContain('ada@example.com')
     expect(text()).toContain('Platform')
   })
+
+  it('absent FK never matches an id-less related row (round-36)', async () => {
+    const base = users()
+    const entity = users({
+      relations: [
+        ...base.relations,
+        {
+          field: 'backupTeamId',
+          entity: 'teams',
+          targetField: 'id',
+          labelField: 'name',
+          source: 'field'
+        }
+      ],
+      fields: [
+        ...base.fields,
+        { name: 'backupTeamId', type: 'string', label: 'Backup team', required: false }
+      ]
+    })
+    const { client } = fakeClient(({ entityKey, verb }) => {
+      if (entityKey === 'teams' && verb === 'list')
+        return { items: [{ id: 't1', name: 'Platform' }, { name: 'Ghost' }] }
+      return { items: [] }
+    })
+    render(
+      <EntityDetailView entity={entity} entities={[entity, teams()]} record={ROWS[0]} />,
+      client
+    )
+    await flush()
+    expect(text()).toContain('Platform')
+    expect(text()).not.toContain('Ghost')
+  })
 })
 
 describe('EntityFormView', () => {
