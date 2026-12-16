@@ -163,8 +163,13 @@ function EntityListInner({ entity, entities, navigate, client }: EntityListViewP
   const data = query.data as ExtractedList | undefined
   const items = useMemo(() => (data?.items ?? []) as Row[], [data])
   const total = data?.total
+  // Only server/limit-driven paging may trust `total` for the page count:
+  // a plain list's total can exceed the fetched set (server default cap),
+  // which would advertise unreachable pages. Client paging counts items.
   const pageCount =
-    total !== undefined ? Math.max(1, Math.ceil(total / effectivePageSize)) : undefined
+    (support.serverPagination || limitOnly) && total !== undefined
+      ? Math.max(1, Math.ceil(total / effectivePageSize))
+      : undefined
 
   // Observed first-page size (servers may cap the requested size): the
   // fullness reference for page-mode Next, mirroring fetchAllRows.
@@ -315,7 +320,9 @@ function EntityListInner({ entity, entities, navigate, client }: EntityListViewP
     manualPagination: support.serverPagination,
     manualSorting: support.serverSorting,
     manualFiltering: support.serverFiltering,
-    rowCount: total
+    // rowCount drives pageCount only for server/limit-driven paging; for
+    // plain lists the fetched set is the whole dataset (see pageCount above).
+    rowCount: support.serverPagination || limitOnly ? total : undefined
   })
 
   const toggleSort = (fieldName: string) => {

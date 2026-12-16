@@ -1966,6 +1966,27 @@ describe('limit-only last-page delete clamp (round-29)', () => {
   })
 })
 
+describe('plain-list page count with foreign total (round-29)', () => {
+  it('counts pages over the fetched set, not the server total', async () => {
+    const entity = users()
+    const many = Array.from({ length: 20 }, (_, i) => ({
+      ...ROWS[0],
+      id: String(i + 1),
+      name: `User${i + 1}`
+    }))
+    const { client } = fakeClient(({ verb }) =>
+      verb === 'list' ? { items: many, total: 100 } : {}
+    )
+    render(<EntityListView entity={entity} entities={[entity]} />, client)
+    await flush()
+    expect(text()).toContain('Page 1 of 2')
+    click(buttonByText('Next')!)
+    await flush()
+    expect(text()).toContain('Page 2 of 2')
+    expect((buttonByText('Next') as HTMLButtonElement).disabled).toBe(true)
+  })
+})
+
 describe('list capability detection', () => {
   const withQuery = (properties: Record<string, unknown>) =>
     users({

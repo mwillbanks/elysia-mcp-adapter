@@ -237,6 +237,19 @@ describe('buildManifest declared merge', () => {
     expect(secrets?.views.detail).toBe(false)
   })
 
+  it('all-tools-excluded declared entity leaves no ghost entity (round-29)', () => {
+    const { tools, routeMeta } = fixture()
+    const config = createMcpApp({
+      name: 'admin',
+      include: ['users.*'],
+      exclude: ['secrets.*'],
+      entities: [{ key: 'secrets', tools: { list: 'secrets.list', get: 'secrets.get' } }]
+    })
+    const manifest = buildManifest({ config, tools, routeMeta })
+
+    expect(manifest.entities.map((e) => e.key)).toEqual(['users'])
+  })
+
   it('declared columns order leads the field list', () => {
     const { tools, routeMeta } = fixture()
     const config = createMcpApp({

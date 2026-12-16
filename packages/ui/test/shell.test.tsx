@@ -1,7 +1,7 @@
 import './setup-dom.js'
 import { afterEach, describe, expect, it } from 'bun:test'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { act, type ReactNode } from 'react'
+import { act, type ComponentType, type ReactNode } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import type { McpAppConfig } from '../src/config.js'
 import type { ManifestEntity, McpUiManifest } from '../src/manifest/types.js'
@@ -362,6 +362,42 @@ describe('resolveConcretePath base normalization (round-17post)', () => {
     const landing = resolveConcretePath(manifest([e]), [], byKey, '/admin/')
     expect(landing.base).toBe('/admin')
     expect(landing.path).toBe('')
+  })
+})
+
+describe('error boundary recovery (round-29)', () => {
+  it('a throwing custom view shows ErrorState, then recovers when fixed at the same path', async () => {
+    const Throwing = () => {
+      throw new Error('boom-view')
+    }
+    const Fixed = () => <p>fixed-view</p>
+    const el = document.createElement('div')
+    document.body.appendChild(el)
+    const r = createRoot(el)
+    root = r
+    const view = (List: ComponentType<any>) => (
+      <QueryClientProvider
+        client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
+      >
+        <AppShell
+          manifest={manifest([entity('users')])}
+          config={config()}
+          client={client}
+          registry={{ views: { list: List as never } }}
+        />
+      </QueryClientProvider>
+    )
+    act(() => {
+      r.render(view(Throwing))
+    })
+    await flush()
+    expect(document.body.textContent).toContain('boom-view')
+    act(() => {
+      r.render(view(Fixed))
+    })
+    await flush()
+    expect(document.body.textContent).toContain('fixed-view')
+    expect(document.body.textContent).not.toContain('boom-view')
   })
 })
 

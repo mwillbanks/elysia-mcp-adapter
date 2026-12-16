@@ -280,32 +280,31 @@ export function buildManifest(input: BuildManifestInput): McpUiManifest {
         ? inferredUnscoped
         : undefined)
     if (inferred) {
-      included.set(
-        declared.key,
-        mergeDeclared(inferred, declared, toolsByName, routeMeta, warnings, true, config.exclude)
+      const merged = mergeDeclared(
+        inferred,
+        declared,
+        toolsByName,
+        routeMeta,
+        warnings,
+        true,
+        config.exclude
       )
+      // No tools left after exclude filtering: no ghost entity (same
+      // invariant scopedEntity enforces for inferred entities).
+      if (Object.keys(merged.tools).length > 0) included.set(declared.key, merged)
     } else {
       // No usable inferred base: declaredOnlyEntity already applied the declared tools.
-      const wasExcluded =
-        (inferredUnscoped !== undefined && excludedByPattern(inferredUnscoped, declared)) ||
-        excludedByPattern(
-          { key: declared.key, tools: declared.tools ?? {} } as ManifestEntity,
-          declared
-        )
       const declaredOnly = declaredOnlyEntity(declared, toolsByName, routeMeta, warnings)
-      if (wasExcluded && Object.keys(declaredOnly.tools).length === 0) continue
-      included.set(
-        declared.key,
-        mergeDeclared(
-          declaredOnly,
-          declared,
-          toolsByName,
-          routeMeta,
-          warnings,
-          false,
-          config.exclude
-        )
+      const merged = mergeDeclared(
+        declaredOnly,
+        declared,
+        toolsByName,
+        routeMeta,
+        warnings,
+        false,
+        config.exclude
       )
+      if (Object.keys(merged.tools).length > 0) included.set(declared.key, merged)
     }
   }
 

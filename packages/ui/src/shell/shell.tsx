@@ -116,6 +116,12 @@ class ViewErrorBoundary extends Component<
   static getDerivedStateFromError(error: Error): { error: Error } {
     return { error }
   }
+  componentDidUpdate(prevProps: ViewErrorBoundary['props']): void {
+    // A new children element (parent re-rendered with a fixed view) retries.
+    if (prevProps.children !== this.props.children && this.state.error) {
+      this.setState({ error: null })
+    }
+  }
   render(): ReactNode {
     return this.state.error ? this.props.fallback(this.state.error) : this.props.children
   }
