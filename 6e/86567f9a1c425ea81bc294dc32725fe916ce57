@@ -1,0 +1,27 @@
+packages/ui/src/crud/entity-form.tsx
+  s_3271c896bb59c1::t_5fa175fd827550 241-246,252-257
+packages/ui/src/error-boundary.tsx
+  s_3271c896bb59c1::t_aba34a31780eef 1-27
+packages/ui/src/shell/shell.tsx
+  s_3271c896bb59c1::t_2062e982138457 19
+packages/ui/src/widgets/WidgetShell.tsx
+  s_3271c896bb59c1::t_d27c18480168df 26-27,144-146,149-153
+packages/ui/test/crud-views.test.tsx
+  s_3271c896bb59c1::t_e07df409ab888f 1024-1045,2035-2061
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "6e86567f9a1c425ea81bc294dc32725fe916ce57",
+  "prompts": {},
+  "sessions": {
+    "s_3271c896bb59c1": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27b28-5744-70c1-a1b3-d633e96f0990",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Mike Willbanks <me@mike.engineer>"
+    }
+  }
+}
