@@ -4,13 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createMcpApp, widget } from '../src/index.js'
-import {
-  buildMcpApp,
-  entrySource,
-  mcpUiManifestPlaceholder,
-  mcpUiSurfacePlaceholder,
-  serializeConfigForEntry
-} from '../src/build/index.js'
+import { buildMcpApp, entrySource } from '../src/build/index.js'
 import { MCP_UI_MANIFEST_PLACEHOLDER, MCP_UI_SURFACE_PLACEHOLDER } from '../src/server/index.js'
 import buildDef from './fixtures/build-def.js'
 import { FixtureWidget } from './fixtures/fixture-widget.js'
@@ -40,11 +34,6 @@ const fixtureDef = () =>
   })
 
 describe('buildMcpApp', () => {
-  it('placeholder constants are the register.ts constants (R2)', () => {
-    expect(mcpUiManifestPlaceholder).toBe(MCP_UI_MANIFEST_PLACEHOLDER)
-    expect(mcpUiSurfacePlaceholder).toBe(MCP_UI_SURFACE_PLACEHOLDER)
-  })
-
   it('per-surface (default): one self-contained HTML per surface with both placeholders', async () => {
     const outdir = await tempOutdir()
     try {
@@ -151,7 +140,9 @@ describe('buildMcpApp', () => {
         title: 'a<b>&c>d',
         include: ['users.*']
       })
-      const { outputs } = await buildMcpApp(def, { outdir })
+      const result = await buildMcpApp(def, { outdir })
+      expect('warnings' in result).toBe(false)
+      const { outputs } = result
       const html = await readFile(outputs[0]!, 'utf8')
       expect(html).toContain('<title>a&lt;b&gt;&amp;c&gt;d</title>')
       expect(html).not.toContain('<title>a<b>')
@@ -172,18 +163,30 @@ describe('buildMcpApp', () => {
     // Without defModule, component-bearing configs throw instead of embedding.
     expect(() => entrySource('index', config, {})).toThrow(/defModule/)
     expect(() => entrySource('orders.track', config, {})).toThrow(/defModule/)
-    // Component-less configs still build from the serialized subset.
-    const serialized = serializeConfigForEntry({
-      ...createMcpApp({ name: 'admin', include: ['users.*'] }),
-      theme: { primary: '#123456' },
-      routes: [{ path: '/settings', component: () => null }]
-    })
-    expect(serialized.theme?.primary).toBe('#123456')
-    expect(JSON.stringify(serialized.routes)).toBe('[{"path":"/settings"}]')
-    const componentLess = { ...serialized, routes: [{ path: '/settings' } as never] }
+    // Component-less configs still build from the serialized subset (theme + route path).
+    const componentLess = {
+      ...createMcpApp({ name: 'admin', include: ['users.*'], theme: { primary: '#123456' } }),
+      routes: [{ path: '/settings' } as never]
+    }
     const src = entrySource('index', componentLess, {})
     expect(src).toContain('"primary":"#123456"')
     expect(src).toContain('"/settings"')
     expect(src).not.toContain('toString()')
+  })
+
+  it('component check is scoped: stray functions outside component slots do not require defModule', () => {
+    const config = {
+      ...createMcpApp({ name: 'admin', include: ['users.*'] }),
+      theme: { primary: '#111111', onTap: () => undefined } as never
+    }
+    const src = entrySource('index', config, {})
+    expect(src).toContain('mountMcpUiSurface')
+    // But a client `can` (dropped by serialization) still requires defModule.
+    const withCan = createMcpApp({
+      name: 'admin',
+      include: ['users.*'],
+      entities: [{ key: 'users', can: () => true }]
+    })
+    expect(() => entrySource('index', withCan, {})).toThrow(/entities\[0\]\.can/)
   })
 })

@@ -8,8 +8,6 @@ import { MCP_UI_MANIFEST_PLACEHOLDER, MCP_UI_SURFACE_PLACEHOLDER } from '../serv
 import { resolveAppConfig, type McpAppDefinition } from '../server/inspect.js'
 
 export { MCP_UI_MANIFEST_PLACEHOLDER, MCP_UI_SURFACE_PLACEHOLDER }
-export const mcpUiManifestPlaceholder = MCP_UI_MANIFEST_PLACEHOLDER
-export const mcpUiSurfacePlaceholder = MCP_UI_SURFACE_PLACEHOLDER
 
 export interface BuildMcpAppOptions {
   /** Output directory. Default `./dist/mcp-ui` (relative to cwd). */
@@ -31,8 +29,6 @@ export interface BuildMcpAppOptions {
 
 export interface BuildMcpAppResult {
   outputs: string[]
-  /** Non-fatal build warnings (also emitted via `console.warn`). */
-  warnings: string[]
 }
 
 /** A widget surface name collides with the app surface (`index`/app name) and would overwrite it. */
@@ -48,43 +44,71 @@ export class McpUiBuildCollisionError extends Error {
 }
 
 /** Throw before building when any widget would overwrite the app surface file/URI. */
-export function assertNoSurfaceCollision(config: McpAppConfig): void {
+function assertNoSurfaceCollision(config: McpAppConfig): void {
   for (const w of config.widgets) {
     if (w.name === 'index' || w.name === config.name) throw new McpUiBuildCollisionError(w.name)
   }
 }
 
-/** Paths of every function value in config (components, client `can`, …) — none survive JSON serialization. */
-function findFunctionPaths(
+/** Collect function paths from component-bearing slots only (components, client `can`). */
+function collectComponentFunctionPaths(
   value: unknown,
   path: string,
   out: string[],
   seen: WeakSet<object>
 ): void {
   if (typeof value === 'function') {
-    out.push(path)
+    if (path) out.push(path)
     return
   }
   if (!value || typeof value !== 'object' || seen.has(value)) return
   seen.add(value)
   if (Array.isArray(value)) {
-    value.forEach((item, i) => findFunctionPaths(item, `${path}[${i}]`, out, seen))
+    value.forEach((item, i) => collectComponentFunctionPaths(item, `${path}[${i}]`, out, seen))
     return
   }
   for (const [key, item] of Object.entries(value)) {
-    findFunctionPaths(item, path ? `${path}.${key}` : key, out, seen)
+    collectComponentFunctionPaths(item, path ? `${path}.${key}` : key, out, seen)
   }
+}
+
+function componentFunctionPaths(config: McpAppConfig): string[] {
+  const out: string[] = []
+  const seen = new WeakSet<object>()
+  config.widgets.forEach((w, i) =>
+    collectComponentFunctionPaths(w.component, `widgets[${i}].component`, out, seen)
+  )
+  config.routes.forEach((r, i) =>
+    collectComponentFunctionPaths(r.component, `routes[${i}].component`, out, seen)
+  )
+  config.entities.forEach((e, i) => {
+    collectComponentFunctionPaths(e.can, `entities[${i}].can`, out, seen)
+    for (const [name, field] of Object.entries(e.fields ?? {})) {
+      collectComponentFunctionPaths(
+        field?.component,
+        `entities[${i}].fields.${name}.component`,
+        out,
+        seen
+      )
+    }
+    // Registry override subtrees are component slots by definition.
+    collectComponentFunctionPaths(e.components, `entities[${i}].components`, out, seen)
+  })
+  collectComponentFunctionPaths(config.registry, 'registry', out, seen)
+  return out
 }
 
 /**
  * Throw when the config carries components/functions but no `defModule` was
  * given: there is no safe way to embed component source (imports/closures
  * break at runtime), so building without one is an error, not a warning.
+ * Scoped to component-bearing slots (plus client `can`, which would be
+ * silently dropped by serialization) — stray functions elsewhere in config
+ * do not force a defModule.
  */
 export function assertComponentBuildable(config: McpAppConfig, options: BuildMcpAppOptions): void {
   if (options.defModule) return
-  const affected: string[] = []
-  findFunctionPaths(config, '', affected, new WeakSet())
+  const affected = componentFunctionPaths(config)
   if (affected.length > 0) {
     throw new Error(
       `buildMcpApp: component(s)/function(s) ${affected.join(', ')} require defModule (a module exporting the def) so entries can import them; pass defModule — embedding component source is not supported`
@@ -122,7 +146,7 @@ function htmlShell(config: McpAppConfig, title: string): string {
  * name/title, theme (incl. dark), routing, transport, entity declarations,
  * route paths. Functions and `component` refs never occur here by construction.
  */
-export function serializeConfigForEntry(config: McpAppConfig): McpAppConfig {
+function serializeConfigForEntry(config: McpAppConfig): McpAppConfig {
   return JSON.parse(
     JSON.stringify(config, (key, value) =>
       typeof value === 'function' || key === 'component' ? undefined : value
@@ -219,7 +243,6 @@ export async function buildMcpApp(
   const config = resolveAppConfig(def)
   assertNoSurfaceCollision(config)
   assertComponentBuildable(config, options)
-  const warnings: string[] = []
   const outdir = resolve(options.outdir ?? './dist/mcp-ui')
   await mkdir(outdir, { recursive: true })
   const outputs: string[] = []
@@ -231,5 +254,5 @@ export async function buildMcpApp(
       outputs.push(await buildSurface(config, w.name, outdir, options))
     }
   }
-  return { outputs, warnings }
+  return { outputs }
 }

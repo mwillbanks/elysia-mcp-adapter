@@ -336,9 +336,7 @@ export function buildManifest(input: BuildManifestInput): McpUiManifest {
       ? {
           widgets: config.widgets.map((w) => ({
             name: w.name,
-            ...(w.tool !== undefined ? { tool: w.tool } : {}),
-            ...(w.views !== undefined ? { views: [...w.views] } : {}),
-            ...(w.sizes !== undefined ? { sizes: [...w.sizes] } : {})
+            ...(w.tool !== undefined ? { tool: w.tool } : {})
           }))
         }
       : {})

@@ -74,8 +74,6 @@ export interface ManifestWidget {
   name: string
   /** Tool whose structuredContent feeds the widget. */
   tool?: string
-  views?: readonly string[]
-  sizes?: readonly string[]
 }
 
 export interface McpUiManifest {

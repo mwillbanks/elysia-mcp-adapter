@@ -9,7 +9,7 @@ import type { HostContext, McpUiClient } from '../runtime/client.js'
  * `can` must be synchronous (server evaluation awaits and is separate).
  * A throwing `can` also denies rather than crashing the render.
  */
-export function clientCanAllows(
+function clientCanAllows(
   can: EntityCan | undefined,
   host: HostContext | undefined,
   entityKey: string,

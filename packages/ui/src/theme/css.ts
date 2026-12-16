@@ -39,12 +39,3 @@ export function themeCssVariables(theme: McpUiTheme): Record<string, string> {
 
   return variables
 }
-
-/** A CSS rule assigning `theme`'s variables under `selector` (default `:root`). */
-export function themeToCssText(theme: McpUiTheme, selector = ':root'): string {
-  const declarations = Object.entries(themeCssVariables(theme))
-    .map(([variable, value]) => `  ${variable}: ${value};`)
-    .join('\n')
-
-  return `${selector} {\n${declarations}\n}`
-}

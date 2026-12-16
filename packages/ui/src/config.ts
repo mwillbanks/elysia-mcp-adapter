@@ -119,8 +119,6 @@ export interface AppRouteDefinition {
 export interface WidgetOptions {
   /** Tool whose structuredContent feeds the widget. */
   tool?: string
-  views?: readonly string[]
-  sizes?: readonly string[]
 }
 
 export interface WidgetDefinition extends WidgetOptions {

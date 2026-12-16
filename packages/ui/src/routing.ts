@@ -187,8 +187,3 @@ export function pathForView(
   if (id === undefined) return route.path
   return route.path.replace(/:id/g, encodeURIComponent(String(id)))
 }
-
-/** Substitute the `:id` param of a detail/edit path with a concrete id. */
-export function entityRoutePath(routePath: string, id: unknown): string {
-  return routePath.replace(/:id/g, encodeURIComponent(String(id)))
-}

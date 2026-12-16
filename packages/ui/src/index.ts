@@ -22,7 +22,6 @@ export {
   defaultTheme,
   resolveTheme,
   themeCssVariables,
-  themeToCssText,
   type McpUiTheme
 } from './theme/index.js'
 export {
@@ -81,7 +80,6 @@ export type {
 } from './registry.js'
 export { fieldKindFor } from './registry.js'
 export {
-  entityRoutePath,
   matchEntityRoute,
   pathForView,
   resolveEntityRoutes,

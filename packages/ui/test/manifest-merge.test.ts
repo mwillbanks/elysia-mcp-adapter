@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test'
 import type { McpRouteMetadata, McpToolDefinition } from '@mwillbanks/elysia-mcp-adapter'
-import { createMcpApp } from '../src/index.js'
+import { createMcpApp, widget } from '../src/index.js'
 import { buildManifest } from '../src/manifest/index.js'
 
 const invoke = async () => ({ content: [] })
@@ -218,5 +218,23 @@ describe('buildManifest declared merge', () => {
     const manifest = buildManifest({ config, tools, routeMeta })
 
     expect(manifest.entities[0]?.fields[0]?.name).toBe('email')
+  })
+
+  it('manifest widgets carry only name + tool (no views/sizes/bundle passthrough)', () => {
+    const { tools, routeMeta } = fixture()
+    const Comp = () => null
+    const config = createMcpApp({
+      name: 'admin',
+      include: ['users.*'],
+      widgets: [
+        widget('orders.track', Comp, {
+          tool: 'orders.track',
+          // Runtime extras that must not leak into the manifest:
+          ...({ views: ['inline'], sizes: ['sm'], bundle: 'shared' } as object)
+        } as never)
+      ]
+    })
+    const manifest = buildManifest({ config, tools, routeMeta })
+    expect(manifest.widgets).toEqual([{ name: 'orders.track', tool: 'orders.track' }])
   })
 })
