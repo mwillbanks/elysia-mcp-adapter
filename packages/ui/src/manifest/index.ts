@@ -12,6 +12,7 @@ export type {
   ManifestToolMap,
   ManifestTransportMap,
   ManifestWarning,
+  ManifestWidget,
   McpRouteMetadata,
   McpTransport,
   McpUiManifest,

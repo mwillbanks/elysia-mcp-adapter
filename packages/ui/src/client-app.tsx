@@ -1,7 +1,13 @@
-// fallow-ignore-file unused-file -- imported by generated per-surface entries (build/index.ts) via absolute path, not statically
-import { createElement, type ComponentType } from 'react'
+import { useApp } from '@modelcontextprotocol/ext-apps/react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { createElement, useMemo, useRef, type ComponentType } from 'react'
 import { createRoot } from 'react-dom/client'
+import type { McpAppConfig } from './config.js'
 import type { McpUiManifest } from './manifest/types.js'
+import { createBridgeClient, type BridgeAppLike } from './runtime/bridge.js'
+import type { McpUiClient } from './runtime/client.js'
+import { AppShell } from './shell/index.js'
+import { WidgetShell } from './widgets/WidgetShell.js'
 
 export interface InjectedUi {
   manifest: McpUiManifest | null
@@ -32,6 +38,12 @@ export interface MountMcpUiSurfaceOptions {
   surface?: string
   component?: ComponentType<any>
   components?: Record<string, ComponentType<any>>
+  /** Full app config when available; otherwise synthesized minimally from the manifest. */
+  config?: McpAppConfig
+  /** Injected client (standalone/tests). Without it, mount connects via the bridge. */
+  client?: McpUiClient
+  /** Initial widget data (standalone). Bridge surfaces receive it via tool-result. */
+  data?: unknown
 }
 
 function resolveWidget(
@@ -55,12 +67,106 @@ function appName(manifest: McpUiManifest | null): string {
   return manifest.app.title ?? manifest.app.name ?? 'MCP UI'
 }
 
-/** Minimal shell mount (Task 9 extends with widget context). Renders the
- * surface's widget component, else a placeholder shell naming the app. */
+function placeholder(manifest: McpUiManifest | null, surface: string | null) {
+  return createElement('main', { 'data-mcp-ui-shell': surface ?? '' }, appName(manifest))
+}
+
+function syntheticConfig(manifest: McpUiManifest): McpAppConfig {
+  return {
+    name: manifest.app.name,
+    ...(manifest.app.title !== undefined ? { title: manifest.app.title } : {}),
+    entities: [],
+    routes: [],
+    widgets: [],
+    include: [],
+    exclude: []
+  }
+}
+
+interface SurfaceProps {
+  options: MountMcpUiSurfaceOptions
+  manifest: McpUiManifest | null
+  surface: string | null
+  client: McpUiClient
+  app: BridgeAppLike | null
+}
+
+function isAppSurface(surface: string | null, manifest: McpUiManifest | null): boolean {
+  return surface === null || surface === 'index' || surface === manifest?.app.name
+}
+
+function AppSurfaceView({ options, manifest, surface, client }: SurfaceProps) {
+  if (!manifest) return placeholder(manifest, surface)
+  return createElement(AppShell, {
+    manifest,
+    config: options.config ?? syntheticConfig(manifest),
+    client
+  })
+}
+
+function widgetShellElement(props: SurfaceProps, Widget: ComponentType<any>) {
+  const { options, manifest, surface, client, app } = props
+  const widgetDef = options.config?.widgets.find((w) => w.name === surface)
+  return createElement(WidgetShell, {
+    client,
+    app,
+    manifest: manifest ?? undefined,
+    ...(options.config ? { config: options.config } : {}),
+    surface: surface ?? undefined,
+    ...(widgetDef?.tool ? { tool: widgetDef.tool } : {}),
+    component: Widget,
+    data: options.data
+  })
+}
+
+function WidgetSurfaceView(props: SurfaceProps) {
+  const Widget = resolveWidget(props.options, props.surface)
+  if (!Widget) return placeholder(props.manifest, props.surface)
+  return widgetShellElement(props, Widget)
+}
+
+/** App surface (`index`/app name) → AppShell; widget surface → WidgetShell. */
+function ResolvedSurface(props: SurfaceProps) {
+  return isAppSurface(props.surface, props.manifest)
+    ? createElement(AppSurfaceView, props)
+    : createElement(WidgetSurfaceView, props)
+}
+
+/** Bridge mount: connects via ext-apps `useApp`; the live app feeds tool-result updates. */
+function BridgeSurface(props: Omit<SurfaceProps, 'client' | 'app'>) {
+  const { app } = useApp({
+    appInfo: {
+      name: props.manifest?.app.name ?? 'mcp-ui',
+      version: '0.0.0'
+    },
+    capabilities: {}
+  })
+  const appRef = useRef(app)
+  appRef.current = app
+  const client = useMemo(() => createBridgeClient(() => appRef.current), [])
+  return createElement(ResolvedSurface, { ...props, client, app })
+}
+
+/**
+ * Mount a built surface: app surface renders `AppShell`, widget surfaces
+ * render `WidgetShell` with the `useWidget` context. Tolerant of missing
+ * placeholders in dev (renders a named placeholder instead of crashing).
+ */
 export function mountMcpUiSurface(options: MountMcpUiSurfaceOptions = {}): void {
   const { manifest, surface: injected } = readInjectedUi()
   const surface = options.surface ?? injected
-  const Widget = resolveWidget(options, surface)
-  const shell = createElement('main', { 'data-mcp-ui-shell': surface ?? '' }, appName(manifest))
-  createRoot(rootElement()).render(Widget ? createElement(Widget) : shell)
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } }
+  })
+  const surfaceProps = { options, manifest, surface }
+  const tree = options.client
+    ? createElement(ResolvedSurface, {
+        ...surfaceProps,
+        client: options.client,
+        app: null
+      })
+    : createElement(BridgeSurface, surfaceProps)
+  createRoot(rootElement()).render(
+    createElement(QueryClientProvider, { client: queryClient }, tree)
+  )
 }

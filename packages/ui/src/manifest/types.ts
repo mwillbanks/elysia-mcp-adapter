@@ -69,11 +69,21 @@ export interface ManifestEntity {
   transports: ManifestTransportMap
 }
 
+/** Client-visible widget surface entry (no component/bundle — those stay build-side). */
+export interface ManifestWidget {
+  name: string
+  /** Tool whose structuredContent feeds the widget. */
+  tool?: string
+  views?: readonly string[]
+  sizes?: readonly string[]
+}
+
 export interface McpUiManifest {
   version: 1
   app: { name: string; title?: string }
   entities: ManifestEntity[]
   warnings: ManifestWarning[]
+  widgets?: ManifestWidget[]
 }
 
 export interface ExtractedList {

@@ -66,6 +66,36 @@ export class McpUiToolError extends McpUiError {
   }
 }
 
+/** A widget attempted to call a tool that is not app-visible for its surface. */
+export class McpUiForbiddenToolError extends McpUiError {
+  readonly tool?: string
+  constructor(message: string, opts: { tool?: string } = {}) {
+    super(message, 'tool-not-app-visible')
+    this.tool = opts.tool
+  }
+}
+
+/** Wrap a plain string into the bridge `{role:'user', content:[text]}` params. */
+export function normalizeSendMessage(message: string | HostSendMessage): HostSendMessage {
+  return typeof message === 'string'
+    ? { role: 'user', content: [{ type: 'text', text: message }] }
+    : message
+}
+
+/**
+ * Wrap a plain string into text content blocks; a record carrying neither
+ * `content` nor `structuredContent` becomes the structured payload; params
+ * objects pass through untouched.
+ */
+export function normalizePublishModelContext(
+  data: string | HostPublishModelContext | Record<string, unknown>
+): HostPublishModelContext {
+  if (typeof data === 'string') return { content: [{ type: 'text', text: data }] }
+  const record = data as Record<string, unknown>
+  if ('content' in record || 'structuredContent' in record) return data as HostPublishModelContext
+  return { structuredContent: record }
+}
+
 const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v)
 

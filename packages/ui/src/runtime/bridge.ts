@@ -1,5 +1,6 @@
 import type {
   McpUiMessageRequest,
+  McpUiToolResultNotification,
   McpUiUpdateModelContextRequest
 } from '@modelcontextprotocol/ext-apps'
 import { useApp } from '@modelcontextprotocol/ext-apps/react'
@@ -19,9 +20,19 @@ export interface BridgeHostContext {
   [key: string]: unknown
 }
 
+/** Tool-result notification params (host re-ran a tool; no tool name carried). */
+export type BridgeToolResultParams = McpUiToolResultNotification['params']
+
 /** Minimal structural subset of the ext-apps `App` this adapter uses. */
 export interface BridgeAppLike {
   callServerTool(params: { name: string; arguments?: Record<string, unknown> }): Promise<unknown>
+  /** Preferred over the deprecated `ontoolresult` setter (composes, removable). */
+  addEventListener?(type: 'toolresult', handler: (params: BridgeToolResultParams) => void): unknown
+  removeEventListener?(
+    type: 'toolresult',
+    handler: (params: BridgeToolResultParams) => void
+  ): unknown
+  ontoolresult?: ((params: BridgeToolResultParams) => void) | undefined
   getHostContext?(): BridgeHostContext | undefined
   sendMessage?(
     params: McpUiMessageRequest['params']

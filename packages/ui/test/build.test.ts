@@ -82,6 +82,41 @@ describe('buildMcpApp', () => {
     }
   }, 60_000)
 
+  it('warnings: toString-embedded widgets warn loudly naming the surface + defModule', async () => {
+    const outdir = await tempOutdir()
+    const original = console.warn
+    const seen: string[] = []
+    console.warn = (...args: unknown[]) => {
+      seen.push(args.map(String).join(' '))
+    }
+    try {
+      const { warnings } = await buildMcpApp(fixtureDef(), { outdir })
+      expect(warnings.length).toBe(1)
+      expect(warnings[0]).toContain('orders.track')
+      expect(warnings[0]).toContain('defModule')
+      expect(seen.join('\n')).toContain('orders.track')
+    } finally {
+      console.warn = original
+      await rm(outdir, { recursive: true, force: true })
+    }
+  }, 60_000)
+
+  it('warnings: per-widget bundle mismatching the global mode is reserved, not silent', async () => {
+    const outdir = await tempOutdir()
+    try {
+      const def = createMcpApp({
+        name: 'admin',
+        include: ['users.*'],
+        widgets: [widget('orders.track', FixtureWidget, { bundle: 'shared' })]
+      })
+      const { outputs, warnings } = await buildMcpApp(def, { outdir })
+      expect(outputs.length).toBe(2)
+      expect(warnings.some((w) => w.includes('orders.track') && w.includes('bundle'))).toBe(true)
+    } finally {
+      await rm(outdir, { recursive: true, force: true })
+    }
+  }, 60_000)
+
   it('defModule: multi-file widget component (with its own imports) bundles per-surface', async () => {
     const outdir = await tempOutdir()
     try {

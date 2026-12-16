@@ -331,6 +331,16 @@ export function buildManifest(input: BuildManifestInput): McpUiManifest {
     version: 1,
     app: { name: config.name, ...(config.title !== undefined ? { title: config.title } : {}) },
     entities,
-    warnings: [...scopedWarnings, ...warnings]
+    warnings: [...scopedWarnings, ...warnings],
+    ...(config.widgets.length
+      ? {
+          widgets: config.widgets.map((w) => ({
+            name: w.name,
+            ...(w.tool !== undefined ? { tool: w.tool } : {}),
+            ...(w.views !== undefined ? { views: [...w.views] } : {}),
+            ...(w.sizes !== undefined ? { sizes: [...w.sizes] } : {})
+          }))
+        }
+      : {})
   }
 }

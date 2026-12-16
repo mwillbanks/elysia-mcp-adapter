@@ -18,15 +18,43 @@ export interface BuildMcpAppOptions {
   mode?: 'per-surface' | 'shared'
   /**
    * Absolute path to a module exporting the def (default export, or named `def`).
-   * The generated browser entries import widget components from it, so multi-file
-   * components keep their own imports. Without it, component function source is
-   * embedded — only self-contained components survive that.
+   * This is the primary path for widgets with imports: the generated browser
+   * entries import widget components from it, so multi-file components keep
+   * their own imports. Without it, component function source is embedded via
+   * `toString()` — only self-contained components survive that (any import or
+   * closed-over binding breaks at runtime), so `buildMcpApp` warns loudly
+   * naming every affected surface.
    */
   defModule?: string
 }
 
 export interface BuildMcpAppResult {
   outputs: string[]
+  /** Non-fatal build warnings (also emitted via `console.warn`). */
+  warnings: string[]
+}
+
+/**
+ * Loud warnings for the two silent-failure footguns: toString-embedded
+ * widgets (break with imports) and per-widget `bundle` values that differ
+ * from the global mode (currently reserved; the global mode governs).
+ */
+function buildWarnings(config: McpAppConfig, options: BuildMcpAppOptions): string[] {
+  const warnings: string[] = []
+  if (!options.defModule && config.widgets.length > 0) {
+    warnings.push(
+      `buildMcpApp: widget surface(s) ${config.widgets.map((w) => w.name).join(', ')} embed component.toString() source; components with imports or closures will break at runtime — pass defModule (a module exporting the def) as the primary path`
+    )
+  }
+  const globalMode = options.mode ?? 'per-surface'
+  for (const w of config.widgets) {
+    if (w.bundle !== undefined && w.bundle !== globalMode) {
+      warnings.push(
+        `buildMcpApp: widget "${w.name}" bundle: '${w.bundle}' is reserved and ignored; global mode '${globalMode}' governs all surfaces`
+      )
+    }
+  }
+  return warnings
 }
 
 const clientAppPath = (): string => new URL('../client-app.tsx', import.meta.url).pathname
@@ -135,6 +163,8 @@ export async function buildMcpApp(
   options: BuildMcpAppOptions = {}
 ): Promise<BuildMcpAppResult> {
   const config = resolveAppConfig(def)
+  const warnings = buildWarnings(config, options)
+  for (const warning of warnings) console.warn(`[mcp-ui] ${warning}`)
   const outdir = resolve(options.outdir ?? './dist/mcp-ui')
   await mkdir(outdir, { recursive: true })
   const outputs: string[] = []
@@ -146,5 +176,5 @@ export async function buildMcpApp(
       outputs.push(await buildSurface(config, w.name, outdir, options))
     }
   }
-  return { outputs }
+  return { outputs, warnings }
 }
