@@ -1296,6 +1296,25 @@ describe('limit-only list view + fetch guards (round-12)', () => {
   })
 })
 
+describe('relation select fetch failure (round-13)', () => {
+  it('shows the error and keeps the current FK value as an option', async () => {
+    const entity = users()
+    const { client } = fakeClient(({ entityKey, verb }) => {
+      if (entityKey === 'teams' && verb === 'list') throw new McpUiToolError('teams endpoint down')
+      return { items: [] }
+    })
+    const record = { ...ROWS[0], teamId: 't9' }
+    render(
+      <EntityFormView entity={entity} entities={[entity, teams()]} mode="update" record={record} />,
+      client
+    )
+    await flush()
+    expect(text()).toContain('teams endpoint down')
+    const select = byLabel('Team')!
+    expect(select?.textContent).toContain('t9')
+  })
+})
+
 describe('list capability detection', () => {
   const withQuery = (properties: Record<string, unknown>) =>
     users({

@@ -176,6 +176,26 @@ describe('flattened route invocation', () => {
     expect(body.result.structuredContent).toEqual({ params: { id: '42' }, body: { count: 3 } })
   })
 
+  it('flattens a route input override even under the default envelope mode', async () => {
+    const app = new Elysia({ normalize: false })
+      .use(mcp({ transport: { validateOrigin: false } }))
+      .post('/items/:id', ({ params, body }) => ({ params, body }), {
+        params: t.Object({ id: t.String() }),
+        body: t.Object({ count: t.Number() }, { maxProperties: 1 }),
+        mcp: {
+          name: 'items.override-envelope',
+          inputSchema: t.Object({ id: t.String(), count: t.Number() })
+        }
+      })
+
+    const { body } = await rpc(app, 'tools/call', {
+      name: 'items.override-envelope',
+      arguments: { id: '42', count: 3 }
+    })
+    expect(body.result.isError).not.toBe(true)
+    expect(body.result.structuredContent).toEqual({ params: { id: '42' }, body: { count: 3 } })
+  })
+
   it('retains path fields declared by a body pattern under a flat input override', async () => {
     const app = new Elysia({ normalize: false })
       .use(mcp({ inputMode: 'flatten' }))

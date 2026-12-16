@@ -241,6 +241,38 @@ describe('useMcpInfinite offset/page contracts (round-8)', () => {
   })
 })
 
+describe('useMcpInfinite repeated cursor (round-13)', () => {
+  it('stops when the server repeats the same cursor instead of appending duplicates forever', async () => {
+    const client = fakeClient(async (_e, _verb, _args) => ({
+      items: [{ id: '1' }],
+      nextCursor: 'c2'
+    }))
+    const users = entity({
+      routeOps: {
+        list: {
+          toolName: 'users.list',
+          method: 'GET',
+          path: '/users',
+          querySchema: { type: 'object', properties: { cursor: { type: 'string' } } }
+        }
+      }
+    } as never)
+    let result!: ReturnType<typeof useMcpInfinite>
+    function Probe() {
+      result = useMcpInfinite(users)
+      return null
+    }
+    render(Probe, client)
+    await flush()
+    expect(result.hasNextPage).toBe(true)
+    await act(async () => {
+      await result.fetchNextPage()
+    })
+    await flush()
+    expect(result.hasNextPage).toBe(false)
+  })
+})
+
 describe('useMcpInfinite', () => {
   it('pages using the extracted nextCursor', async () => {
     const seenCursors: unknown[] = []

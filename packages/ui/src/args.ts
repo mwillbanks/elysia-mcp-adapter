@@ -299,6 +299,9 @@ export function advanceListArgs(
   const items = lastPage.items ?? []
   const fetched = fetchedBefore + items.length
   if (support.cursorArg && lastPage.nextCursor != null) {
+    // No progress: server repeated the cursor we just sent — stop instead
+    // of paging over identical rows forever.
+    if (lastPage.nextCursor === currentArgs[support.cursorArg]) return undefined
     return { ...currentArgs, [support.cursorArg]: lastPage.nextCursor }
   }
   if (support.pageArg === 'offset') {
@@ -370,7 +373,6 @@ export async function fetchAllRows(
   let fetchedBefore = 0
   let firstPageSize: number | undefined
   let args = { ...baseArgs, ...initialListArgs(entity, 100) }
-  const seenCursors = new Set<string>()
   let prevReturnedCount = -1
   for (let i = 0; i < maxPages; i++) {
     const res = (await client.callEntity(entity, 'list', args)) as ExtractedList
@@ -379,15 +381,15 @@ export async function fetchAllRows(
     // Limit-escalation calls return the full prefix each time: replace, don't append.
     if (limitOnly) rows = items
     else rows.push(...items)
-    if (res?.nextCursor != null) {
-      const cursorKey = JSON.stringify(res.nextCursor)
-      if (seenCursors.has(cursorKey)) {
-        throw new McpUiError(
-          `fetchAllRows: server repeated cursor ${cursorKey} — results would be truncated or duplicated`,
-          'fetch-truncated'
-        )
-      }
-      seenCursors.add(cursorKey)
+    if (
+      support.cursorArg &&
+      res?.nextCursor != null &&
+      res.nextCursor === args[support.cursorArg]
+    ) {
+      throw new McpUiError(
+        `fetchAllRows: server repeated cursor ${JSON.stringify(res.nextCursor)} — results would be truncated or duplicated`,
+        'fetch-truncated'
+      )
     }
     const next = advanceListArgs(entity, args, res, limitOnly ? 0 : fetchedBefore, firstPageSize)
     if (limitOnly && next) {

@@ -111,8 +111,20 @@ export function useMcpInfinite(entity: ManifestEntity, args?: Record<string, unk
         pageParam as Record<string, unknown>
       ) as Promise<ExtractedList>,
     getNextPageParam: (lastPage, allPages, lastPageParam) => {
+      if (support.cursorArg) {
+        const fetchedBefore = allPages.slice(0, -1).reduce((n, p) => n + (p.items?.length ?? 0), 0)
+        return advanceListArgs(
+          entity,
+          lastPageParam as Record<string, unknown>,
+          lastPage,
+          fetchedBefore,
+          allPages[0]?.items.length
+        )
+      }
       if (cursorArg) {
-        return lastPage.nextCursor != null
+        // Fallback 'cursor' name (undeclared contract): same no-progress stop.
+        return lastPage.nextCursor != null &&
+          lastPage.nextCursor !== (lastPageParam as Record<string, unknown>)[cursorArg]
           ? { ...(lastPageParam as Record<string, unknown>), [cursorArg]: lastPage.nextCursor }
           : undefined
       }

@@ -63,18 +63,31 @@ function RelationSelect({
 }) {
   const query = useMcpAllRows(related)
   const items = (query.data ?? []) as Row[]
+  const currentMissing =
+    value !== null &&
+    value !== undefined &&
+    value !== '' &&
+    !items.some((item) => String(item[relation.targetField]) === String(value))
   return (
-    <Select id={id} value={String(value ?? '')} onInput={(e) => onChange(e.currentTarget.value)}>
-      <option value="">Select…</option>
-      {items.map((item) => (
-        <option
-          key={String(item[relation.targetField])}
-          value={String(item[relation.targetField] ?? '')}
-        >
-          {optionLabel(item, relation)}
-        </option>
-      ))}
-    </Select>
+    <>
+      {query.error ? (
+        <p role="alert" className="text-sm text-destructive">
+          {query.error instanceof Error ? query.error.message : 'Could not load options'}
+        </p>
+      ) : null}
+      <Select id={id} value={String(value ?? '')} onInput={(e) => onChange(e.currentTarget.value)}>
+        <option value="">Select…</option>
+        {currentMissing ? <option value={String(value)}>{String(value)}</option> : null}
+        {items.map((item) => (
+          <option
+            key={String(item[relation.targetField])}
+            value={String(item[relation.targetField] ?? '')}
+          >
+            {optionLabel(item, relation)}
+          </option>
+        ))}
+      </Select>
+    </>
   )
 }
 
