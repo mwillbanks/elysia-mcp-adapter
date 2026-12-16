@@ -1,0 +1,40 @@
+bun.lock
+  h_0d88d2d82561a7 158,389-392,455-456,509-510,547-548,675-676,681-682
+packages/ui/package.json
+  h_0d88d2d82561a7 38-45,108
+packages/ui/src/data/hooks.ts
+  h_0d88d2d82561a7 1-96
+packages/ui/src/data/index.ts
+  h_0d88d2d82561a7 1-10
+packages/ui/src/index.ts
+  h_0d88d2d82561a7 27-49
+packages/ui/src/manifest/types.ts
+  h_0d88d2d82561a7 56-57
+packages/ui/src/runtime/bridge.ts
+  h_0d88d2d82561a7 1-109
+packages/ui/src/runtime/client.ts
+  h_0d88d2d82561a7 1-248
+packages/ui/src/runtime/http.ts
+  h_0d88d2d82561a7 1-61
+packages/ui/src/runtime/index.ts
+  h_0d88d2d82561a7 1-13
+packages/ui/src/runtime/rest.ts
+  h_0d88d2d82561a7 1-162
+packages/ui/test/data-hooks.test.tsx
+  h_0d88d2d82561a7 1-182
+packages/ui/test/runtime.test.ts
+  h_0d88d2d82561a7 1-349
+packages/ui/test/setup-dom.ts
+  h_0d88d2d82561a7 1-31
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "1d38a46a9669a57fb4bbc560a78413604a89cf1f",
+  "prompts": {},
+  "humans": {
+    "h_0d88d2d82561a7": {
+      "author": "Mike Willbanks <me@mike.engineer>"
+    }
+  }
+}
