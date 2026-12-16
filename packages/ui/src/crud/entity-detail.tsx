@@ -171,10 +171,11 @@ function EntityDetailInner({
 }
 
 export function EntityDetailView(props: EntityDetailViewProps) {
-  if (!props.client) return <EntityDetailInner {...props} />
+  const detailKey = `${props.entity.key}:${props.record?.[props.entity.idField] ?? props.id ?? ''}`
+  if (!props.client) return <EntityDetailInner key={detailKey} {...props} />
   return (
     <McpUiProvider client={props.client}>
-      <EntityDetailInner {...props} />
+      <EntityDetailInner key={detailKey} {...props} />
     </McpUiProvider>
   )
 }

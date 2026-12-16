@@ -165,12 +165,22 @@ export function matchEntityRoute(
   const sorted = [...entries].sort(
     (a, b) => Number(a.path.includes(':')) - Number(b.path.includes(':'))
   )
+  const normalized = path.length > 1 ? path.replace(/\/+$/, '') : path
   for (const route of sorted) {
     const { regex, params } = templateToRegExp(route.path)
-    const match = regex.exec(path)
+    const match = regex.exec(normalized)
     if (match) {
       const idIndex = params.indexOf('id')
-      return { view: route.view, ...(idIndex >= 0 ? { id: match[idIndex + 1] } : {}) }
+      const rawId = idIndex >= 0 ? match[idIndex + 1] : undefined
+      let id = rawId
+      if (rawId !== undefined) {
+        try {
+          id = decodeURIComponent(rawId)
+        } catch {
+          id = rawId
+        }
+      }
+      return { view: route.view, ...(idIndex >= 0 ? { id } : {}) }
     }
   }
   return undefined

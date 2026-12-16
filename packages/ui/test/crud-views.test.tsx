@@ -994,6 +994,96 @@ describe('fetchAllRows cursor+limit exact-size final page (round-4)', () => {
   })
 })
 
+describe('cursor-only exact final page (round-7)', () => {
+  it('Next disabled when a full page carries no nextCursor', async () => {
+    const entity = users({
+      routeOps: {
+        list: {
+          toolName: 'users.list',
+          method: 'GET',
+          path: '/users',
+          querySchema: { type: 'object', properties: { cursor: { type: 'string' } } }
+        }
+      }
+    })
+    const ten = Array.from({ length: 10 }, (_, i) => ({ ...ROWS[0], id: String(i + 1) }))
+    const { client } = fakeClient(({ verb }) => (verb === 'list' ? { items: ten } : {}))
+    render(<EntityListView entity={entity} entities={[entity]} />, client)
+    await flush()
+    expect(buttonByText('Next')?.disabled).toBe(true)
+  })
+})
+
+describe('offset pagination contract (round-7)', () => {
+  it('listSupport/serverListArgs/fetchAllRows speak offset', async () => {
+    const entity = users({
+      routeOps: {
+        list: {
+          toolName: 'users.list',
+          method: 'GET',
+          path: '/users',
+          querySchema: {
+            type: 'object',
+            properties: { offset: { type: 'number' }, limit: { type: 'number' } }
+          }
+        }
+      }
+    })
+    expect(listSupport(entity).serverPagination).toBe(true)
+    expect(
+      serverListArgs(entity, { pageIndex: 2, pageSize: 10, sorting: [], columnFilters: [] })
+    ).toEqual({ offset: 20, limit: 10 })
+
+    const all = Array.from({ length: 25 }, (_, i) => ({ id: String(i + 1) }))
+    const fake = {
+      mode: 'bridge',
+      host: {},
+      call: async () => null,
+      callEntity: async (_e: unknown, _v: unknown, a?: Record<string, unknown>) => ({
+        items: all.slice(Number(a?.offset ?? 0), Number(a?.offset ?? 0) + 10)
+      })
+    } as never
+    const rows = await fetchAllRows(fake, entity)
+    expect(rows.length).toBe(25)
+  })
+})
+
+describe('form entity switch with equal ids (round-7)', () => {
+  it('remounts when the entity changes even if the record id is the same', async () => {
+    const usersEnt = users()
+    const teamsEnt = teams()
+    const { client } = fakeClient(() => ({ items: [] }))
+    const el = document.createElement('div')
+    document.body.appendChild(el)
+    const r = createRoot(el)
+    root = r
+    const view = (entity: ManifestEntity, record: Row) => (
+      <QueryClientProvider
+        client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
+      >
+        <EntityFormView
+          entity={entity}
+          entities={[entity]}
+          mode="update"
+          record={record}
+          client={client}
+        />
+      </QueryClientProvider>
+    )
+    act(() => {
+      r.render(view(usersEnt, { id: '1', name: 'Ada' }))
+    })
+    await flush()
+    setValue(byLabel('Name')!, 'Ada Typed')
+    await flush()
+    act(() => {
+      r.render(view(teamsEnt, { id: '1', name: 'TeamA' }))
+    })
+    await flush()
+    expect(byLabel('Name')?.value).toBe('TeamA')
+  })
+})
+
 describe('list capability detection', () => {
   const withQuery = (properties: Record<string, unknown>) =>
     users({

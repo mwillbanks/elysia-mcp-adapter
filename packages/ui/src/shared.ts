@@ -13,6 +13,19 @@ export function schemaProperties(schema: unknown): Record<string, unknown> {
   return out
 }
 
+/** First defined value of `key` on a schema or any of its `allOf` layers (recursive). */
+export function schemaProp(schema: unknown, key: string): unknown {
+  if (!isRecord(schema)) return undefined
+  if (schema[key] !== undefined) return schema[key]
+  if (Array.isArray(schema.allOf)) {
+    for (const layer of schema.allOf) {
+      const value = schemaProp(layer, key)
+      if (value !== undefined) return value
+    }
+  }
+  return undefined
+}
+
 /** `user-profile` / `orderItems` → `User profile` / `Order Items`. */
 export const humanize = (name: string): string => {
   const spaced = name.replace(/[_-]+/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2')

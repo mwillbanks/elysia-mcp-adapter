@@ -221,6 +221,55 @@ describe('inferEntities', () => {
     expect(users.fields.find((f) => f.name === 'tenantId')?.required).toBe(true)
   })
 
+  it('(g) get output with an array field is the bare record, not a collection unwrap', () => {
+    const item = objectSchema(
+      {
+        id: { type: 'string' },
+        name: { type: 'string' },
+        roles: { type: 'array', items: { type: 'string' } }
+      },
+      ['id']
+    )
+    const tools = [
+      tool('users.list', {
+        source: 'route',
+        outputSchema: { type: 'object', properties: { users: { type: 'array', items: item } } }
+      }),
+      tool('users.get', { source: 'route', outputSchema: item })
+    ]
+    const routeMeta = new Map([
+      meta('users.list', 'GET', '/users'),
+      meta('users.get', 'GET', '/users/:id')
+    ])
+    const { entities } = inferEntities(tools, routeMeta)
+    const users = entities.find((e) => e.key === 'users')!
+    expect(users.collectionKey).toBe('users')
+    expect(users.fields.map((f) => f.name)).toContain('roles')
+    expect(users.fields.map((f) => f.name)).toContain('name')
+  })
+
+  it('(h) field type/enum/format are read through allOf layers', () => {
+    const out = objectSchema({
+      id: { type: 'string' },
+      score: { allOf: [{ type: 'integer' }] },
+      contact: { allOf: [{ type: 'object' }, { type: 'string', format: 'email' }] },
+      state: { allOf: [{ enum: ['open', 'closed'] }] }
+    })
+    const tools = [
+      tool('users.list', { source: 'route', outputSchema: out }),
+      tool('users.get', { source: 'route', outputSchema: out })
+    ]
+    const routeMeta = new Map([
+      meta('users.list', 'GET', '/users'),
+      meta('users.get', 'GET', '/users/:id')
+    ])
+    const { entities } = inferEntities(tools, routeMeta)
+    const users = entities.find((e) => e.key === 'users')!
+    expect(users.fields.find((f) => f.name === 'score')?.type).toBe('integer')
+    expect(users.fields.find((f) => f.name === 'contact')?.format).toBe('email')
+    expect(users.fields.find((f) => f.name === 'state')?.enum).toEqual(['open', 'closed'])
+  })
+
   it('Review Focus #2: duplicate verb candidates drop the verb read-only, never guess writes', () => {
     const out = objectSchema({ id: { type: 'string' } })
     const tools = [

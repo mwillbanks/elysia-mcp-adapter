@@ -111,6 +111,55 @@ describe('matchEntityRoute static-over-param', () => {
   })
 })
 
+describe('matchEntityRoute normalization (round-7)', () => {
+  it('tolerates trailing slashes and decodes encoded ids', () => {
+    const e = entity('users', {
+      views: { list: true, detail: true, create: 'page', update: false, delete: false }
+    })
+    const resolved = resolveEntityRoutes(config(), e, { mode: 'bridge' })
+    expect(matchEntityRoute(resolved, '/users/new/')).toEqual({ view: 'create' })
+    expect(matchEntityRoute(resolved, '/users/a%20b')).toEqual({ view: 'detail', id: 'a b' })
+  })
+})
+
+describe('AppShell entity switching (round-7)', () => {
+  it('sidebar switch resets list state (page) for the new entity', async () => {
+    const many = (key: string) =>
+      Array.from({ length: 20 }, (_, i) => ({ id: String(i + 1), name: `${key} row ${i + 1}` }))
+    const pagingClient: McpUiClient = {
+      mode: 'bridge',
+      host: {},
+      call: async () => null,
+      callEntity: async (ent) => ({ items: many(ent.key) })
+    }
+    render(
+      <AppShell
+        manifest={manifest([entity('users'), entity('teams')])}
+        config={config()}
+        client={pagingClient}
+      />
+    )
+    await flush()
+    const next = [...document.querySelectorAll('button')].find(
+      (b) => b.textContent?.trim() === 'Next'
+    )!
+    await act(async () => {
+      next.click()
+    })
+    await flush()
+    expect(document.body.textContent).toContain('Page 2')
+    const teamsLink = [...document.querySelectorAll('a')].find(
+      (a) => a.textContent?.trim() === 'Teams'
+    )!
+    await act(async () => {
+      teamsLink.click()
+    })
+    await flush()
+    expect(document.body.textContent).toContain('Page 1')
+    expect(document.body.textContent).not.toContain('Page 2')
+  })
+})
+
 describe('AppShell', () => {
   it('nav lists only manifest entities plus config custom routes', async () => {
     const Custom = () => <p>custom-page</p>

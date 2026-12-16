@@ -284,7 +284,7 @@ export function EntityFormView({
   void _ignored
   // Remount on record switch: TanStack Form keeps touched values across
   // defaultValues changes, which would submit record A's values under B's id.
-  const formKey = `${props.mode}:${props.record?.[props.entity.idField] ?? ''}`
+  const formKey = `${props.entity.key}:${props.mode}:${props.record?.[props.entity.idField] ?? ''}`
   if (!client) return <EntityFormInner key={formKey} {...props} />
   return (
     <McpUiProvider client={client as McpUiClient}>

@@ -1,6 +1,6 @@
 import type { McpRouteMetadata, McpToolDefinition } from '@mwillbanks/elysia-mcp-adapter'
 import type { EntityVerb } from '../config.js'
-import { humanize, isRecord, schemaProperties } from '../shared.js'
+import { humanize, isRecord, schemaProp, schemaProperties } from '../shared.js'
 import type {
   ManifestEntity,
   ManifestField,
@@ -41,10 +41,12 @@ const singularize = (key: string): string =>
 /** Unwrap a list output schema to its item schema, reporting an array-valued collection key. */
 function unwrapListSchema(schema: Schema | undefined): { item?: Schema; collectionKey?: string } {
   if (!isRecord(schema)) return {}
-  if (schema.type === 'array' && isRecord(schema.items)) return { item: schema.items }
+  const items = schemaProp(schema, 'items')
+  if (schemaProp(schema, 'type') === 'array' && isRecord(items)) return { item: items }
   for (const [name, prop] of Object.entries(propsOf(schema))) {
-    if (prop.type === 'array' && isRecord(prop.items)) {
-      return { item: prop.items, collectionKey: name === 'items' ? undefined : name }
+    const propItems = schemaProp(prop, 'items')
+    if (schemaProp(prop, 'type') === 'array' && isRecord(propItems)) {
+      return { item: propItems, collectionKey: name === 'items' ? undefined : name }
     }
   }
   return {}
@@ -62,16 +64,16 @@ function bodySchemaOf(
 }
 
 function widgetFor(schema: Schema): string | undefined {
-  if (Array.isArray(schema.enum)) return 'select'
-  if (schema.type === 'boolean') return 'switch'
-  if (schema.format === 'email') return 'email'
-  if (schema.format === 'date-time') return 'datetime'
-  if (schema.format === 'date') return 'date'
+  if (Array.isArray(schemaProp(schema, 'enum'))) return 'select'
+  if (schemaProp(schema, 'type') === 'boolean') return 'switch'
+  if (schemaProp(schema, 'format') === 'email') return 'email'
+  if (schemaProp(schema, 'format') === 'date-time') return 'datetime'
+  if (schemaProp(schema, 'format') === 'date') return 'date'
   return undefined
 }
 
 function fieldType(schema: Schema): ManifestField['type'] {
-  const t = schema.type
+  const t = schemaProp(schema, 'type')
   return t === 'string' ||
     t === 'number' ||
     t === 'integer' ||
@@ -79,7 +81,7 @@ function fieldType(schema: Schema): ManifestField['type'] {
     t === 'array' ||
     t === 'object'
     ? t
-    : Array.isArray(schema.enum)
+    : Array.isArray(schemaProp(schema, 'enum'))
       ? 'string'
       : 'unknown'
 }
@@ -105,9 +107,17 @@ export function buildFields(
     const output =
       (isRecord(tool.outputSchema) ? tool.outputSchema : undefined) ?? meta?.responseSchema
     if (!output) continue
-    itemSchema = unwrapListSchema(output).item ?? output
-    if (verb === 'get' || verb === 'list' || tool.name.endsWith('.get') || meta?.method === 'GET')
+    const effectiveVerb =
+      verb ??
+      (tool.name.endsWith('.list') ? 'list' : tool.name.endsWith('.get') ? 'get' : undefined)
+    if (effectiveVerb === 'list') {
+      itemSchema = unwrapListSchema(output).item ?? output
       break
+    }
+    if (effectiveVerb === 'get') {
+      itemSchema = output
+      break
+    }
   }
 
   const formProps: Record<string, Schema> = {}
@@ -137,8 +147,10 @@ export function buildFields(
     }
     const widget = widgetFor(merged)
     if (widget) field.widget = widget
-    if (typeof merged.format === 'string') field.format = merged.format
-    if (Array.isArray(merged.enum)) field.enum = merged.enum as ManifestField['enum']
+    const format = schemaProp(merged, 'format')
+    if (typeof format === 'string') field.format = format
+    const enumValues = schemaProp(merged, 'enum')
+    if (Array.isArray(enumValues)) field.enum = enumValues as ManifestField['enum']
     if (hasForm && !(name in formProps)) field.readOnly = true
     fields.push(field)
   }
@@ -151,7 +163,8 @@ function collectionKeyOf(
   entries: readonly FieldToolEntry[],
   metas: ReadonlyMap<string, McpRouteMetadata>
 ): string | undefined {
-  for (const { tool } of entries) {
+  for (const { tool, verb } of entries) {
+    if (verb !== 'list' && tool.name.endsWith('.list') === false) continue
     const output = isRecord(tool.outputSchema)
       ? tool.outputSchema
       : metas.get(tool.name)?.responseSchema

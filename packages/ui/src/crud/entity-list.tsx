@@ -254,9 +254,13 @@ function EntityListInner({ entity, entities, navigate, client }: EntityListViewP
   const canNext = support.serverPagination
     ? pageCount !== undefined
       ? pagination.pageIndex + 1 < pageCount
-      : data?.nextCursor !== undefined && data?.nextCursor !== null
-        ? true
-        : items.length >= pagination.pageSize
+      : support.pageArg
+        ? data?.nextCursor !== undefined && data?.nextCursor !== null
+          ? true
+          : items.length >= pagination.pageSize
+        : support.cursorArg
+          ? cursors[pagination.pageIndex + 1] !== undefined
+          : table.getCanNextPage()
     : table.getCanNextPage()
 
   const setFilterArg = (arg: string, value: string) => {
@@ -440,10 +444,10 @@ function EntityListInner({ entity, entities, navigate, client }: EntityListViewP
 }
 
 export function EntityListView(props: EntityListViewProps) {
-  if (!props.client) return <EntityListInner {...props} />
+  if (!props.client) return <EntityListInner key={props.entity.key} {...props} />
   return (
     <McpUiProvider client={props.client}>
-      <EntityListInner {...props} />
+      <EntityListInner key={props.entity.key} {...props} />
     </McpUiProvider>
   )
 }

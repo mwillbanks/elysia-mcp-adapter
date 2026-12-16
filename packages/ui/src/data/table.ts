@@ -11,7 +11,7 @@ import {
 import type { ColumnFiltersState, SortingState } from '@tanstack/react-table'
 import type { ExtractedList, ManifestEntity } from '../manifest/types.js'
 import type { McpUiClient } from '../runtime/client.js'
-import { isRecord, schemaProperties } from '../shared.js'
+import { isRecord, schemaProp, schemaProperties } from '../shared.js'
 
 export type Row = Record<string, unknown>
 
@@ -52,7 +52,7 @@ export interface ListSupport {
   stringFilterArgs: string[]
 }
 
-const PAGE_NAMES = ['page', 'pageIndex'] as const
+const PAGE_NAMES = ['page', 'pageIndex', 'offset'] as const
 const PAGE_SIZE_NAMES = ['pageSize', 'perPage', 'limit', 'size'] as const
 const CURSOR_NAMES = ['cursor', 'nextCursor'] as const
 const SORT_NAMES = ['sort', 'orderBy', 'order', 'sortBy'] as const
@@ -82,7 +82,7 @@ export function listSupport(entity: ManifestEntity): ListSupport {
     serverSorting: Boolean(sortArg),
     serverFiltering: Boolean(searchArg) || filterArgs.length > 0,
     filterArgs,
-    stringFilterArgs: filterArgs.filter((n) => isRecord(props?.[n]) && props[n].type === 'string')
+    stringFilterArgs: filterArgs.filter((n) => schemaProp(props?.[n], 'type') === 'string')
   }
   if (pageArg) support.pageArg = pageArg
   if (pageSizeArg) support.pageSizeArg = pageSizeArg
@@ -106,7 +106,8 @@ export interface TableStateArgs {
 export function serverListArgs(entity: ManifestEntity, state: TableStateArgs): Row {
   const support = listSupport(entity)
   const args: Row = {}
-  if (support.pageArg) args[support.pageArg] = state.pageIndex + 1
+  if (support.pageArg === 'offset') args[support.pageArg] = state.pageIndex * state.pageSize
+  else if (support.pageArg) args[support.pageArg] = state.pageIndex + 1
   if (support.pageSizeArg && support.serverPagination) args[support.pageSizeArg] = state.pageSize
   if (support.cursorArg && state.cursor !== undefined) args[support.cursorArg] = state.cursor
   if (support.sortArg && state.sorting[0]) {
@@ -142,8 +143,11 @@ export async function fetchAllRows(
   for (let i = 0; i < maxPages; i++) {
     const args: Record<string, unknown> = {}
     if (support.cursorArg && cursor !== undefined) args[support.cursorArg] = cursor
-    else if (support.pageArg && page > 1) args[support.pageArg] = page
-    else if (support.pageSizeArg && !support.pageArg && !support.cursorArg) {
+    else if (support.pageArg === 'offset' && page > 1 && firstPageSize !== undefined) {
+      args[support.pageArg] = (page - 1) * firstPageSize
+    } else if (support.pageArg && support.pageArg !== 'offset' && page > 1) {
+      args[support.pageArg] = page
+    } else if (support.pageSizeArg && !support.pageArg && !support.cursorArg) {
       args[support.pageSizeArg] = limitValue
     }
     const res = (await client.callEntity(entity, 'list', args)) as ExtractedList
