@@ -1,0 +1,14 @@
+packages/ui/src/paging.ts
+  h_0d88d2d82561a7 216-232,257,333-369,393,396-406,408-410
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "34bcf92024463d01fdd7f5b68d3f53a0e883b8e5",
+  "prompts": {},
+  "humans": {
+    "h_0d88d2d82561a7": {
+      "author": "Mike Willbanks <me@mike.engineer>"
+    }
+  }
+}
