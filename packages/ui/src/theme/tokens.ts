@@ -50,7 +50,13 @@ export const defaultTheme: Readonly<McpUiTheme> = Object.freeze({
   fontMono: 'ui-monospace, monospace'
 })
 
-/** Merge a per-app theme over the package default. Always returns a fresh object. */
+/** Merge a per-app theme over the package default. Undefined tokens fall back to the default. */
 export function resolveTheme(theme?: McpUiTheme): McpUiTheme {
-  return { ...defaultTheme, ...theme }
+  const resolved: McpUiTheme = { ...defaultTheme }
+
+  for (const [token, value] of Object.entries(theme ?? {}) as [keyof McpUiTheme, string][]) {
+    if (value !== undefined) resolved[token] = value
+  }
+
+  return resolved
 }

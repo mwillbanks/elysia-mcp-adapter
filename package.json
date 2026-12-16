@@ -54,7 +54,7 @@
   "scripts": {
     "build": "bun scripts/clean-dist.ts && bun --bun tsc -p tsconfig.build.json",
     "typecheck": "bun check",
-    "test": "bun test --bail",
+    "test": "bun test --bail && bun run --cwd packages/ui test",
     "lint": "bun fmt --check src test scripts examples \"*.json\" bunfig.toml",
     "format": "bun fmt src test scripts examples \"*.json\" bunfig.toml && bun run --cwd website format",
     "fallow": "bun --bun ./node_modules/fallow/bin/fallow --no-cache --fail-on-issues && bun --bun ./node_modules/fallow/bin/fallow --root website --no-cache --fail-on-issues",
