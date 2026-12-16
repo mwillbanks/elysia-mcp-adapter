@@ -1,0 +1,20 @@
+packages/ui/src/index.ts
+  h_0d88d2d82561a7 49-53
+packages/ui/src/server/register.ts
+  h_0d88d2d82561a7 1-5,7,21-32,34-45,112-117,129-131,170,186-218
+packages/ui/src/standalone.ts
+  h_0d88d2d82561a7 1-56
+packages/ui/test/standalone.test.ts
+  h_0d88d2d82561a7 1-250
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "4eb6d47f56d1a564fed201c6d386891816fe105c",
+  "prompts": {},
+  "humans": {
+    "h_0d88d2d82561a7": {
+      "author": "Mike Willbanks <me@mike.engineer>"
+    }
+  }
+}
