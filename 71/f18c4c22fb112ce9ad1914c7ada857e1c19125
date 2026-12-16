@@ -1,0 +1,58 @@
+CHANGELOG.md
+  h_0d88d2d82561a7 12
+packages/ui/package.json
+  h_0d88d2d82561a7 46-57
+packages/ui/src/builder.ts
+  h_0d88d2d82561a7 24-25,90-95
+packages/ui/src/config.ts
+  h_0d88d2d82561a7 2,103-104,138-139
+packages/ui/src/crud/entity-form.tsx
+  h_0d88d2d82561a7 28-30,100,155-170,181-186
+packages/ui/src/crud/field-widgets.tsx
+  h_0d88d2d82561a7 1-80
+packages/ui/src/crud/registry-parts.ts
+  h_0d88d2d82561a7 1-2,73-231
+packages/ui/src/crud/states.tsx
+  h_0d88d2d82561a7 1-8,16-19,31-34
+packages/ui/src/index.ts
+  h_0d88d2d82561a7 21,41-93
+packages/ui/src/registry-context.ts
+  h_0d88d2d82561a7 1-45
+packages/ui/src/registry-resolve.tsx
+  h_0d88d2d82561a7 1-195
+packages/ui/src/registry.tsx
+  h_0d88d2d82561a7 1-95
+packages/ui/src/routing.ts
+  h_0d88d2d82561a7 1-194
+packages/ui/src/runtime/bridge.ts
+  h_0d88d2d82561a7 1-4,26-31,90
+packages/ui/src/runtime/client.ts
+  h_0d88d2d82561a7 1-5,11-14,19-21
+packages/ui/src/shell/defaults.tsx
+  h_0d88d2d82561a7 1-55
+packages/ui/src/shell/index.ts
+  h_0d88d2d82561a7 1
+packages/ui/src/shell/shell.tsx
+  h_0d88d2d82561a7 1-232
+packages/ui/src/theme/css.ts
+  h_0d88d2d82561a7 3,32-35
+packages/ui/src/theme/index.ts
+  h_0d88d2d82561a7 2
+packages/ui/src/theme/tokens.ts
+  h_0d88d2d82561a7 25-26,55-73,75,77,79,81-92
+packages/ui/test/registry.test.tsx
+  h_0d88d2d82561a7 1-247
+packages/ui/test/shell.test.tsx
+  h_0d88d2d82561a7 1-190
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "71f18c4c22fb112ce9ad1914c7ada857e1c19125",
+  "prompts": {},
+  "humans": {
+    "h_0d88d2d82561a7": {
+      "author": "Mike Willbanks <me@mike.engineer>"
+    }
+  }
+}
