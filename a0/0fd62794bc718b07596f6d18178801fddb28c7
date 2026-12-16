@@ -1,0 +1,53 @@
+packages/ui/skills/elysia-mcp-adapter-ui/references/can-boundary.md
+  s_8bd3f9c88bd85f::t_bb1c920114461d 10-16
+packages/ui/src/client-app.tsx
+  s_8bd3f9c88bd85f::t_a53f1174a71824 8,47-48,153-156
+packages/ui/src/crud/client-can.ts
+  s_3271c896bb59c1::t_8ac06da30f6125 20-24
+packages/ui/src/crud/entity-list.tsx
+  s_8bd3f9c88bd85f::t_ae40ea9f158b27 258-259
+packages/ui/src/data/form.ts
+  s_3271c896bb59c1::t_95df461aeb1398 49-63,69,93-104
+packages/ui/src/data/table.ts
+  s_8bd3f9c88bd85f::t_27f7460d541de4 14,62,161-166
+packages/ui/src/manifest/id-arg.ts
+  s_8bd3f9c88bd85f::t_01d30af27854d2 1,12-13
+packages/ui/src/manifest/infer.ts
+  s_8bd3f9c88bd85f::t_707493a2c3c713 3,23
+packages/ui/src/runtime/bridge.ts
+  s_3271c896bb59c1::t_4f024d9cf54124 120-121,133
+packages/ui/src/runtime/client.ts
+  s_8bd3f9c88bd85f::t_35424e9e330713 8,222
+packages/ui/src/runtime/rest.ts
+  s_8bd3f9c88bd85f::t_41e14831407a06 2,19,94
+packages/ui/src/shared.ts
+  s_8bd3f9c88bd85f::t_d66ee941e40eeb 5-15
+packages/ui/test/crud-views.test.tsx
+  s_8bd3f9c88bd85f::t_f36a98675bf12c 13,16,406,416-430,451,822-928
+packages/ui/test/runtime.test.ts
+  s_8bd3f9c88bd85f::t_f443460ec43176 118-177
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a00fd62794bc718b07596f6d18178801fddb28c7",
+  "prompts": {},
+  "sessions": {
+    "s_3271c896bb59c1": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27b28-5744-70c1-a1b3-d633e96f0990",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Mike Willbanks <me@mike.engineer>"
+    },
+    "s_8bd3f9c88bd85f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2779e-69c2-7c11-9e95-9cd42a1a6aef",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Mike Willbanks <me@mike.engineer>"
+    }
+  }
+}
