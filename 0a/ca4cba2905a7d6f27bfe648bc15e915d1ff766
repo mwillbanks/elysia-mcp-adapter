@@ -1,0 +1,28 @@
+examples/ui-admin/build.ts
+  h_0d88d2d82561a7 7
+examples/ui-widget/build.ts
+  h_0d88d2d82561a7 7
+packages/ui/src/build/index.ts
+  h_0d88d2d82561a7 47,53-54,61,67,71,75-100,105-107,111,149,257
+packages/ui/src/crud/client-can.ts
+  h_0d88d2d82561a7 12
+packages/ui/src/manifest/merge.ts
+  h_0d88d2d82561a7 339
+packages/ui/src/theme/index.ts
+  h_0d88d2d82561a7 1
+packages/ui/test/build.test.ts
+  h_0d88d2d82561a7 7,143-145,166-170,176-191
+packages/ui/test/manifest-merge.test.ts
+  h_0d88d2d82561a7 3,222-239
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0aca4cba2905a7d6f27bfe648bc15e915d1ff766",
+  "prompts": {},
+  "humans": {
+    "h_0d88d2d82561a7": {
+      "author": "Mike Willbanks <me@mike.engineer>"
+    }
+  }
+}
