@@ -7,7 +7,7 @@ import type { McpAppConfig } from '../src/config.js'
 import type { ManifestEntity, McpUiManifest } from '../src/manifest/types.js'
 import type { McpUiClient } from '../src/runtime/client.js'
 import { AppShell, navEntities } from '../src/shell/index.js'
-import { matchEntityRoute, resolveEntityRoutes } from '../src/routing.js'
+import { matchEntityRoute, pathForView, resolveEntityRoutes } from '../src/routing.js'
 import type { CrudNavigateAction } from '../src/crud/registry-parts.js'
 
 const entity = (key: string, over: Partial<ManifestEntity> = {}): ManifestEntity =>
@@ -283,6 +283,27 @@ describe('controlled-path delete target (round-10)', () => {
     await flush()
     expect(document.body.textContent).not.toContain('Confirm delete')
     expect(document.body.textContent).toContain('Users row')
+  })
+})
+
+describe('pathForView param substitution (round-14)', () => {
+  it('returns undefined instead of a literal template when id is omitted, and substitutes any param name', () => {
+    const e = entity('users', {
+      views: { list: true, detail: true, create: 'page', update: false, delete: false }
+    })
+    const resolved = resolveEntityRoutes(config(), e, { mode: 'bridge' })
+    expect(pathForView(resolved, 'detail')).toBeUndefined()
+    expect(pathForView(resolved, 'detail', '7')).toBe('/users/7')
+    expect(pathForView(resolved, 'list')).toBe('/users')
+
+    const custom = resolveEntityRoutes(
+      config({
+        entities: [{ key: 'users', routes: { detail: '/:recordId' } } as never]
+      }),
+      e,
+      { mode: 'bridge' }
+    )
+    expect(pathForView(custom, 'detail', 'a b')).toBe('/users/a%20b')
   })
 })
 

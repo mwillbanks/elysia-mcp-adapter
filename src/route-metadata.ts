@@ -1,6 +1,10 @@
 import { normalizeOptions } from './options.js'
 import { getMcpRegistry } from './registry.js'
-import { composeRouteOutputSchema, normalizeRouteInputSchema } from './schema/compose.js'
+import {
+  composeRouteOutputSchema,
+  normalizeRouteInputSchema,
+  routeInputSchemaForSlot
+} from './schema/compose.js'
 import { ensureMcpState } from './state.js'
 import type { AnyElysiaApp, McpRouteMetadata } from './types.js'
 
@@ -21,8 +25,10 @@ export function getMcpRouteMetadata(app: AnyElysiaApp): Map<string, McpRouteMeta
       toolName: tool.name,
       method: operation.method,
       path: operation.path,
+      // Same predicate invocation uses: only a normalized (object-producing)
+      // override flattens; boolean/non-object overrides normalize away.
       inputMode:
-        typeof operation.mcp === 'object' && operation.mcp?.inputSchema
+        routeInputSchemaForSlot(operation, 'input', options) !== undefined
           ? 'flatten'
           : options.inputMode,
       paramsSchema: normalizeRouteInputSchema(operation, 'tool', 'params', options),

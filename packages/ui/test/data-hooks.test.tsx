@@ -273,6 +273,46 @@ describe('useMcpInfinite repeated cursor (round-13)', () => {
   })
 })
 
+describe('useMcpInfinite alternating cursor (round-14)', () => {
+  it('stops when the next cursor was already used (A→B→A cycle)', async () => {
+    const client = fakeClient(async (_e, _verb, args) => {
+      const cursor = (args as { cursor?: unknown } | undefined)?.cursor
+      return {
+        items: [{ id: String(cursor ?? 'start') }],
+        nextCursor: cursor === 'A' ? 'B' : 'A'
+      }
+    })
+    const users = entity({
+      routeOps: {
+        list: {
+          toolName: 'users.list',
+          method: 'GET',
+          path: '/users',
+          querySchema: { type: 'object', properties: { cursor: { type: 'string' } } }
+        }
+      }
+    } as never)
+    let result!: ReturnType<typeof useMcpInfinite>
+    function Probe() {
+      result = useMcpInfinite(users)
+      return null
+    }
+    render(Probe, client)
+    await flush(40)
+    expect(result.data?.pages).toHaveLength(1)
+    await act(async () => {
+      await result.fetchNextPage()
+    })
+    await flush()
+    await act(async () => {
+      await result.fetchNextPage()
+    })
+    await flush()
+    expect(result.data?.pages).toHaveLength(3)
+    expect(result.hasNextPage).toBe(false)
+  })
+})
+
 describe('useMcpInfinite', () => {
   it('pages using the extracted nextCursor', async () => {
     const seenCursors: unknown[] = []

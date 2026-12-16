@@ -110,8 +110,17 @@ export function useMcpInfinite(entity: ManifestEntity, args?: Record<string, unk
         'list',
         pageParam as Record<string, unknown>
       ) as Promise<ExtractedList>,
-    getNextPageParam: (lastPage, allPages, lastPageParam) => {
+    getNextPageParam: (lastPage, allPages, lastPageParam, allPageParams) => {
+      const usedCursors = (key: string) =>
+        allPageParams.map((p) => (p as Record<string, unknown> | undefined)?.[key])
       if (support.cursorArg) {
+        // History-aware stop: a cycling cursor (A→B→A) never trips the
+        // immediate-repeat check in advanceListArgs.
+        if (
+          lastPage.nextCursor != null &&
+          usedCursors(support.cursorArg).includes(lastPage.nextCursor)
+        )
+          return undefined
         const fetchedBefore = allPages.slice(0, -1).reduce((n, p) => n + (p.items?.length ?? 0), 0)
         return advanceListArgs(
           entity,
@@ -122,9 +131,8 @@ export function useMcpInfinite(entity: ManifestEntity, args?: Record<string, unk
         )
       }
       if (cursorArg) {
-        // Fallback 'cursor' name (undeclared contract): same no-progress stop.
-        return lastPage.nextCursor != null &&
-          lastPage.nextCursor !== (lastPageParam as Record<string, unknown>)[cursorArg]
+        // Fallback 'cursor' name (undeclared contract): same history stop.
+        return lastPage.nextCursor != null && !usedCursors(cursorArg).includes(lastPage.nextCursor)
           ? { ...(lastPageParam as Record<string, unknown>), [cursorArg]: lastPage.nextCursor }
           : undefined
       }

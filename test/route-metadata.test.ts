@@ -60,6 +60,17 @@ describe('getMcpRouteMetadata inputMode', () => {
     expect(meta.get('things.get')?.inputMode).toBe('envelope')
     expect(meta.get('custom.thing')?.inputMode).toBe('flatten')
 
+    // Boolean schema `true` is not a usable override: invocation normalizes
+    // it away, so metadata must agree (envelope), not report flatten.
+    const boolOverride = new Elysia()
+      .use(mcp({ server, transport: { validateOrigin: false } }))
+      .get('/bool/:id', ({ params }) => ({ id: params.id }), {
+        params: t.Object({ id: t.String() }),
+        detail: { operationId: 'bool.thing' },
+        mcp: { inputSchema: true as never }
+      })
+    expect(getMcpRouteMetadata(boolOverride).get('bool.thing')?.inputMode).toBe('envelope')
+
     const flat = new Elysia()
       .use(mcp({ server, inputMode: 'flatten', transport: { validateOrigin: false } }))
       .get('/things/:id', ({ params }) => ({ id: params.id }), {

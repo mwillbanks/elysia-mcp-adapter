@@ -200,6 +200,6 @@ export function pathForView(
 ): string | undefined {
   const route = resolved.routes[view]
   if (!route) return undefined
-  if (id === undefined) return route.path
-  return route.path.replace(/:id/g, encodeURIComponent(String(id)))
+  if (id === undefined) return /:[A-Za-z0-9_]+/.test(route.path) ? undefined : route.path
+  return route.path.replace(/:[A-Za-z0-9_]+/, encodeURIComponent(String(id)))
 }

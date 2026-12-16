@@ -1315,6 +1315,64 @@ describe('relation select fetch failure (round-13)', () => {
   })
 })
 
+describe('alternating cursor cycle (round-14)', () => {
+  it('fetchAllRows throws on an A→B→A cursor cycle', async () => {
+    const entity = users({
+      routeOps: {
+        list: {
+          toolName: 'users.list',
+          method: 'GET',
+          path: '/users',
+          querySchema: { type: 'object', properties: { cursor: { type: 'string' } } }
+        }
+      }
+    })
+    const fake = {
+      mode: 'bridge',
+      host: {},
+      call: async () => null,
+      callEntity: async (_e: unknown, _v: unknown, a?: Record<string, unknown>) => ({
+        items: [{ id: String(a?.cursor ?? 'start') }],
+        nextCursor: a?.cursor === 'A' ? 'B' : 'A'
+      })
+    } as never
+    await expect(fetchAllRows(fake, entity)).rejects.toThrow(/cursor|truncat/i)
+  })
+
+  it('list view disables Next when the next cursor was already used', async () => {
+    const entity = users({
+      routeOps: {
+        list: {
+          toolName: 'users.list',
+          method: 'GET',
+          path: '/users',
+          querySchema: { type: 'object', properties: { cursor: { type: 'string' } } }
+        }
+      }
+    })
+    const { client } = fakeClient(({ verb, args }) => {
+      if (verb !== 'list') return {}
+      return {
+        items: [
+          {
+            ...ROWS[0],
+            id: String(args?.cursor ?? 'start'),
+            name: `page-${args?.cursor ?? 'start'}`
+          }
+        ],
+        nextCursor: args?.cursor === 'A' ? 'B' : 'A'
+      }
+    })
+    render(<EntityListView entity={entity} entities={[entity]} />, client)
+    await flush()
+    click(buttonByText('Next')!)
+    await flush()
+    click(buttonByText('Next')!)
+    await flush()
+    expect((buttonByText('Next') as HTMLButtonElement).disabled).toBe(true)
+  })
+})
+
 describe('list capability detection', () => {
   const withQuery = (properties: Record<string, unknown>) =>
     users({

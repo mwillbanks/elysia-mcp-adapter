@@ -171,7 +171,9 @@ function EntityListInner({ entity, entities, navigate, client }: EntityListViewP
     const next = data?.nextCursor
     if (next === undefined || next === null) return
     setCursors((prev) =>
-      prev[pagination.pageIndex + 1] === next ? prev : { ...prev, [pagination.pageIndex + 1]: next }
+      prev[pagination.pageIndex + 1] === next || Object.values(prev).includes(next)
+        ? prev
+        : { ...prev, [pagination.pageIndex + 1]: next }
     )
   }, [data?.nextCursor, pagination.pageIndex, query.isFetching])
 
@@ -268,8 +270,15 @@ function EntityListInner({ entity, entities, navigate, client }: EntityListViewP
     resetToFirstPage()
   }
 
+  const cursorRepeated =
+    data?.nextCursor !== undefined &&
+    data?.nextCursor !== null &&
+    Object.entries(cursors).some(
+      ([index, cursor]) => Number(index) <= pagination.pageIndex && cursor === data.nextCursor
+    )
   const canNext = support.serverPagination
     ? !query.isFetching &&
+      !cursorRepeated &&
       (pageCount !== undefined
         ? pagination.pageIndex + 1 < pageCount
         : advanceListArgs(
