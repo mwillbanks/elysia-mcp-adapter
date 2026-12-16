@@ -526,6 +526,47 @@ describe('inferEntities', () => {
     expect(users.fields.find((f) => f.name === 'nickname')?.required).toBe(true)
   })
 
+  it('(s) own type filters enum values; contradictory const+union yields no enum', () => {
+    const out = objectSchema({
+      id: { type: 'string' },
+      state: { type: 'string', enum: ['a', 'b'] },
+      contra: { const: 'x', anyOf: [{ type: 'integer' }] },
+      narrowed: {
+        enum: ['a', 'b', 'c'],
+        anyOf: [{ allOf: [{ enum: ['a'] }] }, { type: 'integer' }]
+      },
+      onlyNull: { enum: ['a', null as never], anyOf: [{ const: null }] }
+    })
+    const body = objectSchema({
+      state: { type: 'integer' }
+    })
+    const tools = [
+      tool('users.list', { source: 'route', outputSchema: out }),
+      tool('users.get', { source: 'route', outputSchema: out }),
+      tool('users.create', { source: 'route', inputSchema: body, outputSchema: out })
+    ]
+    const routeMeta = new Map([
+      meta('users.list', 'GET', '/users'),
+      meta('users.get', 'GET', '/users/:id'),
+      meta('users.create', 'POST', '/users', { bodySchema: body })
+    ])
+    const { entities } = inferEntities(tools, routeMeta)
+    const users = entities.find((e) => e.key === 'users')!
+    // Output enum [a,b] merged under form type integer: no valid select options.
+    const state = users.fields.find((f) => f.name === 'state')!
+    expect(state.type).toBe('integer')
+    expect(state.enum).toBeUndefined()
+    expect(state.widget).not.toBe('select')
+    // Contradictory const+union: no enum resurrection via literal fallback.
+    const contra = users.fields.find((f) => f.name === 'contra')!
+    expect(contra.enum).toBeUndefined()
+    expect(contra.widget).not.toBe('select')
+    // Nested allOf branch narrows the sibling enum.
+    expect(users.fields.find((f) => f.name === 'narrowed')?.enum).toEqual(['a'])
+    // All-null union: only null survives.
+    expect(users.fields.find((f) => f.name === 'onlyNull')?.enum).toEqual([null])
+  })
+
   it('Review Focus #2: duplicate verb candidates drop the verb read-only, never guess writes', () => {
     const out = objectSchema({ id: { type: 'string' } })
     const tools = [

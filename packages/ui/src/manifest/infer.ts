@@ -5,7 +5,6 @@ import {
   isRecord,
   requiredKeys,
   schemaEnumValues,
-  schemaLiteralEnum,
   schemaProp,
   schemaProperties
 } from '../shared.js'
@@ -62,7 +61,7 @@ function bodySchemaOf(
 }
 
 function widgetFor(schema: Schema): string | undefined {
-  if (schemaEnumValues(schema) ?? schemaLiteralEnum(schema)) return 'select'
+  if (schemaEnumValues(schema)) return 'select'
   if (schemaProp(schema, 'type') === 'boolean') return 'switch'
   if (schemaProp(schema, 'format') === 'email') return 'email'
   if (schemaProp(schema, 'format') === 'date-time') return 'datetime'
@@ -81,7 +80,7 @@ function fieldType(schema: Schema): ManifestField['type'] {
     t === 'object'
   )
     return t
-  const literals = schemaLiteralEnum(schema)
+  const literals = schemaEnumValues(schema)
   if (literals?.length) {
     if (literals.every((v) => typeof v === 'number'))
       return literals.every((v) => Number.isInteger(v)) ? 'integer' : 'number'
@@ -173,7 +172,7 @@ export function buildFields(
     if (widget) field.widget = widget
     const format = schemaProp(merged, 'format')
     if (typeof format === 'string') field.format = format
-    const enumValues = schemaEnumValues(merged) ?? schemaLiteralEnum(merged)
+    const enumValues = schemaEnumValues(merged)
     if (Array.isArray(enumValues)) field.enum = enumValues as ManifestField['enum']
     if (hasForm && !(name in formProps)) field.readOnly = true
     fields.push(field)

@@ -92,32 +92,41 @@ export function schemaEnumValues(schema: unknown): unknown[] | undefined {
   return values?.length ? values : undefined
 }
 
+function typeAllows(type: unknown, value: unknown): boolean {
+  const types = Array.isArray(type) ? type : [type]
+  return types.some((t) => {
+    switch (t) {
+      case 'string':
+        return typeof value === 'string'
+      case 'integer':
+        return Number.isInteger(value)
+      case 'number':
+        return typeof value === 'number'
+      case 'boolean':
+        return typeof value === 'boolean'
+      case 'array':
+        return Array.isArray(value)
+      case 'object':
+        return typeof value === 'object' && value !== null && !Array.isArray(value)
+      case 'null':
+        return value === null
+      default:
+        return true
+    }
+  })
+}
+
 function branchAllowsValue(branch: unknown, value: unknown): boolean {
   if (!isRecord(branch)) return true
-  if (Array.isArray(branch.enum)) return branch.enum.includes(value)
-  if ('const' in branch) return branch.const === value
-  switch (branch.type) {
-    case 'string':
-      return typeof value === 'string'
-    case 'integer':
-      return Number.isInteger(value)
-    case 'number':
-      return typeof value === 'number'
-    case 'boolean':
-      return typeof value === 'boolean'
-    case 'array':
-      return Array.isArray(value)
-    case 'object':
-      return typeof value === 'object' && value !== null && !Array.isArray(value)
-    default:
-      return true
-  }
+  // Recurse through the full filter so allOf/anyOf nesting is honored.
+  return filterValuesForSchema(branch, [value]).length === 1
 }
 
 /** Narrow `values` to those provably allowed by every constraint layer of `schema`. */
 function filterValuesForSchema(schema: unknown, values: unknown[]): unknown[] {
   if (!isRecord(schema)) return values
   let out = values
+  if (schema.type !== undefined) out = out.filter((v) => typeAllows(schema.type, v))
   if (Array.isArray(schema.enum)) out = out.filter((v) => (schema.enum as unknown[]).includes(v))
   if ('const' in schema) out = out.filter((v) => v === schema.const)
   if (Array.isArray(schema.allOf)) {
@@ -128,6 +137,7 @@ function filterValuesForSchema(schema: unknown, values: unknown[]): unknown[] {
     if (!Array.isArray(branches)) continue
     const live = branches.filter((b) => !isNullBranch(b))
     if (live.length) out = out.filter((v) => live.some((b) => branchAllowsValue(b, v)))
+    else out = out.filter((v) => v === null)
   }
   return out
 }
@@ -170,24 +180,6 @@ function enumSetOf(schema: unknown): unknown[] | undefined {
   // values no branch admits (see filterValuesForSchema).
   if (result !== undefined) result = filterValuesForSchema(schema, result)
   return result
-}
-
-/** Literal values when every non-null union branch (or the schema itself) is a `const`. */
-export function schemaLiteralEnum(schema: unknown): unknown[] | undefined {
-  if (!isRecord(schema)) return undefined
-  if ('const' in schema) return [schema.const]
-  for (const group of ['anyOf', 'oneOf'] as const) {
-    const branches = schema[group]
-    if (!Array.isArray(branches)) continue
-    const values: unknown[] = []
-    for (const branch of branches) {
-      if (!isRecord(branch) || branch.type === 'null' || branch.const === null) continue
-      if (!('const' in branch)) return undefined
-      values.push(branch.const)
-    }
-    return values.length ? values : undefined
-  }
-  return undefined
 }
 
 /** First defined value of `key` on a schema or any of its `allOf` layers (recursive). */
