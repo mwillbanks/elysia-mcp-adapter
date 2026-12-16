@@ -197,6 +197,36 @@ describe('WidgetShell + useWidget', () => {
     expect(calls.map((c) => c.tool)).toEqual(['users.list'])
   })
 
+  it('call wraps flat args into the envelope for route-backed envelope tools', async () => {
+    const { client, calls } = fakeClient()
+    const envManifest = {
+      ...manifest,
+      entities: [
+        {
+          ...manifest.entities[0]!,
+          routeOps: {
+            get: {
+              toolName: 'users.get',
+              method: 'GET',
+              path: '/users/:id',
+              inputMode: 'envelope',
+              paramsSchema: { type: 'object', properties: { id: { type: 'string' } } }
+            }
+          }
+        }
+      ]
+    } as typeof manifest
+    render(
+      <WidgetShell client={client} manifest={envManifest} data={{}}>
+        <Probe />
+      </WidgetShell>
+    )
+    await act(async () => {
+      await captured!.call('users.get', { id: '1' })
+    })
+    expect(calls).toEqual([{ tool: 'users.get', args: { params: { id: '1' } } }])
+  })
+
   it('standalone (no bridge/host): displays injected data, call routed through injected client', async () => {
     const { client, calls } = fakeClient({})
     render(

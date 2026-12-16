@@ -39,8 +39,6 @@ export const DEFAULT_PAGE_SIZE = 10
  * sent via columnFilters); string filter args get a text input each.
  */
 export interface ListSupport {
-  /** Server-side pagination capability (any pagination arg declared). */
-  server: boolean
   serverPagination: boolean
   serverSorting: boolean
   serverFiltering: boolean
@@ -80,7 +78,6 @@ export function listSupport(entity: ManifestEntity): ListSupport {
   const filterArgs = names.filter((n) => !reserved.has(n))
   const serverPagination = Boolean(pageArg || cursorArg)
   const support: ListSupport = {
-    server: serverPagination,
     serverPagination,
     serverSorting: Boolean(sortArg),
     serverFiltering: Boolean(searchArg) || filterArgs.length > 0,
@@ -110,7 +107,7 @@ export function serverListArgs(entity: ManifestEntity, state: TableStateArgs): R
   const support = listSupport(entity)
   const args: Row = {}
   if (support.pageArg) args[support.pageArg] = state.pageIndex + 1
-  if (support.pageSizeArg) args[support.pageSizeArg] = state.pageSize
+  if (support.pageSizeArg && support.serverPagination) args[support.pageSizeArg] = state.pageSize
   if (support.cursorArg && state.cursor !== undefined) args[support.cursorArg] = state.cursor
   if (support.sortArg && state.sorting[0]) {
     const { id, desc } = state.sorting[0]
@@ -139,12 +136,20 @@ export async function fetchAllRows(
   let cursor: unknown
   let page = 1
   let firstPageSize: number | undefined
+  // Limit-only contracts have no page/cursor to walk: escalate the declared
+  // size arg until a short page proves the full set arrived.
+  let limitValue = 100
   for (let i = 0; i < maxPages; i++) {
     const args: Record<string, unknown> = {}
     if (support.cursorArg && cursor !== undefined) args[support.cursorArg] = cursor
     else if (support.pageArg && page > 1) args[support.pageArg] = page
+    else if (support.pageSizeArg && !support.pageArg && !support.cursorArg) {
+      args[support.pageSizeArg] = limitValue
+    }
     const res = (await client.callEntity(entity, 'list', args)) as ExtractedList
     const items = (res?.items ?? []) as Row[]
+    // Limit-escalation calls return the full prefix each time: replace, don't append.
+    if (!support.pageArg && !support.cursorArg && support.pageSizeArg) rows.length = 0
     rows.push(...items)
     if (support.cursorArg && res?.nextCursor) {
       cursor = res.nextCursor
@@ -153,6 +158,8 @@ export async function fetchAllRows(
       if (firstPageSize === undefined) firstPageSize = items.length
       else if (items.length < firstPageSize) break
       page++
+    } else if (support.pageSizeArg && items.length >= limitValue) {
+      limitValue *= 10
     } else break
   }
   return rows

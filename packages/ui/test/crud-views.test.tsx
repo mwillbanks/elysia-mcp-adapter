@@ -14,7 +14,7 @@ import {
   extractServerIssues,
   type FormLike
 } from '../src/data/form.js'
-import { entityColumns, listSupport, serverListArgs } from '../src/data/table.js'
+import { entityColumns, fetchAllRows, listSupport, serverListArgs } from '../src/data/table.js'
 import {
   EntityDetailView,
   EntityFormView,
@@ -219,7 +219,6 @@ describe('data/table mapping', () => {
         }
       } as ManifestEntity['routeOps']
     })
-    expect(listSupport(entity).server).toBe(true)
     expect(
       serverListArgs(entity, {
         pageIndex: 1,
@@ -232,7 +231,6 @@ describe('data/table mapping', () => {
       pageSize: 2,
       role: 'admin'
     })
-    expect(listSupport(users()).server).toBe(false)
   })
 })
 
@@ -650,6 +648,32 @@ describe('route param name differing from id field', () => {
     const get = calls.find((c) => c.verb === 'get')
     expect(get?.args).toEqual({ orderId: '7' })
   })
+
+  it('derives the param key from the path when there is no params schema', async () => {
+    const entity = users({
+      idField: 'id',
+      routeOps: {
+        get: {
+          toolName: 'users.get',
+          method: 'GET',
+          path: '/orders/:orderId'
+        }
+      }
+    })
+    const { client, calls } = fakeClient(({ verb }) => (verb === 'get' ? ROWS[0] : { items: [] }))
+    render(<EntityDetailView entity={entity} entities={[entity]} id="7" />, client)
+    await flush()
+    const get = calls.find((c) => c.verb === 'get')
+    expect(get?.args).toEqual({ orderId: '7' })
+  })
+
+  it('null get renders a not-found error, not perpetual loading', async () => {
+    const entity = users()
+    const { client } = fakeClient(() => null)
+    render(<EntityDetailView entity={entity} entities={[entity]} id="missing" />, client)
+    await flush()
+    expect(text()).toContain('not found')
+  })
 })
 
 describe('relation paging', () => {
@@ -792,7 +816,6 @@ describe('list capability detection', () => {
   it('filter-only contract is not server pagination but is server filtering', () => {
     const support = listSupport(withQuery({ role: { type: 'string' } }))
     expect(support.serverPagination).toBe(false)
-    expect(support.server).toBe(false)
     expect(support.serverFiltering).toBe(true)
     expect(support.stringFilterArgs).toEqual(['role'])
   })
@@ -801,6 +824,34 @@ describe('list capability detection', () => {
     const support = listSupport(withQuery({ limit: { type: 'integer' } }))
     expect(support.serverPagination).toBe(false)
     expect(support.pageSizeArg).toBe('limit')
+  })
+
+  it('limit-only: serverListArgs omits page size; fetchAllRows escalates it', async () => {
+    const limitEntity = withQuery({ limit: { type: 'integer' }, search: { type: 'string' } })
+    const args = serverListArgs(limitEntity, {
+      pageIndex: 1,
+      pageSize: 10,
+      sorting: [],
+      columnFilters: [],
+      search: 'ada'
+    })
+    expect(args).toEqual({ search: 'ada' })
+
+    const all = [{ id: '1' }, { id: '2' }, { id: '3' }, { id: '4' }, { id: '5' }]
+    const seenLimits: unknown[] = []
+    const fake = {
+      mode: 'bridge',
+      host: {},
+      call: async () => null,
+      callEntity: async (_e: unknown, _v: unknown, a?: Record<string, unknown>) => {
+        seenLimits.push(a?.limit)
+        const lim = typeof a?.limit === 'number' ? a.limit : 2
+        return { items: all.slice(0, lim) }
+      }
+    } as never
+    const rows = await fetchAllRows(fake, limitEntity)
+    expect(rows.length).toBe(5)
+    expect(seenLimits[0]).toBe(100)
   })
 
   it('cursor contract is server pagination; sort-only is not', () => {

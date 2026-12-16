@@ -18,6 +18,7 @@ import {
   normalizePublishModelContext,
   normalizeSendMessage,
   normalizeToolResult,
+  wrapToolArgs,
   type HostContext,
   type McpUiClient
 } from '../runtime/client.js'
@@ -118,7 +119,7 @@ export function WidgetShell(props: WidgetShellProps) {
           )
         }
         if (!client) throw new McpUiConnectionError('Widget has no client injected')
-        return client.call(toolName, args)
+        return client.call(toolName, wrapToolArgs(manifest, toolName, args))
       },
       sendMessage: async (message) => {
         if (!host.sendMessage) throw new McpUiConnectionError('Host does not support sendMessage')

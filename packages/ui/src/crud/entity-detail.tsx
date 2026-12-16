@@ -63,7 +63,14 @@ function EntityDetailInner({
   if (needsFetch && query.isPending) return <EntityLoading entity={entity} />
   if (needsFetch && query.error) return <EntityError entity={entity} error={query.error} />
   const record = (recordProp ?? query.data) as Row | undefined
-  if (!record) return <EntityLoading entity={entity} label="No record" />
+  if (!record) {
+    // A fetch that settled with no record is not-found, not perpetual loading
+    // (mirrors the shell's EditRoute guard).
+    if (needsFetch && !query.isPending && !query.error) {
+      return <EntityError entity={entity} error={new Error(`Record ${id} not found`)} />
+    }
+    return <EntityLoading entity={entity} label="No record" />
+  }
 
   const canUpdate = Boolean(entity.views.update) && allows('update', record)
   const canDelete = Boolean(entity.views.delete) && allows('delete', record)

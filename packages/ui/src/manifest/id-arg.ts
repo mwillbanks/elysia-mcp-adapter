@@ -14,5 +14,11 @@ export function idArgKey(entity: ManifestEntity, verb: Verb = 'get'): string {
       if (first) return first
     }
   }
+  // No params schema (valid Elysia): derive from the path template itself.
+  for (const v of [verb, 'get'] as const) {
+    const path = entity.routeOps?.[v]?.path
+    const param = path?.match(/:([A-Za-z0-9_]+)/)?.[1]
+    if (param) return param
+  }
   return entity.idField
 }

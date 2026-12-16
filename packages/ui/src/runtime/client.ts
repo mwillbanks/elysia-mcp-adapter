@@ -4,7 +4,7 @@ import type {
   McpUiUpdateModelContextRequest
 } from '@modelcontextprotocol/ext-apps'
 import { extractList, extractRecord } from '../manifest/extract.js'
-import type { ExtractedList, ManifestEntity, Verb } from '../manifest/types.js'
+import type { ExtractedList, ManifestEntity, McpUiManifest, Verb } from '../manifest/types.js'
 import { isRecord } from '../shared.js'
 
 export type ClientMode = 'bridge' | 'http' | 'rest'
@@ -237,6 +237,16 @@ function wrapEnvelopeArgs(
 ): Record<string, unknown> | undefined {
   const op = entity.routeOps?.[verb as keyof ManifestEntity['routeOps']]
   if (!args || !op || op.inputMode !== 'envelope') return args
+  return wrapForOp(op, entity.key, verb, args)
+}
+
+function wrapForOp(
+  op: NonNullable<ManifestEntity['routeOps']>[keyof ManifestEntity['routeOps']],
+  entityKey: string,
+  verb: string,
+  args: Record<string, unknown>
+): Record<string, unknown> | undefined {
+  if (!op) return args
   const paramsNames = schemaPropNames(op.paramsSchema)
   if (!paramsNames.length && op.path)
     paramsNames.push(...[...op.path.matchAll(/:([A-Za-z0-9_]+)/g)].map((m) => m[1]!))
@@ -252,8 +262,8 @@ function wrapEnvelopeArgs(
     else if (bodyNames.includes(key)) body[key] = value
     else if (anyDefined) {
       throw new McpUiTransportError(
-        `Entity "${entity.key}" verb "${verb}" argument "${key}" is not declared in any slot schema (params/query/body)`,
-        { entity: entity.key, verb }
+        `Entity "${entityKey}" verb "${verb}" argument "${key}" is not declared in any slot schema (params/query/body)`,
+        { entity: entityKey, verb }
       )
     } else if (op.method === 'GET' || op.method === 'DELETE' || op.method === 'HEAD')
       query[key] = value
@@ -264,6 +274,23 @@ function wrapEnvelopeArgs(
   if (Object.keys(query).length) wrapped.query = query
   if (Object.keys(body).length) wrapped.body = body
   return wrapped
+}
+
+/** Wrap flat widget `call(tool, args)` args when the tool's route op is envelope-mode. */
+export function wrapToolArgs(
+  manifest: McpUiManifest | undefined | null,
+  tool: string,
+  args?: Record<string, unknown>
+): Record<string, unknown> | undefined {
+  if (!manifest || !args) return args
+  for (const entity of manifest.entities) {
+    for (const [verb, op] of Object.entries(entity.routeOps ?? {})) {
+      if (op?.toolName === tool && op.inputMode === 'envelope') {
+        return wrapForOp(op, entity.key, verb, args)
+      }
+    }
+  }
+  return args
 }
 
 async function callMcpVerb(
