@@ -79,6 +79,14 @@ to locate the files. Editor hooks are optional convenience. Keep the trust polic
 
 See the [Intent trust model](https://tanstack.com/intent/latest/docs/concepts/trust-model).
 
+## UI package
+
+`@mwillbanks/elysia-mcp-adapter-ui` adds schema-driven CRUD apps, tool-linked
+widgets, and standalone admin surfaces on top of this adapter: one builder
+definition drives an iframe MCP App, a standalone app served by Elysia, and
+widgets. See the [UI package guide](https://mwillbanks.github.io/elysia-mcp-adapter/docs/extensions/apps/ui-package/)
+and the `examples/ui-admin` / `examples/ui-widget` runnable examples.
+
 ## Quick start (Elysia 1)
 
 This example uses Elysia 1 route argument order and Bun's native listener. For the Elysia 2 hooks-first route variant, see the [Elysia 2 Core server](./examples/elysia-2/core/server.ts). For Node.js, use the [version-matched Node adapter setup](https://mwillbanks.github.io/elysia-mcp-adapter/docs/getting-started/migration-elysia-2/#node-adapter).

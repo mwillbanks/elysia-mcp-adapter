@@ -1,4 +1,4 @@
 {
   "title": "Apps",
-  "pages": ["index", "quick-start", "configuration", "examples"]
+  "pages": ["index", "quick-start", "configuration", "examples", "ui-package"]
 }

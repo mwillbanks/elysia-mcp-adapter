@@ -10,6 +10,12 @@
     "url": "https://github.com/mwillbanks/elysia-mcp-adapter.git"
   },
   "sideEffects": false,
+  "keywords": [
+    "elysia",
+    "mcp",
+    "react",
+    "tanstack-intent"
+  ],
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",

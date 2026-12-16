@@ -1,0 +1,70 @@
+---
+title: UI package
+description: Schema-driven CRUD apps, widgets, and standalone admin surfaces from one definition.
+---
+
+`@mwillbanks/elysia-mcp-adapter-ui` builds interactive surfaces on top of the
+[MCP Apps](/docs/extensions/apps) contract: one builder definition drives an
+iframe MCP App, a standalone app served by Elysia, and tool-linked widgets.
+The core adapter still owns transport, validation, hooks, and authorization;
+the UI package builds a manifest from your registry and renders it.
+
+## Define, build, register
+
+```tsx
+import { crud, mcpApp } from "@mwillbanks/elysia-mcp-adapter-ui";
+import { buildMcpApp } from "@mwillbanks/elysia-mcp-adapter-ui/build";
+import { registerMcpApp } from "@mwillbanks/elysia-mcp-adapter-ui/server";
+import { OrderCard } from "./order-card.js";
+
+// users: zero-config inferred entity, scoped in by include.
+// orders: declared entity — field override + server `can`.
+export default mcpApp({ name: "admin", title: "Admin" })
+  .include("users.*")
+  .entity(
+    crud("orders", {
+      fields: { total: { label: "Order total" } },
+      can: ({ action, scopes }) => action !== "delete" || scopes.includes("orders:delete"),
+    }),
+  )
+  .widget("orders.track", OrderCard, { tool: "orders.track" })
+  .build();
+```
+
+```ts
+await buildMcpApp(def, {
+  outdir: "./dist/mcp-ui",
+  defModule: new URL("./def.tsx", import.meta.url).pathname,
+});
+
+registerMcpApp(app, def, {
+  html: { perSurface: { index: indexHtml, "orders.track": widgetHtml } },
+  standalone: { basePath: "/admin" },
+});
+```
+
+## Rules worth knowing
+
+- **Inference never ships unscoped.** A canonical REST set infers an entity
+  with all verbs and mapped fields, but it only enters the manifest when an
+  `.include('users.*')` pattern matches it. Declared entities merge over
+  inference (field overrides, views, transports, relations) and ship on
+  their own declaration.
+- **Server `can` is visibility only.** It strips manifest tools/views per
+  principal (auth-extension principal, else `resolvePrincipal(request)`,
+  else allow-all). Tools and routes still enforce authorization — `can`
+  never unregisters anything. Debug with `inspectMcpUiManifest(app, def)`,
+  which lists inferred entities, warnings, and `can`-stripped entries.
+- **Build widgets via `defModule`.** Generated entries import components
+  from your def module, so multi-file components keep their imports. The
+  fallback embeds `component.toString()` source and warns loudly; it only
+  survives self-contained components.
+- **Transports follow the manifest.** Bridge (inside a host iframe), HTTP
+  MCP to `/mcp`, or REST route ops, per entity/verb. Standalone auth is
+  your Elysia app's own configuration.
+
+Start from the runnable examples:
+[ui-admin](https://github.com/mwillbanks/elysia-mcp-adapter/tree/main/examples/ui-admin)
+(inferred + declared entities, widget, standalone at `/admin`) and
+[ui-widget](https://github.com/mwillbanks/elysia-mcp-adapter/tree/main/examples/ui-widget)
+(widget-only surface).

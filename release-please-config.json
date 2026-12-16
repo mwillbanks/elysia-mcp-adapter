@@ -9,6 +9,13 @@
       "skip-changelog": true,
       "draft": true,
       "force-tag-creation": true
+    },
+    "packages/ui": {
+      "release-type": "node",
+      "skip-changelog": true,
+      "draft": true,
+      "force-tag-creation": true,
+      "component": "@mwillbanks/elysia-mcp-adapter-ui"
     }
   }
 }
