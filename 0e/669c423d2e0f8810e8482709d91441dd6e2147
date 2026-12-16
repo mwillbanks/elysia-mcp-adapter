@@ -1,0 +1,18 @@
+packages/ui/src/crud/field-widgets.tsx
+  h_0d88d2d82561a7 2,45-47,51-57,63
+packages/ui/src/data/form.ts
+  h_0d88d2d82561a7 22-71,141-146,151-153,157,184,191
+packages/ui/test/crud-views.test.tsx
+  h_0d88d2d82561a7 14-15,914-961
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0e669c423d2e0f8810e8482709d91441dd6e2147",
+  "prompts": {},
+  "humans": {
+    "h_0d88d2d82561a7": {
+      "author": "Mike Willbanks <me@mike.engineer>"
+    }
+  }
+}
