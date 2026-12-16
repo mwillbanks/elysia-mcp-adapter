@@ -1,0 +1,28 @@
+packages/ui/src/args.ts
+  h_0d88d2d82561a7 186-187,236,291,293,316-320,325,362-364,371,374,381-385,399,413
+packages/ui/src/crud/entity-form.tsx
+  h_0d88d2d82561a7 223-230
+packages/ui/src/crud/entity-list.tsx
+  h_0d88d2d82561a7 37,116,120-121,152,172-178,183-191,314-318
+packages/ui/src/data/form.ts
+  h_0d88d2d82561a7 166-168,170,173,176,179,229-235
+packages/ui/src/data/hooks.ts
+  h_0d88d2d82561a7 20-26,132-133,149
+packages/ui/src/routing.ts
+  h_0d88d2d82561a7 244-245
+packages/ui/test/crud-views.test.tsx
+  h_0d88d2d82561a7 1738-1836
+packages/ui/test/shell.test.tsx
+  h_0d88d2d82561a7 352-367
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a67aa8f3b26428a394e736f44c86f4b0dc37ebfb",
+  "prompts": {},
+  "humans": {
+    "h_0d88d2d82561a7": {
+      "author": "Mike Willbanks <me@mike.engineer>"
+    }
+  }
+}
