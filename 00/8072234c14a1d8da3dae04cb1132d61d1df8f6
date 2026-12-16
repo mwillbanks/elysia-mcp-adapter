@@ -1,0 +1,22 @@
+packages/ui/src/crud/entity-list.tsx
+  h_0d88d2d82561a7 177-178
+packages/ui/src/data/form.ts
+  h_0d88d2d82561a7 169,233-236
+packages/ui/src/data/hooks.ts
+  h_0d88d2d82561a7 130-132
+packages/ui/test/crud-views.test.tsx
+  h_0d88d2d82561a7 1626,1697,1837-1880
+packages/ui/test/data-hooks.test.tsx
+  h_0d88d2d82561a7 381-411
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "008072234c14a1d8da3dae04cb1132d61d1df8f6",
+  "prompts": {},
+  "humans": {
+    "h_0d88d2d82561a7": {
+      "author": "Mike Willbanks <me@mike.engineer>"
+    }
+  }
+}
