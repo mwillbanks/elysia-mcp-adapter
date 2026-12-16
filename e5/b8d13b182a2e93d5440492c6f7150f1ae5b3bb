@@ -1,0 +1,18 @@
+packages/ui/src/manifest/merge.ts
+  h_0d88d2d82561a7 257-259
+packages/ui/src/shared.ts
+  h_0d88d2d82561a7 30-35,45-47,49,68-70
+packages/ui/test/manifest-merge.test.ts
+  h_0d88d2d82561a7 211-223
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e5b8d13b182a2e93d5440492c6f7150f1ae5b3bb",
+  "prompts": {},
+  "humans": {
+    "h_0d88d2d82561a7": {
+      "author": "Mike Willbanks <me@mike.engineer>"
+    }
+  }
+}
