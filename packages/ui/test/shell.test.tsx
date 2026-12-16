@@ -160,6 +160,22 @@ describe('AppShell entity switching (round-7)', () => {
   })
 })
 
+describe('custom route trailing slash (round-8)', () => {
+  it('/settings/ renders the custom page', async () => {
+    const Custom = () => <p>custom-page</p>
+    render(
+      <AppShell
+        manifest={manifest([entity('users')])}
+        config={config({ routes: [{ path: '/settings', component: Custom }] })}
+        client={client}
+        initialPath="/settings/"
+      />
+    )
+    await flush()
+    expect(document.body.textContent).toContain('custom-page')
+  })
+})
+
 describe('AppShell', () => {
   it('nav lists only manifest entities plus config custom routes', async () => {
     const Custom = () => <p>custom-page</p>

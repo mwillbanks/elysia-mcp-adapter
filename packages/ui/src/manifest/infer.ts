@@ -63,8 +63,24 @@ function bodySchemaOf(
   return isRecord(input) ? input : undefined
 }
 
+function literalEnumValues(schema: Schema): unknown[] | undefined {
+  if ('const' in schema) return [schema.const]
+  for (const group of ['anyOf', 'oneOf'] as const) {
+    const branches = schema[group]
+    if (!Array.isArray(branches)) continue
+    const values: unknown[] = []
+    for (const branch of branches) {
+      if (!isRecord(branch) || branch.type === 'null') continue
+      if (!('const' in branch)) return undefined
+      values.push(branch.const)
+    }
+    return values.length ? values : undefined
+  }
+  return undefined
+}
+
 function widgetFor(schema: Schema): string | undefined {
-  if (Array.isArray(schemaProp(schema, 'enum'))) return 'select'
+  if (Array.isArray(schemaProp(schema, 'enum')) || literalEnumValues(schema)) return 'select'
   if (schemaProp(schema, 'type') === 'boolean') return 'switch'
   if (schemaProp(schema, 'format') === 'email') return 'email'
   if (schemaProp(schema, 'format') === 'date-time') return 'datetime'
@@ -149,7 +165,7 @@ export function buildFields(
     if (widget) field.widget = widget
     const format = schemaProp(merged, 'format')
     if (typeof format === 'string') field.format = format
-    const enumValues = schemaProp(merged, 'enum')
+    const enumValues = schemaProp(merged, 'enum') ?? literalEnumValues(merged)
     if (Array.isArray(enumValues)) field.enum = enumValues as ManifestField['enum']
     if (hasForm && !(name in formProps)) field.readOnly = true
     fields.push(field)

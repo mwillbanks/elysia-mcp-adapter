@@ -61,10 +61,11 @@ function EntityDeleteDialogInner({
 }
 
 export function EntityDeleteDialog(props: EntityDeleteDialogProps) {
-  if (!props.client) return <EntityDeleteDialogInner {...props} />
+  const dialogKey = `${props.entity.key}:${props.record?.[props.entity.idField] ?? ''}`
+  if (!props.client) return <EntityDeleteDialogInner key={dialogKey} {...props} />
   return (
     <McpUiProvider client={props.client}>
-      <EntityDeleteDialogInner {...props} />
+      <EntityDeleteDialogInner key={dialogKey} {...props} />
     </McpUiProvider>
   )
 }

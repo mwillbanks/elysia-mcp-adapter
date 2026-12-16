@@ -23,6 +23,16 @@ export function schemaProp(schema: unknown, key: string): unknown {
       if (value !== undefined) return value
     }
   }
+  // Unions: nullable scalars resolve to their non-null branch's value.
+  for (const group of ['anyOf', 'oneOf'] as const) {
+    const branches = schema[group]
+    if (!Array.isArray(branches)) continue
+    for (const layer of branches) {
+      if (isRecord(layer) && layer.type === 'null') continue
+      const value = schemaProp(layer, key)
+      if (value !== undefined) return value
+    }
+  }
   return undefined
 }
 

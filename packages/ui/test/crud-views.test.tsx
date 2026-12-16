@@ -18,6 +18,7 @@ import {
 } from '../src/data/form.js'
 import { entityColumns, fetchAllRows, listSupport, serverListArgs } from '../src/data/table.js'
 import {
+  EntityDeleteDialog,
   EntityDetailView,
   EntityFormView,
   EntityListView,
@@ -1081,6 +1082,46 @@ describe('form entity switch with equal ids (round-7)', () => {
     })
     await flush()
     expect(byLabel('Name')?.value).toBe('TeamA')
+  })
+})
+
+describe('delete dialog record switch (round-8)', () => {
+  it('error state resets when the record prop changes', async () => {
+    const entity = users()
+    const { client } = fakeClient(({ verb }) => {
+      if (verb === 'delete') throw new McpUiToolError('db down')
+      return { items: [] }
+    })
+    const el = document.createElement('div')
+    document.body.appendChild(el)
+    const r = createRoot(el)
+    root = r
+    const view = (record: Row) => (
+      <QueryClientProvider
+        client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
+      >
+        <EntityDeleteDialog
+          entity={entity}
+          record={record}
+          presentation="dialog"
+          open
+          onOpenChange={() => undefined}
+          client={client}
+        />
+      </QueryClientProvider>
+    )
+    act(() => {
+      r.render(view({ id: '1', name: 'Ada' }))
+    })
+    await flush()
+    click(buttonByText('Confirm delete')!)
+    await flush()
+    expect(text()).toContain('db down')
+    act(() => {
+      r.render(view({ id: '2', name: 'Bo' }))
+    })
+    await flush()
+    expect(text()).not.toContain('db down')
   })
 })
 

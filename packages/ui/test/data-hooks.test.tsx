@@ -157,6 +157,90 @@ describe('useMcpInfinite cursor arg name', () => {
   })
 })
 
+describe('useMcpInfinite offset/page contracts (round-8)', () => {
+  it('pages an offset contract until a short page / total exhausted', async () => {
+    const all = Array.from({ length: 45 }, (_, i) => ({ id: String(i + 1) }))
+    const client = fakeClient(async (_e, _verb, args) => {
+      const a = (args ?? {}) as { offset?: number; limit?: number }
+      const off = a.offset ?? 0
+      const lim = a.limit ?? 20
+      return { items: all.slice(off, off + lim), total: all.length }
+    })
+    const users = entity({
+      routeOps: {
+        list: {
+          toolName: 'users.list',
+          method: 'GET',
+          path: '/users',
+          querySchema: {
+            type: 'object',
+            properties: { offset: { type: 'number' }, limit: { type: 'number' } }
+          }
+        }
+      }
+    } as never)
+    let result!: ReturnType<typeof useMcpInfinite>
+    function Probe() {
+      result = useMcpInfinite(users)
+      return null
+    }
+    render(Probe, client)
+    await flush()
+    expect(result.data?.pages).toHaveLength(1)
+    await act(async () => {
+      await result.fetchNextPage()
+    })
+    await flush()
+    expect(result.data?.pages).toHaveLength(2)
+    await act(async () => {
+      await result.fetchNextPage()
+    })
+    await flush()
+    expect(result.data?.pages).toHaveLength(3)
+    expect(result.hasNextPage).toBe(false)
+    const fetched = result.data!.pages.flatMap((p) => (p as { items: unknown[] }).items)
+    expect(fetched.length).toBe(45)
+  })
+
+  it('pages a page-arg contract while pages are full', async () => {
+    const client = fakeClient(async (_e, _verb, args) => {
+      const a = (args ?? {}) as { page?: number; limit?: number }
+      const page = a.page ?? 1
+      const lim = a.limit ?? 20
+      const all = Array.from({ length: 25 }, (_, i) => ({ id: String(i + 1) }))
+      return { items: all.slice((page - 1) * lim, page * lim) }
+    })
+    const users = entity({
+      routeOps: {
+        list: {
+          toolName: 'users.list',
+          method: 'GET',
+          path: '/users',
+          querySchema: {
+            type: 'object',
+            properties: { page: { type: 'number' }, limit: { type: 'number' } }
+          }
+        }
+      }
+    } as never)
+    let result!: ReturnType<typeof useMcpInfinite>
+    function Probe2() {
+      result = useMcpInfinite(users)
+      return null
+    }
+    render(Probe2, client)
+    await flush()
+    expect(result.data?.pages).toHaveLength(1)
+    expect(result.hasNextPage).toBe(true)
+    await act(async () => {
+      await result.fetchNextPage()
+    })
+    await flush()
+    expect(result.data?.pages).toHaveLength(2)
+    expect(result.hasNextPage).toBe(false)
+  })
+})
+
 describe('useMcpInfinite', () => {
   it('pages using the extracted nextCursor', async () => {
     const seenCursors: unknown[] = []

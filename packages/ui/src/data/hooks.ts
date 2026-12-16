@@ -83,20 +83,45 @@ export function useMcpAllRows(entity: ManifestEntity, options?: { enabled?: bool
   })
 }
 
-/** Cursor-paginated list; the next page passes the extracted `nextCursor` as `cursor`. */
+const INFINITE_PAGE_SIZE = 20
+
+/**
+ * Paginated list following the declared contract: cursor chain when a cursor
+ * arg is declared (falling back to `cursor` when none is declared, the
+ * historical behavior), `offset` increments, or `page`/`pageIndex`
+ * increments while pages stay full. Page/offset modes send the declared
+ * page-size arg at INFINITE_PAGE_SIZE.
+ */
 export function useMcpInfinite(entity: ManifestEntity, args?: Record<string, unknown>) {
   const client = useMcpUiClient()
+  const support = listSupport(entity)
+  const cursorArg = support.cursorArg ?? (!support.pageArg ? 'cursor' : undefined)
   return useInfiniteQuery({
     queryKey: mcpQueryKey(entity, 'list', args),
     initialPageParam: undefined as unknown,
-    queryFn: ({ pageParam }) =>
-      client.callEntity(entity, 'list', {
-        ...(args ?? {}),
-        ...(pageParam === undefined
-          ? {}
-          : { [listSupport(entity).cursorArg ?? 'cursor']: pageParam })
-      }) as Promise<ExtractedList>,
-    getNextPageParam: (lastPage) => lastPage.nextCursor
+    queryFn: ({ pageParam }) => {
+      const pageArgs: Record<string, unknown> = { ...(args ?? {}) }
+      if (cursorArg) {
+        if (pageParam !== undefined) pageArgs[cursorArg] = pageParam
+      } else if (support.pageArg === 'offset') {
+        pageArgs.offset = (pageParam as number | undefined) ?? 0
+        if (support.pageSizeArg) pageArgs[support.pageSizeArg] = INFINITE_PAGE_SIZE
+      } else if (support.pageArg) {
+        pageArgs[support.pageArg] = (pageParam as number | undefined) ?? 1
+        if (support.pageSizeArg) pageArgs[support.pageSizeArg] = INFINITE_PAGE_SIZE
+      }
+      return client.callEntity(entity, 'list', pageArgs) as Promise<ExtractedList>
+    },
+    getNextPageParam: (lastPage, allPages) => {
+      if (cursorArg) return lastPage.nextCursor
+      const fetched = allPages.reduce((n, p) => n + (p.items?.length ?? 0), 0)
+      const hasMore =
+        lastPage.total !== undefined
+          ? fetched < lastPage.total
+          : (lastPage.items?.length ?? 0) >= INFINITE_PAGE_SIZE
+      if (!hasMore) return undefined
+      return support.pageArg === 'offset' ? fetched : allPages.length + 1
+    }
   })
 }
 

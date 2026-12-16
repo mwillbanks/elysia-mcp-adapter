@@ -270,6 +270,30 @@ describe('inferEntities', () => {
     expect(users.fields.find((f) => f.name === 'state')?.enum).toEqual(['open', 'closed'])
   })
 
+  it('(i) anyOf/oneOf unions: nullable scalars keep type/format, literal unions become enums', () => {
+    const out = objectSchema({
+      id: { type: 'string' },
+      age: { anyOf: [{ type: 'integer' }, { type: 'null' }] },
+      contact: { anyOf: [{ type: 'string', format: 'email' }, { type: 'null' }] },
+      status: { anyOf: [{ const: 'open' }, { const: 'closed' }] }
+    })
+    const tools = [
+      tool('users.list', { source: 'route', outputSchema: out }),
+      tool('users.get', { source: 'route', outputSchema: out })
+    ]
+    const routeMeta = new Map([
+      meta('users.list', 'GET', '/users'),
+      meta('users.get', 'GET', '/users/:id')
+    ])
+    const { entities } = inferEntities(tools, routeMeta)
+    const users = entities.find((e) => e.key === 'users')!
+    expect(users.fields.find((f) => f.name === 'age')?.type).toBe('integer')
+    expect(users.fields.find((f) => f.name === 'contact')?.format).toBe('email')
+    const status = users.fields.find((f) => f.name === 'status')!
+    expect(status.enum).toEqual(['open', 'closed'])
+    expect(status.widget).toBe('select')
+  })
+
   it('Review Focus #2: duplicate verb candidates drop the verb read-only, never guess writes', () => {
     const out = objectSchema({ id: { type: 'string' } })
     const tools = [

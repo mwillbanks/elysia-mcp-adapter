@@ -134,8 +134,11 @@ function ShellInner({
   // Standalone deep links arrive with a mount base prefix (e.g. /admin) the
   // shell routes don't know: strip leading segments until a route matches.
   const effectivePath = useMemo(() => {
+    const trimSlash = (p: string) => (p.length > 1 ? p.replace(/\/+$/, '') : p)
     const matches = (candidate: string) =>
-      (config?.routes ?? []).some((r) => r.path === candidate && r.component) ||
+      (config?.routes ?? []).some(
+        (r) => trimSlash(r.path) === trimSlash(candidate) && r.component
+      ) ||
       manifest.entities.some((e) => {
         const r = resolvedByKey.get(e.key)
         return r ? matchEntityRoute(r, candidate) : undefined
@@ -225,7 +228,11 @@ function ShellInner({
   ) => {
     const Comp = ctx.registry.slots[slot]
     if (!Comp) return undefined
-    return createElement(Comp, { ...slotProps, entity: entity ?? currentEntity })
+    return createElement(Comp, {
+      key: `${slot}:${(entity ?? currentEntity)?.key ?? ''}`,
+      ...slotProps,
+      entity: entity ?? currentEntity
+    })
   }
 
   const navItems: NavItem[] = useMemo(() => {
@@ -245,7 +252,10 @@ function ShellInner({
   const renderContent = (): ReactNode => {
     // Component-less routes (serialized built-entry config) keep their nav
     // links, but rendering falls through to entities.
-    const customRoute = (config?.routes ?? []).find((r) => r.path === effectivePath && r.component)
+    const trimSlash = (p: string) => (p.length > 1 ? p.replace(/\/+$/, '') : p)
+    const customRoute = (config?.routes ?? []).find(
+      (r) => trimSlash(r.path) === trimSlash(effectivePath) && r.component
+    )
     if (customRoute) {
       const Comp = customRoute.component as ComponentType<any>
       return createElement(Comp, {
