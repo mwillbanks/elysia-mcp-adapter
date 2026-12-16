@@ -1,0 +1,44 @@
+.release-please-manifest.json
+  h_0d88d2d82561a7 2-3
+CHANGELOG.md
+  h_0d88d2d82561a7 15-16
+README.md
+  h_0d88d2d82561a7 82-89
+packages/ui/README.md
+  h_0d88d2d82561a7 3-6,12-15,17,19-20,22-29,33-61,63-65
+packages/ui/package.json
+  h_0d88d2d82561a7 13-18
+packages/ui/skills/elysia-mcp-adapter-ui/SKILL.md
+  h_0d88d2d82561a7 1-49
+packages/ui/skills/elysia-mcp-adapter-ui/references/builder.md
+  h_0d88d2d82561a7 1-32
+packages/ui/skills/elysia-mcp-adapter-ui/references/can-boundary.md
+  h_0d88d2d82561a7 1-28
+packages/ui/skills/elysia-mcp-adapter-ui/references/crud-inference.md
+  h_0d88d2d82561a7 1-27
+packages/ui/skills/elysia-mcp-adapter-ui/references/transports.md
+  h_0d88d2d82561a7 1-26
+packages/ui/skills/elysia-mcp-adapter-ui/references/widgets-build.md
+  h_0d88d2d82561a7 1-33
+release-please-config.json
+  h_0d88d2d82561a7 12-18
+scripts/check-packed-ui-consumer.ts
+  h_0d88d2d82561a7 1-121
+website/content/docs/extensions/apps/index.mdx
+  h_0d88d2d82561a7 28
+website/content/docs/extensions/apps/meta.json
+  h_0d88d2d82561a7 3
+website/content/docs/extensions/apps/ui-package.mdx
+  h_0d88d2d82561a7 1-70
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "cd492bc5add517d776fef6df9950ce52865bf9fc",
+  "prompts": {},
+  "humans": {
+    "h_0d88d2d82561a7": {
+      "author": "Mike Willbanks <me@mike.engineer>"
+    }
+  }
+}
