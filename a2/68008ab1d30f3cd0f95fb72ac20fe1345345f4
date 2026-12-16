@@ -1,0 +1,37 @@
+packages/ui/src/args.ts
+  s_9051c18bc70293::t_80f44c0911f6d2 370,378-390
+packages/ui/src/crud/entity-list.tsx
+  s_9051c18bc70293::t_9526f7705bde1c 153-155,157,163,259-268,423-426
+packages/ui/src/registry-resolve.tsx
+  s_9051c18bc70293::t_e916e4ee8bfce9 87-96
+packages/ui/src/runtime/rest.ts
+  s_9051c18bc70293::t_d479660606380f 62-74,76-81,103,108
+packages/ui/src/server/can.ts
+  s_9051c18bc70293::t_af2e52a7b37d49 94
+packages/ui/src/shell/shell.tsx
+  s_9051c18bc70293::t_53d9764051b106 152-154,159
+packages/ui/test/registry.test.tsx
+  s_9051c18bc70293::t_037d3f7c796486 216-255
+packages/ui/test/runtime.test.ts
+  s_9051c18bc70293::t_b63a54599a166f 178-200
+packages/ui/test/server-register.test.ts
+  s_9051c18bc70293::t_d4a6d474ecfa5a 268-291
+packages/ui/test/shell.test.tsx
+  s_9051c18bc70293::t_5e11fd3ebf89a7 125-155
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a268008ab1d30f3cd0f95fb72ac20fe1345345f4",
+  "prompts": {},
+  "sessions": {
+    "s_9051c18bc70293": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8b7abaed-feb2-4afc-a297-91cf20109db4",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Mike Willbanks <me@mike.engineer>"
+    }
+  }
+}
