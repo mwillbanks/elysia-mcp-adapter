@@ -30,7 +30,7 @@
       "evidence": ["skills/elysia-mcp-adapter/SKILL.md"]
     },
     "planning:_artifacts": {
-      "fingerprint": "56908763b44f1711537679aca882f71d0ffdbf720bab67c0c35a84d9c39936b1",
+      "fingerprint": "fd72fec7eb34d7c7d9a48aed57cc172c963a77c63605bfdfeb03536eea0c7164",
       "snapshot": {
         "README.md": "92337f53af2db1cbfd46689686921ae64cab58576db45430f8ac9ee56d7703a6",
         "_artifacts/domain_map.yaml": "1394b796ee05b31a80cc059cb0cd2e01781ed43218760eb41fd19481f7b59b7b",
@@ -41,9 +41,9 @@
         "packages/ui/skills/elysia-mcp-adapter-ui/references/builder.md": "7038f3044a70cfa0222e7ad0e5fa2ad65d1511fd7c9bf1b45aef9d5720cdcba0",
         "packages/ui/skills/elysia-mcp-adapter-ui/references/can-boundary.md": "12c47d70d785e1819cc054f80051877e2fed0e7c16dcc544f22c76614da6fd6e",
         "packages/ui/skills/elysia-mcp-adapter-ui/references/crud-inference.md": "aef6f747275d6942f8154cec3cded33c9f16152b11c9c4da8cfadd4e591158dc",
-        "packages/ui/skills/elysia-mcp-adapter-ui/references/transports.md": "ff7d1a17fae6344d0e4683aa8766c85ef98cac4c95dd38e3ec44ca28d4a0a582",
-        "packages/ui/skills/elysia-mcp-adapter-ui/references/widgets-build.md": "d816320dc07eaf6968da1e74dcceda98da0e6b6c813ecf2865cb19c8d762800b",
-        "packages/ui/src/build/index.ts": "108f67fd77f59751db42a938eb55bc3d383e24eb7fc6d0236dc3313d7617d86c",
+        "packages/ui/skills/elysia-mcp-adapter-ui/references/transports.md": "c967770b6888747323ecfd7263ac2cd0a5ee1d074e1424fe63659a71132c2b9f",
+        "packages/ui/skills/elysia-mcp-adapter-ui/references/widgets-build.md": "59feb24ed52c7e0140f38d55d3eaf0b550f994dac358ab66abbb1c7789aaa113",
+        "packages/ui/src/build/index.ts": "99decd457c4c99edc2801182c9285b00eb84772993a82d9047de5f32749af06d",
         "packages/ui/src/builder.ts": "a120216118e5a47e994be2a9224b1daaf9e561e6e2ad53e81d7daebf20fa0221",
         "packages/ui/src/config.ts": "aa7925f47ed231de1ec9d454efdf1b73a14be62200c5293956e796c173e2a0a7",
         "packages/ui/src/crud/client-can.ts": "63f0e35db0347e32cf0690f73c10a7945aa35bd190bd6e17ba873a81b69f2f13",
@@ -67,9 +67,9 @@
         "website/content/docs/extensions/versioning.mdx": "8c8b3690248ee90322f9fcfd8934371c0c280593b1a227b166aa9cf2679a716a",
         "website/content/docs/getting-started/migration-elysia-2.mdx": "8a6146dc4fb438b731d89f2231edca7aded1af70818ad2c23c511b56f383360d"
       },
-      "head": "43dfd6055ac6f9c9e6536d8df2e1fbcb0ef124df",
-      "outcome": "no-change",
-      "reason": "Planning records unchanged in substance; triggered only by source-file refactors under review.",
+      "head": "9daed64fd48d21a3f619894b92df1d8d411936c1",
+      "outcome": "updated",
+      "reason": "Guidance updated for live-validation fixes: standalone mount detection, generated-entry stylesheet import, and the Origin allowlist requirement for browser standalone apps.",
       "evidence": ["_artifacts"]
     },
     "source:examples/events/README.md": {
@@ -909,25 +909,25 @@
       "evidence": ["website/content/docs/releases/meta.json"]
     },
     "skill:packages/ui/skills/elysia-mcp-adapter-ui/SKILL.md": {
-      "fingerprint": "6a929449e9bfe9e2604860d3d13e3cd30f40901a5bbd1e26255f712eb6434f37",
+      "fingerprint": "e43232612ed187c8bee2ffd0d8592b4f4f0a08a6b675b7e3d47d4249642ef83e",
       "snapshot": {
         "packages/ui/README.md": "901d102a8fd2d6af7449cb62bfe43658b2902056214f0c44149ed126425021ca",
         "packages/ui/skills/elysia-mcp-adapter-ui/SKILL.md": "c033cae489715eef0738cdc5c5e5504a341376f15dffd01e30758f243392a957",
         "packages/ui/skills/elysia-mcp-adapter-ui/references/builder.md": "7038f3044a70cfa0222e7ad0e5fa2ad65d1511fd7c9bf1b45aef9d5720cdcba0",
         "packages/ui/skills/elysia-mcp-adapter-ui/references/can-boundary.md": "12c47d70d785e1819cc054f80051877e2fed0e7c16dcc544f22c76614da6fd6e",
         "packages/ui/skills/elysia-mcp-adapter-ui/references/crud-inference.md": "aef6f747275d6942f8154cec3cded33c9f16152b11c9c4da8cfadd4e591158dc",
-        "packages/ui/skills/elysia-mcp-adapter-ui/references/transports.md": "ff7d1a17fae6344d0e4683aa8766c85ef98cac4c95dd38e3ec44ca28d4a0a582",
-        "packages/ui/skills/elysia-mcp-adapter-ui/references/widgets-build.md": "d816320dc07eaf6968da1e74dcceda98da0e6b6c813ecf2865cb19c8d762800b",
-        "packages/ui/src/build/index.ts": "108f67fd77f59751db42a938eb55bc3d383e24eb7fc6d0236dc3313d7617d86c",
+        "packages/ui/skills/elysia-mcp-adapter-ui/references/transports.md": "c967770b6888747323ecfd7263ac2cd0a5ee1d074e1424fe63659a71132c2b9f",
+        "packages/ui/skills/elysia-mcp-adapter-ui/references/widgets-build.md": "59feb24ed52c7e0140f38d55d3eaf0b550f994dac358ab66abbb1c7789aaa113",
+        "packages/ui/src/build/index.ts": "99decd457c4c99edc2801182c9285b00eb84772993a82d9047de5f32749af06d",
         "packages/ui/src/builder.ts": "a120216118e5a47e994be2a9224b1daaf9e561e6e2ad53e81d7daebf20fa0221",
         "packages/ui/src/config.ts": "aa7925f47ed231de1ec9d454efdf1b73a14be62200c5293956e796c173e2a0a7",
         "packages/ui/src/crud/client-can.ts": "63f0e35db0347e32cf0690f73c10a7945aa35bd190bd6e17ba873a81b69f2f13",
         "packages/ui/src/server/register.ts": "a3c565cc54fba580e7e88e05b6db853205ad54d8a0d382e9a1010a7ac60648c3",
         "packages/ui/src/widgets/WidgetShell.tsx": "6e299593637fa20c25fc520b5ba366777aa8bd12d441702038ea0bc8bfdcb96b"
       },
-      "head": "43dfd6055ac6f9c9e6536d8df2e1fbcb0ef124df",
-      "outcome": "no-change",
-      "reason": "Source files changed only by internal decomposition (fallow thresholds); documented can/registration behavior in the skill is unchanged.",
+      "head": "9daed64fd48d21a3f619894b92df1d8d411936c1",
+      "outcome": "updated",
+      "reason": "Guidance updated for live-validation fixes: standalone mount detection, generated-entry stylesheet import, and the Origin allowlist requirement for browser standalone apps.",
       "evidence": ["packages/ui/skills/elysia-mcp-adapter-ui/SKILL.md"]
     },
     "source:docs/superpowers/plans/2026-12-15-elysia-mcp-adapter-ui.md": {
@@ -1011,13 +1011,13 @@
       "evidence": ["packages/ui/src/args.ts"]
     },
     "source:packages/ui/src/client-app.tsx": {
-      "fingerprint": "4aad3948eebd0a33ce0f58feaefeae6d77f32072533d8ab39a3d3626918b7310",
+      "fingerprint": "4e441941399314609a5f0a0b9f45ad6d8a51b3ab0020523148d63304af41f713",
       "snapshot": {
-        "packages/ui/src/client-app.tsx": "cf29114bb17c6fc9b5989c122cef7dab1c234474e7fef6442b0785865d3615ef"
+        "packages/ui/src/client-app.tsx": "7eb6299be4e217f2b34e765103c04faf03281c6a6076414aa35f07f3c90774ee"
       },
-      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "head": "9daed64fd48d21a3f619894b92df1d8d411936c1",
       "outcome": "updated",
-      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "reason": "Guidance updated for live-validation fixes: standalone mount detection, generated-entry stylesheet import, and the Origin allowlist requirement for browser standalone apps.",
       "evidence": ["packages/ui/src/client-app.tsx"]
     },
     "source:packages/ui/src/components/ui/button.tsx": {
@@ -1721,13 +1721,13 @@
       "evidence": ["packages/ui/test/theme.test.ts"]
     },
     "source:packages/ui/test/widgets.test.tsx": {
-      "fingerprint": "e840c5b58c2b0207fadf55316d2ae70c4998b2159f84f4a8901e94c191db233a",
+      "fingerprint": "8e49412dbf20d90719d362da9fb37c39ee0a6560a541cead3c7db08fd29cf797",
       "snapshot": {
-        "packages/ui/test/widgets.test.tsx": "e956c7437dc18c1fdfd97706558b0b2474c1ee6a8de265cf6ba6b95aadc33097"
+        "packages/ui/test/widgets.test.tsx": "f40b63becf029d73ddb44e76a20f53bb6d2d5602c52e318524db02e224af8ca2"
       },
-      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "head": "9daed64fd48d21a3f619894b92df1d8d411936c1",
       "outcome": "updated",
-      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "reason": "Guidance updated for live-validation fixes: standalone mount detection, generated-entry stylesheet import, and the Origin allowlist requirement for browser standalone apps.",
       "evidence": ["packages/ui/test/widgets.test.tsx"]
     },
     "source:packages/ui/tsconfig.build.json": {
@@ -1801,13 +1801,13 @@
       "evidence": ["website/content/docs/extensions/apps/ui-package/customization.mdx"]
     },
     "source:website/content/docs/extensions/apps/ui-package/getting-started.mdx": {
-      "fingerprint": "6b89f626be9b93218fb972c1097907b2cdf2a3172bd9008f945e43c6d784311d",
+      "fingerprint": "1919e43a6da017c0ea78bf0b0c33ba48d08064e4ffdcc4c41f8f465c0c7d3d0e",
       "snapshot": {
-        "website/content/docs/extensions/apps/ui-package/getting-started.mdx": "a17343d437eee9cfe8038ee70cfafacf301c51445fa0bc35b13c407117ade924"
+        "website/content/docs/extensions/apps/ui-package/getting-started.mdx": "22062ef9290a5276f265b19070ceb352913a0d1d6cb189f6423ba7c42cf20fe9"
       },
-      "head": "5880a4021a778f77cf3d133a245fdc1435693f81",
+      "head": "9daed64fd48d21a3f619894b92df1d8d411936c1",
       "outcome": "updated",
-      "reason": "Reviewed in this change: UI package documentation/metadata/workspace updates are reflected in the shipped docs and skill sources.",
+      "reason": "Guidance updated for live-validation fixes: standalone mount detection, generated-entry stylesheet import, and the Origin allowlist requirement for browser standalone apps.",
       "evidence": ["website/content/docs/extensions/apps/ui-package/getting-started.mdx"]
     },
     "source:website/content/docs/extensions/apps/ui-package/index.mdx": {
@@ -1821,13 +1821,13 @@
       "evidence": ["website/content/docs/extensions/apps/ui-package/index.mdx"]
     },
     "source:website/content/docs/extensions/apps/ui-package/mcp-apps.mdx": {
-      "fingerprint": "36328b3a1a607f2b6895e42a0a5f92fbcf789396c5a73a117fdc3c42936df1e8",
+      "fingerprint": "359efddb72fa82c0962636398e014c1ca6f1d2534a70e66d50dbd44d548dfa66",
       "snapshot": {
-        "website/content/docs/extensions/apps/ui-package/mcp-apps.mdx": "9e6f5ce95eb29b3a6726cc6ed59e32fe8f6176957675887fc53c0b7e9c6a1db2"
+        "website/content/docs/extensions/apps/ui-package/mcp-apps.mdx": "8c3757c16e45ea1954bb87acbb47eadae4a589a441a56f4c39a6913bffe7a5bd"
       },
-      "head": "2578e587f3c3b1b2580fb751d890c70f6deb489c",
+      "head": "9daed64fd48d21a3f619894b92df1d8d411936c1",
       "outcome": "updated",
-      "reason": "App-level transport corrected to the config field; no builder transport() method exists.",
+      "reason": "Guidance updated for live-validation fixes: standalone mount detection, generated-entry stylesheet import, and the Origin allowlist requirement for browser standalone apps.",
       "evidence": ["website/content/docs/extensions/apps/ui-package/mcp-apps.mdx"]
     },
     "source:website/content/docs/extensions/apps/ui-package/meta.json": {
