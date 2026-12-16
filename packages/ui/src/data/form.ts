@@ -76,6 +76,21 @@ export function encodeOptionChange(field: ManifestField, value: unknown): unknow
   return encodeOptionValue(field, value)
 }
 
+/** Index of the option a type-tagged encoding (`number:1`) denotes, or -1.
+ * Tag parse runs BEFORE exact match for string raws: DOM encodings of
+ * colliding values are tagged, and a tagged hit is unambiguous. */
+function taggedOptionIndex(all: readonly unknown[], raw: string): number {
+  const tagged = raw.match(/^(string|number|boolean):([\s\S]*)$/)
+  if (!tagged) return -1
+  const parsed =
+    tagged[1] === 'number'
+      ? Number(tagged[2])
+      : tagged[1] === 'boolean'
+        ? tagged[2] === 'true'
+        : tagged[2]
+  return all.findIndex((o) => o === parsed)
+}
+
 /** Decode a DOM/form value back to the typed option value, if it is one. */
 export function decodeOptionValue(
   field: ManifestField,
@@ -84,20 +99,9 @@ export function decodeOptionValue(
   const all = optionValues(field)
   if (!all) return { found: false }
   if (raw === NULL_OPTION_VALUE && hasNullOption(field)) return { found: true, value: null }
-  // Tag parse BEFORE exact match for string raws: DOM encodings of colliding
-  // values are tagged, and a tagged hit is unambiguous.
   if (typeof raw === 'string') {
-    const tagged = raw.match(/^(string|number|boolean):([\s\S]*)$/)
-    if (tagged) {
-      const parsed =
-        tagged[1] === 'number'
-          ? Number(tagged[2])
-          : tagged[1] === 'boolean'
-            ? tagged[2] === 'true'
-            : tagged[2]
-      const index = all.findIndex((o) => o === parsed)
-      if (index >= 0) return { found: true, value: all[index] }
-    }
+    const taggedIndex = taggedOptionIndex(all, raw)
+    if (taggedIndex >= 0) return { found: true, value: all[taggedIndex] }
   }
   const exact = all.findIndex((o) => o === raw)
   if (exact >= 0) return { found: true, value: all[exact] }
@@ -138,17 +142,26 @@ function defaultValue(field: ManifestField): unknown {
 }
 
 /** Format a record value for its input: datetime-local needs local `YYYY-MM-DDTHH:mm`, date needs `YYYY-MM-DD`. */
+const pad2 = (n: number): string => String(n).padStart(2, '0')
+
+/** Local `YYYY-MM-DDTHH:mm[:ss[.fff]]` for datetime-local inputs, or
+ * undefined when the value is not a parseable date/date-time. */
+function dateTimeInputValue(value: unknown): string | undefined {
+  if (typeof value !== 'string' && !(value instanceof Date)) return undefined
+  const d = value instanceof Date ? value : new Date(value)
+  if (Number.isNaN(d.getTime())) return undefined
+  const base = `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}T${pad2(d.getHours())}:${pad2(d.getMinutes())}`
+  const sec = d.getSeconds()
+  const ms = d.getMilliseconds()
+  // Keep precision: dropping seconds/millis would zero them on resubmit.
+  if (!sec && !ms) return base
+  return `${base}:${pad2(sec)}${ms ? `.${String(ms).padStart(3, '0')}` : ''}`
+}
+
 function inputValue(field: ManifestField, value: unknown): unknown {
-  if (field.format === 'date-time' && (typeof value === 'string' || value instanceof Date)) {
-    const d = value instanceof Date ? value : new Date(value)
-    if (!Number.isNaN(d.getTime())) {
-      const pad = (n: number) => String(n).padStart(2, '0')
-      const base = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
-      const sec = d.getSeconds()
-      const ms = d.getMilliseconds()
-      // Keep precision: dropping seconds/millis would zero them on resubmit.
-      return sec || ms ? `${base}:${pad(sec)}${ms ? `.${String(ms).padStart(3, '0')}` : ''}` : base
-    }
+  if (field.format === 'date-time') {
+    const formatted = dateTimeInputValue(value)
+    if (formatted !== undefined) return formatted
   }
   if (field.format === 'date' && typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(value)) {
     return value.slice(0, 10)
@@ -165,45 +178,60 @@ interface FieldCodec {
   validateValue(value: unknown): string[]
 }
 
+function dateTimeFromInput(raw: unknown): string | undefined {
+  if (typeof raw !== 'string') return undefined
+  const d = new Date(raw)
+  return Number.isNaN(d.getTime()) ? undefined : d.toISOString()
+}
+
+function numericFromInput(field: ManifestField, raw: unknown): unknown {
+  const n = Number(raw)
+  if (Number.isNaN(n)) return raw
+  return field.type === 'integer' ? Math.trunc(n) : n
+}
+
+const isNumericField = (field: ManifestField): boolean =>
+  field.type === 'number' || field.type === 'integer'
+
+function fromInputValue(field: ManifestField, raw: unknown): unknown {
+  const decoded = decodeOptionValue(field, raw)
+  if (decoded.found) return decoded.value
+  if (field.format === 'date-time') {
+    const converted = dateTimeFromInput(raw)
+    if (converted !== undefined) return converted
+  }
+  if (field.type === 'boolean') return raw === true || raw === 'true'
+  if (isNumericField(field)) return numericFromInput(field, raw)
+  return raw
+}
+
+function formatErrors(field: ManifestField, v: unknown): string[] {
+  const checks: ReadonlyArray<readonly [boolean, string]> = [
+    [isNumericField(field) && Number.isNaN(Number(v)), `${field.label} must be a number`],
+    [field.format === 'email' && !EMAIL_RE.test(String(v)), `${field.label} must be a valid email`],
+    [
+      field.format === 'date' && Number.isNaN(Date.parse(String(v))),
+      `${field.label} must be a valid date`
+    ]
+  ]
+  return checks.filter(([fails]) => fails).map(([, message]) => message)
+}
+
+function validateCodecValue(field: ManifestField, value: unknown): string[] {
+  // Form state is DOM-encoded for option fields: validate the typed value.
+  const decoded = decodeOptionValue(field, value)
+  const v = decoded.found ? decoded.value : value
+  if (v === null) return []
+  return formatErrors(field, v)
+}
+
 /** The one per-field value codec: initialValues, coerceValues, and validation all route through it. */
 function fieldCodec(field: ManifestField): FieldCodec {
   return {
     toInput: (value) =>
       optionValues(field) ? encodeOptionChange(field, value) : inputValue(field, value),
-    fromInput: (raw) => {
-      const decoded = decodeOptionValue(field, raw)
-      if (decoded.found) return decoded.value
-      if (field.format === 'date-time' && typeof raw === 'string') {
-        const d = new Date(raw)
-        return Number.isNaN(d.getTime()) ? raw : d.toISOString()
-      }
-      if (field.type === 'boolean') return raw === true || raw === 'true'
-      if (field.type === 'number' || field.type === 'integer') {
-        const n = Number(raw)
-        return Number.isNaN(n) ? raw : field.type === 'integer' ? Math.trunc(n) : n
-      }
-      return raw
-    },
-    validateValue: (value) => {
-      // Form state is DOM-encoded for option fields: validate the typed value.
-      const decoded = decodeOptionValue(field, value)
-      const v = decoded.found ? decoded.value : value
-      if (v === null) return []
-      const errors: string[] = []
-      if ((field.type === 'number' || field.type === 'integer') && Number.isNaN(Number(v))) {
-        errors.push(`${field.label} must be a number`)
-      }
-      if (field.format === 'email' && !EMAIL_RE.test(String(v))) {
-        errors.push(`${field.label} must be a valid email`)
-      }
-      if (field.format === 'date' && Number.isNaN(Date.parse(String(v)))) {
-        errors.push(`${field.label} must be a valid date`)
-      }
-      if (field.format === 'date-time' && Number.isNaN(Date.parse(String(v)))) {
-        errors.push(`${field.label} must be a valid date-time`)
-      }
-      return errors
-    }
+    fromInput: (raw) => fromInputValue(field, raw),
+    validateValue: (value) => validateCodecValue(field, value)
   }
 }
 
@@ -223,40 +251,53 @@ export function initialValues(entity: ManifestEntity, mode: FormMode, record?: R
   return values
 }
 
+type CoercedField = { include: true; value: unknown } | { include: false }
+
+const SKIP_FIELD: CoercedField = { include: false }
+
+/** Empty-state coercion: secrets omitted on update, declared null submits
+ * as null, other empties submit only when required. `undefined` when the
+ * value is not an empty-state case. */
+function isEmptySecretUpdate(field: ManifestField, mode: FormMode, raw: unknown): boolean {
+  return isSecretField(field) && mode === 'update' && (raw === '' || raw === null)
+}
+
+function emptyCoercedField(
+  field: ManifestField,
+  mode: FormMode,
+  raw: unknown
+): CoercedField | undefined {
+  if (isEmptySecretUpdate(field, mode, raw)) return SKIP_FIELD
+  // A real null selection (prefilled record value) submits as null when
+  // the field offers a null option, instead of being dropped as empty.
+  if (raw === null && hasNullOption(field)) return { include: true, value: null }
+  if (raw === '' || raw === null) {
+    return field.required ? { include: true, value: raw } : SKIP_FIELD
+  }
+  return undefined
+}
+
+function isNonNumericString(field: ManifestField, raw: unknown): boolean {
+  return isNumericField(field) && typeof raw === 'string' && Number.isNaN(Number(raw))
+}
+
+function coerceFieldValue(field: ManifestField, mode: FormMode, raw: unknown): CoercedField {
+  if (raw === undefined) return SKIP_FIELD
+  const empty = emptyCoercedField(field, mode, raw)
+  if (empty) return empty
+  const decoded = decodeOptionValue(field, raw)
+  if (decoded.found) return { include: true, value: decoded.value }
+  if (isNonNumericString(field, raw)) return SKIP_FIELD
+  if (field.enum?.length) return { include: true, value: raw }
+  return { include: true, value: fieldCodec(field).fromInput(raw) }
+}
+
 /** Coerce raw form strings to the typed payload the tool expects. */
 export function coerceValues(entity: ManifestEntity, mode: FormMode, values: Row): Row {
   const payload: Row = {}
   for (const field of editableFields(entity, mode)) {
-    const raw = values[field.name]
-    if (raw === undefined) continue
-    if (isSecretField(field) && mode === 'update' && (raw === '' || raw === null)) continue
-    // A real null selection (prefilled record value) submits as null when
-    // the field offers a null option, instead of being dropped as empty.
-    if (raw === null && hasNullOption(field)) {
-      payload[field.name] = null
-      continue
-    }
-    if (raw === '' || raw === null) {
-      if (field.required) payload[field.name] = raw
-      continue
-    }
-    const decoded = decodeOptionValue(field, raw)
-    if (decoded.found) {
-      payload[field.name] = decoded.value
-      continue
-    }
-    if (
-      (field.type === 'number' || field.type === 'integer') &&
-      typeof raw === 'string' &&
-      Number.isNaN(Number(raw))
-    ) {
-      continue
-    }
-    if (field.enum?.length) {
-      payload[field.name] = raw
-      continue
-    }
-    payload[field.name] = fieldCodec(field).fromInput(raw)
+    const coerced = coerceFieldValue(field, mode, values[field.name])
+    if (coerced.include) payload[field.name] = coerced.value
   }
   return payload
 }
