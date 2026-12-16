@@ -14,6 +14,7 @@ import {
   entityFormSchema,
   extractServerIssues,
   initialValues,
+  validateFieldValue,
   type FormLike
 } from '../src/data/form.js'
 import { entityColumns, fetchAllRows, listSupport, serverListArgs } from '../src/data/table.js'
@@ -878,6 +879,33 @@ describe('browser step validation (round-6)', () => {
     })
     await flush()
     expect(byLabel('Name')?.value).toBe('Bo')
+  })
+})
+
+describe('nullable enum submission (round-22)', () => {
+  it('coerces the "null" selection to real null, and the sentinel back to null', () => {
+    const entity = users({
+      fields: [
+        ...users().fields,
+        {
+          name: 'state',
+          type: 'string',
+          label: 'State',
+          required: false,
+          enum: ['x', null]
+        }
+      ]
+    })
+    expect(coerceValues(entity, 'create', { state: 'null' }).state).toBeNull()
+    expect(coerceValues(entity, 'create', { state: '__mcp_ui_null__' }).state).toBeNull()
+    expect(coerceValues(entity, 'create', { state: 'x' }).state).toBe('x')
+    expect(
+      validateFieldValue(
+        entity.fields.find((f) => f.name === 'state')!,
+        '__mcp_ui_null__',
+        'create'
+      )
+    ).toEqual([])
   })
 })
 

@@ -1,4 +1,5 @@
 import { Input } from '../components/ui/input.js'
+import { NULL_OPTION_VALUE } from '../data/form.js'
 import { Select } from '../components/ui/select.js'
 import { Switch } from '../components/ui/switch.js'
 import type { FieldWidgetComponent, FieldWidgetProps } from './registry-parts.js'
@@ -42,16 +43,19 @@ export const defaultFieldWidgets: Record<string, FieldWidgetComponent> = {
   number: typedInput('number'),
   select: function DefaultSelectFieldWidget({ field, id, value, onChange, disabled }) {
     const options = field.options ?? (field.enum ?? []).map((v) => ({ value: v, label: String(v) }))
+    // Encode a real null option distinctly from the string "null" so the two
+    // stay selectable side by side (coerceValues decodes the sentinel).
+    const encode = (v: unknown) => (v === null ? NULL_OPTION_VALUE : String(v))
     return (
       <Select
         id={id}
-        value={String(value ?? '')}
+        value={value === null ? NULL_OPTION_VALUE : String(value ?? '')}
         disabled={disabled}
         onInput={(e) => onChange?.(e.currentTarget.value)}
       >
         <option value="">Select…</option>
         {options.map((o) => (
-          <option key={String(o.value)} value={String(o.value)}>
+          <option key={encode(o.value)} value={encode(o.value)}>
             {o.label}
           </option>
         ))}

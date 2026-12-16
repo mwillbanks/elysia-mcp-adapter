@@ -85,7 +85,7 @@ export function requiredKeys(schema: unknown): string[] {
  * Exhaustive enum values for a schema, or `undefined` when the schema's
  * values are not a closed set. `allOf` layers intersect; a union contributes
  * only when EVERY non-null branch is exhaustive (union of branch values);
- * `const: null` branches count as null branches and are skipped in unions.
+ * null branches (`type: 'null'` or `const: null`) contribute `[null]`.
  */
 export function schemaEnumValues(schema: unknown): unknown[] | undefined {
   const values = enumSetOf(schema)

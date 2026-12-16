@@ -16,6 +16,9 @@ export interface FormLike {
   getFieldMeta?(field: string): { errors?: readonly unknown[] } | undefined
 }
 
+/** DOM value encoding a real `null` enum option (distinct from the string "null"). */
+export const NULL_OPTION_VALUE = '__mcp_ui_null__'
+
 /** Secret fields are never prefilled on update and omitted when left empty. */
 export function isSecretField(field: ManifestField): boolean {
   return (
@@ -89,9 +92,13 @@ export function coerceValues(entity: ManifestEntity, mode: FormMode, values: Row
       if (field.required) payload[field.name] = raw
       continue
     }
+    if (raw === NULL_OPTION_VALUE && field.enum?.includes(null)) {
+      payload[field.name] = null
+      continue
+    }
     if (field.enum?.length) {
-      const match = field.enum.find((e) => String(e) === String(raw))
-      payload[field.name] = match ?? raw
+      const index = field.enum.findIndex((e) => String(e) === String(raw))
+      payload[field.name] = index >= 0 ? field.enum[index] : raw
       continue
     }
     if (field.options?.length) {
@@ -131,7 +138,8 @@ export function validateFieldValue(field: ManifestField, value: unknown, mode: F
     if (required) errors.push(`${field.label} is required`)
     return errors
   }
-  if (field.enum?.length && !field.enum.some((e) => String(e) === String(value))) {
+  const isNullOption = value === NULL_OPTION_VALUE && field.enum?.includes(null)
+  if (field.enum?.length && !isNullOption && !field.enum.some((e) => String(e) === String(value))) {
     errors.push(`${field.label} must be one of: ${field.enum.join(', ')}`)
   }
   if ((field.type === 'number' || field.type === 'integer') && Number.isNaN(Number(value))) {
