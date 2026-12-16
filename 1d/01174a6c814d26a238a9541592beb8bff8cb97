@@ -1,0 +1,18 @@
+packages/ui/src/components/ui/dialog.tsx
+  h_0d88d2d82561a7 28-33,45,69
+packages/ui/src/crud/entity-list.tsx
+  h_0d88d2d82561a7 68-71,139-147,270-310,418
+packages/ui/test/crud-views.test.tsx
+  h_0d88d2d82561a7 674-746
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "1d01174a6c814d26a238a9541592beb8bff8cb97",
+  "prompts": {},
+  "humans": {
+    "h_0d88d2d82561a7": {
+      "author": "Mike Willbanks <me@mike.engineer>"
+    }
+  }
+}
