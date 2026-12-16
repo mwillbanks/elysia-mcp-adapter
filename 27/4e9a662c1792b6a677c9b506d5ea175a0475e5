@@ -1,0 +1,53 @@
+package.json
+  s_8bd3f9c88bd85f::t_5b85569509d5bd 44-47
+packages/ui/src/crud/entity-delete-dialog.tsx
+  s_9051c18bc70293::t_a57ed60397f16e 6
+packages/ui/src/crud/entity-detail.tsx
+  s_9051c18bc70293::t_d1288e3e50d70e 16
+packages/ui/src/crud/entity-form.tsx
+  s_9051c18bc70293::t_bd301ac7d1d258 32
+packages/ui/src/data/table.ts
+  s_9051c18bc70293::t_8953a0459b7d8d 12-13,28-31,35
+packages/ui/src/manifest/index.ts
+  s_9051c18bc70293::t_a7bdbda5aaf807 2
+packages/ui/src/routing.ts
+  s_9051c18bc70293::t_d81e5fa9c20cff 91-98
+packages/ui/src/runtime/rest.ts
+  s_9051c18bc70293::t_2615f0fde98128 2,56-60,70-71,82,85-103,125-131
+packages/ui/src/shared.ts
+  s_9051c18bc70293::t_67e66145d117cb 2-3,7-10,12-21,26-59
+packages/ui/src/shell/shell.tsx
+  s_9051c18bc70293::t_75f44fdcff5ee4 33,167-171,187-190
+packages/ui/test/crud-views.test.tsx
+  s_8bd3f9c88bd85f::t_1e39805f79023d 1128-1162
+src/index.ts
+  s_9051c18bc70293::t_a99546c1b45ad7 35
+src/schema/index.ts
+  s_8bd3f9c88bd85f::t_3e9458834b54bd 1
+test/route-metadata.test.ts
+  s_9051c18bc70293::t_09aded8ab9acf8 3-9,73-85
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "274e9a662c1792b6a677c9b506d5ea175a0475e5",
+  "prompts": {},
+  "sessions": {
+    "s_8bd3f9c88bd85f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2779e-69c2-7c11-9e95-9cd42a1a6aef",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Mike Willbanks <me@mike.engineer>"
+    },
+    "s_9051c18bc70293": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8b7abaed-feb2-4afc-a297-91cf20109db4",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Mike Willbanks <me@mike.engineer>"
+    }
+  }
+}
