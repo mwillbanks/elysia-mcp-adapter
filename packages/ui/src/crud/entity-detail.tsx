@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { McpUiProvider, useMcpAllRows, useMcpQuery } from '../data/hooks.js'
-import type { ExtractedList, ManifestEntity, ManifestRelation } from '../manifest/index.js'
+import type { ManifestEntity, ManifestField, ManifestRelation } from '../manifest/index.js'
 import { formatCellValue, type Row } from '../data/table.js'
 import { Button } from '../components/ui/button.js'
 import { PresentationChrome } from './presentation.js'
@@ -16,6 +16,28 @@ import {
 } from './registry-parts.js'
 import { idArgKey } from '../args.js'
 
+function labelOfRecord(rec: Row, relation: ManifestRelation, fallback: unknown): unknown {
+  const labelField = relation.labelField ?? 'name'
+  return rec[labelField] ?? rec.name ?? rec.title ?? fallback
+}
+
+const isEmbeddedRecord = (value: unknown): value is Row =>
+  typeof value === 'object' && value !== null
+
+/** Absent FK (undefined) matches nothing — not even id-less rows that
+ * arrive via the shared list cache despite the disabled query. */
+function findRelated(
+  items: readonly Row[],
+  relation: ManifestRelation,
+  value: unknown
+): Row | undefined {
+  if (value === undefined) return undefined
+  return (
+    items.find((i) => i[relation.targetField] === value) ??
+    items.find((i) => String(i[relation.targetField]) === String(value))
+  )
+}
+
 function RelationValue({
   related,
   relation,
@@ -28,22 +50,113 @@ function RelationValue({
   const query = useMcpAllRows(related, {
     enabled: value !== null && value !== undefined && typeof value !== 'object'
   })
-  if (typeof value === 'object' && value !== null) {
-    const labelField = relation.labelField ?? 'name'
-    const rec = value as Row
-    return <>{formatCellValue(rec[labelField] ?? rec.name ?? rec.title ?? value)}</>
+  if (isEmbeddedRecord(value)) {
+    return <>{formatCellValue(labelOfRecord(value, relation, value))}</>
   }
-  const items = (query.data ?? []) as Row[]
-  // Absent FK (undefined) matches nothing — not even id-less rows that
-  // arrive via the shared list cache despite the disabled query above.
-  const found =
-    value === undefined
-      ? undefined
-      : (items.find((i) => i[relation.targetField] === value) ??
-        items.find((i) => String(i[relation.targetField]) === String(value)))
+  const found = findRelated((query.data ?? []) as Row[], relation, value)
   if (!found) return <>{formatCellValue(value)}</>
-  const labelField = relation.labelField ?? 'name'
-  return <>{formatCellValue(found[labelField] ?? found.name ?? found.title ?? value)}</>
+  return <>{formatCellValue(labelOfRecord(found, relation, value))}</>
+}
+
+function DetailFieldRow({
+  entity,
+  entities,
+  field,
+  value
+}: {
+  entity: ManifestEntity
+  entities: readonly ManifestEntity[] | undefined
+  field: ManifestField
+  value: unknown
+}) {
+  const relation = entity.relations.find((r) => r.field === field.name)
+  const related = relation ? entities?.find((e) => e.key === relation.entity) : undefined
+  return (
+    <div className="contents">
+      <dt className="font-medium text-muted-foreground">{field.label}</dt>
+      <dd>
+        {related && relation ? (
+          <RelationValue related={related} relation={relation} value={value} />
+        ) : (
+          formatCellValue(value)
+        )}
+      </dd>
+    </div>
+  )
+}
+
+function useDetailRecord(
+  entity: ManifestEntity,
+  recordProp: Row | undefined,
+  id: unknown,
+  needsFetch: boolean,
+  query: ReturnType<typeof useMcpQuery>
+): { record?: Row; early?: ReactNode } {
+  if (needsFetch && query.isPending) return { early: <EntityLoading entity={entity} /> }
+  if (needsFetch && query.error)
+    return { early: <EntityError entity={entity} error={query.error} /> }
+  const record = (recordProp ?? query.data) as Row | undefined
+  if (record) return { record }
+  // A fetch that settled with no record is not-found, not perpetual loading
+  // (mirrors the shell's EditRoute guard).
+  if (needsFetch && !query.isPending && !query.error) {
+    return {
+      early: <EntityError entity={entity} error={new Error(`Record ${String(id)} not found`)} />
+    }
+  }
+  return { early: <EntityLoading entity={entity} label="No record" /> }
+}
+
+function openSurface(input: {
+  view: 'update' | 'delete'
+  viewMode: ReturnType<typeof presentationFor> extends never
+    ? never
+    : Parameters<typeof presentationFor>[0]
+  navigate: EntityDetailViewProps['navigate']
+  entity: ManifestEntity
+  recordId: unknown
+  show(presentation: 'dialog' | 'sheet' | 'page'): void
+}): void {
+  const presentation = presentationFor(input.viewMode, input.navigate)
+  if (presentation === 'navigate') {
+    input.navigate!({ view: input.view, entity: input.entity, id: input.recordId })
+  } else if (presentation !== 'none') {
+    input.show(presentation)
+  }
+}
+
+function EditChrome({
+  entity,
+  entities,
+  record,
+  presentation,
+  onClose
+}: {
+  entity: ManifestEntity
+  entities: readonly ManifestEntity[] | undefined
+  record: Row
+  presentation: ViewPresentation
+  onClose(): void
+}) {
+  if (presentation === 'none') return null
+  return (
+    <PresentationChrome
+      presentation={presentation}
+      onOpenChange={(open) => {
+        if (!open) onClose()
+      }}
+      title={`Edit ${entity.title}`}
+      heading
+    >
+      <EntityFormView
+        entity={entity}
+        entities={entities}
+        mode="update"
+        record={record}
+        onSuccess={onClose}
+      />
+    </PresentationChrome>
+  )
 }
 
 function EntityDetailInner({
@@ -62,66 +175,15 @@ function EntityDetailInner({
     { [idArgKey(entity, 'get')]: id },
     { enabled: needsFetch }
   )
+  const { record, early } = useDetailRecord(entity, recordProp, id, needsFetch, query)
   const [editPresentation, setEditPresentation] = useState<ViewPresentation>('none')
   const [deletePresentation, setDeletePresentation] = useState<'dialog' | 'sheet' | 'page' | null>(
     null
   )
-
-  if (needsFetch && query.isPending) return <EntityLoading entity={entity} />
-  if (needsFetch && query.error) return <EntityError entity={entity} error={query.error} />
-  const record = (recordProp ?? query.data) as Row | undefined
-  if (!record) {
-    // A fetch that settled with no record is not-found, not perpetual loading
-    // (mirrors the shell's EditRoute guard).
-    if (needsFetch && !query.isPending && !query.error) {
-      return <EntityError entity={entity} error={new Error(`Record ${id} not found`)} />
-    }
-    return <EntityLoading entity={entity} label="No record" />
-  }
+  if (early || !record) return early
 
   const canUpdate = Boolean(entity.views.update) && allows('update', record)
   const canDelete = Boolean(entity.views.delete) && allows('delete', record)
-
-  const openEdit = () => {
-    const presentation = presentationFor(entity.views.update, navigate)
-    if (presentation === 'navigate') {
-      navigate!({ view: 'update', entity, id: record[entity.idField] })
-    } else if (presentation !== 'none') {
-      setEditPresentation(presentation)
-    }
-  }
-
-  const openDelete = () => {
-    const presentation = presentationFor(entity.views.delete, navigate)
-    if (presentation === 'navigate') {
-      navigate!({ view: 'delete', entity, id: record[entity.idField] })
-    } else if (presentation !== 'none') {
-      setDeletePresentation(presentation)
-    }
-  }
-
-  const editForm = (
-    <EntityFormView
-      entity={entity}
-      entities={entities}
-      mode="update"
-      record={record}
-      onSuccess={() => setEditPresentation('none')}
-    />
-  )
-  const editChrome =
-    editPresentation !== 'none' ? (
-      <PresentationChrome
-        presentation={editPresentation}
-        onOpenChange={(open) => {
-          if (!open) setEditPresentation('none')
-        }}
-        title={`Edit ${entity.title}`}
-        heading
-      >
-        {editForm}
-      </PresentationChrome>
-    ) : null
 
   return (
     <div className="flex flex-col gap-4">
@@ -129,37 +191,61 @@ function EntityDetailInner({
         <h2 className="text-lg font-semibold">{entity.title}</h2>
         <div className="flex gap-2">
           {canUpdate ? (
-            <Button variant="outline" size="sm" onClick={openEdit}>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() =>
+                openSurface({
+                  view: 'update',
+                  viewMode: entity.views.update,
+                  navigate,
+                  entity,
+                  recordId: record[entity.idField],
+                  show: setEditPresentation
+                })
+              }
+            >
               Edit
             </Button>
           ) : null}
           {canDelete ? (
-            <Button variant="outline" size="sm" onClick={openDelete}>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() =>
+                openSurface({
+                  view: 'delete',
+                  viewMode: entity.views.delete,
+                  navigate,
+                  entity,
+                  recordId: record[entity.idField],
+                  show: setDeletePresentation
+                })
+              }
+            >
               Delete
             </Button>
           ) : null}
         </div>
       </div>
       <dl className="grid grid-cols-[10rem_1fr] gap-x-4 gap-y-2 text-sm">
-        {entity.fields.map((field) => {
-          const value = record[field.name]
-          const relation = entity.relations.find((r) => r.field === field.name)
-          const related = relation ? entities?.find((e) => e.key === relation.entity) : undefined
-          return (
-            <div key={field.name} className="contents">
-              <dt className="font-medium text-muted-foreground">{field.label}</dt>
-              <dd>
-                {related && relation ? (
-                  <RelationValue related={related} relation={relation} value={value} />
-                ) : (
-                  formatCellValue(value)
-                )}
-              </dd>
-            </div>
-          )
-        })}
+        {entity.fields.map((field) => (
+          <DetailFieldRow
+            key={field.name}
+            entity={entity}
+            entities={entities}
+            field={field}
+            value={record[field.name]}
+          />
+        ))}
       </dl>
-      {editChrome}
+      <EditChrome
+        entity={entity}
+        entities={entities}
+        record={record}
+        presentation={editPresentation}
+        onClose={() => setEditPresentation('none')}
+      />
       {canDelete && deletePresentation ? (
         <EntityDeleteDialog
           entity={entity}

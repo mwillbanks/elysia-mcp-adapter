@@ -9,6 +9,13 @@ import type { HostContext, McpUiClient } from '../runtime/client.js'
  * `can` must be synchronous (server evaluation awaits and is separate).
  * A throwing `can` also denies rather than crashing the render.
  */
+function isThenable(result: unknown): boolean {
+  if (result === null) return false
+  const kind = typeof result
+  if (kind !== 'object' && kind !== 'function') return false
+  return typeof (result as { then?: unknown }).then === 'function'
+}
+
 function clientCanAllows(
   can: EntityCan | undefined,
   host: HostContext | undefined,
@@ -30,12 +37,7 @@ function clientCanAllows(
       user: host?.user,
       ...(record !== undefined ? { record } : {})
     })
-    if (
-      result !== null &&
-      (typeof result === 'object' || typeof result === 'function') &&
-      typeof (result as { then?: unknown }).then === 'function'
-    )
-      return false
+    if (isThenable(result)) return false
     return Boolean(result)
   } catch {
     return false
