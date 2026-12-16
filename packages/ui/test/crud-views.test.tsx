@@ -10,8 +10,10 @@ import { McpUiToolError } from '../src/runtime/client.js'
 import { McpUiProvider } from '../src/data/hooks.js'
 import {
   applyServerIssues,
+  coerceValues,
   entityFormSchema,
   extractServerIssues,
+  initialValues,
   type FormLike
 } from '../src/data/form.js'
 import { entityColumns, fetchAllRows, listSupport, serverListArgs } from '../src/data/table.js'
@@ -401,6 +403,7 @@ describe('client-side declared can (per-record gating)', () => {
     const can = ({ action, scopes }: { action: string; scopes: readonly string[] }) =>
       action !== 'create' || scopes.includes('users:create')
     const { client } = fakeClient(() => ({ items: ownedRows }))
+    client.host = { scopes: [] }
     renderWithConfig(
       <EntityListView entity={entity} entities={[entity]} />,
       client,
@@ -408,6 +411,21 @@ describe('client-side declared can (per-record gating)', () => {
     )
     await flush()
     expect(buttonByText('Create')).toBeUndefined()
+  })
+
+  it('missing host session (no scopes/user) defers to the server manifest instead of re-denying', async () => {
+    const entity = users()
+    const can = ({ action, scopes }: { action: string; scopes: readonly string[] }) =>
+      action !== 'create' || scopes.includes('users:create')
+    const { client } = fakeClient(() => ({ items: ownedRows }))
+    // host stays {} — bridge mounts without mount-supplied session info.
+    renderWithConfig(
+      <EntityListView entity={entity} entities={[entity]} />,
+      client,
+      appConfig(can as never)
+    )
+    await flush()
+    expect(buttonByText('Create')).toBeTruthy()
   })
 
   it('detail buttons gated per record: other-owned record hides Edit/Delete', async () => {
@@ -430,6 +448,7 @@ describe('client-side declared can (per-record gating)', () => {
   it('async can on client is treated as deny (sync required, documented)', async () => {
     const entity = users()
     const { client } = fakeClient(() => ({ items: ownedRows }))
+    client.host = { scopes: [] }
     renderWithConfig(
       <EntityListView entity={entity} entities={[entity]} />,
       client,
@@ -797,6 +816,113 @@ describe('search debounce', () => {
     const filtered = calls.filter((c) => c.verb === 'list' && c.args?.role !== undefined)
     expect(filtered.length).toBe(1)
     expect(filtered[0]?.args?.role).toBe('admin')
+  })
+})
+
+describe('date-time round-trip and numeric options (round-4)', () => {
+  it('prefills datetime-local format and coerces back to ISO on submit', () => {
+    const entity = users({
+      fields: [
+        ...users().fields,
+        {
+          name: 'startsAt',
+          type: 'string',
+          label: 'Starts At',
+          required: false,
+          format: 'date-time'
+        }
+      ]
+    })
+    const record = { ...ROWS[0], startsAt: '2026-01-01T12:00:00.000Z' }
+    const initial = initialValues(entity, 'update', record)
+    expect(String(initial.startsAt)).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/)
+    const payload = coerceValues(entity, 'update', { ...initial, startsAt: '2026-01-01T12:00' })
+    expect(String(payload.startsAt)).toMatch(/^2026-01-01T12:00:00\.000Z$/)
+  })
+
+  it('coerces declared numeric options to numbers, not strings', () => {
+    const entity = users({
+      fields: [
+        ...users().fields,
+        {
+          name: 'level',
+          type: 'string',
+          label: 'Level',
+          required: false,
+          options: [
+            { value: 1, label: 'One' },
+            { value: 2, label: 'Two' }
+          ]
+        }
+      ]
+    })
+    const payload = coerceValues(entity, 'create', { level: '2' })
+    expect(payload.level).toBe(2)
+  })
+})
+
+describe('page-arg bare-array pagination (round-4)', () => {
+  it('Next is enabled on a full page without total/nextCursor and fetches page 2', async () => {
+    const entity = users({
+      routeOps: {
+        list: {
+          toolName: 'users.list',
+          method: 'GET',
+          path: '/users',
+          querySchema: {
+            type: 'object',
+            properties: { page: { type: 'number' }, pageSize: { type: 'number' } }
+          }
+        }
+      }
+    })
+    const page1 = Array.from({ length: 20 }, (_, i) => ({
+      ...ROWS[0],
+      id: String(i + 1),
+      name: `User${i + 1}`
+    }))
+    const { client, calls } = fakeClient(({ verb, args }) => {
+      if (verb !== 'list') return {}
+      return args?.page === 2
+        ? { items: [{ ...ROWS[0], id: '21', name: 'User21' }] }
+        : { items: page1 }
+    })
+    render(<EntityListView entity={entity} entities={[entity]} />, client)
+    await flush()
+    const next = buttonByText('Next')!
+    expect(next.disabled).toBe(false)
+    click(next)
+    await flush()
+    expect(calls.some((c) => c.verb === 'list' && c.args?.page === 2)).toBe(true)
+  })
+})
+
+describe('fetchAllRows cursor+limit exact-size final page (round-4)', () => {
+  it('does not duplicate rows when the final cursor page is exactly the limit', async () => {
+    const entity = users({
+      routeOps: {
+        list: {
+          toolName: 'users.list',
+          method: 'GET',
+          path: '/users',
+          querySchema: {
+            type: 'object',
+            properties: { cursor: { type: 'string' }, limit: { type: 'integer' } }
+          }
+        }
+      }
+    })
+    const mk = (from: number) => Array.from({ length: 100 }, (_, i) => ({ id: String(from + i) }))
+    const fake = {
+      mode: 'bridge',
+      host: {},
+      call: async () => null,
+      callEntity: async (_e: unknown, _v: unknown, a?: Record<string, unknown>) =>
+        a?.cursor === 'c2' ? { items: mk(101) } : { items: mk(1), nextCursor: 'c2' }
+    } as never
+    const rows = await fetchAllRows(fake, entity)
+    expect(rows.length).toBe(200)
+    expect(new Set(rows.map((r) => r.id)).size).toBe(200)
   })
 })
 

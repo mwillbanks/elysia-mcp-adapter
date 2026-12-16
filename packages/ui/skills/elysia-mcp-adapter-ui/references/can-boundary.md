@@ -7,7 +7,13 @@
   see. It never unregisters anything: a tool hidden by `can` still exists,
   and core authorization (`requiredScopes`, guards, hooks) still decides
   whether a call succeeds. Never rely on `can` to protect a mutation.
-- Client `can` additionally receives the `record` for per-row gating.
+- Client `can` additionally receives the `record` for per-row gating, plus
+  `scopes`/`user` from the mount-supplied host context when provided
+  (`mountMcpUiSurface({ host: { scopes, user } })`, or the standalone
+  client's host). With no host session info at all, client `can` defers to
+  the server manifest (allow) instead of re-denying with empty scopes —
+  the server already applied the same callback with the real principal.
+  Client `can` must be synchronous; a Promise return denies.
 
 ```ts
 crud('orders', {

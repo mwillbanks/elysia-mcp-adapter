@@ -2,6 +2,17 @@
 export const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v)
 
+/** Merge `properties` across a JSON Schema and its `allOf` layers (core emits allOf for layered slots). */
+export function schemaProperties(schema: unknown): Record<string, unknown> {
+  if (!isRecord(schema)) return {}
+  const out: Record<string, unknown> = {}
+  if (isRecord(schema.properties)) Object.assign(out, schema.properties)
+  if (Array.isArray(schema.allOf)) {
+    for (const layer of schema.allOf) Object.assign(out, schemaProperties(layer))
+  }
+  return out
+}
+
 /** `user-profile` / `orderItems` → `User profile` / `Order Items`. */
 export const humanize = (name: string): string => {
   const spaced = name.replace(/[_-]+/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2')

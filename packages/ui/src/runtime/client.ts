@@ -5,7 +5,7 @@ import type {
 } from '@modelcontextprotocol/ext-apps'
 import { extractList, extractRecord } from '../manifest/extract.js'
 import type { ExtractedList, ManifestEntity, McpUiManifest, Verb } from '../manifest/types.js'
-import { isRecord } from '../shared.js'
+import { isRecord, schemaProperties } from '../shared.js'
 
 export type ClientMode = 'bridge' | 'http' | 'rest'
 
@@ -219,7 +219,7 @@ async function callRestVerb(
 }
 
 function schemaPropNames(schema: unknown): string[] {
-  return isRecord(schema) && isRecord(schema.properties) ? Object.keys(schema.properties) : []
+  return Object.keys(schemaProperties(schema))
 }
 
 /**

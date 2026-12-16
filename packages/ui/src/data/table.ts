@@ -11,7 +11,7 @@ import {
 import type { ColumnFiltersState, SortingState } from '@tanstack/react-table'
 import type { ExtractedList, ManifestEntity } from '../manifest/types.js'
 import type { McpUiClient } from '../runtime/client.js'
-import { isRecord } from '../shared.js'
+import { isRecord, schemaProperties } from '../shared.js'
 
 export type Row = Record<string, unknown>
 
@@ -59,7 +59,7 @@ const SORT_NAMES = ['sort', 'orderBy', 'order', 'sortBy'] as const
 const SEARCH_NAMES = ['search', 'q', 'query'] as const
 
 export function listSupport(entity: ManifestEntity): ListSupport {
-  const props = entity.routeOps?.list?.querySchema?.properties as
+  const props = schemaProperties(entity.routeOps?.list?.querySchema) as
     Record<string, { type?: unknown }> | undefined
   const names = isRecord(props) ? Object.keys(props) : []
   const pick = (candidates: readonly string[]) => candidates.find((c) => names.includes(c))
@@ -158,7 +158,12 @@ export async function fetchAllRows(
       if (firstPageSize === undefined) firstPageSize = items.length
       else if (items.length < firstPageSize) break
       page++
-    } else if (support.pageSizeArg && items.length >= limitValue) {
+    } else if (
+      support.pageSizeArg &&
+      !support.pageArg &&
+      !support.cursorArg &&
+      items.length >= limitValue
+    ) {
       limitValue *= 10
     } else break
   }

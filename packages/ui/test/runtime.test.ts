@@ -115,6 +115,66 @@ describe('envelope mode wrapping (round-2)', () => {
   })
 })
 
+describe('allOf-layered slot schemas (round-4)', () => {
+  it('envelope wrapping merges properties across allOf layers', async () => {
+    const seen: unknown[] = []
+    const client = createBridgeClient({
+      callServerTool: async (params) => {
+        seen.push(params)
+        return { structuredContent: payload }
+      }
+    })
+    const e = entity({
+      routeOps: {
+        create: {
+          toolName: 'users.create',
+          method: 'POST',
+          path: '/users',
+          inputMode: 'envelope',
+          bodySchema: {
+            allOf: [
+              { type: 'object', properties: { name: { type: 'string' } } },
+              { type: 'object', properties: { age: { type: 'integer' } } }
+            ]
+          }
+        }
+      }
+    })
+    await client.callEntity(e, 'create', { name: 'Ada', age: 36 })
+    expect(seen).toEqual([{ name: 'users.create', arguments: { body: { name: 'Ada', age: 36 } } }])
+  })
+
+  it('REST places a dual-declared key in query, matching MCP precedence', async () => {
+    const calls: { url: string; method: string; body?: unknown }[] = []
+    const client = createRestClient({
+      baseUrl: 'https://api.example.com/',
+      fetch: (async (u: unknown, i: RequestInit) => {
+        calls.push({
+          url: String(u),
+          method: i.method ?? 'GET',
+          body: i.body ? JSON.parse(String(i.body)) : undefined
+        })
+        return jsonResponse({ id: '1' })
+      }) as unknown as typeof fetch
+    })
+    const e = entity({
+      transports: { create: 'rest' },
+      routeOps: {
+        create: {
+          toolName: 'users.create',
+          method: 'POST',
+          path: '/users',
+          querySchema: { type: 'object', properties: { name: { type: 'string' } } },
+          bodySchema: { type: 'object', properties: { name: { type: 'string' } } }
+        }
+      }
+    })
+    await client.callEntity(e, 'create', { name: 'Ada' })
+    expect(calls[0]?.url).toBe('https://api.example.com/users?name=Ada')
+    expect(calls[0]?.body).toBeUndefined()
+  })
+})
+
 describe('normalizeToolResult', () => {
   it('prefers structuredContent over text content', () => {
     expect(

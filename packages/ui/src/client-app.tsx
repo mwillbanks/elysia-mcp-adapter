@@ -5,7 +5,7 @@ import { createRoot } from 'react-dom/client'
 import type { McpAppConfig } from './config.js'
 import type { McpUiManifest } from './manifest/types.js'
 import { createBridgeClient, type BridgeAppLike } from './runtime/bridge.js'
-import type { McpUiClient } from './runtime/client.js'
+import type { HostContext, McpUiClient } from './runtime/client.js'
 import { AppShell } from './shell/index.js'
 import { WidgetShell } from './widgets/WidgetShell.js'
 
@@ -44,6 +44,8 @@ export interface MountMcpUiSurfaceOptions {
   client?: McpUiClient
   /** Initial widget data (standalone). Bridge surfaces receive it via tool-result. */
   data?: unknown
+  /** Mount-supplied host session (scopes/user) for client-side `can` on bridge mounts. */
+  host?: HostContext
 }
 
 function resolveWidget(
@@ -148,7 +150,10 @@ function BridgeSurface(props: Omit<SurfaceProps, 'client' | 'app'>) {
   })
   const appRef = useRef(app)
   appRef.current = app
-  const client = useMemo(() => createBridgeClient(() => appRef.current), [])
+  const client = useMemo(
+    () => createBridgeClient(() => appRef.current, props.options.host ?? {}),
+    [props.options.host]
+  )
   return createElement(ResolvedSurface, { ...props, client, app })
 }
 

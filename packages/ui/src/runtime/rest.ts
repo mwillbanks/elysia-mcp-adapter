@@ -1,5 +1,5 @@
 import type { ManifestEntity, McpRouteMetadata } from '../manifest/types.js'
-import { isRecord } from '../shared.js'
+import { isRecord, schemaProperties } from '../shared.js'
 import {
   authorizationHeader,
   errorMessageFrom,
@@ -16,7 +16,7 @@ export interface RestClientOptions extends FetchClientOptions {
 }
 
 const schemaProps = (s: McpRouteMetadata[keyof McpRouteMetadata]): string[] | undefined =>
-  isRecord(s) && isRecord(s.properties) ? Object.keys(s.properties) : undefined
+  isRecord(s) ? Object.keys(schemaProperties(s)) : undefined
 
 const escapeRegExp = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
@@ -90,8 +90,8 @@ function classifyKey(
   if (params === undefined && query === undefined && body === undefined) {
     return fallbackPlacement(method)
   }
-  if (body?.includes(key)) return bodyPlacement(entityKey, verb, key, method)
   if (query?.includes(key)) return 'query'
+  if (body?.includes(key)) return bodyPlacement(entityKey, verb, key, method)
   throw new McpUiTransportError(
     `Entity "${entityKey}" verb "${verb}" arg "${key}" is not declared in any slot schema (params/query/body) for this route`,
     { entity: entityKey, verb }

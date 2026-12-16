@@ -46,12 +46,27 @@ function defaultValue(field: ManifestField): unknown {
   return ''
 }
 
+/** Format a record value for its input: datetime-local needs local `YYYY-MM-DDTHH:mm`, date needs `YYYY-MM-DD`. */
+function inputValue(field: ManifestField, value: unknown): unknown {
+  if (field.format === 'date-time' && (typeof value === 'string' || value instanceof Date)) {
+    const d = value instanceof Date ? value : new Date(value)
+    if (!Number.isNaN(d.getTime())) {
+      const pad = (n: number) => String(n).padStart(2, '0')
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
+    }
+  }
+  if (field.format === 'date' && typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(value)) {
+    return value.slice(0, 10)
+  }
+  return value
+}
+
 /** Initial form values; secrets start empty even on update (never prefilled). */
 export function initialValues(entity: ManifestEntity, mode: FormMode, record?: Row): Row {
   const values: Row = {}
   for (const field of editableFields(entity, mode)) {
     if (mode === 'update' && record && !isSecretField(field) && record[field.name] !== undefined) {
-      values[field.name] = record[field.name]
+      values[field.name] = inputValue(field, record[field.name])
     } else {
       values[field.name] = defaultValue(field)
     }
@@ -73,6 +88,18 @@ export function coerceValues(entity: ManifestEntity, mode: FormMode, values: Row
     if (field.enum?.length) {
       const match = field.enum.find((e) => String(e) === String(raw))
       payload[field.name] = match ?? raw
+      continue
+    }
+    if (field.options?.length) {
+      const match = field.options.find((o) => String(o.value) === String(raw))
+      if (match) {
+        payload[field.name] = match.value
+        continue
+      }
+    }
+    if (field.format === 'date-time' && typeof raw === 'string') {
+      const d = new Date(raw)
+      payload[field.name] = Number.isNaN(d.getTime()) ? raw : d.toISOString()
       continue
     }
     if (field.type === 'boolean') {

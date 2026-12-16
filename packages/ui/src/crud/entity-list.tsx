@@ -255,6 +255,8 @@ function EntityListInner({ entity, entities, navigate, client }: EntityListViewP
     ? pageCount !== undefined
       ? pagination.pageIndex + 1 < pageCount
       : data?.nextCursor !== undefined && data?.nextCursor !== null
+        ? true
+        : items.length >= pagination.pageSize
     : table.getCanNextPage()
 
   const setFilterArg = (arg: string, value: string) => {

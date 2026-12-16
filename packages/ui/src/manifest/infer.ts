@@ -1,6 +1,6 @@
 import type { McpRouteMetadata, McpToolDefinition } from '@mwillbanks/elysia-mcp-adapter'
 import type { EntityVerb } from '../config.js'
-import { humanize, isRecord } from '../shared.js'
+import { humanize, isRecord, schemaProperties } from '../shared.js'
 import type {
   ManifestEntity,
   ManifestField,
@@ -20,7 +20,7 @@ const MUTATIONS: readonly EntityVerb[] = ['create', 'update', 'delete']
 type Schema = Record<string, unknown>
 
 const propsOf = (s: Schema | undefined): Record<string, Schema> =>
-  isRecord(s?.properties) ? (s.properties as Record<string, Schema>) : {}
+  schemaProperties(s) as Record<string, Schema>
 const requiredOf = (s: Schema | undefined): string[] =>
   Array.isArray(s?.required) ? (s.required as string[]) : []
 const singularize = (key: string): string =>

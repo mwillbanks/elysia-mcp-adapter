@@ -117,6 +117,8 @@ export interface UseBridgeClientOptions {
   appInfo?: { name: string; version: string }
   capabilities?: Parameters<typeof useApp>[0]['capabilities']
   autoResize?: boolean
+  /** Mount-supplied host session (scopes/user/theming overrides) for client `can`. */
+  host?: HostContext
 }
 
 /** React wrapper: connects via ext-apps `useApp` and returns a stable bridge client. */
@@ -128,5 +130,5 @@ export function useBridgeClient(options: UseBridgeClientOptions = {}): McpUiClie
   })
   const appRef = useRef(app)
   appRef.current = app
-  return useMemo(() => createBridgeClient(() => appRef.current), [])
+  return useMemo(() => createBridgeClient(() => appRef.current, options.host ?? {}), [options.host])
 }

@@ -17,6 +17,11 @@ function clientCanAllows(
   record?: unknown
 ): boolean {
   if (!can) return true
+  // No session info on the client (bridge mount without host scopes/user):
+  // the server already applied this same `can` with the real principal when
+  // building the manifest, so re-denying with empty scopes would hide
+  // server-granted actions. Tools still enforce per-record rules.
+  if (host?.scopes === undefined && host?.user === undefined) return true
   try {
     const result = can({
       entity: entityKey,

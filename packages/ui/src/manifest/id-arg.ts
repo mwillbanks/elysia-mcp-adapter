@@ -1,3 +1,4 @@
+import { schemaProperties } from '../shared.js'
 import type { ManifestEntity, Verb } from './types.js'
 
 /**
@@ -8,11 +9,8 @@ import type { ManifestEntity, Verb } from './types.js'
  */
 export function idArgKey(entity: ManifestEntity, verb: Verb = 'get'): string {
   for (const v of [verb, 'get'] as const) {
-    const props = entity.routeOps?.[v]?.paramsSchema?.properties
-    if (props && typeof props === 'object') {
-      const first = Object.keys(props)[0]
-      if (first) return first
-    }
+    const first = Object.keys(schemaProperties(entity.routeOps?.[v]?.paramsSchema))[0]
+    if (first) return first
   }
   // No params schema (valid Elysia): derive from the path template itself.
   for (const v of [verb, 'get'] as const) {
