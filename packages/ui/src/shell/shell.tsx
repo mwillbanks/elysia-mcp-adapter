@@ -12,37 +12,30 @@ import {
 import type { McpAppConfig } from '../config.js'
 import type { ManifestEntity, McpUiManifest } from '../manifest/types.js'
 import type { McpUiClient } from '../runtime/client.js'
-import { EntityDetailView } from '../crud/entity-detail.js'
-import { EntityFormView } from '../crud/entity-form.js'
-import { EntityListView } from '../crud/entity-list.js'
-import { EntityEmpty } from '../crud/states.js'
 import { ViewErrorBoundary } from '../error-boundary.js'
-import { McpUiProvider, useMcpQuery } from '../data/hooks.js'
+import { McpUiProvider } from '../data/hooks.js'
 import type { Row } from '../data/table.js'
 import { ThemedRoot } from '../registry.js'
 import type {
   CrudNavigateAction,
-  EntityFormViewProps,
   NavItem,
   RegistryOverrides,
   ShellProps,
   SidebarProps
 } from '../crud/registry-parts.js'
+import {
+  CustomRouteView,
+  DeleteTargetView,
+  EntityViewSwitch,
+  navEntities,
+  resolveLanding,
+  type DeleteTarget
+} from './shell-views.js'
+export { navEntities } from './shell-views.js'
 import { entityViewKey } from '../crud/registry-parts.js'
 import { RegistryContext, useMcpUiRegistry } from '../registry-context.js'
 import { buildRegistryContextValue } from '../registry-resolve.js'
 import { pathForView, resolveConcretePath, resolveEntityRoutes } from '../routing.js'
-import { idArgKey } from '../args.js'
-
-/**
- * Nav candidates: entities with a list or detail view. A nav LINK is only
- * emitted when a list route exists (see ShellInner navItems): a detail-only
- * entity has no renderable target without a record id, so it gets no link
- * rather than a literal '/key/:id'. Its fallback landing is an empty state.
- */
-export function navEntities(entities: readonly ManifestEntity[]): ManifestEntity[] {
-  return entities.filter((e) => Boolean(e.views?.list) || Boolean(e.views?.detail))
-}
 
 export interface AppShellProps {
   manifest: McpUiManifest
@@ -57,71 +50,33 @@ export interface AppShellProps {
   children?: ReactNode
 }
 
-/**
- * Edit deep-link: fetch the record by id (same `get` query the detail route
- * uses) before rendering the update form. Loading shows LoadingState and a
- * fetch error shows ErrorState — never a blank editable form, which could
- * submit cleared values for fields the user never saw.
- */
-function EditRoute({
-  entity,
-  entities,
-  client,
-  navigate,
-  id,
-  Form,
-  LoadingState,
-  ErrorState
-}: {
-  entity: ManifestEntity
-  entities: ManifestEntity[]
-  client: McpUiClient
-  navigate: (action: CrudNavigateAction) => void
-  id?: string
-  Form: ComponentType<EntityFormViewProps>
-  LoadingState: ComponentType<{ entity?: ManifestEntity; label?: string }>
-  ErrorState: ComponentType<{ entity?: ManifestEntity; error?: unknown }>
-}) {
-  const query = useMcpQuery(
-    entity,
-    'get',
-    { [idArgKey(entity, 'get')]: id },
-    { enabled: id !== undefined }
-  )
-  if (id !== undefined && query.isPending) return createElement(LoadingState, { entity })
-  if (id !== undefined && query.error)
-    return createElement(ErrorState, { entity, error: query.error })
-  const record = id !== undefined ? (query.data as Row | undefined) : undefined
-  if (id !== undefined && !query.isPending && !query.error && record == null)
-    return createElement(ErrorState, {
-      entity,
-      error: new Error(`Record ${id} not found`)
-    })
-  return createElement(Form, {
-    entity,
-    client,
-    entities,
-    navigate,
-    mode: 'update',
-    ...(record ? { record } : {})
-  })
+type RouteViewName = 'list' | 'detail' | 'create' | 'edit'
+
+function viewForAction(action: CrudNavigateAction): RouteViewName {
+  if (action.view === 'list') return 'list'
+  if (action.view === 'detail') return 'detail'
+  if (action.view === 'create') return 'create'
+  return 'edit'
 }
 
-/** Stateful shell content; must run inside RegistryProvider (AppShell sets it up). */
-function ShellInner({
-  manifest,
-  config,
-  client,
-  title,
-  initialPath,
-  path: controlledPath,
-  onNavigate,
-  children
-}: AppShellProps) {
-  const ctx = useMcpUiRegistry()
-  const [internalPath, setInternalPath] = useState(initialPath ?? '')
-  const currentPath = controlledPath ?? internalPath
+function pushHistoryPath(urlBase: string, path: string): void {
+  if (typeof window === 'undefined') return
+  window.history?.pushState?.({}, '', `${urlBase}${path}`)
+}
 
+function shouldListenForPopstate(
+  controlledPath: string | undefined,
+  mode: McpUiClient['mode']
+): boolean {
+  return controlledPath === undefined && mode !== 'bridge' && typeof window !== 'undefined'
+}
+
+function useShellResolution(
+  manifest: McpUiManifest,
+  config: McpAppConfig | undefined,
+  client: McpUiClient,
+  currentPath: string
+) {
   const resolvedByKey = useMemo(() => {
     const map = new Map<string, ReturnType<typeof resolveEntityRoutes>>()
     for (const entity of manifest.entities) {
@@ -139,18 +94,30 @@ function ShellInner({
     () => resolveConcretePath(manifest, config?.routes ?? [], resolvedByKey, currentPath),
     [currentPath, manifest, config?.routes, resolvedByKey]
   )
-  const effectivePath = resolution.path
 
   // URL prefix stripped to reach effectivePath from the initial URL (standalone base).
   const urlBaseRef = useRef<string | undefined>(undefined)
   if (urlBaseRef.current === undefined && resolution.base) {
     urlBaseRef.current = resolution.base
   }
-  const urlBase = urlBaseRef.current ?? ''
+  return {
+    resolvedByKey,
+    resolution,
+    effectivePath: resolution.path,
+    urlBase: urlBaseRef.current ?? ''
+  }
+}
 
-  const [deleteTarget, setDeleteTarget] = useState<{ entity: ManifestEntity; id: unknown } | null>(
-    null
-  )
+function useShellNavigation(input: {
+  initialPath: string | undefined
+  controlledPath: string | undefined
+  client: McpUiClient
+  getUrlBase(): string
+  onNavigate: AppShellProps['onNavigate']
+}) {
+  const { controlledPath, client, getUrlBase, onNavigate } = input
+  const [internalPath, setInternalPath] = useState(input.initialPath ?? '')
+  const [deleteTarget, setDeleteTarget] = useState<DeleteTarget | null>(null)
 
   const navigateTo = (path: string, action?: CrudNavigateAction) => {
     // Any real navigation leaves a page-mode delete behind (controlled too:
@@ -158,14 +125,7 @@ function ShellInner({
     setDeleteTarget(null)
     if (controlledPath === undefined) {
       setInternalPath(path)
-    }
-    if (
-      controlledPath === undefined &&
-      client.mode !== 'bridge' &&
-      typeof window !== 'undefined' &&
-      window.history?.pushState
-    ) {
-      window.history.pushState({}, '', `${urlBase}${path}`)
+      pushHistoryPath(getUrlBase(), path)
     }
     onNavigate?.(path, action)
   }
@@ -179,9 +139,7 @@ function ShellInner({
   }, [controlledPath])
 
   useEffect(() => {
-    if (controlledPath !== undefined || client.mode === 'bridge' || typeof window === 'undefined') {
-      return
-    }
+    if (!shouldListenForPopstate(controlledPath, client.mode)) return
     const onPop = () => {
       setInternalPath(window.location.pathname)
       setDeleteTarget(null)
@@ -189,6 +147,58 @@ function ShellInner({
     window.addEventListener('popstate', onPop)
     return () => window.removeEventListener('popstate', onPop)
   }, [controlledPath, client.mode])
+
+  return { internalPath, deleteTarget, setDeleteTarget, navigateTo }
+}
+
+function useNavItems(
+  manifest: McpUiManifest,
+  config: McpAppConfig | undefined,
+  resolvedByKey: ReadonlyMap<string, ReturnType<typeof resolveEntityRoutes>>
+): NavItem[] {
+  return useMemo(() => {
+    // Only entities with a concrete list route get a nav link. Detail-only
+    // entities are omitted (their detail path needs a record id).
+    const items: NavItem[] = navEntities(manifest.entities).flatMap((entity) => {
+      const path = resolvedByKey.get(entity.key)?.routes.list?.path
+      return path ? [{ label: entity.title, path, entityKey: entity.key }] : []
+    })
+    for (const route of config?.routes ?? []) {
+      items.push({ label: route.path, path: route.path })
+    }
+    return items
+  }, [manifest.entities, config?.routes, resolvedByKey])
+}
+
+/** Stateful shell content; must run inside RegistryProvider (AppShell sets it up). */
+function ShellInner({
+  manifest,
+  config,
+  client,
+  title,
+  initialPath,
+  path: controlledPath,
+  onNavigate,
+  children
+}: AppShellProps) {
+  const ctx = useMcpUiRegistry()
+  const urlBaseRef = useRef('')
+  const navigation = useShellNavigation({
+    initialPath,
+    controlledPath,
+    client,
+    getUrlBase: () => urlBaseRef.current,
+    onNavigate
+  })
+  const currentPath = controlledPath ?? navigation.internalPath
+  const { resolvedByKey, resolution, effectivePath, urlBase } = useShellResolution(
+    manifest,
+    config,
+    client,
+    currentPath
+  )
+  urlBaseRef.current = urlBase
+  const { deleteTarget, setDeleteTarget, navigateTo } = navigation
 
   const navigate = (action: CrudNavigateAction) => {
     // Page-mode delete has no route: the shell renders the delete dialog in
@@ -199,15 +209,11 @@ function ShellInner({
     }
     const resolved = resolvedByKey.get(action.entity.key)
     if (!resolved) return
-    const view =
-      action.view === 'list'
-        ? 'list'
-        : action.view === 'detail'
-          ? 'detail'
-          : action.view === 'create'
-            ? 'create'
-            : 'edit'
-    const path = pathForView(resolved, view, 'id' in action ? action.id : undefined)
+    const path = pathForView(
+      resolved,
+      viewForAction(action),
+      'id' in action ? action.id : undefined
+    )
     if (path) navigateTo(path, action)
   }
 
@@ -236,125 +242,56 @@ function ShellInner({
     })
   }
 
-  const navItems: NavItem[] = useMemo(() => {
-    // Only entities with a concrete list route get a nav link. Detail-only
-    // entities are omitted (their detail path needs a record id).
-    const items: NavItem[] = navEntities(manifest.entities).flatMap((entity) => {
-      const path = resolvedByKey.get(entity.key)?.routes.list?.path
-      return path ? [{ label: entity.title, path, entityKey: entity.key }] : []
-    })
-    for (const route of config?.routes ?? []) {
-      items.push({ label: route.path, path: route.path })
-    }
-    return items
-  }, [manifest.entities, config?.routes, resolvedByKey])
+  const navItems = useNavItems(manifest, config, resolvedByKey)
 
   /** Resolve what to render for the current path. Custom routes win, then entity routes. */
   const renderContent = (): ReactNode => {
     // Component-less routes (serialized built-entry config) keep their nav
     // links, but rendering falls through to entities.
-    const customRoute = resolution.customRoute
-    if (customRoute) {
-      const Comp = customRoute.component as ComponentType<any>
-      return createElement(Comp, {
-        key: entityViewKey('', `route:${effectivePath}`),
-        entity: undefined,
-        client,
-        navigate,
-        path: effectivePath
-      })
+    if (resolution.customRoute) {
+      return (
+        <CustomRouteView
+          route={resolution.customRoute}
+          path={effectivePath}
+          client={client}
+          navigate={navigate}
+        />
+      )
     }
+    const landing = resolveLanding({
+      manifest,
+      resolvedByKey,
+      matchedEntity: resolution.entity,
+      matched: resolution.match,
+      children,
+      forEntity: ctx.forEntity
+    })
+    if (landing.kind === 'node') return landing.node
+    return (
+      <EntityViewSwitch
+        entity={landing.entity}
+        match={landing.match}
+        resolved={ctx.forEntity(landing.entity)}
+        entities={manifest.entities}
+        client={client}
+        navigate={navigate}
+      />
+    )
+  }
 
-    if (deleteTarget) {
-      const DeleteDialog = ctx.forEntity(deleteTarget.entity).views.deleteDialog
-      const listPath = resolvedByKey.get(deleteTarget.entity.key)?.routes.list?.path ?? '/'
-      const closeDelete = () => {
+  const renderDeleteTarget = (): ReactNode => (
+    <DeleteTargetView
+      target={deleteTarget}
+      entities={manifest.entities}
+      client={client}
+      forEntity={ctx.forEntity}
+      listPathFor={(entity) => resolvedByKey.get(entity.key)?.routes.list?.path ?? '/'}
+      onClose={(listPath) => {
         setDeleteTarget(null)
         navigateTo(listPath)
-      }
-      return createElement(DeleteDialog, {
-        key: entityViewKey(deleteTarget.entity.key, 'delete', deleteTarget.id),
-        entity: deleteTarget.entity,
-        client,
-        entities: manifest.entities,
-        record: { [deleteTarget.entity.idField]: deleteTarget.id },
-        presentation: 'page',
-        open: true,
-        onOpenChange: (open: boolean) => {
-          if (!open) closeDelete()
-        },
-        onSuccess: closeDelete
-      })
-    }
-
-    let matchedEntity = resolution.entity
-    let matched = resolution.match
-
-    if (!matchedEntity || !matched) {
-      if (children) return children
-      const first = navEntities(manifest.entities)[0]
-      if (!first) return createElement(EntityEmpty, { entity: manifest.entities[0] })
-      if (!resolvedByKey.get(first.key)?.routes.list) {
-        // Detail-only first entity: no phantom list view. Show its empty
-        // state as the landing until a concrete record is navigated to.
-        const Empty = ctx.forEntity(first).EmptyState
-        return createElement(Empty, { entity: first, label: `Select a ${first.title} record` })
-      }
-      matchedEntity = first
-      matched = { view: 'list' }
-    }
-
-    const resolved = ctx.forEntity(matchedEntity)
-    const entities = manifest.entities
-    switch (matched.view) {
-      case 'detail': {
-        const Detail = resolved.views.detail
-        return createElement(Detail, {
-          key: entityViewKey(matchedEntity.key, 'detail', matched.id),
-          entity: matchedEntity,
-          client,
-          entities,
-          navigate,
-          id: matched.id
-        })
-      }
-      case 'create': {
-        const Form = resolved.views.form
-        return createElement(Form, {
-          key: entityViewKey(matchedEntity.key, 'create'),
-          entity: matchedEntity,
-          client,
-          entities,
-          navigate,
-          mode: 'create'
-        })
-      }
-      case 'edit': {
-        const Form = resolved.views.form
-        return createElement(EditRoute, {
-          key: entityViewKey(matchedEntity.key, 'edit', matched.id),
-          entity: matchedEntity,
-          entities,
-          client,
-          navigate,
-          id: matched.id,
-          Form,
-          LoadingState: resolved.LoadingState,
-          ErrorState: resolved.ErrorState
-        })
-      }
-      default: {
-        const List = resolved.views.list
-        return createElement(List, {
-          key: entityViewKey(matchedEntity.key, 'list'),
-          entity: matchedEntity,
-          client,
-          entities,
-          navigate
-        })
-      }
-    }
-  }
+      }}
+    />
+  )
 
   const Shell = ctx.registry.Shell
   const Sidebar = ctx.registry.Sidebar
@@ -383,6 +320,7 @@ function ShellInner({
       }}
     >
       {renderContent()}
+      {renderDeleteTarget()}
     </ViewErrorBoundary>
   )
 }

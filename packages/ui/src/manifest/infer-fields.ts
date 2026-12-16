@@ -15,7 +15,7 @@ const propsOf = (s: Schema | undefined): Record<string, Schema> =>
   schemaProperties(s) as Record<string, Schema>
 
 /** Unwrap a list output schema to its item schema, reporting an array-valued collection key. */
-export function unwrapListSchema(schema: Schema | undefined): {
+function unwrapListSchema(schema: Schema | undefined): {
   item?: Schema
   collectionKey?: string
 } {

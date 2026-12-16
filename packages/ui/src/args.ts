@@ -14,7 +14,6 @@ export {
   pageSignature,
   seenVisitorState,
   type ListSupport,
-  type PageResultLike,
   type TableStateArgs
 } from './paging.js'
 

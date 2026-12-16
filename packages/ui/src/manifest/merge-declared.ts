@@ -14,7 +14,7 @@ import { humanize } from '../shared.js'
  * exactly one segment; the lone pattern '*' matches everything. No other
  * operators — keep patterns literal (`users.*`, `secrets.*`, `*`).
  */
-export function matchesPattern(pattern: string, name: string): boolean {
+function matchesPattern(pattern: string, name: string): boolean {
   if (pattern === '*') return true
   const p = pattern.split('.')
   const n = name.split('.')
