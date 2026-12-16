@@ -1,0 +1,16 @@
+packages/ui/src/runtime/rest.ts
+  h_0d88d2d82561a7 23,52-56,61-86,89-110,122-123,129-133,138,160,165-166,172-175
+packages/ui/test/runtime.test.ts
+  h_0d88d2d82561a7 292-414
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "8b80666a348cbb1cf1cc5c516af9c66f853c9d83",
+  "prompts": {},
+  "humans": {
+    "h_0d88d2d82561a7": {
+      "author": "Mike Willbanks <me@mike.engineer>"
+    }
+  }
+}
