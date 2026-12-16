@@ -4,6 +4,11 @@ import { objectSchemaProperties, schemaRequiredKeys } from '@mwillbanks/elysia-m
 export const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v)
 
+/** A union branch that only matches null (`type: 'null'` or `const: null` spellings). */
+function isNullBranch(schema: unknown): boolean {
+  return isRecord(schema) && (schema.type === 'null' || schema.const === null)
+}
+
 /** Deterministic stringify with recursively sorted object keys (cursor/query-key equality by value). */
 export function stableStringify(value: unknown): string {
   if (value === undefined) return ''
@@ -42,7 +47,7 @@ export function schemaProperties(schema: unknown): Record<string, unknown> {
       const branches = schema[group]
       if (!Array.isArray(branches)) continue
       for (const branch of branches) {
-        if (isRecord(branch) && branch.type === 'null') continue
+        if (isNullBranch(branch)) continue
         for (const [key, value] of Object.entries(schemaProperties(branch))) {
           if (!(key in out)) out[key] = value
         }
@@ -64,9 +69,7 @@ export function requiredKeys(schema: unknown): string[] {
     for (const group of ['anyOf', 'oneOf'] as const) {
       const branches = schema[group]
       if (!Array.isArray(branches)) continue
-      const branchKeys = branches
-        .filter((b) => !(isRecord(b) && b.type === 'null'))
-        .map((b) => requiredKeys(b))
+      const branchKeys = branches.filter((b) => !isNullBranch(b)).map((b) => requiredKeys(b))
       if (!branchKeys.length) continue
       // Union variants are alternatives: only keys required by EVERY
       // non-null variant are required overall (intersection, not union).
@@ -89,6 +92,46 @@ export function schemaEnumValues(schema: unknown): unknown[] | undefined {
   return values?.length ? values : undefined
 }
 
+function branchAllowsValue(branch: unknown, value: unknown): boolean {
+  if (!isRecord(branch)) return true
+  if (Array.isArray(branch.enum)) return branch.enum.includes(value)
+  if ('const' in branch) return branch.const === value
+  switch (branch.type) {
+    case 'string':
+      return typeof value === 'string'
+    case 'integer':
+      return Number.isInteger(value)
+    case 'number':
+      return typeof value === 'number'
+    case 'boolean':
+      return typeof value === 'boolean'
+    case 'array':
+      return Array.isArray(value)
+    case 'object':
+      return typeof value === 'object' && value !== null && !Array.isArray(value)
+    default:
+      return true
+  }
+}
+
+/** Narrow `values` to those provably allowed by every constraint layer of `schema`. */
+function filterValuesForSchema(schema: unknown, values: unknown[]): unknown[] {
+  if (!isRecord(schema)) return values
+  let out = values
+  if (Array.isArray(schema.enum)) out = out.filter((v) => (schema.enum as unknown[]).includes(v))
+  if ('const' in schema) out = out.filter((v) => v === schema.const)
+  if (Array.isArray(schema.allOf)) {
+    for (const layer of schema.allOf) out = filterValuesForSchema(layer, out)
+  }
+  for (const group of ['anyOf', 'oneOf'] as const) {
+    const branches = schema[group]
+    if (!Array.isArray(branches)) continue
+    const live = branches.filter((b) => !isNullBranch(b))
+    if (live.length) out = out.filter((v) => live.some((b) => branchAllowsValue(b, v)))
+  }
+  return out
+}
+
 function enumSetOf(schema: unknown): unknown[] | undefined {
   if (!isRecord(schema)) return undefined
   let result: unknown[] | undefined
@@ -109,7 +152,7 @@ function enumSetOf(schema: unknown): unknown[] | undefined {
     const branchSets: unknown[][] = []
     let exhaustive = true
     for (const branch of branches) {
-      if (isRecord(branch) && (branch.type === 'null' || branch.const === null)) continue
+      if (isNullBranch(branch)) continue
       const sub = enumSetOf(branch)
       if (sub === undefined) {
         exhaustive = false
@@ -123,6 +166,9 @@ function enumSetOf(schema: unknown): unknown[] | undefined {
       intersectWith(union)
     }
   }
+  // A sibling closed enum next to a non-exhaustive union must not offer
+  // values no branch admits (see filterValuesForSchema).
+  if (result !== undefined) result = filterValuesForSchema(schema, result)
   return result
 }
 
@@ -159,7 +205,7 @@ export function schemaProp(schema: unknown, key: string): unknown {
     const branches = schema[group]
     if (!Array.isArray(branches)) continue
     for (const layer of branches) {
-      if (isRecord(layer) && layer.type === 'null') continue
+      if (isNullBranch(layer)) continue
       const value = schemaProp(layer, key)
       if (value !== undefined) return value
     }

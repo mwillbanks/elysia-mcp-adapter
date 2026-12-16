@@ -478,7 +478,52 @@ describe('inferEntities', () => {
     const users = entities.find((e) => e.key === 'users')!
     expect(users.fields.find((f) => f.name === 'mixed')?.enum).toBeUndefined()
     expect(users.fields.find((f) => f.name === 'mixed')?.type).toBe('integer')
+    expect(users.fields.find((f) => f.name === 'mixed')?.widget).toBeUndefined()
     expect(users.fields.find((f) => f.name === 'narrowed')?.enum).toEqual(['a'])
+  })
+
+  it('(r) sibling closed enum is filtered by a non-exhaustive union; const-null branches are null branches', () => {
+    const out = objectSchema({
+      id: { type: 'string' },
+      state: {
+        enum: ['a', 'b', 'c'],
+        anyOf: [{ enum: ['a', 'b'] }, { type: 'integer' }]
+      },
+      profile: {
+        anyOf: [
+          { const: null },
+          {
+            type: 'object',
+            properties: { nickname: { type: 'string' } },
+            required: ['nickname']
+          }
+        ]
+      }
+    })
+    const body = {
+      anyOf: [
+        { const: null },
+        {
+          type: 'object',
+          properties: { nickname: { type: 'string' } },
+          required: ['nickname']
+        }
+      ]
+    }
+    const tools = [
+      tool('users.list', { source: 'route', outputSchema: out }),
+      tool('users.get', { source: 'route', outputSchema: out }),
+      tool('users.create', { source: 'route', inputSchema: body, outputSchema: out })
+    ]
+    const routeMeta = new Map([
+      meta('users.list', 'GET', '/users'),
+      meta('users.get', 'GET', '/users/:id'),
+      meta('users.create', 'POST', '/users', { bodySchema: body })
+    ])
+    const { entities } = inferEntities(tools, routeMeta)
+    const users = entities.find((e) => e.key === 'users')!
+    expect(users.fields.find((f) => f.name === 'state')?.enum).toEqual(['a', 'b'])
+    expect(users.fields.find((f) => f.name === 'nickname')?.required).toBe(true)
   })
 
   it('Review Focus #2: duplicate verb candidates drop the verb read-only, never guess writes', () => {

@@ -172,7 +172,6 @@ function EntityListInner({ entity, entities, navigate, client }: EntityListViewP
     const next = data?.nextCursor
     if (next === undefined || next === null) return
     setCursors((prev) =>
-      prev[pagination.pageIndex + 1] === next ||
       Object.values(prev).some((c) => stableStringify(c) === stableStringify(next))
         ? prev
         : { ...prev, [pagination.pageIndex + 1]: next }

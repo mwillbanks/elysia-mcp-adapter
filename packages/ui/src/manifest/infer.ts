@@ -62,7 +62,7 @@ function bodySchemaOf(
 }
 
 function widgetFor(schema: Schema): string | undefined {
-  if (Array.isArray(schemaProp(schema, 'enum')) || schemaLiteralEnum(schema)) return 'select'
+  if (schemaEnumValues(schema) ?? schemaLiteralEnum(schema)) return 'select'
   if (schemaProp(schema, 'type') === 'boolean') return 'switch'
   if (schemaProp(schema, 'format') === 'email') return 'email'
   if (schemaProp(schema, 'format') === 'date-time') return 'datetime'
