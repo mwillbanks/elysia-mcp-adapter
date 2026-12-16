@@ -27,6 +27,12 @@ export function isScalarId(value: unknown): boolean {
   return typeof value === 'boolean'
 }
 
+/** Visit each direct `allOf` layer of a schema (shared traversal for the projections below). */
+function forEachAllOfLayer(schema: unknown, fn: (layer: unknown) => void): void {
+  if (!isRecord(schema) || !Array.isArray(schema.allOf)) return
+  for (const layer of schema.allOf) fn(layer)
+}
+
 /**
  * Merged `properties` across a schema and its `allOf` layers, via the core
  * adapter's own projection (the same code that builds MCP input schemas).
@@ -36,13 +42,11 @@ export function schemaProperties(schema: unknown): Record<string, unknown> {
   if (isRecord(schema)) {
     // Unions nested inside allOf layers are invisible to the core projection:
     // recurse with this helper, filling only keys the core merge missed.
-    if (Array.isArray(schema.allOf)) {
-      for (const layer of schema.allOf) {
-        for (const [key, value] of Object.entries(schemaProperties(layer))) {
-          if (!(key in out)) out[key] = value
-        }
+    forEachAllOfLayer(schema, (layer) => {
+      for (const [key, value] of Object.entries(schemaProperties(layer))) {
+        if (!(key in out)) out[key] = value
       }
-    }
+    })
     for (const group of ['anyOf', 'oneOf'] as const) {
       const branches = schema[group]
       if (!Array.isArray(branches)) continue
@@ -61,11 +65,9 @@ export function schemaProperties(schema: unknown): Record<string, unknown> {
 export function requiredKeys(schema: unknown): string[] {
   const out = schemaRequiredKeys(isRecord(schema) ? (schema as JsonSchema) : undefined)
   if (isRecord(schema)) {
-    if (Array.isArray(schema.allOf)) {
-      for (const layer of schema.allOf) {
-        for (const key of requiredKeys(layer)) if (!out.includes(key)) out.push(key)
-      }
-    }
+    forEachAllOfLayer(schema, (layer) => {
+      for (const key of requiredKeys(layer)) if (!out.includes(key)) out.push(key)
+    })
     for (const group of ['anyOf', 'oneOf'] as const) {
       const branches = schema[group]
       if (!Array.isArray(branches)) continue

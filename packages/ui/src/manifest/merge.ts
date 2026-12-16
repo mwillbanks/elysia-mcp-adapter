@@ -254,6 +254,9 @@ export function buildManifest(input: BuildManifestInput): McpUiManifest {
     Object.values(entity.tools).some((n) => n !== undefined && anyMatch(config.exclude, n)) ||
     Object.values(declared?.tools ?? {}).some((n) => n !== undefined && anyMatch(config.exclude, n))
   for (const declared of config.entities) {
+    // One scoping predicate for entity-key excludes, same as scopedEntity:
+    // an entity-key match excludes the entity outright, declared or not.
+    if (anyMatch(config.exclude, declared.key)) continue
     const inferredUnscoped = inferredByKey.get(declared.key)
     // Unscoped inferred base only when it was absent by non-inclusion; an
     // exclude() match must not resurrect inferred tools for a declared entity.
