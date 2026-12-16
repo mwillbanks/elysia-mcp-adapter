@@ -1,0 +1,37 @@
+packages/ui/src/args.ts
+  s_3271c896bb59c1::t_ab259bf9cbd851 4,304-305,413
+packages/ui/src/crud/entity-list.tsx
+  s_3271c896bb59c1::t_aca5f08f00f066 11,175-176,279-281
+packages/ui/src/data/hooks.ts
+  s_3271c896bb59c1::t_a246853fc97599 14,33,111,117,131-132
+packages/ui/src/manifest/infer.ts
+  s_3271c896bb59c1::t_b7ffdd4650be2e 123-125,127-142
+packages/ui/src/routing.ts
+  s_3271c896bb59c1::t_cf2062d1680183 4,206
+packages/ui/src/runtime/rest.ts
+  s_3271c896bb59c1::t_6ac5b85d0f6979 3,41
+packages/ui/test/data-hooks.test.tsx
+  s_3271c896bb59c1::t_c8ce26f32074dc 349-380
+packages/ui/test/manifest-infer.test.ts
+  s_3271c896bb59c1::t_696bb85e614b0e 437-483
+packages/ui/test/runtime.test.ts
+  s_3271c896bb59c1::t_fa600ffcec33b8 214-219
+packages/ui/test/shell.test.tsx
+  s_3271c896bb59c1::t_4ae880c3ed98d0 299-301
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a8d0a29a66a01ed0d3c1f40d25be38816c9a919f",
+  "prompts": {},
+  "sessions": {
+    "s_3271c896bb59c1": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27b28-5744-70c1-a1b3-d633e96f0990",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Mike Willbanks <me@mike.engineer>"
+    }
+  }
+}
