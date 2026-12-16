@@ -1987,6 +1987,29 @@ describe('plain-list page count with foreign total (round-29)', () => {
   })
 })
 
+describe('relation select cross-type FK display (round-30)', () => {
+  it('numeric FK matching a string-id option displays selected', async () => {
+    const entity = users()
+    const { client } = fakeClient(({ entityKey, verb }) =>
+      entityKey === 'teams' && verb === 'list'
+        ? { items: [{ id: '1', name: 'Platform' }] }
+        : { items: [] }
+    )
+    render(
+      <EntityFormView
+        entity={entity}
+        entities={[entity, teams()]}
+        mode="update"
+        record={{ ...ROWS[0], teamId: 1 }}
+      />,
+      client
+    )
+    await flush()
+    const select = byLabel('Team') as HTMLSelectElement | undefined
+    expect(select?.value).toBe('1')
+  })
+})
+
 describe('list capability detection', () => {
   const withQuery = (properties: Record<string, unknown>) =>
     users({

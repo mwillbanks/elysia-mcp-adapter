@@ -290,8 +290,10 @@ export function buildManifest(input: BuildManifestInput): McpUiManifest {
         config.exclude
       )
       // No tools left after exclude filtering: no ghost entity (same
-      // invariant scopedEntity enforces for inferred entities).
+      // invariant scopedEntity enforces for inferred entities). Deleting
+      // the seeded scoped entry matters: `included` was pre-seeded above.
       if (Object.keys(merged.tools).length > 0) included.set(declared.key, merged)
+      else included.delete(declared.key)
     } else {
       // No usable inferred base: declaredOnlyEntity already applied the declared tools.
       const declaredOnly = declaredOnlyEntity(declared, toolsByName, routeMeta, warnings)
@@ -305,6 +307,7 @@ export function buildManifest(input: BuildManifestInput): McpUiManifest {
         config.exclude
       )
       if (Object.keys(merged.tools).length > 0) included.set(declared.key, merged)
+      else included.delete(declared.key)
     }
   }
 

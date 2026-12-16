@@ -250,6 +250,29 @@ describe('buildManifest declared merge', () => {
     expect(manifest.entities.map((e) => e.key)).toEqual(['users'])
   })
 
+  it('declared remap to unknown tools does not resurrect the scoped inferred entity (round-30)', () => {
+    const { tools, routeMeta } = fixture()
+    const config = createMcpApp({
+      name: 'admin',
+      include: ['users.*'],
+      entities: [
+        {
+          key: 'users',
+          tools: {
+            list: 'users.nope',
+            get: 'users.nope2',
+            create: 'users.nope3',
+            update: 'users.nope4',
+            delete: 'users.nope5'
+          }
+        }
+      ]
+    })
+    const manifest = buildManifest({ config, tools, routeMeta })
+
+    expect(manifest.entities.map((e) => e.key)).toEqual([])
+  })
+
   it('declared columns order leads the field list', () => {
     const { tools, routeMeta } = fixture()
     const config = createMcpApp({

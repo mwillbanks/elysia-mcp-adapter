@@ -84,6 +84,11 @@ function RelationSelect({
       (item) =>
         item[relation.targetField] === value || String(item[relation.targetField]) === String(value)
     )
+  // Display encoding follows the matched option's own id (cross-type FK
+  // `1` vs `"1"`); form state keeps the record's typed value untouched.
+  const matchedItem =
+    items.find((item) => item[relation.targetField] === value) ??
+    items.find((item) => String(item[relation.targetField]) === String(value))
   return (
     <>
       {query.error ? (
@@ -93,7 +98,11 @@ function RelationSelect({
       ) : null}
       <Select
         id={id}
-        value={value === null || value === undefined || value === '' ? '' : encodeId(value)}
+        value={
+          value === null || value === undefined || value === ''
+            ? ''
+            : encodeId(matchedItem ? matchedItem[relation.targetField] : value)
+        }
         onInput={(e) => {
           const raw = e.currentTarget.value
           if (raw === '') onChange('')
