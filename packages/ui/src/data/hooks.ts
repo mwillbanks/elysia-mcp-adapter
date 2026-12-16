@@ -1,0 +1,96 @@
+import {
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type QueryClient,
+  type UseMutationResult,
+  type UseQueryResult
+} from '@tanstack/react-query'
+import { createContext, createElement, useContext, type ReactNode } from 'react'
+import type { ExtractedList, ManifestEntity, Verb } from '../manifest/types.js'
+import type { McpUiClient } from '../runtime/client.js'
+
+const ClientContext = createContext<McpUiClient | null>(null)
+
+export function McpUiProvider({ client, children }: { client: McpUiClient; children: ReactNode }) {
+  return createElement(ClientContext.Provider, { value: client }, children)
+}
+
+export function useMcpUiClient(): McpUiClient {
+  const client = useContext(ClientContext)
+  if (!client) throw new Error('useMcpUiClient must be used within <McpUiProvider>')
+  return client
+}
+
+/** Deterministic stringify with recursively sorted object keys (stable query-key hash). */
+export function stableStringify(value: unknown): string {
+  if (value === undefined) return ''
+  if (value === null || typeof value !== 'object') return JSON.stringify(value) ?? ''
+  if (Array.isArray(value)) return `[${value.map(stableStringify).join(',')}]`
+  const entries = Object.entries(value as Record<string, unknown>)
+    .filter(([, v]) => v !== undefined)
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+  return `{${entries.map(([k, v]) => `${JSON.stringify(k)}:${stableStringify(v)}`).join(',')}}`
+}
+
+/** Stable query key: `[entity.key, verb, stable-args-hash]`. */
+export function mcpQueryKey(
+  entity: Pick<ManifestEntity, 'key'>,
+  verb: Verb | (string & {}),
+  args?: Record<string, unknown>
+): readonly [string, string, string] {
+  return [entity.key, verb, stableStringify(args ?? {})]
+}
+
+/** Invalidate every query belonging to an entity (list, detail, infinite pages). */
+export async function invalidateEntityQueries(
+  queryClient: QueryClient,
+  entityKey: string
+): Promise<void> {
+  await queryClient.invalidateQueries({
+    predicate: (query) => query.queryKey[0] === entityKey
+  })
+}
+
+export function useMcpQuery(
+  entity: ManifestEntity,
+  verb: Verb | (string & {}),
+  args?: Record<string, unknown>,
+  options?: { enabled?: boolean }
+): UseQueryResult<unknown> {
+  const client = useMcpUiClient()
+  return useQuery({
+    queryKey: mcpQueryKey(entity, verb, args),
+    enabled: options?.enabled,
+    queryFn: () => client.callEntity(entity, verb, args)
+  })
+}
+
+/** Cursor-paginated list; the next page passes the extracted `nextCursor` as `cursor`. */
+export function useMcpInfinite(entity: ManifestEntity, args?: Record<string, unknown>) {
+  const client = useMcpUiClient()
+  return useInfiniteQuery({
+    queryKey: mcpQueryKey(entity, 'list', args),
+    initialPageParam: undefined as unknown,
+    queryFn: ({ pageParam }) =>
+      client.callEntity(entity, 'list', {
+        ...(args ?? {}),
+        ...(pageParam === undefined ? {} : { cursor: pageParam })
+      }) as Promise<ExtractedList>,
+    getNextPageParam: (lastPage) => lastPage.nextCursor
+  })
+}
+
+/** Mutation for an entity verb; on success invalidates the entity's list+detail queries. */
+export function useMcpMutation(
+  entity: ManifestEntity,
+  verb: Verb | (string & {})
+): UseMutationResult<unknown, Error, Record<string, unknown> | undefined> {
+  const client = useMcpUiClient()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (args?: Record<string, unknown>) => client.callEntity(entity, verb, args),
+    onSuccess: () => invalidateEntityQueries(queryClient, entity.key)
+  })
+}

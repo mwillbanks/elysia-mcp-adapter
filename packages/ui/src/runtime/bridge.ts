@@ -1,0 +1,109 @@
+import { useApp } from '@modelcontextprotocol/ext-apps/react'
+import { useMemo, useRef } from 'react'
+import {
+  makeClient,
+  McpUiConnectionError,
+  normalizeToolResult,
+  type HostContext,
+  type McpUiClient
+} from './client.js'
+
+export interface BridgeHostContext {
+  theme?: string
+  locale?: string
+  displayMode?: string
+  [key: string]: unknown
+}
+
+/** Minimal structural subset of the ext-apps `App` this adapter uses. */
+export interface BridgeAppLike {
+  callServerTool(params: { name: string; arguments?: Record<string, unknown> }): Promise<unknown>
+  getHostContext?(): BridgeHostContext | undefined
+  sendMessage?(params: unknown): Promise<unknown>
+  updateModelContext?(params: unknown): Promise<unknown>
+  openLink?(params: { url: string }): Promise<unknown>
+}
+
+export type BridgeAppSource =
+  BridgeAppLike | null | undefined | (() => BridgeAppLike | null | undefined)
+
+const resolveApp = (source: BridgeAppSource): BridgeAppLike | undefined =>
+  typeof source === 'function' ? (source() ?? undefined) : (source ?? undefined)
+
+/**
+ * Bridge client over an ext-apps `App` (or a getter returning the current
+ * app, as `useApp` yields `null` until connected). Calls while disconnected
+ * reject with McpUiConnectionError so hooks surface it as a query error.
+ */
+export function createBridgeClient(source: BridgeAppSource, host: HostContext = {}): McpUiClient {
+  const requireApp = (): BridgeAppLike => {
+    const app = resolveApp(source)
+    if (!app) throw new McpUiConnectionError()
+    return app
+  }
+  const callTool = async (tool: string, args?: Record<string, unknown>) =>
+    requireApp().callServerTool({ name: tool, arguments: args ?? {} })
+
+  const bridgeHost: HostContext = {
+    get theme() {
+      return resolveApp(source)?.getHostContext?.()?.theme ?? host.theme
+    },
+    get locale() {
+      return resolveApp(source)?.getHostContext?.()?.locale ?? host.locale
+    },
+    get displayMode() {
+      return resolveApp(source)?.getHostContext?.()?.displayMode ?? host.displayMode
+    },
+    sendMessage: host.sendMessage,
+    publishModelContext: host.publishModelContext,
+    openLink: host.openLink
+  }
+  // Delegate to the live app when it supports the operation and no explicit
+  // host override was given.
+  const app = () => resolveApp(source)
+  if (!bridgeHost.sendMessage)
+    bridgeHost.sendMessage = async (message) => {
+      const a = app()
+      if (!a?.sendMessage)
+        throw new McpUiConnectionError('MCP host app does not support sendMessage')
+      return a.sendMessage(message)
+    }
+  if (!bridgeHost.publishModelContext)
+    bridgeHost.publishModelContext = async (data) => {
+      const a = app()
+      if (!a?.updateModelContext)
+        throw new McpUiConnectionError('MCP host app does not support publishModelContext')
+      return a.updateModelContext(data)
+    }
+  if (!bridgeHost.openLink)
+    bridgeHost.openLink = async (url) => {
+      const a = app()
+      if (!a?.openLink) throw new McpUiConnectionError('MCP host app does not support openLink')
+      return a.openLink({ url })
+    }
+
+  return makeClient({
+    mode: 'bridge',
+    host: bridgeHost,
+    callTool,
+    call: async (tool, args) => normalizeToolResult(await callTool(tool, args))
+  })
+}
+
+export interface UseBridgeClientOptions {
+  appInfo?: { name: string; version: string }
+  capabilities?: Parameters<typeof useApp>[0]['capabilities']
+  autoResize?: boolean
+}
+
+/** React wrapper: connects via ext-apps `useApp` and returns a stable bridge client. */
+export function useBridgeClient(options: UseBridgeClientOptions = {}): McpUiClient {
+  const { app } = useApp({
+    appInfo: options.appInfo ?? { name: 'mcp-ui', version: '0.0.0' },
+    capabilities: options.capabilities ?? {},
+    autoResize: options.autoResize ?? true
+  })
+  const appRef = useRef(app)
+  appRef.current = app
+  return useMemo(() => createBridgeClient(() => appRef.current), [])
+}

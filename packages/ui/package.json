@@ -35,6 +35,14 @@
     "./widgets": {
       "types": "./dist/widgets/index.d.ts",
       "import": "./src/widgets/index.ts"
+    },
+    "./runtime": {
+      "types": "./dist/runtime/index.d.ts",
+      "import": "./src/runtime/index.ts"
+    },
+    "./data": {
+      "types": "./dist/data/index.d.ts",
+      "import": "./src/data/index.ts"
     }
   },
   "files": [
@@ -97,6 +105,7 @@
     "@tanstack/react-table": "9.3.1",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
+    "happy-dom": "^21.0.4",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "typescript": "7.0.2"

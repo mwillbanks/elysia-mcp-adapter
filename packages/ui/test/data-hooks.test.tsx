@@ -1,0 +1,182 @@
+import './setup-dom.js'
+import { afterEach, describe, expect, it } from 'bun:test'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { act, createElement } from 'react'
+import { createRoot, type Root } from 'react-dom/client'
+import type { ManifestEntity } from '../src/manifest/index.js'
+import type { McpUiClient } from '../src/runtime/client.js'
+import { McpUiConnectionError } from '../src/runtime/client.js'
+import { createBridgeClient } from '../src/runtime/bridge.js'
+import {
+  McpUiProvider,
+  mcpQueryKey,
+  useMcpInfinite,
+  useMcpMutation,
+  useMcpQuery
+} from '../src/data/hooks.js'
+
+const rows = [
+  { id: '1', name: 'Ada' },
+  { id: '2', name: 'Bo' }
+]
+
+const entity = (over: Partial<ManifestEntity> = {}): ManifestEntity =>
+  ({
+    key: 'users',
+    title: 'Users',
+    idField: 'id',
+    collectionKey: 'users',
+    tools: { list: 'users.list', get: 'users.get', create: 'users.create' },
+    routeOps: {},
+    fields: [],
+    relations: [],
+    views: { list: true, detail: true, create: 'page', update: false, delete: false },
+    transports: {},
+    ...over
+  }) as ManifestEntity
+
+const fakeClient = (callEntity: McpUiClient['callEntity']): McpUiClient => ({
+  mode: 'bridge',
+  host: {},
+  call: async () => null,
+  callEntity
+})
+
+let root: Root | undefined
+afterEach(() => {
+  if (root) act(() => root?.unmount())
+  root = undefined
+  document.body.innerHTML = ''
+})
+
+function render(
+  Probe: React.ComponentType,
+  client: McpUiClient,
+  qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+) {
+  const el = document.createElement('div')
+  document.body.appendChild(el)
+  root = createRoot(el)
+  const r = root
+  act(() => {
+    r.render(
+      <QueryClientProvider client={qc}>
+        <McpUiProvider client={client}>
+          <Probe />
+        </McpUiProvider>
+      </QueryClientProvider>
+    )
+  })
+  return { qc }
+}
+
+async function flush(times = 15) {
+  for (let i = 0; i < times; i++) {
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 10))
+    })
+  }
+}
+
+describe('useMcpQuery', () => {
+  it('fetches through the client and keys queries by [entity, verb, stable args hash]', async () => {
+    const calls: unknown[] = []
+    const client = fakeClient(async (_e, verb, args) => {
+      calls.push([verb, args])
+      return { items: rows, nextCursor: 'cur_1' }
+    })
+    const users = entity()
+    let result!: ReturnType<typeof useMcpQuery>
+    function Probe() {
+      result = useMcpQuery(users, 'list', { b: 2, a: 1 })
+      return null
+    }
+    const { qc } = render(Probe, client)
+    await flush()
+    expect(result.data).toEqual({ items: rows, nextCursor: 'cur_1' })
+    expect(calls).toEqual([['list', { b: 2, a: 1 }]])
+    const expectedKey = mcpQueryKey(entity(), 'list', { a: 1, b: 2 })
+    expect(expectedKey[0]).toBe('users')
+    expect(expectedKey[1]).toBe('list')
+    expect(qc.getQueryCache().find({ queryKey: expectedKey })).toBeDefined()
+    // Arg key order must not change the hash.
+    expect(mcpQueryKey(entity(), 'list', { b: 2, a: 1 })).toEqual(expectedKey)
+  })
+
+  it('surfaces a bridge-not-connected error as the query error', async () => {
+    const client = createBridgeClient(null)
+    const users = entity()
+    let result!: ReturnType<typeof useMcpQuery>
+    function Probe() {
+      result = useMcpQuery(users, 'list')
+      return null
+    }
+    render(Probe, client)
+    await flush()
+    expect(result.error).toBeInstanceOf(McpUiConnectionError)
+    expect(result.data).toBeUndefined()
+  })
+})
+
+describe('useMcpInfinite', () => {
+  it('pages using the extracted nextCursor', async () => {
+    const seenCursors: unknown[] = []
+    const client = fakeClient(async (_e, _verb, args) => {
+      const cursor = (args as { cursor?: unknown } | undefined)?.cursor
+      seenCursors.push(cursor)
+      return cursor === undefined
+        ? { items: rows.slice(0, 1), nextCursor: 'cur_2' }
+        : { items: rows.slice(1) }
+    })
+    const users = entity()
+    let result!: ReturnType<typeof useMcpInfinite>
+    function Probe() {
+      result = useMcpInfinite(users)
+      return null
+    }
+    render(Probe, client)
+    await flush()
+    expect(result.data?.pages).toEqual([{ items: rows.slice(0, 1), nextCursor: 'cur_2' }])
+    expect(result.hasNextPage).toBe(true)
+
+    await act(async () => {
+      await result.fetchNextPage()
+    })
+    await flush()
+    expect(seenCursors).toEqual([undefined, 'cur_2'])
+    expect(result.data?.pages).toEqual([
+      { items: rows.slice(0, 1), nextCursor: 'cur_2' },
+      { items: rows.slice(1) }
+    ])
+    expect(result.hasNextPage).toBe(false)
+  })
+})
+
+describe('useMcpMutation', () => {
+  it('invalidates the entity list and detail queries on success', async () => {
+    const client = fakeClient(async (_e, verb) =>
+      verb === 'create' ? { id: '3', name: 'Cy' } : { items: rows }
+    )
+    const users = entity()
+    let result!: ReturnType<typeof useMcpMutation>
+    function Probe() {
+      result = useMcpMutation(users, 'create')
+      return null
+    }
+    const { qc } = render(Probe, client)
+    const listKey = mcpQueryKey(entity(), 'list', {})
+    const detailKey = mcpQueryKey(entity(), 'get', { id: '1' })
+    const otherKey = mcpQueryKey(entity({ key: 'posts' }), 'list', {})
+    qc.setQueryData(listKey, { items: rows })
+    qc.setQueryData(detailKey, rows[0])
+    qc.setQueryData(otherKey, { items: [] })
+
+    await act(async () => {
+      await result.mutateAsync({ name: 'Cy' })
+    })
+    await flush()
+    expect(qc.getQueryState(listKey)?.isInvalidated).toBe(true)
+    expect(qc.getQueryState(detailKey)?.isInvalidated).toBe(true)
+    expect(qc.getQueryState(otherKey)?.isInvalidated).toBe(false)
+  })
+})

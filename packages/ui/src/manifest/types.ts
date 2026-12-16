@@ -53,7 +53,8 @@ export type ManifestToolMap = Partial<Record<EntityVerb, string>> &
   Record<string, string | undefined>
 export type ManifestTransportMap = Partial<Record<EntityVerb, McpTransport>> &
   Record<string, McpTransport | undefined>
-export type ManifestRouteOpMap = Partial<Record<EntityVerb, McpRouteMetadata>>
+export type ManifestRouteOpMap = Partial<Record<EntityVerb, McpRouteMetadata>> &
+  Record<string, McpRouteMetadata | undefined>
 
 export interface ManifestEntity {
   key: string
