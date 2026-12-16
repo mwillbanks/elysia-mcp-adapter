@@ -1,0 +1,20 @@
+packages/ui/src/data/form.ts
+  h_0d88d2d82561a7 55-59
+packages/ui/src/manifest/infer.ts
+  h_0d88d2d82561a7 24-33
+packages/ui/test/crud-views.test.tsx
+  h_0d88d2d82561a7 841-847
+packages/ui/test/manifest-infer.test.ts
+  h_0d88d2d82561a7 192-223
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "47534d3b00deab49b2de9300aab4dbf787e66181",
+  "prompts": {},
+  "humans": {
+    "h_0d88d2d82561a7": {
+      "author": "Mike Willbanks <me@mike.engineer>"
+    }
+  }
+}
