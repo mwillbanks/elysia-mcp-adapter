@@ -449,6 +449,19 @@ describe('transport resolution', () => {
     expect(err).toBeInstanceOf(McpUiTransportError)
   })
 
+  it('rejects unknown runtime transport values with McpUiTransportError instead of falling through to MCP', async () => {
+    const bridge = createBridgeClient({
+      callServerTool: async () => ({ structuredContent: payload })
+    })
+    const err = await bridge
+      .callEntity(entity({ transports: { list: ' carrier-pigeon ' as never } }), 'list')
+      .catch((e: unknown) => e)
+    expect(err).toBeInstanceOf(McpUiTransportError)
+    expect(String((err as Error).message)).toContain('carrier-pigeon')
+    expect((err as McpUiTransportError).entity).toBe('users')
+    expect((err as McpUiTransportError).verb).toBe('list')
+  })
+
   it('defaults to the client mode when the manifest marks no transport', async () => {
     const unmarked = entity({ transports: {} })
     const bridge = createBridgeClient({

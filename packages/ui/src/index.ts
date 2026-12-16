@@ -112,5 +112,6 @@ export {
   useMcpInfinite,
   useMcpMutation,
   useMcpQuery,
+  useOptionalMcpUiClient,
   useMcpUiClient
 } from './data/hooks.js'

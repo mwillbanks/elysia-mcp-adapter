@@ -15,6 +15,10 @@ Notable changes to the Elysia MCP Adapter are documented here. Each published ve
 - Add standalone serving (`registerMcpApp` `standalone` option): the app index HTML is also served over plain HTTP GETs at `basePath` (e.g. `/admin`, SPA fallback) with the per-request, post-`can` manifest injected, over MCP or REST transports. Standalone auth remains the host app's own Elysia configuration.
 - Add runnable UI examples (`examples/ui-admin`, `examples/ui-widget`), an Intent skill (`@mwillbanks/elysia-mcp-adapter-ui#elysia-mcp-adapter-ui`, shipped from `packages/ui/skills/`), website docs for the UI package, and independent Release Please wiring for `packages/ui` (separate version/changelog, no version bump yet).
 
+### Fixed
+
+- UI: edit deep-links whose `get` resolves null now show an error state instead of a blank update form; declared entity `can` is evaluated client-side per record (sync only; `HostContext.scopes`/`user` supplied by the mount/standalone host); widget names colliding with the app surface (`index`/app name) now throw at build/register time instead of overwriting it, build titles are HTML-escaped, and unknown runtime transports reject with `McpUiTransportError`.
+
 ## [0.7.0] - 2026-11-30
 
 ### Elysia 2 and runtime compatibility

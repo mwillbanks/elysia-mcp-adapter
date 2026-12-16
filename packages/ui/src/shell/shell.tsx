@@ -76,6 +76,11 @@ function EditRoute({
   if (id !== undefined && query.error)
     return createElement(ErrorState, { entity, error: query.error })
   const record = id !== undefined ? (query.data as Row | undefined) : undefined
+  if (id !== undefined && !query.isPending && !query.error && record == null)
+    return createElement(ErrorState, {
+      entity,
+      error: new Error(`Record ${id} not found`)
+    })
   return createElement(Form, {
     entity,
     client,

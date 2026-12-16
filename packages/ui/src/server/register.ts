@@ -69,9 +69,20 @@ const surfaceUri = (appName: string, surfaceId: string): string =>
     ? appUri(appName)
     : `ui://${appName}/${surfaceId}.html`
 
-function addSurface(surfaces: Surface[], seen: Set<string>, surface: Surface): void {
-  if (seen.has(surface.uri)) return
-  seen.add(surface.uri)
+function assertNonEmptyHtml(html: string): void {
+  if (html === '')
+    throw new TypeError('registerMcpApp requires non-empty html (string, perSurface, or shared)')
+}
+
+function addSurface(surfaces: Surface[], seen: Map<string, string>, surface: Surface): void {
+  assertNonEmptyHtml(surface.html)
+  const prior = seen.get(surface.uri)
+  if (prior !== undefined) {
+    throw new TypeError(
+      `registerMcpApp: surface "${surface.id}" collides with surface "${prior}" on URI ${surface.uri} — rename the widget/surface (a widget named "index" or the app name overwrites the app surface)`
+    )
+  }
+  seen.set(surface.uri, surface.id)
   surfaces.push(surface)
 }
 
@@ -88,10 +99,11 @@ function sharedSurfaces(config: McpAppConfig, html: string): Surface[] {
 
 function surfacesFor(config: McpAppConfig, html: RegisterMcpAppOptions['html']): Surface[] {
   if (typeof html === 'string') {
+    assertNonEmptyHtml(html)
     return [{ id: 'index', uri: appUri(config.name), html }]
   }
   const surfaces: Surface[] = []
-  const seen = new Set<string>()
+  const seen = new Map<string, string>()
   const perSurface = 'perSurface' in html ? html.perSurface : undefined
   const shared = 'shared' in html ? html.shared : undefined
   for (const [id, source] of Object.entries(perSurface ?? {})) {
@@ -179,7 +191,11 @@ export function registerMcpApp(
     }
   }
 
-  if (!registryHas(app, 'tools', openerTool)) {
+  if (registryHas(app, 'tools', openerTool)) {
+    console.warn(
+      `[mcp-ui] registerMcpApp: pre-existing tool "${openerTool}" found; leaving it untouched instead of overwriting`
+    )
+  } else {
     app.mcpTool(
       openerTool,
       () => ({
@@ -194,7 +210,12 @@ export function registerMcpApp(
   }
 
   for (const surface of surfaces) {
-    if (registryHas(app, 'resources', surface.uri)) continue
+    if (registryHas(app, 'resources', surface.uri)) {
+      console.warn(
+        `[mcp-ui] registerMcpApp: pre-existing surface URI "${surface.uri}" (surface "${surface.id}") found; leaving it untouched instead of overwriting`
+      )
+      continue
+    }
     app.mcpResource(
       surface.uri,
       async (context) => {

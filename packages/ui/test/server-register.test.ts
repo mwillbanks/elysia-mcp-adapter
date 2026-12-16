@@ -405,6 +405,53 @@ describe('registerMcpApp', () => {
     expect(manifest.entities[0].title).toBe(title)
   })
 
+  it('empty-string html throws (symmetric with empty-object)', () => {
+    const app = fixtureApp()
+    expect(() =>
+      registerMcpApp(app, createMcpApp({ name: 'admin', include: ['users.*'] }), { html: '' })
+    ).toThrow(/non-empty html/)
+    expect(() =>
+      registerMcpApp(app, createMcpApp({ name: 'admin', include: ['users.*'] }), {
+        html: { perSurface: { index: '' } }
+      })
+    ).toThrow(/non-empty html/)
+  })
+
+  it('colliding surface URIs throw rather than silently deduping (widget "index"/app name)', () => {
+    const app = fixtureApp()
+    const def = createMcpApp({
+      name: 'admin',
+      include: ['users.*'],
+      widgets: [{ name: 'index', component: () => null }]
+    })
+    expect(() => registerMcpApp(app, def, { html: { shared: shell('S') } })).toThrow(/index/)
+    const app2 = fixtureApp()
+    expect(() =>
+      registerMcpApp(app2, createMcpApp({ name: 'admin', include: ['users.*'] }), {
+        html: { perSurface: { index: shell('A'), admin: shell('B') } }
+      })
+    ).toThrow(/admin|index/)
+  })
+
+  it('pre-existing opener/surface URI suppression warns via console.warn', () => {
+    const app = fixtureApp()
+    ;(app as any).mcpTool('admin.open', () => ({
+      content: [{ type: 'text', text: 'custom' }],
+      structuredContent: {}
+    }))
+    const original = console.warn
+    const seen: string[] = []
+    console.warn = (...args: unknown[]) => seen.push(args.map(String).join(' '))
+    try {
+      registerMcpApp(app, createMcpApp({ name: 'admin', include: ['users.*'] }), {
+        html: shell('APP')
+      })
+    } finally {
+      console.warn = original
+    }
+    expect(seen.join('\n')).toContain('admin.open')
+  })
+
   it('inspect() on the registration returns the unfiltered (allow-all) manifest', async () => {
     const app = fixtureApp()
     const registered = registerMcpApp(app, createMcpApp({ name: 'admin', include: ['users.*'] }), {

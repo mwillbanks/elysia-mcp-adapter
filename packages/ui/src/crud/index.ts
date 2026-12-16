@@ -6,6 +6,7 @@ export { EntityFormView } from './entity-form.js'
 export { EntityDeleteDialog } from './entity-delete-dialog.js'
 export { EntityEmpty, EntityError, EntityLoading } from './states.js'
 export { presentationFor } from './registry-parts.js'
+export { clientCanAllows } from './client-can.js'
 export type {
   CrudNavigateAction,
   CrudRegistryParts,

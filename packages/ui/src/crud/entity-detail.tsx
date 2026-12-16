@@ -5,6 +5,7 @@ import { formatCellValue, type Row } from '../data/table.js'
 import { Button } from '../components/ui/button.js'
 import { Dialog } from '../components/ui/dialog.js'
 import { Sheet } from '../components/ui/sheet.js'
+import { useClientCan } from './client-can.js'
 import { EntityDeleteDialog } from './entity-delete-dialog.js'
 import { EntityFormView } from './entity-form.js'
 import { EntityError, EntityLoading } from './states.js'
@@ -43,8 +44,10 @@ function EntityDetailInner({
   entities,
   record: recordProp,
   id,
-  navigate
+  navigate,
+  client
 }: EntityDetailViewProps) {
+  const { allows } = useClientCan(entity.key, client)
   const needsFetch = !recordProp && id !== undefined
   const query = useMcpQuery(entity, 'get', { [entity.idField]: id }, { enabled: needsFetch })
   const [editPresentation, setEditPresentation] = useState<ViewPresentation>('none')
@@ -57,8 +60,8 @@ function EntityDetailInner({
   const record = (recordProp ?? query.data) as Row | undefined
   if (!record) return <EntityLoading entity={entity} label="No record" />
 
-  const canUpdate = Boolean(entity.views.update)
-  const canDelete = Boolean(entity.views.delete)
+  const canUpdate = Boolean(entity.views.update) && allows('update', record)
+  const canDelete = Boolean(entity.views.delete) && allows('delete', record)
 
   const openEdit = () => {
     const presentation = presentationFor(entity.views.update, navigate)

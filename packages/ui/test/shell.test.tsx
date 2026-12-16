@@ -252,6 +252,25 @@ describe('fix round: edit deep-link, detail-only nav, theming, slot entity', () 
     expect(document.body.textContent).toContain('record exploded')
   })
 
+  it('edit deep-link get resolving null shows error state and no form (never blank update form)', async () => {
+    const usersE = entity('users', {
+      views: { list: true, detail: true, create: false, update: 'page', delete: false }
+    })
+    const { c } = trackingClient((_e, verb) => (verb === 'get' ? null : { items: [] }))
+    render(
+      <AppShell
+        manifest={manifest([usersE])}
+        config={config()}
+        client={c}
+        initialPath="/users/7/edit"
+      />
+    )
+    await flush(25)
+    expect(document.querySelector('form')).toBeNull()
+    expect(document.querySelector('input#users-name')).toBeNull()
+    expect(document.body.textContent).toContain('not found')
+  })
+
   it('detail-only entity: no nav link, fallback is empty state (never phantom list)', async () => {
     const detailOnly = entity('detailonly', {
       views: { list: false, detail: true, create: false, update: false, delete: false }

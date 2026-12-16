@@ -23,6 +23,11 @@ export function useMcpUiClient(): McpUiClient {
   return client
 }
 
+/** Optional variant for views that also accept a `client` prop (prop wins). */
+export function useOptionalMcpUiClient(): McpUiClient | null {
+  return useContext(ClientContext)
+}
+
 /** Deterministic stringify with recursively sorted object keys (stable query-key hash). */
 export function stableStringify(value: unknown): string {
   if (value === undefined) return ''

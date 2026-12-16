@@ -34,17 +34,64 @@ export interface BuildMcpAppResult {
   warnings: string[]
 }
 
+/** A widget surface name collides with the app surface (`index`/app name) and would overwrite it. */
+export class McpUiBuildCollisionError extends Error {
+  readonly widget: string
+  constructor(widget: string) {
+    super(
+      `buildMcpApp: widget "${widget}" collides with the app surface ("index" / app name) and would overwrite it — rename the widget`
+    )
+    this.name = new.target.name
+    this.widget = widget
+  }
+}
+
+/** Throw before building when any widget would overwrite the app surface file/URI. */
+export function assertNoSurfaceCollision(config: McpAppConfig): void {
+  for (const w of config.widgets) {
+    if (w.name === 'index' || w.name === config.name) throw new McpUiBuildCollisionError(w.name)
+  }
+}
+
 /**
- * Loud warnings for the two silent-failure footguns: toString-embedded
- * widgets (break with imports) and per-widget `bundle` values that differ
+ * Loud warnings for the silent-failure footguns: toString-embedded components
+ * (widgets, custom routes, entity/registry component overrides — all break or
+ * vanish without `defModule`) and per-widget `bundle` values that differ
  * from the global mode (currently reserved; the global mode governs).
  */
-function buildWarnings(config: McpAppConfig, options: BuildMcpAppOptions): string[] {
+export function buildWarnings(config: McpAppConfig, options: BuildMcpAppOptions): string[] {
   const warnings: string[] = []
-  if (!options.defModule && config.widgets.length > 0) {
-    warnings.push(
-      `buildMcpApp: widget surface(s) ${config.widgets.map((w) => w.name).join(', ')} embed component.toString() source; components with imports or closures will break at runtime — pass defModule (a module exporting the def) as the primary path`
-    )
+  if (!options.defModule) {
+    const affected: string[] = config.widgets.map((w) => w.name)
+    for (const route of config.routes ?? []) {
+      if (route.component) affected.push(`route ${route.path}`)
+    }
+    for (const entity of config.entities ?? []) {
+      for (const [field, override] of Object.entries(entity.fields ?? {})) {
+        if (override?.component) affected.push(`${entity.key}.${field}`)
+      }
+      for (const [view, comp] of Object.entries(entity.components?.views ?? {})) {
+        if (comp) affected.push(`${entity.key} view ${view}`)
+      }
+      for (const part of [
+        'Shell',
+        'Sidebar',
+        'DataTable',
+        'FormLayout',
+        'DetailSection',
+        'Dialog'
+      ] as const) {
+        if (entity.components?.[part]) affected.push(`${entity.key} ${part}`)
+      }
+    }
+    for (const [view, comp] of Object.entries(config.registry?.views ?? {})) {
+      if (comp) affected.push(`registry view ${view}`)
+    }
+    if (affected.length > 0) {
+      warnings.push(
+        `buildMcpApp: surface(s)/component(s) ${affected.join(', ')} rely on component.toString() embedding (or are dropped from the serialized config) without defModule; components with imports or closures will break at runtime — pass defModule (a module exporting the def) as the primary path`
+      )
+    }
   }
   const globalMode = options.mode ?? 'per-surface'
   for (const w of config.widgets) {
@@ -59,13 +106,16 @@ function buildWarnings(config: McpAppConfig, options: BuildMcpAppOptions): strin
 
 const clientAppPath = (): string => new URL('../client-app.tsx', import.meta.url).pathname
 
+const escapeHtmlTitle = (title: string): string =>
+  title.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+
 function htmlShell(config: McpAppConfig, title: string): string {
   return `<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>${title}</title>
+    <title>${escapeHtmlTitle(title)}</title>
   </head>
   <body>
     <div id="root"></div>
@@ -183,6 +233,7 @@ export async function buildMcpApp(
   options: BuildMcpAppOptions = {}
 ): Promise<BuildMcpAppResult> {
   const config = resolveAppConfig(def)
+  assertNoSurfaceCollision(config)
   const warnings = buildWarnings(config, options)
   for (const warning of warnings) console.warn(`[mcp-ui] ${warning}`)
   const outdir = resolve(options.outdir ?? './dist/mcp-ui')

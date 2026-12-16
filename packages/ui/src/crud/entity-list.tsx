@@ -29,6 +29,7 @@ import {
   TableHeader,
   TableRow
 } from '../components/ui/table.js'
+import { useClientCan } from './client-can.js'
 import { EntityDeleteDialog } from './entity-delete-dialog.js'
 import { EntityDetailView } from './entity-detail.js'
 import { EntityFormView } from './entity-form.js'
@@ -45,7 +46,8 @@ function applyUpdater<T>(set: (updater: (prev: T) => T) => void, updater: Update
 
 type FormPresentation = Exclude<ViewPresentation, 'navigate' | 'none'>
 
-function EntityListInner({ entity, entities, navigate }: EntityListViewProps) {
+function EntityListInner({ entity, entities, navigate, client }: EntityListViewProps) {
+  const { can: declaredCan, allows } = useClientCan(entity.key, client)
   const support = useMemo(() => listSupport(entity), [entity])
   const [pagination, setPaginationState] = useState<PaginationState>({
     pageIndex: 0,
@@ -156,17 +158,17 @@ function EntityListInner({ entity, entities, navigate }: EntityListViewProps) {
           const record = row.original
           return (
             <span className="flex gap-1">
-              {entity.views.detail ? (
+              {entity.views.detail && allows('get', record) ? (
                 <Button variant="ghost" size="sm" onClick={() => openDetail(record)}>
                   View
                 </Button>
               ) : null}
-              {entity.views.update ? (
+              {entity.views.update && allows('update', record) ? (
                 <Button variant="ghost" size="sm" onClick={() => openForm('update', record)}>
                   Edit
                 </Button>
               ) : null}
-              {entity.views.delete ? (
+              {entity.views.delete && allows('delete', record) ? (
                 <Button variant="ghost" size="sm" onClick={() => openDelete(record)}>
                   Delete
                 </Button>
@@ -177,7 +179,7 @@ function EntityListInner({ entity, entities, navigate }: EntityListViewProps) {
       }
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [baseColumns, entity, navigate]
+    [baseColumns, entity, navigate, declaredCan, client?.host.scopes, client?.host.user]
   )
 
   const table = useTable({
@@ -333,7 +335,7 @@ function EntityListInner({ entity, entities, navigate }: EntityListViewProps) {
               className="w-40"
             />
           ))}
-          {entity.views.create ? (
+          {entity.views.create && allows('create') ? (
             <Button size="sm" onClick={() => openForm('create')}>
               Create
             </Button>

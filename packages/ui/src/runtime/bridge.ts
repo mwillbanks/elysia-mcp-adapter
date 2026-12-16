@@ -75,7 +75,11 @@ export function createBridgeClient(source: BridgeAppSource, host: HostContext = 
     },
     sendMessage: host.sendMessage,
     publishModelContext: host.publishModelContext,
-    openLink: host.openLink
+    openLink: host.openLink,
+    // Bridge host context carries no scopes/user of its own; pass through any
+    // mount-supplied values (undefined by default → client `can` sees []/undefined).
+    scopes: host.scopes,
+    user: host.user
   }
   // Delegate to the live app when it supports the operation and no explicit
   // host override was given.

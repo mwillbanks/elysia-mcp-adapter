@@ -17,6 +17,9 @@ export type CanAction = EntityVerb | `view:${string}`
  * Visibility gate. Server-side `can` runs while generating the manifest (may be
  * async) and strips what the principal cannot see; client-side it additionally
  * receives the `record` for per-row gating. Visibility only — tools/routes enforce.
+ *
+ * Client-side `can` MUST be synchronous: a Promise returned on the client is
+ * treated as deny (the server path, which awaits, is a separate evaluation).
  */
 export interface CanContext {
   entity: string
@@ -26,6 +29,10 @@ export interface CanContext {
   record?: unknown
 }
 
+/**
+ * Declared `can`. Server evaluation may be async; client evaluation requires
+ * a synchronous return (a Promise on the client is treated as deny).
+ */
 export type EntityCan = (context: CanContext) => boolean | Promise<boolean>
 
 export interface DeclaredRelation {

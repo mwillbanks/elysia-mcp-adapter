@@ -16,6 +16,15 @@ export interface HostContext {
   theme?: string
   locale?: string
   displayMode?: string
+  /**
+   * Host/mount-supplied scopes for client-side declared `can` evaluation.
+   * Undefined → `can` receives `[]`. The bridge leaves this undefined unless
+   * the mount supplies it via the `host` argument; standalone/docs hosts pass
+   * their session values here.
+   */
+  scopes?: readonly string[]
+  /** Host/mount-supplied current user for client-side declared `can`; undefined → `can` receives `undefined`. */
+  user?: unknown
   sendMessage?(message: HostSendMessage): Promise<HostSendMessageResult>
   publishModelContext?(data: HostPublishModelContext): Promise<{ [key: string]: unknown }>
   openLink?(url: string): Promise<{ [key: string]: unknown }>
@@ -246,6 +255,12 @@ async function callEntityWith(
   args?: Record<string, unknown>
 ): Promise<unknown> {
   const declared = entity.transports?.[verb]
+  if (declared !== undefined && declared !== 'mcp' && declared !== 'rest') {
+    throw new McpUiTransportError(
+      `Entity "${entity.key}" verb "${verb}" declares unknown transport ${JSON.stringify(declared)} (expected "mcp" or "rest")`,
+      { entity: entity.key, verb }
+    )
+  }
   const effective = declared ?? (deps.mode === 'rest' ? 'rest' : 'mcp')
 
   let normalized: unknown

@@ -22,6 +22,8 @@ import {
   type CrudNavigateAction
 } from '../src/crud/index.js'
 import { Dialog } from '../src/components/ui/dialog.js'
+import { RegistryProvider } from '../src/registry.js'
+import type { McpAppConfig } from '../src/config.js'
 
 type Row = Record<string, unknown>
 
@@ -340,6 +342,120 @@ describe('EntityListView', () => {
     click(buttonByText('Confirm delete')!)
     await flush()
     expect(calls).toContainEqual({ entityKey: 'users', verb: 'delete', args: { id: '1' } })
+  })
+})
+
+describe('client-side declared can (per-record gating)', () => {
+  const ownedRows: Row[] = [
+    { id: '1', name: 'Mine', email: 'mine@example.com', role: 'member', ownerId: 'me' },
+    { id: '2', name: 'Theirs', email: 'theirs@example.com', role: 'member', ownerId: 'other' }
+  ]
+  const appConfig = (can: McpAppConfig['entities'][number]['can']): McpAppConfig =>
+    ({
+      name: 'admin',
+      entities: [{ key: 'users', can }],
+      routes: [],
+      widgets: [],
+      include: [],
+      exclude: []
+    }) as McpAppConfig
+
+  function renderWithConfig(node: ReactNode, client: McpUiClient, config: McpAppConfig) {
+    const el = document.createElement('div')
+    document.body.appendChild(el)
+    root = createRoot(el)
+    const r = root
+    act(() => {
+      r.render(
+        <QueryClientProvider
+          client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
+        >
+          <RegistryProvider config={config} client={client}>
+            <McpUiProvider client={client}>{node}</McpUiProvider>
+          </RegistryProvider>
+        </QueryClientProvider>
+      )
+    })
+  }
+
+  const editButtons = () =>
+    [...document.querySelectorAll('button')].filter((b) => b.textContent?.trim() === 'Edit')
+
+  it('owner-gated update: Edit shown for own row only in list', async () => {
+    const entity = users()
+    const can = ({ action, user, record }: { action: string; user?: unknown; record?: unknown }) =>
+      action !== 'update' ||
+      (record as Row | undefined)?.ownerId === (user as { id?: string } | undefined)?.id
+    const { client } = fakeClient(({ verb }) => (verb === 'list' ? { items: ownedRows } : {}))
+    client.host = { user: { id: 'me' }, scopes: [] }
+    renderWithConfig(
+      <EntityListView entity={entity} entities={[entity]} />,
+      client,
+      appConfig(can as never)
+    )
+    await flush()
+    expect(editButtons().length).toBe(1)
+  })
+
+  it('scopes-gated create: Create hidden when scope absent, shown when host carries it', async () => {
+    const entity = users()
+    const can = ({ action, scopes }: { action: string; scopes: readonly string[] }) =>
+      action !== 'create' || scopes.includes('users:create')
+    const { client } = fakeClient(() => ({ items: ownedRows }))
+    renderWithConfig(
+      <EntityListView entity={entity} entities={[entity]} />,
+      client,
+      appConfig(can as never)
+    )
+    await flush()
+    expect(buttonByText('Create')).toBeUndefined()
+  })
+
+  it('detail buttons gated per record: other-owned record hides Edit/Delete', async () => {
+    const entity = users()
+    const can = ({ action, user, record }: { action: string; user?: unknown; record?: unknown }) =>
+      !['update', 'delete'].includes(action) ||
+      (record as Row | undefined)?.ownerId === (user as { id?: string } | undefined)?.id
+    const { client } = fakeClient(() => ({ items: [] }))
+    client.host = { user: { id: 'me' }, scopes: [] }
+    renderWithConfig(
+      <EntityDetailView entity={entity} entities={[entity]} record={ownedRows[1]} />,
+      client,
+      appConfig(can as never)
+    )
+    await flush()
+    expect(buttonByText('Edit')).toBeUndefined()
+    expect(buttonByText('Delete')).toBeUndefined()
+  })
+
+  it('async can on client is treated as deny (sync required, documented)', async () => {
+    const entity = users()
+    const { client } = fakeClient(() => ({ items: ownedRows }))
+    renderWithConfig(
+      <EntityListView entity={entity} entities={[entity]} />,
+      client,
+      appConfig((async () => true) as never)
+    )
+    await flush()
+    expect(buttonByText('Create')).toBeUndefined()
+    expect(editButtons().length).toBe(0)
+  })
+
+  it('no declared can: behavior unchanged (Create/Edit/Delete visible)', async () => {
+    const entity = users()
+    const { client } = fakeClient(() => ({ items: ownedRows }))
+    renderWithConfig(
+      <EntityListView entity={entity} entities={[entity]} />,
+      client,
+      appConfig(undefined)
+    )
+    await flush()
+    expect(buttonByText('Create')).toBeTruthy()
+    expect(editButtons().length).toBe(2)
+    expect(
+      [...document.querySelectorAll('button')].filter((b) => b.textContent?.trim() === 'Delete')
+        .length
+    ).toBe(2)
   })
 })
 

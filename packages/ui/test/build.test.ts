@@ -141,6 +141,37 @@ describe('buildMcpApp', () => {
     }
   }, 60_000)
 
+  it('widget named "index" or equal to app name throws a typed collision error naming the widget', async () => {
+    for (const bad of ['index', 'admin']) {
+      const def = createMcpApp({
+        name: 'admin',
+        include: ['users.*'],
+        widgets: [widget(bad, FixtureWidget)]
+      })
+      const err = await buildMcpApp(def, { outdir: await tempOutdir() }).catch((e: unknown) => e)
+      expect(err).toBeInstanceOf(Error)
+      expect(String((err as Error).message)).toContain(bad)
+      expect(String((err as Error).message)).toContain('collid')
+    }
+  })
+
+  it('title with < & > is escaped in output HTML shell', async () => {
+    const outdir = await tempOutdir()
+    try {
+      const def = createMcpApp({
+        name: 'admin',
+        title: 'a<b>&c>d',
+        include: ['users.*']
+      })
+      const { outputs } = await buildMcpApp(def, { outdir })
+      const html = await readFile(outputs[0]!, 'utf8')
+      expect(html).toContain('<title>a&lt;b&gt;&amp;c&gt;d</title>')
+      expect(html).not.toContain('<title>a<b>')
+    } finally {
+      await rm(outdir, { recursive: true, force: true })
+    }
+  }, 60_000)
+
   it('entrySource passes config on every path (defModule + toString + shared)', () => {
     const config = fixtureDef()
     const defModule = '/abs/def.tsx'
