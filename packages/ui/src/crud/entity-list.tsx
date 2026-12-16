@@ -65,7 +65,10 @@ function EntityListInner({ entity, entities, navigate }: EntityListViewProps) {
     record: Row
     presentation: 'dialog' | 'sheet' | 'page'
   } | null>(null)
-  const [detailRecord, setDetailRecord] = useState<Row | null>(null)
+  const [detailState, setDetailState] = useState<{
+    record: Row
+    presentation: FormPresentation
+  } | null>(null)
 
   const resetToFirstPage = () => {
     setPaginationState((p) => ({ ...p, pageIndex: 0 }))
@@ -133,9 +136,15 @@ function EntityListInner({ entity, entities, navigate }: EntityListViewProps) {
   }
 
   const openDetail = (record: Row) => {
-    if (!entity.views.detail) return
-    if (navigate) navigate({ view: 'detail', entity, id: record[entity.idField] })
-    else setDetailRecord(record)
+    // Resolved detail is boolean today; manifests may carry a mode string.
+    const detailMode = entity.views.detail as unknown as boolean | 'page' | 'dialog' | 'sheet'
+    const presentation = presentationFor(detailMode, navigate)
+    if (presentation === 'none') return
+    if (presentation === 'navigate') {
+      navigate!({ view: 'detail', entity, id: record[entity.idField] })
+      return
+    }
+    setDetailState({ record, presentation })
   }
 
   const baseColumns = useMemo(() => entityColumns(entity), [entity])
@@ -258,6 +267,47 @@ function EntityListInner({ entity, entities, navigate }: EntityListViewProps) {
     )
   }
 
+  const detailView = detailState ? (
+    <EntityDetailView
+      entity={entity}
+      entities={entities}
+      record={detailState.record}
+      navigate={navigate}
+    />
+  ) : null
+  let detailChrome: ReactNode = null
+  if (detailState?.presentation === 'dialog') {
+    detailChrome = (
+      <Dialog
+        open
+        onOpenChange={(open) => {
+          if (!open) setDetailState(null)
+        }}
+        title={entity.title}
+      >
+        {detailView}
+      </Dialog>
+    )
+  } else if (detailState?.presentation === 'sheet') {
+    detailChrome = (
+      <Sheet
+        open
+        onOpenChange={(open) => {
+          if (!open) setDetailState(null)
+        }}
+        title={entity.title}
+      >
+        {detailView}
+      </Sheet>
+    )
+  } else if (detailState?.presentation === 'page') {
+    detailChrome = (
+      <section aria-label={entity.title} className="rounded-md border border-border p-4">
+        {detailView}
+      </section>
+    )
+  }
+
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between">
@@ -365,14 +415,7 @@ function EntityListInner({ entity, entities, navigate }: EntityListViewProps) {
         </span>
       </div>
 
-      {detailRecord ? (
-        <EntityDetailView
-          entity={entity}
-          entities={entities}
-          record={detailRecord}
-          navigate={navigate}
-        />
-      ) : null}
+      {detailChrome}
 
       {formChrome}
 

@@ -25,6 +25,12 @@ export function useOverlayA11y(
   open: boolean,
   onClose: (() => void) | undefined
 ): void {
+  // Latest callback via ref so parent re-renders (inline onClose identities)
+  // don't retrigger the effect's cleanup/focus-restore cycle.
+  const onCloseRef = useRef(onClose)
+  useEffect(() => {
+    onCloseRef.current = onClose
+  })
   useEffect(() => {
     if (!open) return
     const panel = ref.current
@@ -36,7 +42,7 @@ export function useOverlayA11y(
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault()
-        onClose?.()
+        onCloseRef.current?.()
         return
       }
       if (e.key !== 'Tab') return
@@ -60,7 +66,7 @@ export function useOverlayA11y(
       document.removeEventListener('keydown', onKeyDown)
       if (previouslyFocused && document.contains(previouslyFocused)) previouslyFocused.focus()
     }
-  }, [open, ref, onClose])
+  }, [open, ref])
 }
 
 /** Minimal dialog: overlay panel below the host app's theme root. No portal/radix dependency in v1. */

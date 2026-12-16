@@ -671,6 +671,79 @@ describe('view-mode branching', () => {
     expect(navigated).toEqual([])
     expect(document.querySelector('[role="dialog"]')).toBeTruthy()
   })
+
+  const detailModeEntity = (detail: string) =>
+    users({
+      views: {
+        list: true,
+        detail,
+        create: false,
+        update: false,
+        delete: false
+      } as unknown as ManifestEntity['views']
+    })
+
+  it("detail:'dialog' from list renders Dialog chrome and never navigates", async () => {
+    const entity = detailModeEntity('dialog')
+    const navigated: CrudNavigateAction[] = []
+    const { client } = rowsClient()
+    render(
+      <EntityListView entity={entity} entities={[entity]} navigate={(a) => navigated.push(a)} />,
+      client
+    )
+    await flush()
+    click(buttonByText('View')!)
+    await flush()
+    expect(navigated).toEqual([])
+    const dialog = document.querySelector('[role="dialog"]')!
+    expect(dialog).toBeTruthy()
+    expect(dialog.textContent).toContain('ada@example.com')
+  })
+
+  it("detail:'sheet' from list renders Sheet chrome and never navigates", async () => {
+    const entity = detailModeEntity('sheet')
+    const navigated: CrudNavigateAction[] = []
+    const { client } = rowsClient()
+    render(
+      <EntityListView entity={entity} entities={[entity]} navigate={(a) => navigated.push(a)} />,
+      client
+    )
+    await flush()
+    click(buttonByText('View')!)
+    await flush()
+    expect(navigated).toEqual([])
+    const sheet = document.querySelector('[data-slot="sheet"]')!
+    expect(sheet).toBeTruthy()
+    expect(sheet.textContent).toContain('ada@example.com')
+  })
+
+  it("detail:'page' from list navigates when navigate is present", async () => {
+    const entity = detailModeEntity('page')
+    const navigated: CrudNavigateAction[] = []
+    const { client } = rowsClient()
+    render(
+      <EntityListView entity={entity} entities={[entity]} navigate={(a) => navigated.push(a)} />,
+      client
+    )
+    await flush()
+    click(buttonByText('View')!)
+    await flush()
+    expect(navigated.map((a) => a.view)).toEqual(['detail'])
+    expect(document.querySelector('[role="dialog"]')).toBeNull()
+  })
+
+  it('detail:true (page-like) from list renders an inline section without navigate', async () => {
+    const entity = users({
+      views: { list: true, detail: true, create: false, update: false, delete: false }
+    })
+    const { client } = rowsClient()
+    render(<EntityListView entity={entity} entities={[entity]} />, client)
+    await flush()
+    click(buttonByText('View')!)
+    await flush()
+    expect(document.querySelector('[role="dialog"]')).toBeNull()
+    expect(text()).toContain('ada@example.com')
+  })
 })
 
 describe('Dialog a11y', () => {
