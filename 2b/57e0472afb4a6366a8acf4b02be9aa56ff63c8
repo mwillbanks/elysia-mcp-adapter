@@ -1,0 +1,21 @@
+packages/ui/src/args.ts
+  s_9051c18bc70293::t_041976b6e0583b 302-304,384-392
+src/invoke/build-request.ts
+  s_9051c18bc70293::t_adf610e2722418 22-29
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "2b57e0472afb4a6366a8acf4b02be9aa56ff63c8",
+  "prompts": {},
+  "sessions": {
+    "s_9051c18bc70293": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8b7abaed-feb2-4afc-a297-91cf20109db4",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Mike Willbanks <me@mike.engineer>"
+    }
+  }
+}
