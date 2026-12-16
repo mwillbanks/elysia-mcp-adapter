@@ -27,15 +27,32 @@ export const DEFAULT_PAGE_SIZE = 10
 const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v)
 
-/** Query-arg names the manifest list route exposes (from its query schema). */
+/**
+ * Detected list-contract conventions (from the manifest list query schema):
+ * - page args are 1-based (`pageIndex + 1` is sent);
+ * - descending sort is encoded as `-field` (ascending is bare `field`);
+ * - cursor args are opaque: the extracted `nextCursor` is passed back
+ *   untouched under the declared cursor arg name.
+ * Capabilities are independent: server pagination requires a declared
+ * pagination arg (page/pageSize/cursor); filter-only or sort-only contracts
+ * still send their declared args but keep client-side pagination/sorting.
+ * Non-string filter args have no toolbar control in v1 (they can still be
+ * sent via columnFilters); string filter args get a text input each.
+ */
 export interface ListSupport {
+  /** Server-side pagination capability (any pagination arg declared). */
   server: boolean
+  serverPagination: boolean
+  serverSorting: boolean
+  serverFiltering: boolean
   pageArg?: string
   pageSizeArg?: string
   cursorArg?: string
   sortArg?: string
   searchArg?: string
   filterArgs: string[]
+  /** Declared filter args typed `string` in the query schema (toolbar inputs). */
+  stringFilterArgs: string[]
 }
 
 const PAGE_NAMES = ['page', 'pageIndex'] as const
@@ -45,7 +62,8 @@ const SORT_NAMES = ['sort', 'orderBy', 'order', 'sortBy'] as const
 const SEARCH_NAMES = ['search', 'q', 'query'] as const
 
 export function listSupport(entity: ManifestEntity): ListSupport {
-  const props = entity.routeOps?.list?.querySchema?.properties
+  const props = entity.routeOps?.list?.querySchema?.properties as
+    Record<string, { type?: unknown }> | undefined
   const names = isRecord(props) ? Object.keys(props) : []
   const pick = (candidates: readonly string[]) => candidates.find((c) => names.includes(c))
   const reserved = new Set<string>([
@@ -57,17 +75,23 @@ export function listSupport(entity: ManifestEntity): ListSupport {
   ])
   const pageArg = pick(PAGE_NAMES)
   const pageSizeArg = pick(PAGE_SIZE_NAMES)
+  const cursorArg = pick(CURSOR_NAMES)
+  const sortArg = pick(SORT_NAMES)
+  const searchArg = pick(SEARCH_NAMES)
+  const filterArgs = names.filter((n) => !reserved.has(n))
+  const serverPagination = Boolean(pageArg || pageSizeArg || cursorArg)
   const support: ListSupport = {
-    server: names.length > 0,
-    filterArgs: names.filter((n) => !reserved.has(n))
+    server: serverPagination,
+    serverPagination,
+    serverSorting: Boolean(sortArg),
+    serverFiltering: Boolean(searchArg) || filterArgs.length > 0,
+    filterArgs,
+    stringFilterArgs: filterArgs.filter((n) => isRecord(props?.[n]) && props[n].type === 'string')
   }
   if (pageArg) support.pageArg = pageArg
   if (pageSizeArg) support.pageSizeArg = pageSizeArg
-  const cursorArg = pick(CURSOR_NAMES)
   if (cursorArg) support.cursorArg = cursorArg
-  const sortArg = pick(SORT_NAMES)
   if (sortArg) support.sortArg = sortArg
-  const searchArg = pick(SEARCH_NAMES)
   if (searchArg) support.searchArg = searchArg
   return support
 }
@@ -78,6 +102,8 @@ export interface TableStateArgs {
   sorting: SortingState
   columnFilters: ColumnFiltersState
   search?: string
+  /** Opaque cursor for the current page (from the previous page's nextCursor). */
+  cursor?: unknown
 }
 
 /** Map table state to list-tool args using only args the manifest exposes. */
@@ -86,6 +112,7 @@ export function serverListArgs(entity: ManifestEntity, state: TableStateArgs): R
   const args: Row = {}
   if (support.pageArg) args[support.pageArg] = state.pageIndex + 1
   if (support.pageSizeArg) args[support.pageSizeArg] = state.pageSize
+  if (support.cursorArg && state.cursor !== undefined) args[support.cursorArg] = state.cursor
   if (support.sortArg && state.sorting[0]) {
     const { id, desc } = state.sorting[0]
     args[support.sortArg] = desc ? `-${id}` : id

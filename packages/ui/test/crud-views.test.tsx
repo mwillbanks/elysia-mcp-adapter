@@ -2,7 +2,7 @@ import './setup-dom.js'
 import { afterEach, describe, expect, it } from 'bun:test'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useForm } from '@tanstack/react-form'
-import { act, createElement, type ReactNode } from 'react'
+import { act, createElement, useState, type ReactNode } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import type { ExtractedList, ManifestEntity } from '../src/manifest/index.js'
 import type { McpUiClient } from '../src/runtime/client.js'
@@ -15,7 +15,13 @@ import {
   type FormLike
 } from '../src/data/form.js'
 import { entityColumns, listSupport, serverListArgs } from '../src/data/table.js'
-import { EntityDetailView, EntityFormView, EntityListView } from '../src/crud/index.js'
+import {
+  EntityDetailView,
+  EntityFormView,
+  EntityListView,
+  type CrudNavigateAction
+} from '../src/crud/index.js'
+import { Dialog } from '../src/components/ui/dialog.js'
 
 type Row = Record<string, unknown>
 
@@ -467,5 +473,240 @@ describe('EntityFormView', () => {
     expect(update?.args?.id).toBe('1')
     expect(update?.args?.name).toBe('Ada Lovelace')
     expect(update?.args).not.toHaveProperty('password')
+  })
+})
+
+describe('list capability detection', () => {
+  const withQuery = (properties: Record<string, unknown>) =>
+    users({
+      routeOps: {
+        list: {
+          toolName: 'users.list',
+          method: 'GET',
+          path: '/users',
+          querySchema: { type: 'object', properties }
+        }
+      } as ManifestEntity['routeOps']
+    })
+
+  it('filter-only contract is not server pagination but is server filtering', () => {
+    const support = listSupport(withQuery({ role: { type: 'string' } }))
+    expect(support.serverPagination).toBe(false)
+    expect(support.server).toBe(false)
+    expect(support.serverFiltering).toBe(true)
+    expect(support.stringFilterArgs).toEqual(['role'])
+  })
+
+  it('cursor contract is server pagination; sort-only is not', () => {
+    expect(listSupport(withQuery({ cursor: { type: 'string' } })).serverPagination).toBe(true)
+    const sortOnly = listSupport(withQuery({ sort: { type: 'string' } }))
+    expect(sortOnly.serverPagination).toBe(false)
+    expect(sortOnly.serverSorting).toBe(true)
+  })
+})
+
+describe('cursor pagination', () => {
+  it('sends the stored cursor on page 2 and disables Next without a nextCursor', async () => {
+    const entity = users({
+      routeOps: {
+        list: {
+          toolName: 'users.list',
+          method: 'GET',
+          path: '/users',
+          querySchema: { type: 'object', properties: { cursor: { type: 'string' } } }
+        }
+      } as ManifestEntity['routeOps']
+    })
+    const { client, calls } = fakeClient(({ verb, args }) => {
+      if (verb !== 'list') return {}
+      return args?.cursor === 'cur1'
+        ? { items: [{ ...ROWS[1], id: '3', name: 'Cy' }] }
+        : { items: ROWS, nextCursor: 'cur1' }
+    })
+    render(<EntityListView entity={entity} entities={[entity]} />, client)
+    await flush()
+    expect(text()).toContain('Ada')
+    click(buttonByText('Next')!)
+    await flush()
+    expect(calls.some((c) => c.verb === 'list' && c.args?.cursor === 'cur1')).toBe(true)
+    expect(text()).toContain('Cy')
+    expect((buttonByText('Next') as HTMLButtonElement).disabled).toBe(true)
+  })
+})
+
+describe('filter-only contract (client pagination, server filter args)', () => {
+  const many = Array.from({ length: 12 }, (_, i) => ({
+    id: String(i + 1),
+    name: `User${i + 1}`,
+    email: `u${i + 1}@example.com`,
+    role: i % 2 === 0 ? 'admin' : 'member'
+  }))
+
+  it('paginates locally and sends the declared filter arg from its toolbar control', async () => {
+    const entity = users({
+      routeOps: {
+        list: {
+          toolName: 'users.list',
+          method: 'GET',
+          path: '/users',
+          querySchema: { type: 'object', properties: { role: { type: 'string' } } }
+        }
+      } as ManifestEntity['routeOps']
+    })
+    const { client, calls } = fakeClient(({ verb, args }) => {
+      if (verb !== 'list') return {}
+      const role = args?.role as string | undefined
+      return { items: role ? many.filter((r) => r.role === role) : many }
+    })
+    render(<EntityListView entity={entity} entities={[entity]} />, client)
+    await flush()
+    expect(text()).toContain('User1')
+    expect(text()).toContain('Page 1 of 2')
+
+    click(buttonByText('Next')!)
+    await flush()
+    expect(text()).toContain('User12')
+    expect(calls.filter((c) => c.verb === 'list').some((c) => c.args && 'page' in c.args)).toBe(
+      false
+    )
+
+    const control = document.querySelector('input[aria-label="Filter role"]') as HTMLInputElement
+    expect(control).toBeTruthy()
+    setValue(control, 'admin')
+    await flush()
+    expect(calls.some((c) => c.verb === 'list' && c.args?.role === 'admin')).toBe(true)
+  })
+})
+
+describe('view-mode branching', () => {
+  const rowsClient = () =>
+    fakeClient(({ verb }) => (verb === 'list' ? { items: ROWS } : { ok: true }))
+
+  it("create:'dialog' renders a Dialog inline even when navigate is present", async () => {
+    const entity = users({
+      views: { list: true, detail: true, create: 'dialog', update: false, delete: false }
+    })
+    const navigated: CrudNavigateAction[] = []
+    const { client } = rowsClient()
+    render(
+      <EntityListView entity={entity} entities={[entity]} navigate={(a) => navigated.push(a)} />,
+      client
+    )
+    await flush()
+    click(buttonByText('Create')!)
+    await flush()
+    expect(navigated).toEqual([])
+    expect(document.querySelector('[role="dialog"]')).toBeTruthy()
+    expect(document.querySelector('form')).toBeTruthy()
+  })
+
+  it("create:'page' navigates when navigate is present, inline section otherwise", async () => {
+    const entity = users({
+      views: { list: true, detail: true, create: 'page', update: false, delete: false }
+    })
+    const navigated: CrudNavigateAction[] = []
+    const { client } = rowsClient()
+    render(
+      <EntityListView entity={entity} entities={[entity]} navigate={(a) => navigated.push(a)} />,
+      client
+    )
+    await flush()
+    click(buttonByText('Create')!)
+    await flush()
+    expect(navigated.map((a) => a.view)).toEqual(['create'])
+    expect(document.querySelector('[role="dialog"]')).toBeNull()
+  })
+
+  it("update:'sheet' renders a Sheet inline even when navigate is present", async () => {
+    const entity = users({
+      views: { list: true, detail: true, create: false, update: 'sheet', delete: false }
+    })
+    const navigated: CrudNavigateAction[] = []
+    const { client } = rowsClient()
+    render(
+      <EntityListView entity={entity} entities={[entity]} navigate={(a) => navigated.push(a)} />,
+      client
+    )
+    await flush()
+    click(buttonByText('Edit')!)
+    await flush()
+    expect(navigated).toEqual([])
+    expect(document.querySelector('[data-slot="sheet"]')).toBeTruthy()
+    expect(document.querySelector('form')).toBeTruthy()
+  })
+
+  it("delete:'page' navigates when navigate is present", async () => {
+    const entity = users({
+      views: { list: true, detail: true, create: false, update: false, delete: 'page' }
+    })
+    const navigated: CrudNavigateAction[] = []
+    const { client } = rowsClient()
+    render(
+      <EntityListView entity={entity} entities={[entity]} navigate={(a) => navigated.push(a)} />,
+      client
+    )
+    await flush()
+    click(buttonByText('Delete')!)
+    await flush()
+    expect(navigated.map((a) => a.view)).toEqual(['delete'])
+    expect(text()).not.toContain('Confirm delete')
+  })
+
+  it("detail edit respects 'dialog' mode with navigate present", async () => {
+    const entity = users()
+    const navigated: CrudNavigateAction[] = []
+    const { client } = fakeClient(() => ({ items: [] }))
+    render(
+      <EntityDetailView
+        entity={entity}
+        entities={[entity]}
+        record={ROWS[0]}
+        navigate={(a) => navigated.push(a)}
+      />,
+      client
+    )
+    await flush()
+    click(buttonByText('Edit')!)
+    await flush()
+    expect(navigated).toEqual([])
+    expect(document.querySelector('[role="dialog"]')).toBeTruthy()
+  })
+})
+
+describe('Dialog a11y', () => {
+  it('moves focus inside on open, closes on Escape, and returns focus', async () => {
+    function Probe() {
+      const [open, setOpen] = useState(false)
+      return (
+        <>
+          <button type="button" onClick={() => setOpen(true)}>
+            Open thing
+          </button>
+          <Dialog open={open} onOpenChange={setOpen} title="Thing">
+            <button type="button">Inside</button>
+          </Dialog>
+        </>
+      )
+    }
+    const { client } = fakeClient(() => null)
+    render(<Probe />, client)
+    await flush()
+    const trigger = buttonByText('Open thing')!
+    act(() => {
+      ;(trigger as HTMLElement).focus()
+    })
+    click(trigger)
+    await flush()
+    const dialog = document.querySelector('[role="dialog"]')!
+    expect(dialog).toBeTruthy()
+    expect(dialog.contains(document.activeElement)).toBe(true)
+
+    const view = document.defaultView as unknown as { KeyboardEvent: typeof KeyboardEvent }
+    await act(async () => {
+      document.dispatchEvent(new view.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    })
+    await flush()
+    expect(document.querySelector('[role="dialog"]')).toBeNull()
+    expect(document.activeElement).toBe(trigger)
   })
 })

@@ -1,12 +1,18 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { McpUiProvider, useMcpQuery } from '../data/hooks.js'
 import type { ExtractedList, ManifestEntity, ManifestRelation } from '../manifest/index.js'
 import { formatCellValue, type Row } from '../data/table.js'
 import { Button } from '../components/ui/button.js'
+import { Dialog } from '../components/ui/dialog.js'
+import { Sheet } from '../components/ui/sheet.js'
 import { EntityDeleteDialog } from './entity-delete-dialog.js'
 import { EntityFormView } from './entity-form.js'
 import { EntityError, EntityLoading } from './states.js'
-import type { EntityDetailViewProps } from './registry-parts.js'
+import {
+  presentationFor,
+  type EntityDetailViewProps,
+  type ViewPresentation
+} from './registry-parts.js'
 
 function RelationValue({
   related,
@@ -41,8 +47,10 @@ function EntityDetailInner({
 }: EntityDetailViewProps) {
   const needsFetch = !recordProp && id !== undefined
   const query = useMcpQuery(entity, 'get', { [entity.idField]: id }, { enabled: needsFetch })
-  const [editing, setEditing] = useState(false)
-  const [deleting, setDeleting] = useState(false)
+  const [editPresentation, setEditPresentation] = useState<ViewPresentation>('none')
+  const [deletePresentation, setDeletePresentation] = useState<'dialog' | 'sheet' | 'page' | null>(
+    null
+  )
 
   if (needsFetch && query.isPending) return <EntityLoading />
   if (needsFetch && query.error) return <EntityError error={query.error} />
@@ -52,25 +60,79 @@ function EntityDetailInner({
   const canUpdate = Boolean(entity.views.update)
   const canDelete = Boolean(entity.views.delete)
 
+  const openEdit = () => {
+    const presentation = presentationFor(entity.views.update, navigate)
+    if (presentation === 'navigate') {
+      navigate!({ view: 'update', entity, id: record[entity.idField] })
+    } else if (presentation !== 'none') {
+      setEditPresentation(presentation)
+    }
+  }
+
+  const openDelete = () => {
+    const presentation = presentationFor(entity.views.delete, navigate)
+    if (presentation === 'navigate') {
+      navigate!({ view: 'delete', entity, id: record[entity.idField] })
+    } else if (presentation !== 'none') {
+      setDeletePresentation(presentation)
+    }
+  }
+
+  const editForm = (
+    <EntityFormView
+      entity={entity}
+      entities={entities}
+      mode="update"
+      record={record}
+      onSuccess={() => setEditPresentation('none')}
+    />
+  )
+  let editChrome: ReactNode = null
+  if (editPresentation === 'dialog') {
+    editChrome = (
+      <Dialog
+        open
+        onOpenChange={(open) => {
+          if (!open) setEditPresentation('none')
+        }}
+        title={`Edit ${entity.title}`}
+      >
+        {editForm}
+      </Dialog>
+    )
+  } else if (editPresentation === 'sheet') {
+    editChrome = (
+      <Sheet
+        open
+        onOpenChange={(open) => {
+          if (!open) setEditPresentation('none')
+        }}
+        title={`Edit ${entity.title}`}
+      >
+        {editForm}
+      </Sheet>
+    )
+  } else if (editPresentation === 'page') {
+    editChrome = (
+      <section aria-label={`Edit ${entity.title}`} className="rounded-md border border-border p-4">
+        <h3 className="mb-4 font-semibold">Edit {entity.title}</h3>
+        {editForm}
+      </section>
+    )
+  }
+
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between">
         <h2 className="text-lg font-semibold">{entity.title}</h2>
         <div className="flex gap-2">
           {canUpdate ? (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                if (navigate) navigate({ view: 'update', entity, id: record[entity.idField] })
-                else setEditing(true)
-              }}
-            >
+            <Button variant="outline" size="sm" onClick={openEdit}>
               Edit
             </Button>
           ) : null}
           {canDelete ? (
-            <Button variant="outline" size="sm" onClick={() => setDeleting(true)}>
+            <Button variant="outline" size="sm" onClick={openDelete}>
               Delete
             </Button>
           ) : null}
@@ -95,23 +157,18 @@ function EntityDetailInner({
           )
         })}
       </dl>
-      {editing ? (
-        <EntityFormView
-          entity={entity}
-          entities={entities}
-          mode="update"
-          record={record}
-          onSuccess={() => setEditing(false)}
-        />
-      ) : null}
-      {canDelete ? (
+      {editChrome}
+      {canDelete && deletePresentation ? (
         <EntityDeleteDialog
           entity={entity}
           entities={entities}
           record={record}
-          open={deleting}
-          onOpenChange={setDeleting}
-          onSuccess={() => setDeleting(false)}
+          presentation={deletePresentation}
+          open
+          onOpenChange={(open) => {
+            if (!open) setDeletePresentation(null)
+          }}
+          onSuccess={() => setDeletePresentation(null)}
         />
       ) : null}
     </div>

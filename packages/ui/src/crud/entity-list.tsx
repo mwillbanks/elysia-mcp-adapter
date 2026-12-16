@@ -6,7 +6,7 @@ import {
   type SortingState,
   type Updater
 } from '@tanstack/react-table'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { McpUiProvider, useMcpQuery } from '../data/hooks.js'
 import type { ExtractedList } from '../manifest/index.js'
 import {
@@ -19,6 +19,7 @@ import {
 } from '../data/table.js'
 import { Button } from '../components/ui/button.js'
 import { Dialog } from '../components/ui/dialog.js'
+import { Sheet } from '../components/ui/sheet.js'
 import { Input } from '../components/ui/input.js'
 import {
   Table,
@@ -32,15 +33,20 @@ import { EntityDeleteDialog } from './entity-delete-dialog.js'
 import { EntityDetailView } from './entity-detail.js'
 import { EntityFormView } from './entity-form.js'
 import { EntityEmpty, EntityError, EntityLoading } from './states.js'
-import type { EntityListViewProps } from './registry-parts.js'
+import {
+  presentationFor,
+  type EntityListViewProps,
+  type ViewPresentation
+} from './registry-parts.js'
 
 function applyUpdater<T>(set: (updater: (prev: T) => T) => void, updater: Updater<T>): void {
   set((prev) => (typeof updater === 'function' ? (updater as (p: T) => T)(prev) : updater))
 }
 
+type FormPresentation = Exclude<ViewPresentation, 'navigate' | 'none'>
+
 function EntityListInner({ entity, entities, navigate }: EntityListViewProps) {
   const support = useMemo(() => listSupport(entity), [entity])
-  const server = support.server
   const [pagination, setPaginationState] = useState<PaginationState>({
     pageIndex: 0,
     pageSize: DEFAULT_PAGE_SIZE
@@ -48,18 +54,46 @@ function EntityListInner({ entity, entities, navigate }: EntityListViewProps) {
   const [sorting, setSortingState] = useState<SortingState>([])
   const [columnFilters, setColumnFiltersState] = useState<ColumnFiltersState>([])
   const [search, setSearch] = useState('')
-  const [formState, setFormState] = useState<{ mode: 'create' | 'update'; record?: Row } | null>(
-    null
-  )
-  const [deleteRecord, setDeleteRecord] = useState<Row | null>(null)
+  /** Cursor stored per page index: cursors[n] is sent when fetching page n (0-based). */
+  const [cursors, setCursors] = useState<Record<number, unknown>>({})
+  const [formState, setFormState] = useState<{
+    mode: 'create' | 'update'
+    record?: Row
+    presentation: FormPresentation
+  } | null>(null)
+  const [deleteState, setDeleteState] = useState<{
+    record: Row
+    presentation: 'dialog' | 'sheet' | 'page'
+  } | null>(null)
   const [detailRecord, setDetailRecord] = useState<Row | null>(null)
 
+  const resetToFirstPage = () => {
+    setPaginationState((p) => ({ ...p, pageIndex: 0 }))
+    setCursors({})
+  }
+
+  const hasServerArgs = support.serverPagination || support.serverSorting || support.serverFiltering
   const args = useMemo(
     () =>
-      server
-        ? serverListArgs(entity, { ...pagination, sorting, columnFilters, search })
+      hasServerArgs
+        ? serverListArgs(entity, {
+            ...pagination,
+            sorting,
+            columnFilters,
+            search,
+            cursor: cursors[pagination.pageIndex]
+          })
         : undefined,
-    [entity, server, pagination, sorting, columnFilters, search]
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [
+      entity,
+      hasServerArgs,
+      pagination,
+      sorting,
+      columnFilters,
+      search,
+      cursors[pagination.pageIndex]
+    ]
   )
   const query = useMcpQuery(entity, 'list', args)
   const data = query.data as ExtractedList | undefined
@@ -67,6 +101,42 @@ function EntityListInner({ entity, entities, navigate }: EntityListViewProps) {
   const total = data?.total
   const pageCount =
     total !== undefined ? Math.max(1, Math.ceil(total / pagination.pageSize)) : undefined
+
+  // Remember the cursor that fetches the next page.
+  useEffect(() => {
+    const next = data?.nextCursor
+    if (next === undefined || next === null) return
+    setCursors((prev) =>
+      prev[pagination.pageIndex + 1] === next ? prev : { ...prev, [pagination.pageIndex + 1]: next }
+    )
+  }, [data?.nextCursor, pagination.pageIndex])
+
+  const openForm = (mode: 'create' | 'update', record?: Row) => {
+    const viewMode = mode === 'create' ? entity.views.create : entity.views.update
+    const presentation = presentationFor(viewMode, navigate)
+    if (presentation === 'none') return
+    if (presentation === 'navigate') {
+      navigate!({ view: mode, entity, id: record?.[entity.idField] })
+      return
+    }
+    setFormState({ mode, record, presentation })
+  }
+
+  const openDelete = (record: Row) => {
+    const presentation = presentationFor(entity.views.delete, navigate)
+    if (presentation === 'none') return
+    if (presentation === 'navigate') {
+      navigate!({ view: 'delete', entity, id: record[entity.idField] })
+      return
+    }
+    setDeleteState({ record, presentation })
+  }
+
+  const openDetail = (record: Row) => {
+    if (!entity.views.detail) return
+    if (navigate) navigate({ view: 'detail', entity, id: record[entity.idField] })
+    else setDetailRecord(record)
+  }
 
   const baseColumns = useMemo(() => entityColumns(entity), [entity])
   const columns = useMemo(
@@ -80,33 +150,17 @@ function EntityListInner({ entity, entities, navigate }: EntityListViewProps) {
           return (
             <span className="flex gap-1">
               {entity.views.detail ? (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() =>
-                    navigate
-                      ? navigate({ view: 'detail', entity, id: record[entity.idField] })
-                      : setDetailRecord(record)
-                  }
-                >
+                <Button variant="ghost" size="sm" onClick={() => openDetail(record)}>
                   View
                 </Button>
               ) : null}
               {entity.views.update ? (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() =>
-                    navigate
-                      ? navigate({ view: 'update', entity, id: record[entity.idField] })
-                      : setFormState({ mode: 'update', record })
-                  }
-                >
+                <Button variant="ghost" size="sm" onClick={() => openForm('update', record)}>
                   Edit
                 </Button>
               ) : null}
               {entity.views.delete ? (
-                <Button variant="ghost" size="sm" onClick={() => setDeleteRecord(record)}>
+                <Button variant="ghost" size="sm" onClick={() => openDelete(record)}>
                   Delete
                 </Button>
               ) : null}
@@ -115,6 +169,7 @@ function EntityListInner({ entity, entities, navigate }: EntityListViewProps) {
         }
       }
     ],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [baseColumns, entity, navigate]
   )
 
@@ -129,9 +184,9 @@ function EntityListInner({ entity, entities, navigate }: EntityListViewProps) {
       applyUpdater(setSortingState, u)) as OnChangeFn<SortingState>,
     onColumnFiltersChange: ((u: Updater<ColumnFiltersState>) =>
       applyUpdater(setColumnFiltersState, u)) as OnChangeFn<ColumnFiltersState>,
-    manualPagination: server,
-    manualSorting: server,
-    manualFiltering: server,
+    manualPagination: support.serverPagination,
+    manualSorting: support.serverSorting,
+    manualFiltering: support.serverFiltering,
     rowCount: total
   })
 
@@ -142,24 +197,72 @@ function EntityListInner({ entity, entities, navigate }: EntityListViewProps) {
       if (!current.desc) return [{ id: fieldName, desc: true }]
       return []
     })
+    resetToFirstPage()
   }
 
-  const canNext = server
+  const canNext = support.serverPagination
     ? pageCount !== undefined
       ? pagination.pageIndex + 1 < pageCount
       : data?.nextCursor !== undefined && data?.nextCursor !== null
     : table.getCanNextPage()
 
-  const openCreate = () => {
-    if (navigate) navigate({ view: 'create', entity })
-    else setFormState({ mode: 'create' })
+  const setFilterArg = (arg: string, value: string) => {
+    setColumnFiltersState((prev) => {
+      const rest = prev.filter((f) => f.id !== arg)
+      return value ? [...rest, { id: arg, value }] : rest
+    })
+    resetToFirstPage()
+  }
+
+  const formView = formState ? (
+    <EntityFormView
+      entity={entity}
+      entities={entities}
+      mode={formState.mode}
+      record={formState.record}
+      onSuccess={() => setFormState(null)}
+    />
+  ) : null
+  const formTitle = formState?.mode === 'create' ? `Create ${entity.title}` : `Edit ${entity.title}`
+  let formChrome: ReactNode = null
+  if (formState?.presentation === 'dialog') {
+    formChrome = (
+      <Dialog
+        open
+        onOpenChange={(open) => {
+          if (!open) setFormState(null)
+        }}
+        title={formTitle}
+      >
+        {formView}
+      </Dialog>
+    )
+  } else if (formState?.presentation === 'sheet') {
+    formChrome = (
+      <Sheet
+        open
+        onOpenChange={(open) => {
+          if (!open) setFormState(null)
+        }}
+        title={formTitle}
+      >
+        {formView}
+      </Sheet>
+    )
+  } else if (formState?.presentation === 'page') {
+    formChrome = (
+      <section aria-label={formTitle} className="rounded-md border border-border p-4">
+        <h3 className="mb-4 font-semibold">{formTitle}</h3>
+        {formView}
+      </section>
+    )
   }
 
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between">
         <h2 className="text-lg font-semibold">{entity.title}</h2>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {support.searchArg ? (
             <Input
               aria-label="Filter"
@@ -167,13 +270,23 @@ function EntityListInner({ entity, entities, navigate }: EntityListViewProps) {
               value={search}
               onInput={(e) => {
                 setSearch(e.currentTarget.value)
-                setPaginationState((p) => ({ ...p, pageIndex: 0 }))
+                resetToFirstPage()
               }}
               className="w-48"
             />
           ) : null}
+          {support.stringFilterArgs.map((arg) => (
+            <Input
+              key={arg}
+              aria-label={`Filter ${arg}`}
+              placeholder={arg}
+              value={String(columnFilters.find((f) => f.id === arg)?.value ?? '')}
+              onInput={(e) => setFilterArg(arg, e.currentTarget.value)}
+              className="w-40"
+            />
+          ))}
           {entity.views.create ? (
-            <Button size="sm" onClick={openCreate}>
+            <Button size="sm" onClick={() => openForm('create')}>
               Create
             </Button>
           ) : null}
@@ -226,7 +339,7 @@ function EntityListInner({ entity, entities, navigate }: EntityListViewProps) {
           Page {pagination.pageIndex + 1}
           {pageCount !== undefined
             ? ` of ${pageCount}`
-            : server
+            : support.serverPagination
               ? ''
               : ` of ${table.getPageCount()}`}
         </span>
@@ -261,34 +374,19 @@ function EntityListInner({ entity, entities, navigate }: EntityListViewProps) {
         />
       ) : null}
 
-      <Dialog
-        open={formState !== null}
-        onOpenChange={(open) => {
-          if (!open) setFormState(null)
-        }}
-        title={formState?.mode === 'create' ? `Create ${entity.title}` : `Edit ${entity.title}`}
-      >
-        {formState ? (
-          <EntityFormView
-            entity={entity}
-            entities={entities}
-            mode={formState.mode}
-            record={formState.record}
-            onSuccess={() => setFormState(null)}
-          />
-        ) : null}
-      </Dialog>
+      {formChrome}
 
-      {deleteRecord ? (
+      {deleteState ? (
         <EntityDeleteDialog
           entity={entity}
           entities={entities}
-          record={deleteRecord}
-          open={deleteRecord !== null}
+          record={deleteState.record}
+          presentation={deleteState.presentation}
+          open
           onOpenChange={(open) => {
-            if (!open) setDeleteRecord(null)
+            if (!open) setDeleteState(null)
           }}
-          onSuccess={() => setDeleteRecord(null)}
+          onSuccess={() => setDeleteState(null)}
         />
       ) : null}
     </div>

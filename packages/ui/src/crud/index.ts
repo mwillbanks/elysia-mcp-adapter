@@ -5,6 +5,7 @@ export { EntityDetailView } from './entity-detail.js'
 export { EntityFormView } from './entity-form.js'
 export { EntityDeleteDialog } from './entity-delete-dialog.js'
 export { EntityEmpty, EntityError, EntityLoading } from './states.js'
+export { presentationFor } from './registry-parts.js'
 export type {
   CrudNavigateAction,
   CrudRegistryParts,
@@ -12,5 +13,6 @@ export type {
   EntityDeleteDialogProps,
   EntityDetailViewProps,
   EntityFormViewProps,
-  EntityListViewProps
+  EntityListViewProps,
+  ViewPresentation
 } from './registry-parts.js'

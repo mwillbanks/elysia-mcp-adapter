@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { McpUiProvider, useMcpMutation } from '../data/hooks.js'
 import { Button } from '../components/ui/button.js'
 import { Dialog } from '../components/ui/dialog.js'
+import { Sheet } from '../components/ui/sheet.js'
 import type { EntityDeleteDialogProps } from './registry-parts.js'
 
 function EntityDeleteDialogInner({
@@ -9,7 +10,8 @@ function EntityDeleteDialogInner({
   record,
   open,
   onOpenChange,
-  onSuccess
+  onSuccess,
+  presentation = 'dialog'
 }: EntityDeleteDialogProps) {
   const mutation = useMcpMutation(entity, 'delete')
   const [error, setError] = useState<string | undefined>(undefined)
@@ -25,8 +27,8 @@ function EntityDeleteDialogInner({
     }
   }
 
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange} title={`Delete ${entity.title}`}>
+  const body: ReactNode = (
+    <>
       <p className="text-sm text-muted-foreground">
         Delete this {entity.title.toLowerCase()} record? This cannot be undone.
       </p>
@@ -43,6 +45,28 @@ function EntityDeleteDialogInner({
           Confirm delete
         </Button>
       </div>
+    </>
+  )
+  const title = `Delete ${entity.title}`
+  if (presentation === 'sheet') {
+    return (
+      <Sheet open={open} onOpenChange={onOpenChange} title={title}>
+        {body}
+      </Sheet>
+    )
+  }
+  if (presentation === 'page') {
+    if (!open) return null
+    return (
+      <section aria-label={title} className="rounded-md border border-border p-4">
+        <h3 className="mb-2 font-semibold">{title}</h3>
+        {body}
+      </section>
+    )
+  }
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange} title={title}>
+      {body}
     </Dialog>
   )
 }
