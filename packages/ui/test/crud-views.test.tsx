@@ -1054,6 +1054,33 @@ describe('option value codec (round-23)', () => {
     expect(encodeOptionChange(stateField({ enum: ['', 'x'] }), '')).toBe('string:')
   })
 
+  it('unset optional enum prefill stays a clear signal, not encoded garbage (round-33)', () => {
+    const field = stateField({ enum: ['admin', 'member'] })
+    expect(encodeOptionChange(field, null)).toBeNull()
+    expect(encodeOptionChange(stateField({ enum: ['a', null] }), null)).toBe('__mcp_ui_null__')
+    expect(decodeOptionValue(stateField({ enum: ['null', 'undefined'] }), null)).toEqual({
+      found: false
+    })
+    expect(decodeOptionValue(stateField({ enum: ['null', 'undefined'] }), undefined)).toEqual({
+      found: false
+    })
+    expect(decodeOptionValue(stateField({ enum: ['a', null] }), null)).toEqual({
+      found: true,
+      value: null
+    })
+    for (const unset of ['', null] as const) {
+      const entity = users({
+        fields: [...users().fields, { ...field, name: 'level', label: 'Level' }]
+      })
+      const record = { ...ROWS[0], level: unset }
+      const initial = initialValues(entity, 'update', record)
+      expect(initial.level).toBe(unset)
+      const levelField = entity.fields.find((f) => f.name === 'level')!
+      expect(validateFieldValue(levelField, initial.level, 'update')).toEqual([])
+      expect(coerceValues(entity, 'update', initial).level).toBeUndefined()
+    }
+  })
+
   it('declared options beyond the inferred enum decode and validate', () => {
     const field = stateField({
       enum: [1, 2],
@@ -2067,6 +2094,74 @@ describe('relation select enum-encoded state (round-31)', () => {
     const select = byLabel('Team') as HTMLSelectElement | undefined
     expect(select?.value).toBe('1')
     expect(text()).not.toContain('number:1')
+  })
+})
+
+describe('relation placeholder clear (round-33)', () => {
+  it("placeholder omits the FK even when '' is a declared field option", async () => {
+    const base = users()
+    const entity = users({
+      fields: base.fields.map((f) =>
+        f.name === 'teamId' ? { ...f, required: false, enum: ['', 't1'] } : f
+      )
+    })
+    const { client, calls } = fakeClient(({ entityKey, verb }) =>
+      entityKey === 'teams' && verb === 'list'
+        ? { items: [{ id: 't1', name: 'Platform' }] }
+        : { ok: true }
+    )
+    render(
+      <EntityFormView
+        entity={entity}
+        entities={[entity, teams()]}
+        mode="update"
+        record={{ ...ROWS[0], teamId: 't1' }}
+      />,
+      client
+    )
+    await flush()
+    setValue(byLabel('Team')!, '')
+    await flush()
+    const form = document.querySelector('form')!
+    await act(async () => {
+      form.dispatchEvent(
+        new form.ownerDocument!.defaultView!.Event('submit', { bubbles: true, cancelable: true })
+      )
+    })
+    await flush()
+    const update = calls.find((c) => c.verb === 'update')
+    expect(update).toBeTruthy()
+    expect(update?.args?.teamId).toBeUndefined()
+  })
+
+  it('null-prefilled optional enum submits omitted, no membership error (round-33)', async () => {
+    const base = users()
+    const entity = users({
+      fields: base.fields.map((f) => (f.name === 'role' ? { ...f, required: false } : f))
+    })
+    const { client, calls } = fakeClient(() => ({ ok: true }))
+    render(
+      <EntityFormView
+        entity={entity}
+        entities={[entity, teams()]}
+        mode="update"
+        record={{ ...ROWS[0], role: null }}
+      />,
+      client
+    )
+    await flush()
+    expect((byLabel('Role') as HTMLSelectElement | undefined)?.value).toBe('')
+    const form = document.querySelector('form')!
+    await act(async () => {
+      form.dispatchEvent(
+        new form.ownerDocument!.defaultView!.Event('submit', { bubbles: true, cancelable: true })
+      )
+    })
+    await flush()
+    expect(text()).not.toContain('must be one of')
+    const update = calls.find((c) => c.verb === 'update')
+    expect(update).toBeTruthy()
+    expect(update?.args?.role).toBeUndefined()
   })
 })
 

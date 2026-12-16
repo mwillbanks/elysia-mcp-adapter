@@ -1,5 +1,5 @@
 import { Input } from '../components/ui/input.js'
-import { encodeOptionValue, NULL_OPTION_VALUE } from '../data/form.js'
+import { decodeOptionValue, encodeOptionValue, NULL_OPTION_VALUE } from '../data/form.js'
 import { Select } from '../components/ui/select.js'
 import { Switch } from '../components/ui/switch.js'
 import type { FieldWidgetComponent, FieldWidgetProps } from './registry-parts.js'
@@ -58,7 +58,15 @@ export const defaultFieldWidgets: Record<string, FieldWidgetComponent> = {
     return (
       <Select
         id={id}
-        value={value === null ? NULL_OPTION_VALUE : value === undefined ? '' : String(value)}
+        value={
+          value === null
+            ? decodeOptionValue(field, null).found
+              ? NULL_OPTION_VALUE
+              : ''
+            : value === undefined
+              ? ''
+              : String(value)
+        }
         disabled={disabled}
         onInput={(e) => onChange?.(e.currentTarget.value)}
       >

@@ -106,7 +106,9 @@ function RelationSelect({
         }
         onInput={(e) => {
           const raw = e.currentTarget.value
-          if (raw === '') onChange('')
+          // Placeholder is a clear signal (undefined), distinct from a
+          // genuine '' id, which arrives decoded from its escaped DOM value.
+          if (raw === '') onChange(undefined)
           else {
             const decoded = decodeOptionValue(idField, raw)
             onChange(decoded.found ? decoded.value : raw)

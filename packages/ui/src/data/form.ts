@@ -71,6 +71,7 @@ export function encodeOptionValue(field: ManifestField, value: unknown): string 
  */
 export function encodeOptionChange(field: ManifestField, value: unknown): unknown {
   if (value === undefined) return value
+  if (value === null && !hasNullOption(field)) return value
   if (value === '' && !optionValues(field)?.includes('')) return value
   return encodeOptionValue(field, value)
 }
@@ -100,6 +101,8 @@ export function decodeOptionValue(
   }
   const exact = all.findIndex((o) => o === raw)
   if (exact >= 0) return { found: true, value: all[exact] }
+  // Clear signals never string-match "null"/"undefined" options.
+  if (raw === null || raw === undefined) return { found: false }
   const stringIndex = all.findIndex((o) => String(o) === String(raw))
   return stringIndex >= 0 ? { found: true, value: all[stringIndex] } : { found: false }
 }
@@ -166,7 +169,7 @@ interface FieldCodec {
 function fieldCodec(field: ManifestField): FieldCodec {
   return {
     toInput: (value) =>
-      optionValues(field) ? encodeOptionValue(field, value) : inputValue(field, value),
+      optionValues(field) ? encodeOptionChange(field, value) : inputValue(field, value),
     fromInput: (raw) => {
       const decoded = decodeOptionValue(field, raw)
       if (decoded.found) return decoded.value
