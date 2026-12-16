@@ -301,6 +301,28 @@ export interface PageResultLike {
   nextCursor?: unknown
 }
 
+/** Seen-cursor/signature sets for advanceListArgs from the list view's
+ * per-page stores: cursors up to and including the current page, signatures
+ * strictly before it. */
+export function seenVisitorState(
+  cursors: Record<number, unknown>,
+  pageSignatures: Record<number, string>,
+  pageIndex: number
+): { seenCursors: Set<string>; seenPageSignatures: Set<string> } {
+  return {
+    seenCursors: new Set(
+      Object.entries(cursors)
+        .filter(([index]) => Number(index) <= pageIndex)
+        .map(([, c]) => stableStringify(c))
+    ),
+    seenPageSignatures: new Set(
+      Object.entries(pageSignatures)
+        .filter(([index]) => Number(index) < pageIndex)
+        .map(([, s]) => s)
+    )
+  }
+}
+
 /**
  * Next-page args after a fetched page, or `undefined` when exhausted.
  * `fetchedBefore` is the row count fetched before `lastPage`;
