@@ -672,15 +672,9 @@ describe('view-mode branching', () => {
     expect(document.querySelector('[role="dialog"]')).toBeTruthy()
   })
 
-  const detailModeEntity = (detail: string) =>
+  const detailModeEntity = (detail: 'dialog' | 'sheet' | 'page') =>
     users({
-      views: {
-        list: true,
-        detail,
-        create: false,
-        update: false,
-        delete: false
-      } as unknown as ManifestEntity['views']
+      views: { list: true, detail, create: false, update: false, delete: false }
     })
 
   it("detail:'dialog' from list renders Dialog chrome and never navigates", async () => {

@@ -53,7 +53,7 @@ export interface DeclaredFieldOverride {
 
 export interface EntityViews {
   list?: boolean
-  detail?: boolean
+  detail?: boolean | EntityViewMode
   /** `true` resolves to the default mode (`page`, or `dialog` for delete) in the manifest. */
   create?: boolean | EntityViewMode
   update?: boolean | EntityViewMode

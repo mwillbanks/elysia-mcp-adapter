@@ -42,7 +42,7 @@ export interface ManifestRelation {
 /** View availability after intersecting declared views with available verbs. */
 export interface ResolvedViews {
   list: boolean
-  detail: boolean
+  detail: boolean | EntityViewMode
   create: EntityViewMode
   update: EntityViewMode
   delete: EntityViewMode

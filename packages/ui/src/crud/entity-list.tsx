@@ -136,9 +136,7 @@ function EntityListInner({ entity, entities, navigate }: EntityListViewProps) {
   }
 
   const openDetail = (record: Row) => {
-    // Resolved detail is boolean today; manifests may carry a mode string.
-    const detailMode = entity.views.detail as unknown as boolean | 'page' | 'dialog' | 'sheet'
-    const presentation = presentationFor(detailMode, navigate)
+    const presentation = presentationFor(entity.views.detail, navigate)
     if (presentation === 'none') return
     if (presentation === 'navigate') {
       navigate!({ view: 'detail', entity, id: record[entity.idField] })
