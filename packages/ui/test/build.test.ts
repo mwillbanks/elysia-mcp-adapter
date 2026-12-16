@@ -5,8 +5,10 @@ import { join } from 'node:path'
 import { createMcpApp, widget } from '../src/index.js'
 import {
   buildMcpApp,
+  entrySource,
   mcpUiManifestPlaceholder,
-  mcpUiSurfacePlaceholder
+  mcpUiSurfacePlaceholder,
+  serializeConfigForEntry
 } from '../src/build/index.js'
 import { MCP_UI_MANIFEST_PLACEHOLDER, MCP_UI_SURFACE_PLACEHOLDER } from '../src/server/index.js'
 import buildDef from './fixtures/build-def.js'
@@ -129,8 +131,41 @@ describe('buildMcpApp', () => {
       const html = await readFile(widgetOut, 'utf8')
       assertSelfContained(html)
       expect(html).toContain('order-widget-card')
+      // defModule path passes the full def as config: theme + route travel.
+      const indexOut = outputs.find((p) => p.endsWith('index.html'))!
+      const indexHtml = await readFile(indexOut, 'utf8')
+      expect(indexHtml).toContain('#123456')
+      expect(indexHtml).toContain('/settings')
     } finally {
       await rm(outdir, { recursive: true, force: true })
     }
   }, 60_000)
+
+  it('entrySource passes config on every path (defModule + toString + shared)', () => {
+    const config = fixtureDef()
+    const defModule = '/abs/def.tsx'
+    for (const surface of [null, 'index', 'orders.track'] as const) {
+      const src = entrySource(surface, config, { defModule })
+      expect(src).toContain('const __config = (__def as any)?.config ?? __def')
+      expect(src).toContain('config: __config')
+      expect(src).toContain('mountMcpUiSurface')
+    }
+    for (const surface of [null, 'index', 'orders.track'] as const) {
+      const src = entrySource(surface, config, {})
+      expect(src).toContain('const __config = {')
+      expect(src).toContain('config: __config')
+    }
+    // toString path embeds the serialized subset (functions/components dropped).
+    const serialized = serializeConfigForEntry({
+      ...config,
+      theme: { primary: '#123456' },
+      routes: [{ path: '/settings', component: () => null }]
+    })
+    expect(serialized.theme?.primary).toBe('#123456')
+    expect(JSON.stringify(serialized.routes)).toBe('[{"path":"/settings"}]')
+    expect(JSON.stringify(serialized.widgets)).toBe('[{"name":"orders.track"}]')
+    const src = entrySource('index', serialized, {})
+    expect(src).toContain('"primary":"#123456"')
+    expect(src).toContain('"/settings"')
+  })
 })

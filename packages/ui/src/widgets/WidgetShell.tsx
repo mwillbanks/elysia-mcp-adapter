@@ -50,6 +50,12 @@ export interface WidgetShellProps {
  * client providers, and the `useWidget` context — no shell, no router. The
  * same component renders standalone (injected `client` + `data`, no bridge)
  * as a card/section inside a host page.
+ *
+ * Trust boundary: `call` restriction is enforced only when a manifest (or
+ * explicit `allowedTools`) is known; standalone without one, calls go
+ * straight to the injected client. The server/host enforces real
+ * app-visibility regardless — the client check is defense-in-depth that
+ * surfaces misuse early, not a security boundary.
  */
 export function WidgetShell(props: WidgetShellProps) {
   const { client, manifest, config, surface, tool, component, children } = props

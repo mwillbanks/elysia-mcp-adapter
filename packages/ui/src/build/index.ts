@@ -77,7 +77,23 @@ function htmlShell(config: McpAppConfig, title: string): string {
 `
 }
 
-function entrySource(
+/**
+ * Serializable config subset embedded in generated entries (toString path):
+ * everything AppShell/WidgetShell read that survives JSON — name/title,
+ * theme (incl. dark), routing, transport, entity declarations minus
+ * functions, route paths, widget tool bindings. Functions and `component`
+ * refs are dropped; components themselves travel via embedding/defModule.
+ */
+export function serializeConfigForEntry(config: McpAppConfig): McpAppConfig {
+  return JSON.parse(
+    JSON.stringify(config, (key, value) =>
+      typeof value === 'function' || key === 'component' ? undefined : value
+    )
+  ) as McpAppConfig
+}
+
+/** Generated browser entry source for one surface. Exported for build tests. */
+export function entrySource(
   surface: string | null,
   config: McpAppConfig,
   opts: BuildMcpAppOptions
@@ -89,30 +105,34 @@ function entrySource(
     imports.push(
       `const __def = (__defImport as any)?.default ?? (__defImport as any)?.def ?? __defImport`
     )
+    imports.push(`const __config = (__def as any)?.config ?? __def`)
     if (surface === null) {
       imports.push(
         `const __components = Object.fromEntries(__def.widgets.map((w: any) => [w.name, w.component]))`
       )
-      mount = 'mountMcpUiSurface({ components: __components })'
+      mount = 'mountMcpUiSurface({ components: __components, config: __config })'
     } else {
       imports.push(
         `const __widget = __def.widgets.find((w: any) => w.name === ${JSON.stringify(surface)})?.component`
       )
-      mount = `mountMcpUiSurface({ surface: ${JSON.stringify(surface)}, component: __widget })`
+      mount = `mountMcpUiSurface({ surface: ${JSON.stringify(surface)}, component: __widget, config: __config })`
     }
-  } else if (surface === null) {
-    const entries = config.widgets
-      .map((w) => `  ${JSON.stringify(w.name)}: (${w.component.toString()}),`)
-      .join('\n')
-    imports.push(`const __components = {\n${entries}\n}`)
-    mount = 'mountMcpUiSurface({ components: __components })'
-  } else if (surface === 'index') {
-    mount = "mountMcpUiSurface({ surface: 'index' })"
   } else {
-    const widgetDef = config.widgets.find((w) => w.name === surface)
-    if (!widgetDef) throw new Error(`buildMcpApp: unknown widget surface ${surface}`)
-    imports.push(`const __widget = (${widgetDef.component.toString()})`)
-    mount = `mountMcpUiSurface({ surface: ${JSON.stringify(surface)}, component: __widget })`
+    imports.push(`const __config = ${JSON.stringify(serializeConfigForEntry(config))}`)
+    if (surface === null) {
+      const entries = config.widgets
+        .map((w) => `  ${JSON.stringify(w.name)}: (${w.component.toString()}),`)
+        .join('\n')
+      imports.push(`const __components = {\n${entries}\n}`)
+      mount = 'mountMcpUiSurface({ components: __components, config: __config })'
+    } else if (surface === 'index') {
+      mount = "mountMcpUiSurface({ surface: 'index', config: __config })"
+    } else {
+      const widgetDef = config.widgets.find((w) => w.name === surface)
+      if (!widgetDef) throw new Error(`buildMcpApp: unknown widget surface ${surface}`)
+      imports.push(`const __widget = (${widgetDef.component.toString()})`)
+      mount = `mountMcpUiSurface({ surface: ${JSON.stringify(surface)}, component: __widget, config: __config })`
+    }
   }
   return [...imports, mount, ''].join('\n')
 }

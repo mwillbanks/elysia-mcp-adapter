@@ -4,7 +4,13 @@ import { act, type ReactNode } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import type { McpAppConfig } from '../src/config.js'
 import type { McpUiManifest } from '../src/manifest/types.js'
+import { mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { entrySource } from '../src/build/index.js'
 import { mountMcpUiSurface, readInjectedUi, type InjectedUi } from '../src/client-app.js'
+import { createMcpApp, widget } from '../src/index.js'
+import { FixtureWidget } from './fixtures/fixture-widget.js'
 import type { BridgeToolResultParams } from '../src/runtime/bridge.js'
 import {
   McpUiForbiddenToolError,
@@ -266,6 +272,40 @@ describe('mountMcpUiSurface (injected client, no bridge)', () => {
     await flushMount()
     expect(document.querySelector('[data-mcp-ui-shell="index"]')?.textContent).toContain('MCP UI')
   })
+})
+
+describe('built entry end-to-end (generated entrySource executed)', () => {
+  it('toString index entry: serialized config reaches AppShell (theme + route nav)', async () => {
+    const def = createMcpApp({
+      name: 'admin',
+      title: 'Admin',
+      theme: { primary: '#123456' },
+      include: ['users.*'],
+      routes: [{ path: '/settings', component: () => null }],
+      widgets: [widget('orders.track', FixtureWidget, { tool: 'orders.track' })]
+    })
+    const dir = await mkdtemp(join(tmpdir(), 'mcp-ui-entry-test-'))
+    const entryPath = join(dir, 'entry.tsx')
+    await writeFile(entryPath, entrySource('index', def, {}))
+    document.body.innerHTML =
+      `<script type="application/json" data-mcp-ui-manifest>${JSON.stringify(manifest)}</script>` +
+      `<script type="application/json" data-mcp-ui-surface>"index"</script>` +
+      `<div id="root"></div>`
+    try {
+      await import(entryPath)
+      for (let i = 0; i < 15; i++) {
+        await act(async () => {
+          await new Promise((resolve) => setTimeout(resolve, 5))
+        })
+      }
+      const themed = document.querySelector('[data-mcp-ui-theme]') as HTMLElement | null
+      expect(themed).toBeTruthy()
+      expect(themed?.style.getPropertyValue('--primary')).toBe('#123456')
+      expect(document.querySelector('a[href="/settings"]')).toBeTruthy()
+    } finally {
+      await rm(dir, { recursive: true, force: true })
+    }
+  }, 60_000)
 })
 
 describe('widgetForTool', () => {
