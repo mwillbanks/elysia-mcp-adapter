@@ -1,0 +1,46 @@
+CHANGELOG.md
+  h_0d88d2d82561a7 14
+packages/ui/src/build/index.ts
+  h_0d88d2d82561a7 21-26,33-57,166-167,179
+packages/ui/src/client-app.tsx
+  h_0d88d2d82561a7 1-3,5,7-10,41-46,70-154,158-171
+packages/ui/src/config.ts
+  h_0d88d2d82561a7 117-121
+packages/ui/src/index.ts
+  h_0d88d2d82561a7 31,34-35,41-46
+packages/ui/src/manifest/index.ts
+  h_0d88d2d82561a7 15
+packages/ui/src/manifest/merge.ts
+  h_0d88d2d82561a7 334-344
+packages/ui/src/manifest/types.ts
+  h_0d88d2d82561a7 72-80,86
+packages/ui/src/runtime/bridge.ts
+  h_0d88d2d82561a7 3,23-25,29-35
+packages/ui/src/runtime/client.ts
+  h_0d88d2d82561a7 69-98
+packages/ui/src/runtime/index.ts
+  h_0d88d2d82561a7 4,7-8,14-19
+packages/ui/src/widgets/WidgetShell.tsx
+  h_0d88d2d82561a7 1-150
+packages/ui/src/widgets/context.tsx
+  h_0d88d2d82561a7 1-67
+packages/ui/src/widgets/index.ts
+  h_0d88d2d82561a7 3-10
+packages/ui/src/widgets/useWidget.ts
+  h_0d88d2d82561a7 1-9
+packages/ui/test/build.test.ts
+  h_0d88d2d82561a7 85-119
+packages/ui/test/widgets.test.tsx
+  h_0d88d2d82561a7 1-280
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e9692b6666f6968541ed8db311f227d7ed661165",
+  "prompts": {},
+  "humans": {
+    "h_0d88d2d82561a7": {
+      "author": "Mike Willbanks <me@mike.engineer>"
+    }
+  }
+}
