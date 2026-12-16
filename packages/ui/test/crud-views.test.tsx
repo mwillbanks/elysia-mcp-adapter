@@ -1921,6 +1921,51 @@ describe('codec validation residuals (round-27)', () => {
   })
 })
 
+describe('limit-only last-page delete clamp (round-29)', () => {
+  it('steps back when the sole row of the last client page is deleted', async () => {
+    const entity = users({
+      routeOps: {
+        list: {
+          toolName: 'users.list',
+          method: 'GET',
+          path: '/users',
+          querySchema: { type: 'object', properties: { limit: { type: 'integer' } } }
+        }
+      }
+    })
+    let deleted = false
+    const all = Array.from({ length: 21 }, (_, i) => ({
+      ...ROWS[0],
+      id: String(i + 1),
+      name: `User${i + 1}`
+    }))
+    const { client } = fakeClient(({ verb, args }) => {
+      if (verb === 'delete') {
+        deleted = true
+        return { ok: true }
+      }
+      if (verb !== 'list') return {}
+      const live = deleted ? all.slice(0, 20) : all
+      const lim = typeof args?.limit === 'number' ? args.limit : 5
+      return { items: live.slice(0, lim), total: live.length }
+    })
+    render(<EntityListView entity={entity} entities={[entity]} />, client)
+    await flush()
+    click(buttonByText('Next')!)
+    await flush()
+    click(buttonByText('Next')!)
+    await flush()
+    expect(text()).toContain('User21')
+    click(buttonByText('Delete')!)
+    await flush()
+    click(buttonByText('Confirm delete')!)
+    await flush()
+    expect(text()).toContain('Page 2 of 2')
+    expect(text()).toContain('User11')
+    expect(text()).not.toContain('User21')
+  })
+})
+
 describe('list capability detection', () => {
   const withQuery = (properties: Record<string, unknown>) =>
     users({

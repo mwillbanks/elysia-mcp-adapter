@@ -166,12 +166,26 @@ function mergeDeclared(
   toolsByName: ReadonlyMap<string, McpToolDefinition>,
   routeMeta: ReadonlyMap<string, McpRouteMetadata>,
   warnings: ManifestWarning[],
-  applyTools = true
+  applyTools = true,
+  exclude: readonly string[] = []
 ): ManifestEntity {
   const tools: ManifestEntity['tools'] = { ...entity.tools }
   const routeOps: ManifestEntity['routeOps'] = { ...entity.routeOps }
+  // Tool-pattern excludes apply here, once, for both merge branches:
+  // inferred tools already scoped, declared mappings must not resurrect them.
+  for (const [key, toolName] of Object.entries(tools)) {
+    if (toolName !== undefined && anyMatch(exclude, toolName)) {
+      delete tools[key]
+      delete routeOps[key as keyof ManifestEntity['routeOps']]
+    }
+  }
   for (const [key, toolName] of applyTools ? Object.entries(declared.tools ?? {}) : []) {
     if (!toolName) continue
+    if (anyMatch(exclude, toolName)) {
+      delete tools[key]
+      delete routeOps[key as keyof ManifestEntity['routeOps']]
+      continue
+    }
     if (!toolsByName.has(toolName)) {
       warnings.push({
         code: 'unknown-tool',
@@ -268,7 +282,7 @@ export function buildManifest(input: BuildManifestInput): McpUiManifest {
     if (inferred) {
       included.set(
         declared.key,
-        mergeDeclared(inferred, declared, toolsByName, routeMeta, warnings)
+        mergeDeclared(inferred, declared, toolsByName, routeMeta, warnings, true, config.exclude)
       )
     } else {
       // No usable inferred base: declaredOnlyEntity already applied the declared tools.
@@ -279,16 +293,18 @@ export function buildManifest(input: BuildManifestInput): McpUiManifest {
           declared
         )
       const declaredOnly = declaredOnlyEntity(declared, toolsByName, routeMeta, warnings)
-      for (const [key, toolName] of Object.entries(declaredOnly.tools)) {
-        if (toolName !== undefined && anyMatch(config.exclude, toolName)) {
-          delete declaredOnly.tools[key]
-          delete declaredOnly.routeOps[key as keyof ManifestEntity['routeOps']]
-        }
-      }
       if (wasExcluded && Object.keys(declaredOnly.tools).length === 0) continue
       included.set(
         declared.key,
-        mergeDeclared(declaredOnly, declared, toolsByName, routeMeta, warnings, false)
+        mergeDeclared(
+          declaredOnly,
+          declared,
+          toolsByName,
+          routeMeta,
+          warnings,
+          false,
+          config.exclude
+        )
       )
     }
   }

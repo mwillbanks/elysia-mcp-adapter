@@ -221,6 +221,22 @@ describe('buildManifest declared merge', () => {
     expect(manifest.entities.map((e) => e.key)).toEqual(['users'])
   })
 
+  it('tool-pattern exclude wins over declared mapping in the inferred branch (round-29)', () => {
+    const { tools, routeMeta } = fixture()
+    const config = createMcpApp({
+      name: 'admin',
+      include: ['*'],
+      exclude: ['secrets.get'],
+      entities: [{ key: 'secrets', tools: { get: 'secrets.get' } }]
+    })
+    const manifest = buildManifest({ config, tools, routeMeta })
+    const secrets = manifest.entities.find((e) => e.key === 'secrets')
+    expect(secrets?.tools.list).toBe('secrets.list')
+    expect(secrets?.tools.get).toBeUndefined()
+    expect(secrets?.routeOps?.get).toBeUndefined()
+    expect(secrets?.views.detail).toBe(false)
+  })
+
   it('declared columns order leads the field list', () => {
     const { tools, routeMeta } = fixture()
     const config = createMcpApp({
