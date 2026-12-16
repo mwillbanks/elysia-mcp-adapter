@@ -241,7 +241,8 @@ export function resolveConcretePath(
     }
     if (!stripped && segments.length) effectivePath = ''
   }
-  const base = effectivePath !== path ? path.slice(0, path.length - effectivePath.length) : ''
+  const rawBase = effectivePath !== path ? path.slice(0, path.length - effectivePath.length) : ''
+  const base = rawBase === '/' ? '' : normalizePath(rawBase)
   const customRoute = customRoutes.find(
     (r) => normalizePath(r.path) === normalizePath(effectivePath) && r.component
   )

@@ -17,7 +17,13 @@ import {
 } from 'react'
 import type { ExtractedList, ManifestEntity, Verb } from '../manifest/types.js'
 import type { McpUiClient } from '../runtime/client.js'
-import { advanceListArgs, fetchAllRows, initialListArgs, listSupport } from '../args.js'
+import {
+  advanceListArgs,
+  fetchAllRows,
+  initialListArgs,
+  listSupport,
+  pageSignature
+} from '../args.js'
 import { stableStringify } from '../shared.js'
 
 const ClientContext = createContext<McpUiClient | null>(null)
@@ -123,9 +129,8 @@ export function useMcpInfinite(entity: ManifestEntity, args?: Record<string, unk
     getNextPageParam: (lastPage, allPages, lastPageParam, allPageParams) => {
       const fetchedBefore = allPages.slice(0, -1).reduce((n, p) => n + (p.items?.length ?? 0), 0)
       // Verbatim repeated page (server ignoring page args): stop everywhere.
-      const lastSignature = JSON.stringify(lastPage.items ?? [])
-      if (allPages.slice(0, -1).some((page) => JSON.stringify(page.items ?? []) === lastSignature))
-        return undefined
+      const seenPageSignatures = new Set(allPages.slice(0, -1).map((p) => pageSignature(p.items)))
+      if (seenPageSignatures.has(pageSignature(lastPage.items))) return undefined
       // All cursor history lives in args.ts advance (immediate + seen-set);
       // the fallback 'cursor' name goes through the same override path.
       const seenCursors = new Set(
@@ -141,7 +146,7 @@ export function useMcpInfinite(entity: ManifestEntity, args?: Record<string, unk
         lastPage,
         fetchedBefore,
         allPages[0]?.items.length,
-        { seenCursors, cursorArgOverride: cursorArg }
+        { seenCursors, cursorArgOverride: cursorArg, seenPageSignatures }
       )
     }
   })

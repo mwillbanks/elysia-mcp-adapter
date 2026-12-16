@@ -349,6 +349,22 @@ describe('pathForView/matchEntityRoute round-trip (round-15)', () => {
   })
 })
 
+describe('resolveConcretePath base normalization (round-17post)', () => {
+  it('trailing-slash deep links keep a clean single-slash base', async () => {
+    const { resolveConcretePath } = await import('../src/routing.js')
+    const e = entity('users')
+    const resolved = resolveEntityRoutes(config(), e, { mode: 'bridge' })
+    const byKey = new Map([[e.key, resolved]])
+    const r = resolveConcretePath(manifest([e]), [], byKey, '/admin/users/42/')
+    expect(r.base).toBe('/admin')
+    expect(r.path).toBe('/users/42')
+    expect(r.match).toEqual({ view: 'detail', id: '42' })
+    const landing = resolveConcretePath(manifest([e]), [], byKey, '/admin/')
+    expect(landing.base).toBe('/admin')
+    expect(landing.path).toBe('')
+  })
+})
+
 describe('AppShell', () => {
   it('nav lists only manifest entities plus config custom routes', async () => {
     const Custom = () => <p>custom-page</p>

@@ -163,17 +163,20 @@ function fieldCodec(field: ManifestField): FieldCodec {
       return raw
     },
     validateValue: (value) => {
+      // Form state is DOM-encoded for option fields: validate the typed value.
+      const decoded = decodeOptionValue(field, value)
+      const v = decoded.found ? decoded.value : value
       const errors: string[] = []
-      if ((field.type === 'number' || field.type === 'integer') && Number.isNaN(Number(value))) {
+      if ((field.type === 'number' || field.type === 'integer') && Number.isNaN(Number(v))) {
         errors.push(`${field.label} must be a number`)
       }
-      if (field.format === 'email' && !EMAIL_RE.test(String(value))) {
+      if (field.format === 'email' && !EMAIL_RE.test(String(v))) {
         errors.push(`${field.label} must be a valid email`)
       }
-      if (field.format === 'date' && Number.isNaN(Date.parse(String(value)))) {
+      if (field.format === 'date' && Number.isNaN(Date.parse(String(v)))) {
         errors.push(`${field.label} must be a valid date`)
       }
-      if (field.format === 'date-time' && Number.isNaN(Date.parse(String(value)))) {
+      if (field.format === 'date-time' && Number.isNaN(Date.parse(String(v)))) {
         errors.push(`${field.label} must be a valid date-time`)
       }
       return errors
@@ -221,6 +224,13 @@ export function coerceValues(entity: ManifestEntity, mode: FormMode, values: Row
     }
     if (field.enum?.length) {
       payload[field.name] = raw
+      continue
+    }
+    if (
+      (field.type === 'number' || field.type === 'integer') &&
+      typeof raw === 'string' &&
+      Number.isNaN(Number(raw))
+    ) {
       continue
     }
     payload[field.name] = fieldCodec(field).fromInput(raw)

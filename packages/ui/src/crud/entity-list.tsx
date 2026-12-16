@@ -34,7 +34,7 @@ import { EntityDeleteDialog } from './entity-delete-dialog.js'
 import { EntityDetailView } from './entity-detail.js'
 import { EntityFormView } from './entity-form.js'
 import { EntityEmpty, EntityError, EntityLoading } from './states.js'
-import { advanceListArgs } from '../args.js'
+import { advanceListArgs, pageSignature } from '../args.js'
 import {
   entityViewKey,
   presentationFor,
@@ -113,9 +113,12 @@ function EntityListInner({ entity, entities, navigate, client }: EntityListViewP
     presentation: FormPresentation
   } | null>(null)
 
+  const [pageSignatures, setPageSignatures] = useState<Record<number, string>>({})
   const resetToFirstPage = () => {
     setPaginationState((p) => ({ ...p, pageIndex: 0 }))
     setCursors({})
+    setObservedFirstPageSize(undefined)
+    setPageSignatures({})
   }
 
   const hasServerArgs = support.serverPagination || support.serverSorting || support.serverFiltering
@@ -146,7 +149,7 @@ function EntityListInner({ entity, entities, navigate, client }: EntityListViewP
   // Limit-only contracts have no page/cursor to walk in the table query:
   // fetch the full set (escalating the size arg) and paginate client-side,
   // otherwise the server's default page silently caps the list.
-  const limitOnly = Boolean(support.pageSizeArg && !support.pageArg && !support.cursorArg)
+  const limitOnly = support.limitOnly
   const allRowsQuery = useMcpAllRows(entity, { enabled: limitOnly, baseArgs: args })
   const listQuery = useMcpQuery(entity, 'list', args, { enabled: !limitOnly })
   const query = limitOnly
@@ -166,9 +169,24 @@ function EntityListInner({ entity, entities, navigate, client }: EntityListViewP
   // Observed first-page size (servers may cap the requested size): the
   // fullness reference for page-mode Next, mirroring fetchAllRows.
   useEffect(() => {
-    if (pagination.pageIndex === 0 && !query.isFetching && data?.items?.length) {
+    if (
+      pagination.pageIndex === 0 &&
+      !query.isFetching &&
+      data?.items?.length &&
+      data.items.length < pagination.pageSize &&
+      (data.total === undefined || data.total > data.items.length)
+    ) {
       setObservedFirstPageSize(data.items.length)
     }
+  }, [data, pagination.pageIndex, query.isFetching])
+
+  // Record each settled page's signature (verbatim-repeat guard for Next).
+  useEffect(() => {
+    if (query.isFetching || !data) return
+    const sig = pageSignature(data.items)
+    setPageSignatures((prev) =>
+      prev[pagination.pageIndex] === sig ? prev : { ...prev, [pagination.pageIndex]: sig }
+    )
   }, [data, pagination.pageIndex, query.isFetching])
 
   // Remember the cursor that fetches the next page. Guarded while fetching:
@@ -293,6 +311,11 @@ function EntityListInner({ entity, entities, navigate, client }: EntityListViewP
                 Object.entries(cursors)
                   .filter(([index]) => Number(index) <= pagination.pageIndex)
                   .map(([, c]) => stableStringify(c))
+              ),
+              seenPageSignatures: new Set(
+                Object.entries(pageSignatures)
+                  .filter(([index]) => Number(index) < pagination.pageIndex)
+                  .map(([, s]) => s)
               )
             }
           ) !== undefined)

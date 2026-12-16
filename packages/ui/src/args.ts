@@ -183,6 +183,8 @@ export function idArgKey(entity: ManifestEntity, verb: Verb = 'get'): string {
 // --- List contract detection and paging ---------------------------------
 
 export interface ListSupport {
+  /** True when the only sizing arg is a page-size (`limit`-only): no page/cursor to walk. */
+  limitOnly: boolean
   serverPagination: boolean
   serverSorting: boolean
   serverFiltering: boolean
@@ -231,6 +233,7 @@ export function listSupport(entity: ManifestEntity): ListSupport {
   const filterArgs = names.filter((n) => !reserved.has(n))
   const serverPagination = Boolean(pageArg || cursorArg)
   const support: ListSupport = {
+    limitOnly: Boolean(pageSizeArg && !pageArg && !cursorArg),
     serverPagination,
     serverSorting: Boolean(sortArg),
     serverFiltering: Boolean(searchArg) || filterArgs.length > 0,
@@ -285,9 +288,9 @@ export function initialListArgs(entity: ManifestEntity, pageSize: number): Recor
   else if (support.pageArg) args[support.pageArg] = 1
   if (support.pageSizeArg && (support.serverPagination || support.pageArg)) {
     args[support.pageSizeArg] = pageSize
-  } else if (support.pageSizeArg && !support.cursorArg) {
+  } else if (support.limitOnly) {
     // Limit-only: the escalation ladder starts here.
-    args[support.pageSizeArg] = pageSize
+    args[support.pageSizeArg!] = pageSize
   }
   return args
 }
@@ -310,11 +313,16 @@ export function advanceListArgs(
   lastPage: PageResultLike,
   fetchedBefore: number,
   firstPageSize?: number,
-  opts?: { seenCursors?: ReadonlySet<string>; cursorArgOverride?: string }
+  opts?: {
+    seenCursors?: ReadonlySet<string>
+    cursorArgOverride?: string
+    seenPageSignatures?: ReadonlySet<string>
+  }
 ): Record<string, unknown> | undefined {
   const support = listSupport(entity)
   const items = lastPage.items ?? []
   const fetched = fetchedBefore + items.length
+  if (opts?.seenPageSignatures?.has(pageSignature(items))) return undefined
   const cursorArg = support.cursorArg ?? opts?.cursorArgOverride
   if (cursorArg && lastPage.nextCursor != null) {
     // No progress: server repeated the cursor we just sent (or any cursor
@@ -351,22 +359,28 @@ export function advanceListArgs(
         : 1
     return { ...currentArgs, [support.pageArg]: current + 1 }
   }
-  if (support.pageSizeArg && !support.pageArg && !support.cursorArg) {
-    const sizeSent = currentArgs[support.pageSizeArg]
+  if (support.limitOnly) {
+    const sizeArg = support.pageSizeArg!
+    const sizeSent = currentArgs[sizeArg]
     if (typeof sizeSent === 'number') {
       // Server may clamp below the requested size: if total says more rows
       // exist, escalate toward it in one jump (limit-only walks replace rows
       // per call, so re-fetching the prefix is safe).
       if (lastPage.total !== undefined && fetched < lastPage.total) {
         const target = Math.max(lastPage.total, sizeSent * 10)
-        return target > sizeSent ? { ...currentArgs, [support.pageSizeArg]: target } : undefined
+        return target > sizeSent ? { ...currentArgs, [sizeArg]: target } : undefined
       }
       if (items.length >= sizeSent) {
-        return { ...currentArgs, [support.pageSizeArg]: sizeSent * 10 }
+        return { ...currentArgs, [sizeArg]: sizeSent * 10 }
       }
     }
   }
   return undefined
+}
+
+/** Stable signature of a fetched page, for verbatim-repeat detection. */
+export function pageSignature(items: readonly unknown[] | undefined): string {
+  return stableStringify(items ?? [])
 }
 
 /**
@@ -382,7 +396,7 @@ export async function fetchAllRows(
   baseArgs: Record<string, unknown> = {}
 ): Promise<Record<string, unknown>[]> {
   const support = listSupport(entity)
-  const limitOnly = Boolean(support.pageSizeArg && !support.pageArg && !support.cursorArg)
+  const limitOnly = support.limitOnly
   let rows: Record<string, unknown>[] = []
   let fetchedBefore = 0
   let firstPageSize: number | undefined
@@ -396,7 +410,7 @@ export async function fetchAllRows(
     const res = (await client.callEntity(entity, 'list', args)) as ExtractedList
     const items = (res?.items ?? []) as Record<string, unknown>[]
     if (!limitOnly && items.length > 0) {
-      const signature = JSON.stringify(items)
+      const signature = pageSignature(items)
       if (seenPageSignatures.has(signature)) {
         throw new McpUiError(
           `fetchAllRows: server repeated a page of "${entity.key}" rows — results would be duplicated or truncated`,

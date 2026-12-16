@@ -1735,6 +1735,105 @@ describe('capped limit with total/offset (round-26)', () => {
   })
 })
 
+describe('option codec + paging residuals (round-17post)', () => {
+  it('tagged colliding enum values validate against their typed value', () => {
+    const field = stateField({ type: 'integer', enum: [1, '1'] })
+    expect(validateFieldValue(field, 'number:1', 'create')).toEqual([])
+    expect(validateFieldValue(field, 'string:1', 'create')).toEqual([])
+  })
+
+  it('coerceValues omits non-numeric values for number fields instead of submitting strings', () => {
+    const entity = users({
+      fields: [...users().fields, { name: 'age', type: 'integer', label: 'Age', required: false }]
+    })
+    const payload = coerceValues(entity, 'create', { age: 'abc' })
+    expect(payload).not.toHaveProperty('age')
+  })
+
+  it('textarea widget renders a textarea control', async () => {
+    const entity = users({
+      fields: [
+        ...users().fields,
+        { name: 'bio', type: 'string', label: 'Bio', required: false, widget: 'textarea' }
+      ]
+    })
+    const { client } = fakeClient(() => ({ items: [] }))
+    render(<EntityFormView entity={entity} entities={[entity, teams()]} mode="create" />, client)
+    await flush()
+    expect(document.querySelector('textarea')).toBeTruthy()
+  })
+
+  it('list Next stops when the server repeats the same page', async () => {
+    const entity = users({
+      routeOps: {
+        list: {
+          toolName: 'users.list',
+          method: 'GET',
+          path: '/users',
+          querySchema: {
+            type: 'object',
+            properties: { page: { type: 'number' }, limit: { type: 'number' } }
+          }
+        }
+      }
+    })
+    const ten = Array.from({ length: 10 }, (_, i) => ({ ...ROWS[0], id: String(i + 1) }))
+    const { client } = fakeClient(({ verb }) => (verb === 'list' ? { items: ten } : {}))
+    render(<EntityListView entity={entity} entities={[entity]} />, client)
+    await flush()
+    click(buttonByText('Next')!)
+    await flush()
+    expect((buttonByText('Next') as HTMLButtonElement).disabled).toBe(true)
+  })
+
+  it('small search result does not pin the page size after clearing', async () => {
+    const entity = users({
+      routeOps: {
+        list: {
+          toolName: 'users.list',
+          method: 'GET',
+          path: '/users',
+          querySchema: {
+            type: 'object',
+            properties: {
+              page: { type: 'number' },
+              limit: { type: 'number' },
+              search: { type: 'string' }
+            }
+          }
+        }
+      }
+    })
+    const all = Array.from({ length: 25 }, (_, i) => ({
+      ...ROWS[0],
+      id: String(i + 1),
+      name: `User${i + 1}`
+    }))
+    const { client, calls } = fakeClient(({ verb, args }) => {
+      if (verb !== 'list') return {}
+      const lim = typeof args?.limit === 'number' ? args.limit : 10
+      const page = typeof args?.page === 'number' ? args.page : 1
+      const filtered = args?.search ? all.slice(0, 4) : all
+      return { items: filtered.slice((page - 1) * lim, page * lim), total: filtered.length }
+    })
+    render(<EntityListView entity={entity} entities={[entity]} />, client)
+    await flush()
+    const input = document.querySelector('input[aria-label="Filter"]') as HTMLInputElement
+    setValue(input, 'ada')
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 300))
+    })
+    await flush()
+    setValue(input, '')
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 300))
+    })
+    await flush()
+    const lastList = [...calls].reverse().find((c) => c.verb === 'list')
+    expect(lastList?.args?.limit).toBe(10)
+  })
+})
+
 describe('list capability detection', () => {
   const withQuery = (properties: Record<string, unknown>) =>
     users({

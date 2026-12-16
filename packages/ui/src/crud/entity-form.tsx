@@ -220,6 +220,14 @@ function EntityFormInner({
               value,
               onChange: (v: unknown) => f.handleChange(v)
             })
+          } else if (field.widget === 'textarea') {
+            control = createElement(defaultFieldWidgets.textarea!, {
+              field,
+              id,
+              value,
+              disabled: Boolean(field.readOnly),
+              onChange: (v: unknown) => f.handleChange(v)
+            })
           } else if (field.type === 'boolean' || field.widget === 'switch') {
             control = (
               <Switch
