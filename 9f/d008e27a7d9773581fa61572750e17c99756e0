@@ -1,0 +1,23 @@
+packages/ui/src/manifest/infer.ts
+  s_3271c896bb59c1::t_f5b9849296b405 84-88,91-93,96,100,106-107,113-114,116,148,151,176-177,251-255,262,270,304,308,311-322
+packages/ui/src/manifest/merge.ts
+  s_3271c896bb59c1::t_a6f97124f4d17e 3,54-57,60-61,65,67,70-73,118,132,251-254,256-263,270-284,287
+packages/ui/test/manifest-extract.test.ts
+  s_3271c896bb59c1::t_a230e99609eafa 33,37-41,49,83-86
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "9fd008e27a7d9773581fa61572750e17c99756e0",
+  "prompts": {},
+  "sessions": {
+    "s_3271c896bb59c1": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27b28-5744-70c1-a1b3-d633e96f0990",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Mike Willbanks <me@mike.engineer>"
+    }
+  }
+}
