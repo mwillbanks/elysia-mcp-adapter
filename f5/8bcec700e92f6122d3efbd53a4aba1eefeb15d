@@ -1,0 +1,16 @@
+packages/ui/src/manifest/infer-fields.ts
+  h_0d88d2d82561a7 1-214
+packages/ui/src/manifest/infer.ts
+  h_0d88d2d82561a7 3,11-13,22,50-98,109-110,114-118,121-125,129-131,133-138,141-147,149,151-154,156,158-171,173,175,178-218,221-300,302
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "f58bcec700e92f6122d3efbd53a4aba1eefeb15d",
+  "prompts": {},
+  "humans": {
+    "h_0d88d2d82561a7": {
+      "author": "Mike Willbanks <me@mike.engineer>"
+    }
+  }
+}
