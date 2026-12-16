@@ -1,0 +1,24 @@
+.intent/review-state.json
+  h_0d88d2d82561a7 272-276,309-310,369-373,425-429,491-492,544-545,714-717
+scripts/example-workspaces.ts
+  h_0d88d2d82561a7 48
+website/content/docs/extensions/apps/ui-package/mcp-apps.mdx
+  h_0d88d2d82561a7 103-106
+website/content/docs/extensions/apps/ui-package/reference/data-and-runtime.mdx
+  h_0d88d2d82561a7 96-97,121
+website/content/docs/extensions/apps/ui-package/reference/registry-and-theme.mdx
+  h_0d88d2d82561a7 89-92
+website/content/docs/extensions/apps/ui-package/reference/server.mdx
+  h_0d88d2d82561a7 93-94,96,101
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "2578e587f3c3b1b2580fb751d890c70f6deb489c",
+  "prompts": {},
+  "humans": {
+    "h_0d88d2d82561a7": {
+      "author": "Mike Willbanks <me@mike.engineer>"
+    }
+  }
+}
