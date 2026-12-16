@@ -1,0 +1,16 @@
+.intent/review-state.json
+  h_0d88d2d82561a7 118,120,122,124-125,266,268,270,272-273,300,302,304,306-307,360,362,364,366-367,413,415,417,419-420,476,478,480,482-483,529,531,533,535-536,699,701,703-706,1743,1745,1747-1749,1771-1962
+packages/ui/package.json
+  h_0d88d2d82561a7 28-29
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b4be8ec0460576712bcdea8c1e3e828151a2aeac",
+  "prompts": {},
+  "humans": {
+    "h_0d88d2d82561a7": {
+      "author": "Mike Willbanks <me@mike.engineer>"
+    }
+  }
+}
