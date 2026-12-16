@@ -100,7 +100,12 @@ function AppSurfaceView({ options, manifest, surface, client }: SurfaceProps) {
   return createElement(AppShell, {
     manifest,
     config: options.config ?? syntheticConfig(manifest),
-    client
+    client,
+    // Standalone (http/rest) mounts start from the actual URL so deep links
+    // and refreshes land on the viewed record; bridge mounts stay memory-routed.
+    ...(client.mode !== 'bridge' && typeof location !== 'undefined'
+      ? { initialPath: location.pathname }
+      : {})
   })
 }
 

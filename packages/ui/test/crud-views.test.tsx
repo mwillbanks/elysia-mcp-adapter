@@ -80,7 +80,7 @@ const users = (over: Partial<ManifestEntity> = {}): ManifestEntity =>
     ...over
   }) as ManifestEntity
 
-const teams = (): ManifestEntity =>
+const teams = (over: Partial<ManifestEntity> = {}): ManifestEntity =>
   ({
     key: 'teams',
     title: 'Teams',
@@ -93,7 +93,8 @@ const teams = (): ManifestEntity =>
     fields: [
       { name: 'id', type: 'string', label: 'Id', required: false, readOnly: true },
       { name: 'name', type: 'string', label: 'Name', required: true }
-    ]
+    ],
+    ...over
   }) as ManifestEntity
 
 interface FakeCall {
@@ -589,6 +590,127 @@ describe('EntityFormView', () => {
     expect(update?.args?.id).toBe('1')
     expect(update?.args?.name).toBe('Ada Lovelace')
     expect(update?.args).not.toHaveProperty('password')
+  })
+})
+
+describe('form array/object preservation', () => {
+  it('update submits original array/object values unchanged, never stringified', async () => {
+    const entity = users({
+      fields: [
+        ...users().fields,
+        { name: 'tags', type: 'array', label: 'Tags', required: false },
+        { name: 'meta', type: 'object', label: 'Meta', required: false }
+      ]
+    })
+    const { client, calls } = fakeClient(({ verb }) =>
+      verb === 'update' ? { id: '1' } : { items: [] }
+    )
+    const record = { ...ROWS[0], tags: ['a', 'b'], meta: { a: 1 } }
+    render(
+      <EntityFormView entity={entity} entities={[entity, teams()]} mode="update" record={record} />,
+      client
+    )
+    await flush()
+    // No text inputs for array/object fields: they cannot round-trip through
+    // a string input without corruption, so they are not editable in v1.
+    expect(byLabel('Tags')).toBeUndefined()
+    expect(byLabel('Meta')).toBeUndefined()
+    setValue(byLabel('Name')!, 'Ada Lovelace')
+    await flush()
+    const form = document.querySelector('form')!
+    await act(async () => {
+      form.dispatchEvent(
+        new form.ownerDocument!.defaultView!.Event('submit', { bubbles: true, cancelable: true })
+      )
+    })
+    await flush()
+    const update = calls.find((c) => c.verb === 'update')
+    expect(update?.args?.tags).toEqual(['a', 'b'])
+    expect(update?.args?.meta).toEqual({ a: 1 })
+    expect(update?.args?.name).toBe('Ada Lovelace')
+  })
+})
+
+describe('route param name differing from id field', () => {
+  it('detail get sends the route param key (orderId), not the record id field', async () => {
+    const entity = users({
+      idField: 'id',
+      routeOps: {
+        get: {
+          toolName: 'users.get',
+          method: 'GET',
+          path: '/orders/:orderId',
+          paramsSchema: { type: 'object', properties: { orderId: { type: 'string' } } }
+        }
+      }
+    })
+    const { client, calls } = fakeClient(({ verb }) => (verb === 'get' ? ROWS[0] : { items: [] }))
+    render(<EntityDetailView entity={entity} entities={[entity]} id="7" />, client)
+    await flush()
+    const get = calls.find((c) => c.verb === 'get')
+    expect(get?.args).toEqual({ orderId: '7' })
+  })
+})
+
+describe('relation paging', () => {
+  it('relation select pages through the related list until exhausted', async () => {
+    const entity = users()
+    const teamsPaged = teams({
+      routeOps: {
+        list: {
+          toolName: 'teams.list',
+          method: 'GET',
+          path: '/teams',
+          querySchema: {
+            type: 'object',
+            properties: { cursor: { type: 'string' }, page: { type: 'number' } }
+          }
+        }
+      }
+    })
+    const { client } = fakeClient(({ entityKey, verb, args }) => {
+      if (entityKey === 'teams' && verb === 'list') {
+        return args?.cursor
+          ? { items: [{ id: 't2', name: 'Second' }] }
+          : { items: [{ id: 't1', name: 'First' }], nextCursor: 'c2' }
+      }
+      return { items: [] }
+    })
+    render(<EntityFormView entity={entity} entities={[entity, teamsPaged]} mode="create" />, client)
+    await flush()
+    const select = byLabel('Team')!
+    expect(select?.textContent).toContain('First')
+    expect(select?.textContent).toContain('Second')
+  })
+})
+
+describe('search debounce', () => {
+  it('collapses rapid keystrokes into one search call', async () => {
+    const entity = users({
+      routeOps: {
+        list: {
+          toolName: 'users.list',
+          method: 'GET',
+          path: '/users',
+          querySchema: { type: 'object', properties: { search: { type: 'string' } } }
+        }
+      }
+    })
+    const { client, calls } = fakeClient(() => ({ items: ROWS }))
+    render(<EntityListView entity={entity} entities={[entity]} />, client)
+    await flush()
+    const input = document.querySelector('input[aria-label="Filter"]') as HTMLInputElement | null
+    expect(input).toBeTruthy()
+    setValue(input!, 'a')
+    setValue(input!, 'ad')
+    setValue(input!, 'ada')
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 350))
+    })
+    await flush()
+    const searched = calls.filter((c) => c.verb === 'list' && c.args?.search !== undefined)
+    expect(searched.length).toBe(1)
+    expect(searched[0]?.args?.search).toBe('ada')
   })
 })
 

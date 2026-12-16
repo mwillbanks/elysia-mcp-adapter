@@ -180,18 +180,26 @@ interface Draft {
 function routeVerb(
   method: string,
   segments: string[]
-): { verb: EntityVerb; param?: string } | undefined {
+): { verb: EntityVerb; param?: string; resource: string } | undefined {
   const m = method.toUpperCase()
-  if (segments.length === 1 && !segments[0]!.startsWith(':')) {
-    if (m === 'GET') return { verb: 'list' }
-    if (m === 'POST') return { verb: 'create' }
+  const paramIdx = segments.findIndex((s) => s.startsWith(':'))
+  if (paramIdx === -1) {
+    // Collection route: resource is the trailing segment (prefix segments
+    // like `/api` are mount prefixes, e.g. from Elysia `.group('/api', …)`).
+    const resource = segments[segments.length - 1]
+    if (!resource) return undefined
+    if (m === 'GET') return { verb: 'list', resource }
+    if (m === 'POST') return { verb: 'create', resource }
     return undefined
   }
-  if (segments.length === 2 && segments[1]!.startsWith(':')) {
-    const param = segments[1]!.slice(1)
-    if (m === 'GET') return { verb: 'get', param }
-    if (m === 'PUT' || m === 'PATCH') return { verb: 'update', param }
-    if (m === 'DELETE') return { verb: 'delete', param }
+  // Item route: exactly one trailing param, resource is the segment before it.
+  // Anything after a param (`/users/:id/posts`) is nested and stays ungrouped.
+  if (paramIdx === segments.length - 1 && paramIdx >= 1) {
+    const param = segments[paramIdx]!.slice(1)
+    const resource = segments[paramIdx - 1]!
+    if (m === 'GET') return { verb: 'get', param, resource }
+    if (m === 'PUT' || m === 'PATCH') return { verb: 'update', param, resource }
+    if (m === 'DELETE') return { verb: 'delete', param, resource }
   }
   return undefined
 }
@@ -288,7 +296,7 @@ export function inferEntities(
         })
         continue
       }
-      assign(segments[0]!, shape.verb, tool, shape.param)
+      assign(shape.resource, shape.verb, tool, shape.param)
       continue
     }
     const dot = tool.name.lastIndexOf('.')

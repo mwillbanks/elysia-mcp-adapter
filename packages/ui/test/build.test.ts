@@ -159,6 +159,10 @@ describe('buildMcpApp', () => {
       expect(src).toContain('const __config = (__def as any)?.config ?? __def')
       expect(src).toContain('config: __config')
       expect(src).toContain('mountMcpUiSurface')
+      // Widgets are read from the resolved config, so a builder-shaped def
+      // ({ config }) module works — __def itself has no .widgets.
+      expect(src).toContain('__config.widgets')
+      expect(src).not.toContain('__def.widgets')
     }
     // Without defModule, component-bearing configs throw instead of embedding.
     expect(() => entrySource('index', config, {})).toThrow(/defModule/)

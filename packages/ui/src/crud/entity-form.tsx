@@ -1,6 +1,6 @@
 import { useForm } from '@tanstack/react-form'
 import { useMemo, useState, type ReactNode } from 'react'
-import { McpUiProvider, useMcpMutation, useMcpQuery } from '../data/hooks.js'
+import { McpUiProvider, useMcpAllRows, useMcpMutation } from '../data/hooks.js'
 import {
   applyServerIssues,
   coerceValues,
@@ -29,6 +29,7 @@ import { useOptionalMcpUiRegistry } from '../registry-context.js'
 import { defaultFieldWidgets } from './field-widgets.js'
 import { createElement } from 'react'
 import type { EntityFormViewProps } from './registry-parts.js'
+import { idArgKey } from '../manifest/id-arg.js'
 
 function relationFor(entity: ManifestEntity, fieldName: string): ManifestRelation | undefined {
   return entity.relations.find((r) => r.field === fieldName)
@@ -60,8 +61,8 @@ function RelationSelect({
   value: unknown
   onChange(value: unknown): void
 }) {
-  const query = useMcpQuery(related, 'list')
-  const items = ((query.data as ExtractedList | undefined)?.items ?? []) as Row[]
+  const query = useMcpAllRows(related)
+  const items = (query.data ?? []) as Row[]
   return (
     <Select id={id} value={String(value ?? '')} onInput={(e) => onChange(e.currentTarget.value)}>
       <option value="">Select…</option>
@@ -114,9 +115,21 @@ function EntityFormInner({
       setUnmapped([])
       setFormError(undefined)
       const payload = coerceValues(entity, mode, value)
+      // Array/object fields are not editable in v1; resubmit their original
+      // values untouched so a replace-style update cannot blank them.
+      if (mode === 'update' && record) {
+        for (const field of entity.fields) {
+          if (
+            (field.type === 'array' || field.type === 'object') &&
+            record[field.name] !== undefined
+          ) {
+            payload[field.name] = record[field.name]
+          }
+        }
+      }
       const args: Row =
         mode === 'update' && record
-          ? { [entity.idField]: record[entity.idField], ...payload }
+          ? { [idArgKey(entity, 'update')]: record[entity.idField], ...payload }
           : payload
       try {
         await mutation.mutateAsync(args)

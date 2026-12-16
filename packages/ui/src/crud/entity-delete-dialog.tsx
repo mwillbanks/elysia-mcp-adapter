@@ -1,9 +1,9 @@
 import { useState, type ReactNode } from 'react'
 import { McpUiProvider, useMcpMutation } from '../data/hooks.js'
 import { Button } from '../components/ui/button.js'
-import { Dialog } from '../components/ui/dialog.js'
-import { Sheet } from '../components/ui/sheet.js'
+import { PresentationChrome } from './presentation.js'
 import type { EntityDeleteDialogProps } from './registry-parts.js'
+import { idArgKey } from '../manifest/id-arg.js'
 
 function EntityDeleteDialogInner({
   entity,
@@ -19,7 +19,7 @@ function EntityDeleteDialogInner({
   const confirm = async () => {
     setError(undefined)
     try {
-      await mutation.mutateAsync({ [entity.idField]: record[entity.idField] })
+      await mutation.mutateAsync({ [idArgKey(entity, 'delete')]: record[entity.idField] })
       onOpenChange(false)
       onSuccess?.()
     } catch (e) {
@@ -47,27 +47,16 @@ function EntityDeleteDialogInner({
       </div>
     </>
   )
-  const title = `Delete ${entity.title}`
-  if (presentation === 'sheet') {
-    return (
-      <Sheet open={open} onOpenChange={onOpenChange} title={title}>
-        {body}
-      </Sheet>
-    )
-  }
-  if (presentation === 'page') {
-    if (!open) return null
-    return (
-      <section aria-label={title} className="rounded-md border border-border p-4">
-        <h3 className="mb-2 font-semibold">{title}</h3>
-        {body}
-      </section>
-    )
-  }
   return (
-    <Dialog open={open} onOpenChange={onOpenChange} title={title}>
+    <PresentationChrome
+      presentation={presentation}
+      open={open}
+      onOpenChange={onOpenChange}
+      title={`Delete ${entity.title}`}
+      heading
+    >
       {body}
-    </Dialog>
+    </PresentationChrome>
   )
 }
 

@@ -1,10 +1,9 @@
-import { useState, type ReactNode } from 'react'
-import { McpUiProvider, useMcpQuery } from '../data/hooks.js'
+import { useState } from 'react'
+import { McpUiProvider, useMcpAllRows, useMcpQuery } from '../data/hooks.js'
 import type { ExtractedList, ManifestEntity, ManifestRelation } from '../manifest/index.js'
 import { formatCellValue, type Row } from '../data/table.js'
 import { Button } from '../components/ui/button.js'
-import { Dialog } from '../components/ui/dialog.js'
-import { Sheet } from '../components/ui/sheet.js'
+import { PresentationChrome } from './presentation.js'
 import { useClientCan } from './client-can.js'
 import { EntityDeleteDialog } from './entity-delete-dialog.js'
 import { EntityFormView } from './entity-form.js'
@@ -14,6 +13,7 @@ import {
   type EntityDetailViewProps,
   type ViewPresentation
 } from './registry-parts.js'
+import { idArgKey } from '../manifest/id-arg.js'
 
 function RelationValue({
   related,
@@ -24,7 +24,7 @@ function RelationValue({
   relation: ManifestRelation
   value: unknown
 }) {
-  const query = useMcpQuery(related, 'list', undefined, {
+  const query = useMcpAllRows(related, {
     enabled: value !== null && value !== undefined && typeof value !== 'object'
   })
   if (typeof value === 'object' && value !== null) {
@@ -32,7 +32,7 @@ function RelationValue({
     const rec = value as Row
     return <>{formatCellValue(rec[labelField] ?? rec.name ?? rec.title ?? value)}</>
   }
-  const items = ((query.data as ExtractedList | undefined)?.items ?? []) as Row[]
+  const items = (query.data ?? []) as Row[]
   const found = items.find((i) => String(i[relation.targetField]) === String(value))
   if (!found) return <>{formatCellValue(value)}</>
   const labelField = relation.labelField ?? 'name'
@@ -49,7 +49,12 @@ function EntityDetailInner({
 }: EntityDetailViewProps) {
   const { allows } = useClientCan(entity.key, client)
   const needsFetch = !recordProp && id !== undefined
-  const query = useMcpQuery(entity, 'get', { [entity.idField]: id }, { enabled: needsFetch })
+  const query = useMcpQuery(
+    entity,
+    'get',
+    { [idArgKey(entity, 'get')]: id },
+    { enabled: needsFetch }
+  )
   const [editPresentation, setEditPresentation] = useState<ViewPresentation>('none')
   const [deletePresentation, setDeletePresentation] = useState<'dialog' | 'sheet' | 'page' | null>(
     null
@@ -90,39 +95,19 @@ function EntityDetailInner({
       onSuccess={() => setEditPresentation('none')}
     />
   )
-  let editChrome: ReactNode = null
-  if (editPresentation === 'dialog') {
-    editChrome = (
-      <Dialog
-        open
+  const editChrome =
+    editPresentation !== 'none' ? (
+      <PresentationChrome
+        presentation={editPresentation}
         onOpenChange={(open) => {
           if (!open) setEditPresentation('none')
         }}
         title={`Edit ${entity.title}`}
+        heading
       >
         {editForm}
-      </Dialog>
-    )
-  } else if (editPresentation === 'sheet') {
-    editChrome = (
-      <Sheet
-        open
-        onOpenChange={(open) => {
-          if (!open) setEditPresentation('none')
-        }}
-        title={`Edit ${entity.title}`}
-      >
-        {editForm}
-      </Sheet>
-    )
-  } else if (editPresentation === 'page') {
-    editChrome = (
-      <section aria-label={`Edit ${entity.title}`} className="rounded-md border border-border p-4">
-        <h3 className="mb-4 font-semibold">Edit {entity.title}</h3>
-        {editForm}
-      </section>
-    )
-  }
+      </PresentationChrome>
+    ) : null
 
   return (
     <div className="flex flex-col gap-4">

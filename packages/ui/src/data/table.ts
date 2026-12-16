@@ -9,7 +9,8 @@ import {
   tableFeatures
 } from '@tanstack/react-table'
 import type { ColumnFiltersState, SortingState } from '@tanstack/react-table'
-import type { ManifestEntity } from '../manifest/types.js'
+import type { ExtractedList, ManifestEntity } from '../manifest/types.js'
+import type { McpUiClient } from '../runtime/client.js'
 
 export type Row = Record<string, unknown>
 
@@ -122,6 +123,42 @@ export function serverListArgs(entity: ManifestEntity, state: TableStateArgs): R
     if (support.filterArgs.includes(filter.id)) args[filter.id] = filter.value
   }
   return args
+}
+
+/**
+ * Fetch every row of a related entity's list by paging through the declared
+ * contract (cursor chain, else page increments while pages stay full),
+ * capped at `maxPages` requests. Relation selects/labels need the full set —
+ * a single first page silently truncates valid foreign-key values.
+ */
+export async function fetchAllRows(
+  client: McpUiClient,
+  entity: ManifestEntity,
+  maxPages = 25
+): Promise<Row[]> {
+  const support = listSupport(entity)
+  const rows: Row[] = []
+  let cursor: unknown
+  let page = 1
+  let firstPageSize: number | undefined
+  for (let i = 0; i < maxPages; i++) {
+    const args: Record<string, unknown> = {}
+    if (support.cursorArg && cursor !== undefined) args[support.cursorArg] = cursor
+    else if (support.pageArg && page > 1) args[support.pageArg] = page
+    const res = (await client.callEntity(entity, 'list', args)) as ExtractedList
+    const items = (res?.items ?? []) as Row[]
+    rows.push(...items)
+    if (support.cursorArg) {
+      if (!res?.nextCursor) break
+      cursor = res.nextCursor
+    } else if (support.pageArg) {
+      if (items.length === 0) break
+      if (firstPageSize === undefined) firstPageSize = items.length
+      else if (items.length < firstPageSize) break
+      page++
+    } else break
+  }
+  return rows
 }
 
 export function formatCellValue(value: unknown): string {

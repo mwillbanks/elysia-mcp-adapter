@@ -170,12 +170,12 @@ export function entrySource(
     imports.push(`const __config = (__def as any)?.config ?? __def`)
     if (surface === null) {
       imports.push(
-        `const __components = Object.fromEntries(__def.widgets.map((w: any) => [w.name, w.component]))`
+        `const __components = Object.fromEntries(__config.widgets.map((w: any) => [w.name, w.component]))`
       )
       mount = 'mountMcpUiSurface({ components: __components, config: __config })'
     } else {
       imports.push(
-        `const __widget = __def.widgets.find((w: any) => w.name === ${JSON.stringify(surface)})?.component`
+        `const __widget = __config.widgets.find((w: any) => w.name === ${JSON.stringify(surface)})?.component`
       )
       mount = `mountMcpUiSurface({ surface: ${JSON.stringify(surface)}, component: __widget, config: __config })`
     }

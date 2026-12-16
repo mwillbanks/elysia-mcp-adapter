@@ -1,4 +1,5 @@
 export { extractList, extractRecord } from './extract.js'
+export { idArgKey } from './id-arg.js'
 export { inferEntities, type InferResult } from './infer.js'
 export { buildManifest, type BuildManifestInput } from './merge.js'
 export type {

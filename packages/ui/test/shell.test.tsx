@@ -317,4 +317,38 @@ describe('fix round: edit deep-link, detail-only nav, theming, slot entity', () 
     await flush()
     expect(slotEntityKey).toBe('users')
   })
+
+  it("views.delete:'page' renders the delete confirmation page, not the edit form", async () => {
+    const e = entity('users', {
+      views: { list: true, detail: true, create: false, update: 'page', delete: 'page' }
+    })
+    render(<AppShell manifest={manifest([e])} config={config()} client={client} />)
+    await flush()
+    const del = [...document.querySelectorAll('button')].find(
+      (b) => b.textContent?.trim() === 'Delete'
+    )!
+    expect(del).toBeTruthy()
+    await act(async () => {
+      del.click()
+    })
+    await flush()
+    expect(document.body.textContent).toContain('Delete this users record?')
+    expect(document.body.textContent).toContain('Confirm delete')
+    expect(document.querySelector('form')).toBeNull()
+  })
+
+  it('standalone deep link with base prefix resolves to the entity route', async () => {
+    render(
+      <AppShell
+        manifest={manifest([entity('users')])}
+        config={config()}
+        client={{ ...client, mode: 'http' }}
+        initialPath="/admin/users/1"
+      />
+    )
+    await flush()
+    // Detail view for the deep-linked record, not the landing list.
+    expect(document.body.textContent).not.toContain('Users row')
+    expect(document.body.textContent).toContain('Name')
+  })
 })

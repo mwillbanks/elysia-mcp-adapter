@@ -6,7 +6,7 @@ import {
   type SortingState,
   type Updater
 } from '@tanstack/react-table'
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { McpUiProvider, useMcpQuery } from '../data/hooks.js'
 import type { ExtractedList } from '../manifest/index.js'
 import {
@@ -18,8 +18,7 @@ import {
   type Row
 } from '../data/table.js'
 import { Button } from '../components/ui/button.js'
-import { Dialog } from '../components/ui/dialog.js'
-import { Sheet } from '../components/ui/sheet.js'
+import { PresentationChrome } from './presentation.js'
 import { Input } from '../components/ui/input.js'
 import {
   Table,
@@ -55,7 +54,15 @@ function EntityListInner({ entity, entities, navigate, client }: EntityListViewP
   })
   const [sorting, setSortingState] = useState<SortingState>([])
   const [columnFilters, setColumnFiltersState] = useState<ColumnFiltersState>([])
+  const [searchInput, setSearchInput] = useState('')
   const [search, setSearch] = useState('')
+  // Debounce search keystrokes (~250ms): each keystroke would otherwise fire
+  // a list tool call per character.
+  useEffect(() => {
+    if (searchInput === search) return
+    const t = setTimeout(() => setSearch(searchInput), 250)
+    return () => clearTimeout(t)
+  }, [searchInput, search])
   /** Cursor stored per page index: cursors[n] is sent when fetching page n (0-based). */
   const [cursors, setCursors] = useState<Record<number, unknown>>({})
   const [formState, setFormState] = useState<{
@@ -233,39 +240,18 @@ function EntityListInner({ entity, entities, navigate, client }: EntityListViewP
     />
   ) : null
   const formTitle = formState?.mode === 'create' ? `Create ${entity.title}` : `Edit ${entity.title}`
-  let formChrome: ReactNode = null
-  if (formState?.presentation === 'dialog') {
-    formChrome = (
-      <Dialog
-        open
-        onOpenChange={(open) => {
-          if (!open) setFormState(null)
-        }}
-        title={formTitle}
-      >
-        {formView}
-      </Dialog>
-    )
-  } else if (formState?.presentation === 'sheet') {
-    formChrome = (
-      <Sheet
-        open
-        onOpenChange={(open) => {
-          if (!open) setFormState(null)
-        }}
-        title={formTitle}
-      >
-        {formView}
-      </Sheet>
-    )
-  } else if (formState?.presentation === 'page') {
-    formChrome = (
-      <section aria-label={formTitle} className="rounded-md border border-border p-4">
-        <h3 className="mb-4 font-semibold">{formTitle}</h3>
-        {formView}
-      </section>
-    )
-  }
+  const formChrome = formState ? (
+    <PresentationChrome
+      presentation={formState.presentation}
+      onOpenChange={(open) => {
+        if (!open) setFormState(null)
+      }}
+      title={formTitle}
+      heading
+    >
+      {formView}
+    </PresentationChrome>
+  ) : null
 
   const detailView = detailState ? (
     <EntityDetailView
@@ -275,38 +261,17 @@ function EntityListInner({ entity, entities, navigate, client }: EntityListViewP
       navigate={navigate}
     />
   ) : null
-  let detailChrome: ReactNode = null
-  if (detailState?.presentation === 'dialog') {
-    detailChrome = (
-      <Dialog
-        open
-        onOpenChange={(open) => {
-          if (!open) setDetailState(null)
-        }}
-        title={entity.title}
-      >
-        {detailView}
-      </Dialog>
-    )
-  } else if (detailState?.presentation === 'sheet') {
-    detailChrome = (
-      <Sheet
-        open
-        onOpenChange={(open) => {
-          if (!open) setDetailState(null)
-        }}
-        title={entity.title}
-      >
-        {detailView}
-      </Sheet>
-    )
-  } else if (detailState?.presentation === 'page') {
-    detailChrome = (
-      <section aria-label={entity.title} className="rounded-md border border-border p-4">
-        {detailView}
-      </section>
-    )
-  }
+  const detailChrome = detailState ? (
+    <PresentationChrome
+      presentation={detailState.presentation}
+      onOpenChange={(open) => {
+        if (!open) setDetailState(null)
+      }}
+      title={entity.title}
+    >
+      {detailView}
+    </PresentationChrome>
+  ) : null
 
   return (
     <div className="flex flex-col gap-4">
@@ -317,9 +282,9 @@ function EntityListInner({ entity, entities, navigate, client }: EntityListViewP
             <Input
               aria-label="Filter"
               placeholder="Filter…"
-              value={search}
+              value={searchInput}
               onInput={(e) => {
-                setSearch(e.currentTarget.value)
+                setSearchInput(e.currentTarget.value)
                 resetToFirstPage()
               }}
               className="w-48"

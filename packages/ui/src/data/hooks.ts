@@ -10,6 +10,7 @@ import {
 import { createContext, createElement, useContext, type ReactNode } from 'react'
 import type { ExtractedList, ManifestEntity, Verb } from '../manifest/types.js'
 import type { McpUiClient } from '../runtime/client.js'
+import { fetchAllRows } from './table.js'
 
 const ClientContext = createContext<McpUiClient | null>(null)
 
@@ -69,6 +70,16 @@ export function useMcpQuery(
     queryKey: mcpQueryKey(entity, verb, args),
     enabled: options?.enabled,
     queryFn: () => client.callEntity(entity, verb, args)
+  })
+}
+
+/** Every row of an entity's list, paging through the declared contract (relation selects/labels). */
+export function useMcpAllRows(entity: ManifestEntity, options?: { enabled?: boolean }) {
+  const client = useMcpUiClient()
+  return useQuery({
+    queryKey: mcpQueryKey(entity, 'list:all'),
+    enabled: options?.enabled,
+    queryFn: () => fetchAllRows(client, entity)
   })
 }
 

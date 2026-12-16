@@ -1,6 +1,14 @@
 import { DefaultShell, DefaultSidebar } from './defaults.js'
 export { DefaultShell, DefaultSidebar }
-import { createElement, useMemo, useState, type ComponentType, type ReactNode } from 'react'
+import {
+  createElement,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ComponentType,
+  type ReactNode
+} from 'react'
 import type { McpAppConfig } from '../config.js'
 import type { ManifestEntity, McpUiManifest } from '../manifest/types.js'
 import type { McpUiClient } from '../runtime/client.js'
@@ -22,6 +30,7 @@ import type {
 import { RegistryContext, useMcpUiRegistry } from '../registry-context.js'
 import { buildRegistryContextValue } from '../registry-resolve.js'
 import { matchEntityRoute, pathForView, resolveEntityRoutes } from '../routing.js'
+import { idArgKey } from '../manifest/id-arg.js'
 
 /**
  * Nav candidates: entities with a list or detail view. A nav LINK is only
@@ -71,7 +80,12 @@ function EditRoute({
   LoadingState: ComponentType<{ entity?: ManifestEntity; label?: string }>
   ErrorState: ComponentType<{ entity?: ManifestEntity; error?: unknown }>
 }) {
-  const query = useMcpQuery(entity, 'get', { [entity.idField]: id }, { enabled: id !== undefined })
+  const query = useMcpQuery(
+    entity,
+    'get',
+    { [idArgKey(entity, 'get')]: id },
+    { enabled: id !== undefined }
+  )
   if (id !== undefined && query.isPending) return createElement(LoadingState, { entity })
   if (id !== undefined && query.error)
     return createElement(ErrorState, { entity, error: query.error })
@@ -117,12 +131,64 @@ function ShellInner({
     return map
   }, [manifest.entities, config, client.mode])
 
+  // Standalone deep links arrive with a mount base prefix (e.g. /admin) the
+  // shell routes don't know: strip leading segments until a route matches.
+  const effectivePath = useMemo(() => {
+    const matches = (candidate: string) =>
+      (config?.routes ?? []).some((r) => r.path === candidate && r.component) ||
+      manifest.entities.some((e) => {
+        const r = resolvedByKey.get(e.key)
+        return r ? matchEntityRoute(r, candidate) : undefined
+      })
+    if (matches(currentPath)) return currentPath
+    const segments = currentPath.split('/').filter(Boolean)
+    for (let i = 1; i < segments.length; i++) {
+      const candidate = '/' + segments.slice(i).join('/')
+      if (matches(candidate)) return candidate
+    }
+    return currentPath
+  }, [currentPath, config?.routes, manifest.entities, resolvedByKey])
+
+  // URL prefix stripped to reach effectivePath from the initial URL (standalone base).
+  const urlBaseRef = useRef<string | undefined>(undefined)
+  if (urlBaseRef.current === undefined && effectivePath && currentPath.startsWith(effectivePath)) {
+    urlBaseRef.current = currentPath.slice(0, currentPath.length - effectivePath.length)
+  }
+  const urlBase = urlBaseRef.current ?? ''
+
+  const [deleteTarget, setDeleteTarget] = useState<{ entity: ManifestEntity; id: unknown } | null>(
+    null
+  )
+
   const navigateTo = (path: string, action?: CrudNavigateAction) => {
     if (controlledPath === undefined) setInternalPath(path)
+    if (
+      controlledPath === undefined &&
+      client.mode !== 'bridge' &&
+      typeof window !== 'undefined' &&
+      window.history?.pushState
+    ) {
+      window.history.pushState({}, '', `${urlBase}${path}`)
+    }
     onNavigate?.(path, action)
   }
 
+  useEffect(() => {
+    if (controlledPath !== undefined || client.mode === 'bridge' || typeof window === 'undefined') {
+      return
+    }
+    const onPop = () => setInternalPath(window.location.pathname)
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
+  }, [controlledPath, client.mode])
+
   const navigate = (action: CrudNavigateAction) => {
+    // Page-mode delete has no route: the shell renders the delete dialog in
+    // page presentation for the target record instead of navigating.
+    if (action.view === 'delete') {
+      setDeleteTarget({ entity: action.entity, id: 'id' in action ? action.id : undefined })
+      return
+    }
     const resolved = resolvedByKey.get(action.entity.key)
     if (!resolved) return
     const view =
@@ -141,11 +207,11 @@ function ShellInner({
   const currentEntity = useMemo(() => {
     for (const entity of manifest.entities) {
       const resolved = resolvedByKey.get(entity.key)
-      if (resolved && matchEntityRoute(resolved, currentPath)) return entity
+      if (resolved && matchEntityRoute(resolved, effectivePath)) return entity
     }
     // No concrete match: the landing entity is the first nav candidate with a list route.
     return navEntities(manifest.entities).find((e) => resolvedByKey.get(e.key)?.routes.list)
-  }, [manifest.entities, resolvedByKey, currentPath])
+  }, [manifest.entities, resolvedByKey, effectivePath])
 
   const slotProps = useMemo(
     () => ({ client, navigate }),
@@ -179,10 +245,31 @@ function ShellInner({
   const renderContent = (): ReactNode => {
     // Component-less routes (serialized built-entry config) keep their nav
     // links, but rendering falls through to entities.
-    const customRoute = (config?.routes ?? []).find((r) => r.path === currentPath && r.component)
+    const customRoute = (config?.routes ?? []).find((r) => r.path === effectivePath && r.component)
     if (customRoute) {
       const Comp = customRoute.component as ComponentType<any>
-      return createElement(Comp, { entity: undefined, client, navigate, path: currentPath })
+      return createElement(Comp, { entity: undefined, client, navigate, path: effectivePath })
+    }
+
+    if (deleteTarget) {
+      const DeleteDialog = ctx.forEntity(deleteTarget.entity).views.deleteDialog
+      const listPath = resolvedByKey.get(deleteTarget.entity.key)?.routes.list?.path ?? '/'
+      const closeDelete = () => {
+        setDeleteTarget(null)
+        navigateTo(listPath)
+      }
+      return createElement(DeleteDialog, {
+        entity: deleteTarget.entity,
+        client,
+        entities: manifest.entities,
+        record: { [deleteTarget.entity.idField]: deleteTarget.id },
+        presentation: 'page',
+        open: true,
+        onOpenChange: (open: boolean) => {
+          if (!open) closeDelete()
+        },
+        onSuccess: closeDelete
+      })
     }
 
     let matchedEntity: ManifestEntity | undefined
@@ -190,7 +277,7 @@ function ShellInner({
     for (const entity of manifest.entities) {
       const resolved = resolvedByKey.get(entity.key)
       if (!resolved) continue
-      matched = matchEntityRoute(resolved, currentPath)
+      matched = matchEntityRoute(resolved, effectivePath)
       if (matched) {
         matchedEntity = entity
         break
@@ -259,7 +346,7 @@ function ShellInner({
   const appTitle = title ?? manifest.app.title ?? manifest.app.name
   const sidebar = createElement(Sidebar, {
     items: navItems,
-    currentPath,
+    currentPath: effectivePath,
     title: appTitle,
     onNavigate: (p: string) => navigateTo(p),
     footer: renderSlot('sidebarFooter')

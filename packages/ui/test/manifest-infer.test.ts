@@ -154,6 +154,41 @@ describe('inferEntities', () => {
     ])
   })
 
+  it('(e) prefixed routes (/api/users, /api/users/:id) infer the trailing-segment entity', () => {
+    const out = objectSchema({ id: { type: 'string' }, name: { type: 'string' } }, ['id'])
+    const tools = [
+      tool('apiUsers.list', { source: 'route', outputSchema: out }),
+      tool('apiUsers.get', { source: 'route', outputSchema: out }),
+      tool('apiUsers.create', { source: 'route', outputSchema: out }),
+      tool('apiUsers.update', { source: 'route', outputSchema: out }),
+      tool('apiUsers.delete', { source: 'route', outputSchema: out })
+    ]
+    const routeMeta = new Map([
+      meta('apiUsers.list', 'GET', '/api/users'),
+      meta('apiUsers.get', 'GET', '/api/users/:id'),
+      meta('apiUsers.create', 'POST', '/api/users'),
+      meta('apiUsers.update', 'PUT', '/api/users/:id'),
+      meta('apiUsers.delete', 'DELETE', '/api/users/:id')
+    ])
+    const { entities, warnings } = inferEntities(tools, routeMeta)
+
+    expect(entities.map((e) => e.key)).toEqual(['users'])
+    expect(entities[0]?.tools).toEqual({
+      list: 'apiUsers.list',
+      get: 'apiUsers.get',
+      create: 'apiUsers.create',
+      update: 'apiUsers.update',
+      delete: 'apiUsers.delete'
+    })
+    expect(warnings).toEqual([])
+    // Nested under a prefix still does not group.
+    const nested = inferEntities(
+      [tool('posts.list', { source: 'route' })],
+      new Map([meta('posts.list', 'GET', '/api/users/:id/posts')])
+    )
+    expect(nested.entities).toEqual([])
+  })
+
   it('Review Focus #2: duplicate verb candidates drop the verb read-only, never guess writes', () => {
     const out = objectSchema({ id: { type: 'string' } })
     const tools = [

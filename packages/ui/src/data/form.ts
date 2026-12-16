@@ -27,10 +27,18 @@ export function isSecretField(field: ManifestField): boolean {
   )
 }
 
-/** Editable fields for a mode: non-readOnly, identity excluded, ordered. */
+/**
+ * Editable fields for a mode: non-readOnly, identity excluded, ordered.
+ * Array/object fields are excluded in v1 (no list/group widget yet): they
+ * cannot round-trip through a text input (`String([])` / `"[object Object]"`),
+ * so editing them would corrupt server data. On update the form resubmits
+ * their original record values unchanged (see EntityFormView).
+ */
 export function editableFields(entity: ManifestEntity, mode: FormMode): ManifestField[] {
   return entity.fields
-    .filter((f) => !f.readOnly && f.name !== entity.idField)
+    .filter(
+      (f) => !f.readOnly && f.name !== entity.idField && f.type !== 'array' && f.type !== 'object'
+    )
     .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
 }
 
