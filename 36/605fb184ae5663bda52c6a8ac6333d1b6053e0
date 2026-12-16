@@ -1,0 +1,14 @@
+.intent/review-state.json
+  h_0d88d2d82561a7 1824,1826,1828,1830,1864,1866,1868,1870,1914,1916,1918,1920,1936,1938,1940,1942
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "36605fb184ae5663bda52c6a8ac6333d1b6053e0",
+  "prompts": {},
+  "humans": {
+    "h_0d88d2d82561a7": {
+      "author": "Mike Willbanks <me@mike.engineer>"
+    }
+  }
+}
