@@ -3,9 +3,9 @@
   "baseline": "32721f89f69c642946a6ec0e37f57f95dd8e8351",
   "items": {
     "skill:skills/elysia-mcp-adapter/SKILL.md": {
-      "fingerprint": "377bb9c5ec421d5f5681106d99cbe8f17d370819cd89664bdfe6376331fd0a4c",
+      "fingerprint": "5f51e908c94b6c560c56fc8d9ac2ca98e4c5d6c3ee0bec625b195ccd0438f6cf",
       "snapshot": {
-        "README.md": "4243684c76f1c14fe3a977b14e5628ede4bce631fd9e7a265637efef83a43439",
+        "README.md": "92337f53af2db1cbfd46689686921ae64cab58576db45430f8ac9ee56d7703a6",
         "skills/elysia-mcp-adapter/SKILL.md": "ffd5a9d414b53662e7a8a472e9e08441cba2fd48f4a586ad354682c94c01e720",
         "skills/elysia-mcp-adapter/references/elysia-migration.md": "77a819efbae0d2b01b3e5fc682e83ffec1a34bae6fae3ad98c88d7f575464d66",
         "skills/elysia-mcp-adapter/references/extensions.md": "1dfbb682ec58c1e2f77b833db498271fb1c853013b6a5b7aa75638d63c3322ed",
@@ -24,18 +24,31 @@
         "website/content/docs/extensions/versioning.mdx": "8c8b3690248ee90322f9fcfd8934371c0c280593b1a227b166aa9cf2679a716a",
         "website/content/docs/getting-started/migration-elysia-2.mdx": "8a6146dc4fb438b731d89f2231edca7aded1af70818ad2c23c511b56f383360d"
       },
-      "head": "e66554a17f257fb0beb7c0ecec2eb3949886b97d",
-      "outcome": "updated",
-      "reason": "Reviewed the adapter integration guidance for 0.7.0. The version is recorded in the skill and future releases leave the reviewed file unchanged.",
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "outcome": "no-change",
+      "reason": "README change is an additive UI-package section; core integration guidance remains accurate.",
       "evidence": ["skills/elysia-mcp-adapter/SKILL.md"]
     },
     "planning:_artifacts": {
-      "fingerprint": "359bb08a48eae933e0c5b763700ceaabdbddead282fdc1fa9c45c09d282a67bb",
+      "fingerprint": "064afa5f284082972e93c46d2f270b0fe755a3c2cb9df056c939695e8799bb55",
       "snapshot": {
-        "README.md": "4243684c76f1c14fe3a977b14e5628ede4bce631fd9e7a265637efef83a43439",
-        "_artifacts/domain_map.yaml": "dbb5cdc3591471f1173fc450bedeafb9eea1970c2a23c6b868506b5ad41bfb8a",
-        "_artifacts/skill_spec.md": "9610a4f791ca20d1804cd8dcb9633c8c65d84f958ae7fef15c5db8609c87ef87",
-        "_artifacts/skill_tree.yaml": "38758eb209e16257c05df4dd83d4b17f86a5640045f7ec4c4d765e4331624649",
+        "README.md": "92337f53af2db1cbfd46689686921ae64cab58576db45430f8ac9ee56d7703a6",
+        "_artifacts/domain_map.yaml": "1394b796ee05b31a80cc059cb0cd2e01781ed43218760eb41fd19481f7b59b7b",
+        "_artifacts/skill_spec.md": "d0610d3f4062001590028f27c1a766f8e1de27be92389ad9ed419554a33d0cf7",
+        "_artifacts/skill_tree.yaml": "1b91837b5f09ac76d43bbd3b4c2b0fcd15bf92bd0527e7114dc928286400d02e",
+        "packages/ui/README.md": "901d102a8fd2d6af7449cb62bfe43658b2902056214f0c44149ed126425021ca",
+        "packages/ui/skills/elysia-mcp-adapter-ui/SKILL.md": "c033cae489715eef0738cdc5c5e5504a341376f15dffd01e30758f243392a957",
+        "packages/ui/skills/elysia-mcp-adapter-ui/references/builder.md": "7038f3044a70cfa0222e7ad0e5fa2ad65d1511fd7c9bf1b45aef9d5720cdcba0",
+        "packages/ui/skills/elysia-mcp-adapter-ui/references/can-boundary.md": "12c47d70d785e1819cc054f80051877e2fed0e7c16dcc544f22c76614da6fd6e",
+        "packages/ui/skills/elysia-mcp-adapter-ui/references/crud-inference.md": "aef6f747275d6942f8154cec3cded33c9f16152b11c9c4da8cfadd4e591158dc",
+        "packages/ui/skills/elysia-mcp-adapter-ui/references/transports.md": "ff7d1a17fae6344d0e4683aa8766c85ef98cac4c95dd38e3ec44ca28d4a0a582",
+        "packages/ui/skills/elysia-mcp-adapter-ui/references/widgets-build.md": "d816320dc07eaf6968da1e74dcceda98da0e6b6c813ecf2865cb19c8d762800b",
+        "packages/ui/src/build/index.ts": "108f67fd77f59751db42a938eb55bc3d383e24eb7fc6d0236dc3313d7617d86c",
+        "packages/ui/src/builder.ts": "a120216118e5a47e994be2a9224b1daaf9e561e6e2ad53e81d7daebf20fa0221",
+        "packages/ui/src/config.ts": "aa7925f47ed231de1ec9d454efdf1b73a14be62200c5293956e796c173e2a0a7",
+        "packages/ui/src/crud/client-can.ts": "da4efddb36c8c15897d5252572eb634b8a5136e385c0fa54dcc3e332e1453ee8",
+        "packages/ui/src/server/register.ts": "8bc8ad0871071df9d3df3bbb1aef0333c7e67815075a09121b842d505b7d890f",
+        "packages/ui/src/widgets/WidgetShell.tsx": "6e299593637fa20c25fc520b5ba366777aa8bd12d441702038ea0bc8bfdcb96b",
         "skills/elysia-mcp-adapter/SKILL.md": "ffd5a9d414b53662e7a8a472e9e08441cba2fd48f4a586ad354682c94c01e720",
         "skills/elysia-mcp-adapter/references/elysia-migration.md": "77a819efbae0d2b01b3e5fc682e83ffec1a34bae6fae3ad98c88d7f575464d66",
         "skills/elysia-mcp-adapter/references/extensions.md": "1dfbb682ec58c1e2f77b833db498271fb1c853013b6a5b7aa75638d63c3322ed",
@@ -54,10 +67,10 @@
         "website/content/docs/extensions/versioning.mdx": "8c8b3690248ee90322f9fcfd8934371c0c280593b1a227b166aa9cf2679a716a",
         "website/content/docs/getting-started/migration-elysia-2.mdx": "8a6146dc4fb438b731d89f2231edca7aded1af70818ad2c23c511b56f383360d"
       },
-      "head": "e66554a17f257fb0beb7c0ecec2eb3949886b97d",
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
       "outcome": "updated",
-      "reason": "Documented when to update the skill version and record the exact reviewed files. Release Please continues to update generated release files.",
-      "evidence": ["_artifacts/skill_spec.md", "skills/elysia-mcp-adapter/SKILL.md"]
+      "reason": "Skill tree entry now lists the UI skill reference files; planning records updated accordingly.",
+      "evidence": ["_artifacts/skill_tree.yaml"]
     },
     "source:examples/events/README.md": {
       "fingerprint": "46889c63ed023df14bc29ce56f8bd5bbabbeafeb4758a932ae89f3b1ddbb1876",
@@ -599,14 +612,14 @@
       ]
     },
     "source:.fallowrc.json": {
-      "fingerprint": "9cd104acbaf401ca92c3358d6507018f5bb6a92911ef95611ec9012c9fe728eb",
+      "fingerprint": "3d95f80c0e661bc615315c2ddad4b44d0c8074fc2d16830b9e4c8eaf936ef066",
       "snapshot": {
-        ".fallowrc.json": "c2f7ba0c9c30869e986a6b689faba3368165299df086c1dc873a2abb08b71b46"
+        ".fallowrc.json": "e11e975b8dc4f578226669d9b0bf6aababd629b923e00b02f0d8bba9dd019977"
       },
-      "head": "c4c55392af08d6adf300a25479e7fa502be74abf",
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
       "outcome": "no-change",
-      "reason": "Confirmed the analyzer configuration preserves the intentional development dependency without changing skill instructions.",
-      "evidence": [".fallowrc.json", "package.json"]
+      "reason": "Reviewed: tooling/config change with no skill-guidance impact.",
+      "evidence": [".fallowrc.json"]
     },
     "source:examples/apps-react/README.md": {
       "fingerprint": "047f93fa546039c15108fb37bf897057580cd2292d28cfd6257d091930091221",
@@ -659,14 +672,14 @@
       "evidence": ["examples/skills/README.md"]
     },
     "source:release-please-config.json": {
-      "fingerprint": "eb10553c22688d55a3fd8a523b95322651f19ca144b78851cf7b262e0258db4f",
+      "fingerprint": "d67c18f5c8e802b5ba46fad1aeb27861a25948322742807ad73242c3115a8d9d",
       "snapshot": {
-        "release-please-config.json": "e377edca586f1855e22a519589ec9dce6d25ca89fc02280a365a800140ef2335"
+        "release-please-config.json": "32aa79395539256132da7aae671f69302db021c954009caef53c708c454bac2b"
       },
-      "head": "73e415832cf0d968e15839b83ce182dabb960b6e",
-      "outcome": "updated",
-      "reason": "Reviewed the candidate guidance and the workflow rule that protects an open release PR from regeneration.",
-      "evidence": ["release-please-config.json", ".github/workflows/release.yml"]
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "outcome": "no-change",
+      "reason": "Reviewed: tooling/config change with no skill-guidance impact.",
+      "evidence": ["release-please-config.json"]
     },
     "source:website/content/docs/core-concepts/messaging.mdx": {
       "fingerprint": "5098ae1bea9ac1ba707e65369364d26c836df0616024bec2441fecfd528fa355",
@@ -897,6 +910,878 @@
       "outcome": "updated",
       "reason": "Reviewed release archive navigation and links for every published adapter version.",
       "evidence": ["website/content/docs/releases/meta.json"]
+    },
+    "skill:packages/ui/skills/elysia-mcp-adapter-ui/SKILL.md": {
+      "fingerprint": "b169919af3b8c5d0e3528efb1eeb0abe1adc6ac1cfcaccc7f6df81309061353d",
+      "snapshot": {
+        "packages/ui/README.md": "901d102a8fd2d6af7449cb62bfe43658b2902056214f0c44149ed126425021ca",
+        "packages/ui/skills/elysia-mcp-adapter-ui/SKILL.md": "c033cae489715eef0738cdc5c5e5504a341376f15dffd01e30758f243392a957",
+        "packages/ui/skills/elysia-mcp-adapter-ui/references/builder.md": "7038f3044a70cfa0222e7ad0e5fa2ad65d1511fd7c9bf1b45aef9d5720cdcba0",
+        "packages/ui/skills/elysia-mcp-adapter-ui/references/can-boundary.md": "12c47d70d785e1819cc054f80051877e2fed0e7c16dcc544f22c76614da6fd6e",
+        "packages/ui/skills/elysia-mcp-adapter-ui/references/crud-inference.md": "aef6f747275d6942f8154cec3cded33c9f16152b11c9c4da8cfadd4e591158dc",
+        "packages/ui/skills/elysia-mcp-adapter-ui/references/transports.md": "ff7d1a17fae6344d0e4683aa8766c85ef98cac4c95dd38e3ec44ca28d4a0a582",
+        "packages/ui/skills/elysia-mcp-adapter-ui/references/widgets-build.md": "d816320dc07eaf6968da1e74dcceda98da0e6b6c813ecf2865cb19c8d762800b",
+        "packages/ui/src/build/index.ts": "108f67fd77f59751db42a938eb55bc3d383e24eb7fc6d0236dc3313d7617d86c",
+        "packages/ui/src/builder.ts": "a120216118e5a47e994be2a9224b1daaf9e561e6e2ad53e81d7daebf20fa0221",
+        "packages/ui/src/config.ts": "aa7925f47ed231de1ec9d454efdf1b73a14be62200c5293956e796c173e2a0a7",
+        "packages/ui/src/crud/client-can.ts": "da4efddb36c8c15897d5252572eb634b8a5136e385c0fa54dcc3e332e1453ee8",
+        "packages/ui/src/server/register.ts": "8bc8ad0871071df9d3df3bbb1aef0333c7e67815075a09121b842d505b7d890f",
+        "packages/ui/src/widgets/WidgetShell.tsx": "6e299593637fa20c25fc520b5ba366777aa8bd12d441702038ea0bc8bfdcb96b"
+      },
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "outcome": "updated",
+      "reason": "New UI skill authored and registered in this change, with package-internal evidence sources resolving cleanly.",
+      "evidence": ["packages/ui/skills/elysia-mcp-adapter-ui/SKILL.md"]
+    },
+    "source:docs/superpowers/plans/2026-12-15-elysia-mcp-adapter-ui.md": {
+      "fingerprint": "48261211b37d5521c77bc83e6ce89e52bb5ea44ad9e3b9fc44402ef7eb48b24b",
+      "snapshot": {
+        "docs/superpowers/plans/2026-12-15-elysia-mcp-adapter-ui.md": "9400c4f88d897f22ed30b123394b870ac70be827f60580ea6c632daa91d18d08"
+      },
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "outcome": "updated",
+      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "evidence": ["docs/superpowers/plans/2026-12-15-elysia-mcp-adapter-ui.md"]
+    },
+    "source:docs/superpowers/specs/2026-12-15-elysia-mcp-adapter-ui-design.md": {
+      "fingerprint": "cfcb453d808ba73d91417d7adc535c42be380cad0ae847222604eefa4c3c98ee",
+      "snapshot": {
+        "docs/superpowers/specs/2026-12-15-elysia-mcp-adapter-ui-design.md": "14e41f46ade165e4fdc73f4b48432d4eedb22941247a6d402b550d86631af711"
+      },
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "outcome": "updated",
+      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "evidence": ["docs/superpowers/specs/2026-12-15-elysia-mcp-adapter-ui-design.md"]
+    },
+    "source:examples/ui-admin/README.md": {
+      "fingerprint": "510de3ef57dcfbd630bc4684eae81c5cbe4c86499482eef650ec3deb823cb060",
+      "snapshot": {
+        "examples/ui-admin/README.md": "f42ab3724a7c52f705506faf76ce68485c9e56fd4f091f6d9ac8b39b893efeb8"
+      },
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "outcome": "updated",
+      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "evidence": ["examples/ui-admin/README.md"]
+    },
+    "source:examples/ui-admin/tsconfig.json": {
+      "fingerprint": "3e6f89990cb658052dbcded4711861497d8292e6784f98d9e60d28a3fdea61b2",
+      "snapshot": {
+        "examples/ui-admin/tsconfig.json": "918c7c35683023787c75e547674abda3c0d8f1f7e80cce350858bc717f49f717"
+      },
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "outcome": "updated",
+      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "evidence": ["examples/ui-admin/tsconfig.json"]
+    },
+    "source:examples/ui-widget/README.md": {
+      "fingerprint": "de8b65c39a331d9fd9ec38fb96dc66df42bfcbfc8bb02d8e116e6ba84a311051",
+      "snapshot": {
+        "examples/ui-widget/README.md": "ab22d615447b275ec2abd846057fad5ed72a0830d0d8c76a19acf243c37e285e"
+      },
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "outcome": "updated",
+      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "evidence": ["examples/ui-widget/README.md"]
+    },
+    "source:examples/ui-widget/tsconfig.json": {
+      "fingerprint": "3f2e9ccffacd3314b12a55581727a71ab5a73a1bd305c0ee2fe06927f26bf416",
+      "snapshot": {
+        "examples/ui-widget/tsconfig.json": "918c7c35683023787c75e547674abda3c0d8f1f7e80cce350858bc717f49f717"
+      },
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "outcome": "updated",
+      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "evidence": ["examples/ui-widget/tsconfig.json"]
+    },
+    "source:fallow-health-baseline.json": {
+      "fingerprint": "d3038390ce3240afcad4911acc2ebb8df8ea4fea5947c34593721ef2e1f995a4",
+      "snapshot": {
+        "fallow-health-baseline.json": "90434474acf43f406e318102d97061788fe4014955bec7cad759f8ffa9568173"
+      },
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "outcome": "no-change",
+      "reason": "Reviewed: tooling/config change with no skill-guidance impact.",
+      "evidence": ["fallow-health-baseline.json"]
+    },
+    "source:packages/ui/src/args.ts": {
+      "fingerprint": "3175fc35b1cf9e929e42981ae4e3d03a7203b875e03820c445357f7ba5252efa",
+      "snapshot": {
+        "packages/ui/src/args.ts": "5caf0318b1156bfd60e818c7b0b37e616b6518bd49fa06c4091bb444902e6f51"
+      },
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "outcome": "updated",
+      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "evidence": ["packages/ui/src/args.ts"]
+    },
+    "source:packages/ui/src/client-app.tsx": {
+      "fingerprint": "4aad3948eebd0a33ce0f58feaefeae6d77f32072533d8ab39a3d3626918b7310",
+      "snapshot": {
+        "packages/ui/src/client-app.tsx": "cf29114bb17c6fc9b5989c122cef7dab1c234474e7fef6442b0785865d3615ef"
+      },
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "outcome": "updated",
+      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "evidence": ["packages/ui/src/client-app.tsx"]
+    },
+    "source:packages/ui/src/components/ui/button.tsx": {
+      "fingerprint": "7623425ff6637d6c1b70de19de0b45864175e077babb718d169ed2613a735122",
+      "snapshot": {
+        "packages/ui/src/components/ui/button.tsx": "84259897f2b597584eb5fe4d6ad8f339b4c54f4153118d29acfcd426d04ff2f5"
+      },
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "outcome": "updated",
+      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "evidence": ["packages/ui/src/components/ui/button.tsx"]
+    },
+    "source:packages/ui/src/components/ui/dialog.tsx": {
+      "fingerprint": "9ffc4123a4f11302453f1df382018d2979224e028569adbab4d25b0ea64b6362",
+      "snapshot": {
+        "packages/ui/src/components/ui/dialog.tsx": "77bc46329bcae202a35cb8a814cbcec156f153757a42cc1957a8db6a3f89e190"
+      },
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "outcome": "updated",
+      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "evidence": ["packages/ui/src/components/ui/dialog.tsx"]
+    },
+    "source:packages/ui/src/components/ui/input.tsx": {
+      "fingerprint": "1564cfdeb0088b16f0b9765dae6e4870fe6a35f1a513e1a207704c932bc7afaf",
+      "snapshot": {
+        "packages/ui/src/components/ui/input.tsx": "d1ed760195558712e9e9758bc1377d64bbfd868d99efb1ad8837c2386b600a00"
+      },
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "outcome": "updated",
+      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "evidence": ["packages/ui/src/components/ui/input.tsx"]
+    },
+    "source:packages/ui/src/components/ui/label.tsx": {
+      "fingerprint": "ca1866188fd83d9cc90ac535038c79e315584fd7f2bed1b99538383c83857e01",
+      "snapshot": {
+        "packages/ui/src/components/ui/label.tsx": "096497440dbae4964933e9ad4153aa7ecb46923b3c418db56a1a44c03d9e2c7d"
+      },
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "outcome": "updated",
+      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "evidence": ["packages/ui/src/components/ui/label.tsx"]
+    },
+    "source:packages/ui/src/components/ui/select.tsx": {
+      "fingerprint": "d42557997feff901b69789a7efb76f8ed90a6e9f56be05ddc2e075e939d226de",
+      "snapshot": {
+        "packages/ui/src/components/ui/select.tsx": "f78dcfc7bc0190b360d5d9f99e9a39a0701dcfbe2d7b07dc0dd925676c1c9033"
+      },
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "outcome": "updated",
+      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "evidence": ["packages/ui/src/components/ui/select.tsx"]
+    },
+    "source:packages/ui/src/components/ui/sheet.tsx": {
+      "fingerprint": "acf27b756a872b787044c9a671e7d0d197d496d9ea7217556ed5547ba493442c",
+      "snapshot": {
+        "packages/ui/src/components/ui/sheet.tsx": "3b23b1808211db99a688c707cdf25400641232ac3881303d13782442c52c9a23"
+      },
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "outcome": "updated",
+      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "evidence": ["packages/ui/src/components/ui/sheet.tsx"]
+    },
+    "source:packages/ui/src/components/ui/switch.tsx": {
+      "fingerprint": "9faa2e33638463a63737f7eed57b08cc065544dcadfd57db4efcd6c7df709f2b",
+      "snapshot": {
+        "packages/ui/src/components/ui/switch.tsx": "4e6bd54df8b43364d1ec843aab4bad49f2635c65d5713c3138bebe0e9c3a7a95"
+      },
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "outcome": "updated",
+      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "evidence": ["packages/ui/src/components/ui/switch.tsx"]
+    },
+    "source:packages/ui/src/components/ui/table.tsx": {
+      "fingerprint": "011f135b196c2b6e97014d3b4b06523628f7248ac3b505eaa266104c9a84473c",
+      "snapshot": {
+        "packages/ui/src/components/ui/table.tsx": "6e3012076761af220040bf5ec88fa239891c553132719cb740518b90c0f49f1c"
+      },
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "outcome": "updated",
+      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "evidence": ["packages/ui/src/components/ui/table.tsx"]
+    },
+    "source:packages/ui/src/crud/entity-delete-dialog.tsx": {
+      "fingerprint": "1a36948a238f157a79171ea3ccc995c3b92822fba35e132a3b09a78e59e62e00",
+      "snapshot": {
+        "packages/ui/src/crud/entity-delete-dialog.tsx": "92c5b696ff16193e78db16d2b0b3f07218bdb332dbfcd2411415d80df4d63a10"
+      },
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "outcome": "updated",
+      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "evidence": ["packages/ui/src/crud/entity-delete-dialog.tsx"]
+    },
+    "source:packages/ui/src/crud/entity-detail.tsx": {
+      "fingerprint": "f0e3d00e6d44e93b08a8574646cc62499837581e1929c2c49f4cd0fa52911350",
+      "snapshot": {
+        "packages/ui/src/crud/entity-detail.tsx": "e55f29e10629e79309260ff4176afb38e96be24b49e15416c0da61e60394d1d7"
+      },
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "outcome": "updated",
+      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "evidence": ["packages/ui/src/crud/entity-detail.tsx"]
+    },
+    "source:packages/ui/src/crud/entity-form.tsx": {
+      "fingerprint": "bcde9212125767015113742cb279cf5f285112fef64fca012625521efc7aadf1",
+      "snapshot": {
+        "packages/ui/src/crud/entity-form.tsx": "45cfd5e206c5f09a696e92ef240dfeb6f80ec14b6ba7a85419cd24287616836f"
+      },
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "outcome": "updated",
+      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "evidence": ["packages/ui/src/crud/entity-form.tsx"]
+    },
+    "source:packages/ui/src/crud/entity-list.tsx": {
+      "fingerprint": "e0d57cf47bfde583acd3678cc2f778bab38cc5b013a6d901e4c4c4f4bc0ad144",
+      "snapshot": {
+        "packages/ui/src/crud/entity-list.tsx": "a4163d0a48198c0a2d753e82f79d0eed995118142497a3efdad6d7c1a5a3607d"
+      },
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "outcome": "updated",
+      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "evidence": ["packages/ui/src/crud/entity-list.tsx"]
+    },
+    "source:packages/ui/src/crud/field-widgets.tsx": {
+      "fingerprint": "df685eb22321cd0e5dc1e0b629afb50b5a2d8f56bbbbefd7c7e599ba7c0b0715",
+      "snapshot": {
+        "packages/ui/src/crud/field-widgets.tsx": "c282fa9e77b4db8b00f335e7b6ca11c45dddf139fd52db2de09fa964e486588e"
+      },
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "outcome": "updated",
+      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "evidence": ["packages/ui/src/crud/field-widgets.tsx"]
+    },
+    "source:packages/ui/src/crud/index.ts": {
+      "fingerprint": "83466bcd6849c135ec71312913f3f2f3de5d348624da9144355a33a3b868aca7",
+      "snapshot": {
+        "packages/ui/src/crud/index.ts": "063d75e1fbf621f7c704d61583c57fc18696023123e2678fb4a23daf42f6710f"
+      },
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "outcome": "updated",
+      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "evidence": ["packages/ui/src/crud/index.ts"]
+    },
+    "source:packages/ui/src/crud/presentation.tsx": {
+      "fingerprint": "84b37a6764eeae2fd40b238375ce974a40575ca911809fba6beced233fc01b36",
+      "snapshot": {
+        "packages/ui/src/crud/presentation.tsx": "9dd88b3d14ddaa6e267c96b59044f5f3b8b13d0242a336d37fcac118868fc187"
+      },
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "outcome": "updated",
+      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "evidence": ["packages/ui/src/crud/presentation.tsx"]
+    },
+    "source:packages/ui/src/crud/registry-parts.ts": {
+      "fingerprint": "9aa24783b9253695bc4fd150df3ef62787a530816efbd44f7215243c229ddcfc",
+      "snapshot": {
+        "packages/ui/src/crud/registry-parts.ts": "2144c339319c4caf0e8d5f6bfe5c4b8dcf633891a44cde5462c29a1fd85649b3"
+      },
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "outcome": "updated",
+      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "evidence": ["packages/ui/src/crud/registry-parts.ts"]
+    },
+    "source:packages/ui/src/crud/states.tsx": {
+      "fingerprint": "6fd582e7ddc71f26d40fb44ee864bd0a15449615a4051f8475c8614b246a6f7f",
+      "snapshot": {
+        "packages/ui/src/crud/states.tsx": "12bf7dbc76ee3800d8f1b4a1b9a12056d533e4129e0356c9ec2b3e414b349087"
+      },
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "outcome": "updated",
+      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "evidence": ["packages/ui/src/crud/states.tsx"]
+    },
+    "source:packages/ui/src/data/form.ts": {
+      "fingerprint": "e4386425448e6b31f342971ab51cde3bb6f073599f1d4434d783f9021357f9db",
+      "snapshot": {
+        "packages/ui/src/data/form.ts": "f93356248ae6d75dae3a7c803fb491c7b18eb2cdf5e054e9c22f9ce247f9e317"
+      },
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "outcome": "updated",
+      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "evidence": ["packages/ui/src/data/form.ts"]
+    },
+    "source:packages/ui/src/data/hooks.ts": {
+      "fingerprint": "a60f5e038a6e6b8950d6a432655ac28f487c7e5df796cbe8bb7b0213a68919ac",
+      "snapshot": {
+        "packages/ui/src/data/hooks.ts": "c99fd686f873580a425dfeae8d17631364679744f0000387c09cbf0e2bda6224"
+      },
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "outcome": "updated",
+      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "evidence": ["packages/ui/src/data/hooks.ts"]
+    },
+    "source:packages/ui/src/data/index.ts": {
+      "fingerprint": "867d1ace43e3b5220fa14297490556ea188c754ff53e5c33dd4f27cb6b4eab56",
+      "snapshot": {
+        "packages/ui/src/data/index.ts": "125cb1a0d43d3153e21887c895124ff870197461a75f6780894c3a6bbf3aa1f4"
+      },
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "outcome": "updated",
+      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "evidence": ["packages/ui/src/data/index.ts"]
+    },
+    "source:packages/ui/src/data/table.ts": {
+      "fingerprint": "59192a97d2cf34f98212bc3ca75d7bd183c834f91c35e96a1fdd063354789d67",
+      "snapshot": {
+        "packages/ui/src/data/table.ts": "05d27ccf80c826569e8e51b33d93ea249996196791c95e3ed5d173f98eb8c8ce"
+      },
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "outcome": "updated",
+      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "evidence": ["packages/ui/src/data/table.ts"]
+    },
+    "source:packages/ui/src/error-boundary.tsx": {
+      "fingerprint": "fcd79f39dd70b4c7a9325c7de1c5e9e71f9a05eca46c16becfef13e5e52c7c95",
+      "snapshot": {
+        "packages/ui/src/error-boundary.tsx": "8d82e8dfd8954b4bc1a2fb85b8cba000c96331fab0477116d0c7d9ace47ffcf2"
+      },
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "outcome": "updated",
+      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "evidence": ["packages/ui/src/error-boundary.tsx"]
+    },
+    "source:packages/ui/src/index.ts": {
+      "fingerprint": "cf17f9941694f799c74533a4a6f68009c246d216d8040783e40999f108ebf35c",
+      "snapshot": {
+        "packages/ui/src/index.ts": "2036f8a1041d9631b5d8d0a9a471143504715db6f14667a2a571c2ffab6687e6"
+      },
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "outcome": "updated",
+      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "evidence": ["packages/ui/src/index.ts"]
+    },
+    "source:packages/ui/src/manifest/extract.ts": {
+      "fingerprint": "f4c9215030b3727b78dfd58ea59c19259738d062259dccf09274cc4e6cedc9f5",
+      "snapshot": {
+        "packages/ui/src/manifest/extract.ts": "93fac0bd7516e7b05e27fed6a9e2e011f5f71b812a22d29dfb57ba91cd9dc747"
+      },
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "outcome": "updated",
+      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "evidence": ["packages/ui/src/manifest/extract.ts"]
+    },
+    "source:packages/ui/src/manifest/index.ts": {
+      "fingerprint": "10b9e1a4d87388b0693f3cb353755a2d372214b427f4391c587f29bc8fa33351",
+      "snapshot": {
+        "packages/ui/src/manifest/index.ts": "466059a983a5f9f7ac172df03aa7a16239e9e684165d6e5f7a303864449df673"
+      },
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "outcome": "updated",
+      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "evidence": ["packages/ui/src/manifest/index.ts"]
+    },
+    "source:packages/ui/src/manifest/infer.ts": {
+      "fingerprint": "1984b3da35cbb045d96bdcb848df1728ea9e146812428927d0a8fc90a6be781b",
+      "snapshot": {
+        "packages/ui/src/manifest/infer.ts": "67684ebfeecf179d62e527712891b97ed3bfee84419843c6e5210b07ad40169c"
+      },
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "outcome": "updated",
+      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "evidence": ["packages/ui/src/manifest/infer.ts"]
+    },
+    "source:packages/ui/src/manifest/merge.ts": {
+      "fingerprint": "be785d57341c09d3d9565c42f40b5214378e549dc8d46661e6e6afa6e3c567af",
+      "snapshot": {
+        "packages/ui/src/manifest/merge.ts": "626aa47d1302d168bedc2353e13be9014879d93ad64ee7bd48221db1a8bdb74d"
+      },
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "outcome": "updated",
+      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "evidence": ["packages/ui/src/manifest/merge.ts"]
+    },
+    "source:packages/ui/src/manifest/types.ts": {
+      "fingerprint": "30f8b092f9f58f6895c0bf8a54863b760259185f24842296f25e51a0d3fc8409",
+      "snapshot": {
+        "packages/ui/src/manifest/types.ts": "ae392478a1a85e0b9d8158f53a50efc241f70c16d1a948cbd6dc02424d1ac85d"
+      },
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "outcome": "updated",
+      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "evidence": ["packages/ui/src/manifest/types.ts"]
+    },
+    "source:packages/ui/src/registry-context.ts": {
+      "fingerprint": "e9e275533ffa06aafb1366b9e78e466189ad4046efa84d9a03b3550fbdc27de4",
+      "snapshot": {
+        "packages/ui/src/registry-context.ts": "3cee629c3b9ed25dd6548bde68fa92b654966ecba3a522884c5db8c6daef27a1"
+      },
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "outcome": "updated",
+      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "evidence": ["packages/ui/src/registry-context.ts"]
+    },
+    "source:packages/ui/src/registry-resolve.tsx": {
+      "fingerprint": "14e5191819be1656b3609dd519eac802ea3efc9360d6faa66c040b95585307a0",
+      "snapshot": {
+        "packages/ui/src/registry-resolve.tsx": "73c718019598ae57024dce48efe8e09dee1575f9ce41e5cbd9464b3f8b5bdb82"
+      },
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "outcome": "updated",
+      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "evidence": ["packages/ui/src/registry-resolve.tsx"]
+    },
+    "source:packages/ui/src/registry.tsx": {
+      "fingerprint": "3f75186e25724337aa6c66d291ce1a618404eb0013b4700494f60a29ee2506de",
+      "snapshot": {
+        "packages/ui/src/registry.tsx": "b3eb4098e0ef8dd1ae64f5d740f5e22e25315d0c918831a4a0d5ab8e728545a7"
+      },
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "outcome": "updated",
+      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "evidence": ["packages/ui/src/registry.tsx"]
+    },
+    "source:packages/ui/src/routing.ts": {
+      "fingerprint": "6c10117b2cd41979b93a4b77d54f6f6df789a6a02c1c3ebbd39d5437934579cc",
+      "snapshot": {
+        "packages/ui/src/routing.ts": "3b64d77754328e1fb3920853856b57593b87807009158558905ed10c46cfe0cc"
+      },
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "outcome": "updated",
+      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "evidence": ["packages/ui/src/routing.ts"]
+    },
+    "source:packages/ui/src/runtime/bridge.ts": {
+      "fingerprint": "943529abf191cefcc5220cecad5c405e76858643bcf7ea39cc6cb0d88c4f8654",
+      "snapshot": {
+        "packages/ui/src/runtime/bridge.ts": "d38546b50a1168ee0b4393fa20b7a120895b3aca33bbdb013a6fd07110c16a07"
+      },
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "outcome": "updated",
+      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "evidence": ["packages/ui/src/runtime/bridge.ts"]
+    },
+    "source:packages/ui/src/runtime/client.ts": {
+      "fingerprint": "53a2cd0c1c67a99e559015b5f84bf24f924e771f6cc0e50df6471dbd6c61b218",
+      "snapshot": {
+        "packages/ui/src/runtime/client.ts": "9bfd327cc0495bbafbaec780091b34837e91b10177f0cf68f022161deb5e8423"
+      },
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "outcome": "updated",
+      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "evidence": ["packages/ui/src/runtime/client.ts"]
+    },
+    "source:packages/ui/src/runtime/http.ts": {
+      "fingerprint": "7a03d3ebf47f585b14835b63506837c31eb16ba68aff3316490f6952e32fab85",
+      "snapshot": {
+        "packages/ui/src/runtime/http.ts": "7d47fe3175d7ef083648e372ffa5d6b515d4a0eb5babad600ff33cf91e999c95"
+      },
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "outcome": "updated",
+      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "evidence": ["packages/ui/src/runtime/http.ts"]
+    },
+    "source:packages/ui/src/runtime/index.ts": {
+      "fingerprint": "54a0ee79c9560bad61f176c80a47dbba1fa7c141606dd0af356534e4ebb84532",
+      "snapshot": {
+        "packages/ui/src/runtime/index.ts": "309bb90a6e8b7acc367e487413751476aece5876772620095ca7ddf73e0f21df"
+      },
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "outcome": "updated",
+      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "evidence": ["packages/ui/src/runtime/index.ts"]
+    },
+    "source:packages/ui/src/runtime/rest.ts": {
+      "fingerprint": "c248141cb17d047700f13d318fb9485754c18669d6993f51c4031c9286100ff9",
+      "snapshot": {
+        "packages/ui/src/runtime/rest.ts": "e9c1a137cf5de6eee8ac67c3a35a5da89681fa1e8c21e15e0f98092c2f60670c"
+      },
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "outcome": "updated",
+      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "evidence": ["packages/ui/src/runtime/rest.ts"]
+    },
+    "source:packages/ui/src/server/can.ts": {
+      "fingerprint": "e60467e20f3d81373279f942ae63f48348374b1c44fe3c23461de7b4895ad93b",
+      "snapshot": {
+        "packages/ui/src/server/can.ts": "f542fedf058af759431df67c10a475ffaab77e115459fad489fe969fad7b72a4"
+      },
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "outcome": "updated",
+      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "evidence": ["packages/ui/src/server/can.ts"]
+    },
+    "source:packages/ui/src/server/index.ts": {
+      "fingerprint": "2d3242c3d92847da413afeca3afb7e3709c5ac441524e1d88726e5996761633c",
+      "snapshot": {
+        "packages/ui/src/server/index.ts": "3c4bcb457c7c205987a86d0b0a8a9aea02419949929f4359b7e911fa15c1d518"
+      },
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "outcome": "updated",
+      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "evidence": ["packages/ui/src/server/index.ts"]
+    },
+    "source:packages/ui/src/server/inspect.ts": {
+      "fingerprint": "3b4e6f731114cd85dc64e75195a5f250e3e0e14b0e62c53721d1bdf8a4834eeb",
+      "snapshot": {
+        "packages/ui/src/server/inspect.ts": "b986840a9443cc7de2b58717f1bed5654e70c13c85984f1318edecaa63917cc3"
+      },
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "outcome": "updated",
+      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "evidence": ["packages/ui/src/server/inspect.ts"]
+    },
+    "source:packages/ui/src/shared.ts": {
+      "fingerprint": "cc579c043078f85cf2d8bf769c204808d8bafc89d1748ac638f9549a63329339",
+      "snapshot": {
+        "packages/ui/src/shared.ts": "ec59d28a6e1eae7838f7c8782442b8eeb4a3846833e2c742973974a30641701c"
+      },
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "outcome": "updated",
+      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "evidence": ["packages/ui/src/shared.ts"]
+    },
+    "source:packages/ui/src/shell/defaults.tsx": {
+      "fingerprint": "a5aced00c8ad666aa14be08754e0a799ed1584e7df97a107e658a256f1f18af3",
+      "snapshot": {
+        "packages/ui/src/shell/defaults.tsx": "4403a2dc21d838641fdcedf41a4bdfcf84f372dc1422db2c85e6bdf4352bb95b"
+      },
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "outcome": "updated",
+      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "evidence": ["packages/ui/src/shell/defaults.tsx"]
+    },
+    "source:packages/ui/src/shell/index.ts": {
+      "fingerprint": "28425bc3a51db94cffe0c3cea3c302d6e129a148b2d8b95cd8bbc0215c91f8f5",
+      "snapshot": {
+        "packages/ui/src/shell/index.ts": "af1b591fe04144762fb4eae6e2760dac0a3d3aa6c8d8caa1e5f8031906409f56"
+      },
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "outcome": "updated",
+      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "evidence": ["packages/ui/src/shell/index.ts"]
+    },
+    "source:packages/ui/src/shell/shell.tsx": {
+      "fingerprint": "2b2fc135ba06adc755a2757ebc75f068615683dabb21f81e3696c5387566a70b",
+      "snapshot": {
+        "packages/ui/src/shell/shell.tsx": "473f9167f00da77cb7e48109e91da8699b1df08717bd69a64f68aabde71f8fe8"
+      },
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "outcome": "updated",
+      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "evidence": ["packages/ui/src/shell/shell.tsx"]
+    },
+    "source:packages/ui/src/standalone.ts": {
+      "fingerprint": "f80c8e501429e07306d85a442c0da669dcd33c0c509d8fa2d8da793351b339d9",
+      "snapshot": {
+        "packages/ui/src/standalone.ts": "817a4b8e23baf34fe35832a80864c771d8e26eb8e0c93f84d8a62d1f306f10df"
+      },
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "outcome": "updated",
+      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "evidence": ["packages/ui/src/standalone.ts"]
+    },
+    "source:packages/ui/src/theme/css.ts": {
+      "fingerprint": "bdccb2389a5ebec911052ae83a732f44e61c782412e4c8d0a0ad6d9a2f7898cd",
+      "snapshot": {
+        "packages/ui/src/theme/css.ts": "f3aba591c8446ff97c6b9eb8a4bf0e05adaa95c8ed58afed810fc0fe69d5bc23"
+      },
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "outcome": "updated",
+      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "evidence": ["packages/ui/src/theme/css.ts"]
+    },
+    "source:packages/ui/src/theme/index.ts": {
+      "fingerprint": "5a9a892098c89bb3177781fc370be1983ef0d582172ad776b04820ceba15f13d",
+      "snapshot": {
+        "packages/ui/src/theme/index.ts": "d31b89fb94f987cb5f5f066212bc1f25ab15be28bea5fb1f6a7f0ead74d52f14"
+      },
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "outcome": "updated",
+      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "evidence": ["packages/ui/src/theme/index.ts"]
+    },
+    "source:packages/ui/src/theme/theme.css": {
+      "fingerprint": "e2c259c4d769eaef9711747629129e993f93d0b027b16d1871937e26bdacf113",
+      "snapshot": {
+        "packages/ui/src/theme/theme.css": "6c790367fb2742c43602c9fcc3378a163a085901425a3a840b260b4b58980f26"
+      },
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "outcome": "updated",
+      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "evidence": ["packages/ui/src/theme/theme.css"]
+    },
+    "source:packages/ui/src/theme/tokens.ts": {
+      "fingerprint": "1a91c59c326727ec75c55306fbbe4e17e3b6ce6fa7f3c36fdbd15a79e6372e95",
+      "snapshot": {
+        "packages/ui/src/theme/tokens.ts": "6d4be4b25677744c9d3346d1e73a84b8307fe1eaaeb851b8f991dc56a691aa5e"
+      },
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "outcome": "updated",
+      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "evidence": ["packages/ui/src/theme/tokens.ts"]
+    },
+    "source:packages/ui/src/widgets/context.tsx": {
+      "fingerprint": "84f6a59fb095804735ee38b8840641b9f7bac5f7feeba0bb18e3086ee61c879d",
+      "snapshot": {
+        "packages/ui/src/widgets/context.tsx": "f83570a2aaa21c0ea44c08d276010b80b7a94544f4c671255ccb10ffa81ff205"
+      },
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "outcome": "updated",
+      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "evidence": ["packages/ui/src/widgets/context.tsx"]
+    },
+    "source:packages/ui/src/widgets/index.ts": {
+      "fingerprint": "8a8740a79cc126674d8ee6e7d3dbc37cf35d0439bf316c12d521ba074d738bef",
+      "snapshot": {
+        "packages/ui/src/widgets/index.ts": "64dab2f05cfc0eb3c5ce0ec622a006a41f87df9a121cc18cb334f56f321847aa"
+      },
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "outcome": "updated",
+      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "evidence": ["packages/ui/src/widgets/index.ts"]
+    },
+    "source:packages/ui/src/widgets/useWidget.ts": {
+      "fingerprint": "9677901df85fca013c6636b5d7b3ebdfd39338e6a377947ec80be2bf7d32f875",
+      "snapshot": {
+        "packages/ui/src/widgets/useWidget.ts": "69eb32c6404b19138923a2b3c624c7cce02c2cbec375d1084a03a5e2694cf232"
+      },
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "outcome": "updated",
+      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "evidence": ["packages/ui/src/widgets/useWidget.ts"]
+    },
+    "source:packages/ui/test/build.test.ts": {
+      "fingerprint": "f7e60f71ea01f42fc842a39237be6fcaa6915ead0de48af778e976e887ad7628",
+      "snapshot": {
+        "packages/ui/test/build.test.ts": "e6665b99fe9e195fe3c3e71856e0b8095766537bd52458cf4ea2b9469a82cddc"
+      },
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "outcome": "updated",
+      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "evidence": ["packages/ui/test/build.test.ts"]
+    },
+    "source:packages/ui/test/builder.test.ts": {
+      "fingerprint": "322003d52f4cc590be4cdd5f3701f08441140cd076af8048eafdaebc2d2972a4",
+      "snapshot": {
+        "packages/ui/test/builder.test.ts": "09bed9afb0f6999b31b32519d8444d3170531dccdeeb5a22039a00f4f1c64b1f"
+      },
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "outcome": "updated",
+      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "evidence": ["packages/ui/test/builder.test.ts"]
+    },
+    "source:packages/ui/test/crud-views.test.tsx": {
+      "fingerprint": "74555077c4faa40ac16600e218f5c34b86fa70a67f7ee27fd34560eec6968a2f",
+      "snapshot": {
+        "packages/ui/test/crud-views.test.tsx": "47e468cc7d196ec8cc66e37d7c916cff761cd0710ca578671511c75fee901589"
+      },
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "outcome": "updated",
+      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "evidence": ["packages/ui/test/crud-views.test.tsx"]
+    },
+    "source:packages/ui/test/data-hooks.test.tsx": {
+      "fingerprint": "05794eee4094980ec5471b0155f60892e4a2cf27a4bc3984db0923eb8636450e",
+      "snapshot": {
+        "packages/ui/test/data-hooks.test.tsx": "cb40c65e973f2d80ac1a480f8068ac9c21547731c8047b8625d0e555a182374e"
+      },
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "outcome": "updated",
+      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "evidence": ["packages/ui/test/data-hooks.test.tsx"]
+    },
+    "source:packages/ui/test/fixtures/build-def.tsx": {
+      "fingerprint": "2c20d215ce99069b29bb5b1519d141767dfed81e51d751d478728ebf34a9c283",
+      "snapshot": {
+        "packages/ui/test/fixtures/build-def.tsx": "7b8b0b437878d57fde95e21b4c6f801c911b93f605aa19f21299614c59c7c836"
+      },
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "outcome": "updated",
+      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "evidence": ["packages/ui/test/fixtures/build-def.tsx"]
+    },
+    "source:packages/ui/test/fixtures/fixture-widget.tsx": {
+      "fingerprint": "0fc0de8b93d90dfec1f9d28f18e362fb36a1687fef84baf7207b60b33fdfa465",
+      "snapshot": {
+        "packages/ui/test/fixtures/fixture-widget.tsx": "562cc2b6e2a62d9fbbdee9cfd294cba9e984574cc0c9ef730d3a8cd39bf0abab"
+      },
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "outcome": "updated",
+      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "evidence": ["packages/ui/test/fixtures/fixture-widget.tsx"]
+    },
+    "source:packages/ui/test/fixtures/widget-card.tsx": {
+      "fingerprint": "732818df1aec56e5a937a3256baefcac2027d3e65294024dbaeb83cced2ac823",
+      "snapshot": {
+        "packages/ui/test/fixtures/widget-card.tsx": "0b8e1967640dc53a3cd5a177214f6e58c94ed1e2b5cc96791704abbffed34343"
+      },
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "outcome": "updated",
+      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "evidence": ["packages/ui/test/fixtures/widget-card.tsx"]
+    },
+    "source:packages/ui/test/fixtures/widget-helper.ts": {
+      "fingerprint": "021e92710466cfb930f9afbede425d286f0e8ba8b76e22f490fe10965e1c9c29",
+      "snapshot": {
+        "packages/ui/test/fixtures/widget-helper.ts": "b5bf4454f00dfcfd31f2b65fae0467d87ced302b1028fa55b7aff05b4c1e3731"
+      },
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "outcome": "updated",
+      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "evidence": ["packages/ui/test/fixtures/widget-helper.ts"]
+    },
+    "source:packages/ui/test/manifest-extract.test.ts": {
+      "fingerprint": "fce87149bf2d91cbe2e1a601afebe81a9e5b2811e418406965cac1ab7b2ea893",
+      "snapshot": {
+        "packages/ui/test/manifest-extract.test.ts": "f2fa65c8545b880b8d9b4cf3b056e4cf5358d9a8c2ce428f67ccdf914a5bf29a"
+      },
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "outcome": "updated",
+      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "evidence": ["packages/ui/test/manifest-extract.test.ts"]
+    },
+    "source:packages/ui/test/manifest-infer.test.ts": {
+      "fingerprint": "14bf1e5fed22230770dca43868048800caf9b83866d8d4919a703ba56b3105e9",
+      "snapshot": {
+        "packages/ui/test/manifest-infer.test.ts": "465aef1e1bcfdeb49313f46f2e1c9f57e9c82708a81e44848263dc7029d06eee"
+      },
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "outcome": "updated",
+      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "evidence": ["packages/ui/test/manifest-infer.test.ts"]
+    },
+    "source:packages/ui/test/manifest-merge.test.ts": {
+      "fingerprint": "9f31f96bf7c0d3d94338b3469369635acfbb933a589d03df8ece0e07aa78c6b5",
+      "snapshot": {
+        "packages/ui/test/manifest-merge.test.ts": "bedc5e7d0b2c0e32deb91d554bb8a1adb9dc93d61a41049cbfa3a7528e4a3233"
+      },
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "outcome": "updated",
+      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "evidence": ["packages/ui/test/manifest-merge.test.ts"]
+    },
+    "source:packages/ui/test/registry.test.tsx": {
+      "fingerprint": "18abfe41e38a92a783dd20b62bbfb4cfe24aaed0687cec0c552efd1da8f3e178",
+      "snapshot": {
+        "packages/ui/test/registry.test.tsx": "8814441ec51af0b7e50997589632930bfbd67ab2c504cfead5ac6fe615bc9b22"
+      },
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "outcome": "updated",
+      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "evidence": ["packages/ui/test/registry.test.tsx"]
+    },
+    "source:packages/ui/test/runtime.test.ts": {
+      "fingerprint": "9e598fe4d91bf5bbba249dfdef8a92d40276792bdcab2b12e66f0527c30df397",
+      "snapshot": {
+        "packages/ui/test/runtime.test.ts": "21397be6f266dff28e80295ddcdfb4c64828c38bd4fdd94cc2b68709629f920f"
+      },
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "outcome": "updated",
+      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "evidence": ["packages/ui/test/runtime.test.ts"]
+    },
+    "source:packages/ui/test/server-register.test.ts": {
+      "fingerprint": "20047c25c1a5d1d2791adf9ab114b4071dcb929699a233c79c8863eb18ac87d4",
+      "snapshot": {
+        "packages/ui/test/server-register.test.ts": "0f50aa4bb50fcd4c9a6680ae7e7f9a0d063fac303d7625d1d5484b1f86178c38"
+      },
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "outcome": "updated",
+      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "evidence": ["packages/ui/test/server-register.test.ts"]
+    },
+    "source:packages/ui/test/setup-dom.ts": {
+      "fingerprint": "5143c5f0848c976e0e07f15268cfafa6f6df8a6093294562ab627d92d8292c55",
+      "snapshot": {
+        "packages/ui/test/setup-dom.ts": "092767f6c3ddd7ca37c598a03a436268f915cc59b31eba9404bcfc25d04ed642"
+      },
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "outcome": "updated",
+      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "evidence": ["packages/ui/test/setup-dom.ts"]
+    },
+    "source:packages/ui/test/shell.test.tsx": {
+      "fingerprint": "702b062e9892a334dfd9b78037b9d65733386055d311ee0f37be0019810e6e78",
+      "snapshot": {
+        "packages/ui/test/shell.test.tsx": "f1060eb1fb02a412c98033360069b90f8b8477b7b041ab31d07cf79008b9185b"
+      },
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "outcome": "updated",
+      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "evidence": ["packages/ui/test/shell.test.tsx"]
+    },
+    "source:packages/ui/test/standalone.test.ts": {
+      "fingerprint": "60a0647c962467fdf121f1042bcff6b6c1443065c258d871f840e930e6274fd6",
+      "snapshot": {
+        "packages/ui/test/standalone.test.ts": "67aa144fdf57a277fa1a9301659ab3138256472a11a44d7f52bf235e0137ce86"
+      },
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "outcome": "updated",
+      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "evidence": ["packages/ui/test/standalone.test.ts"]
+    },
+    "source:packages/ui/test/theme.test.ts": {
+      "fingerprint": "a7a4ae4a82f662ec30e89b79e7baf6ba4e9ac6da9b0291faf673b89fb27aa37d",
+      "snapshot": {
+        "packages/ui/test/theme.test.ts": "2f3e45e3955dbf8b9a5b2fe76d743e12af678b38b40f9e0e178ce4cd960db0ff"
+      },
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "outcome": "updated",
+      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "evidence": ["packages/ui/test/theme.test.ts"]
+    },
+    "source:packages/ui/test/widgets.test.tsx": {
+      "fingerprint": "e840c5b58c2b0207fadf55316d2ae70c4998b2159f84f4a8901e94c191db233a",
+      "snapshot": {
+        "packages/ui/test/widgets.test.tsx": "e956c7437dc18c1fdfd97706558b0b2474c1ee6a8de265cf6ba6b95aadc33097"
+      },
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "outcome": "updated",
+      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "evidence": ["packages/ui/test/widgets.test.tsx"]
+    },
+    "source:packages/ui/tsconfig.build.json": {
+      "fingerprint": "3ed33b4cb0b34104322d81a99fb2daa2fc4a4dd7f1bedb27b6cd263acb587e02",
+      "snapshot": {
+        "packages/ui/tsconfig.build.json": "eeadc827314a8036c35df810acabf3d4117ffa163a287905ef3063f27753a88d"
+      },
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "outcome": "updated",
+      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "evidence": ["packages/ui/tsconfig.build.json"]
+    },
+    "source:packages/ui/tsconfig.json": {
+      "fingerprint": "f0ab19fea896a76917886543c944d54bd248c26de906dd4b48b9ac28c94557f9",
+      "snapshot": {
+        "packages/ui/tsconfig.json": "11d30f116a67b52343924beb688f7693a767cddb257679fb85d84327ad187d9b"
+      },
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "outcome": "updated",
+      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "evidence": ["packages/ui/tsconfig.json"]
+    },
+    "source:website/content/docs/extensions/apps/index.mdx": {
+      "fingerprint": "285269048ab094b3fea919cc7bf0740154f579ac877a173be736d8ae1c1661c4",
+      "snapshot": {
+        "website/content/docs/extensions/apps/index.mdx": "08eed6061b0a45cc5c19b367928af86b486c0e7720b47cc558d2ff060a87b1f7"
+      },
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "outcome": "no-change",
+      "reason": "Reviewed: tooling/config change with no skill-guidance impact.",
+      "evidence": ["website/content/docs/extensions/apps/index.mdx"]
+    },
+    "source:website/content/docs/extensions/apps/meta.json": {
+      "fingerprint": "9e45e9c96f8239f95f3332b764908a65261c78628af26149a8a704b89740da98",
+      "snapshot": {
+        "website/content/docs/extensions/apps/meta.json": "742cdcc30e9ae959eba369c73d00f829d0d50b338cab3462952da6d7284b2499"
+      },
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "outcome": "no-change",
+      "reason": "Reviewed: tooling/config change with no skill-guidance impact.",
+      "evidence": ["website/content/docs/extensions/apps/meta.json"]
+    },
+    "source:website/content/docs/extensions/apps/ui-package.mdx": {
+      "fingerprint": "1ac762a532d68aff10a6dc036158cc78571a1e50173c15d19a014033cb483256",
+      "snapshot": {
+        "website/content/docs/extensions/apps/ui-package.mdx": "aa0b3f5631b0d5e7c6b1e2a99ae7b9d2fdb8012d10d4fbe63024fb54111c2df1"
+      },
+      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "outcome": "updated",
+      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "evidence": ["website/content/docs/extensions/apps/ui-package.mdx"]
     }
   }
 }

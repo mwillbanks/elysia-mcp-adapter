@@ -51,6 +51,12 @@ skills:
       - src/widgets/WidgetShell.tsx
       - src/build/index.ts
     requires: []
+    references:
+      - references/builder.md
+      - references/can-boundary.md
+      - references/crud-inference.md
+      - references/transports.md
+      - references/widgets-build.md
 review:
   ignore:
     # Release Please generates these files from commit history.
