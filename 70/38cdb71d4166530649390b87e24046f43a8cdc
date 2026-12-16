@@ -1,0 +1,20 @@
+packages/ui/src/manifest/infer-fields.ts
+  h_0d88d2d82561a7 18
+packages/ui/src/manifest/merge-declared.ts
+  h_0d88d2d82561a7 17
+packages/ui/src/shell/shell-views.tsx
+  h_0d88d2d82561a7 1-251
+packages/ui/src/shell/shell.tsx
+  h_0d88d2d82561a7 16,26-34,53-59,62-72,74-79,103-109,111-120,128,142,151-202,212-216,245,251-259,261-280,282-289,292-294,323
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "7038cdb71d4166530649390b87e24046f43a8cdc",
+  "prompts": {},
+  "humans": {
+    "h_0d88d2d82561a7": {
+      "author": "Mike Willbanks <me@mike.engineer>"
+    }
+  }
+}
