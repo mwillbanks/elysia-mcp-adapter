@@ -10,6 +10,8 @@
     "examples/auth",
     "examples/apps-vanilla",
     "examples/apps-react",
+    "examples/ui-admin",
+    "examples/ui-widget",
     "examples/core",
     "examples/skills",
     "examples/experimental",
@@ -70,7 +72,8 @@
     "intent:check": "intent maintainer check",
     "prepack": "bun --bun run build",
     "prepare": "bun -e \"import { existsSync } from 'node:fs'; if(existsSync('.git'))process.exit(Bun.spawnSync([process.execPath,'node_modules/husky/bin.js'],{stdout:'inherit',stderr:'inherit'}).exitCode)\"",
-    "pack:check": "bun scripts/check-packed-consumer.ts"
+    "pack:check": "bun scripts/check-packed-consumer.ts",
+    "pack:ui-check": "bun scripts/check-packed-ui-consumer.ts"
   },
   "dependencies": {
     "@opentelemetry/api-logs": "^0.223.0",
