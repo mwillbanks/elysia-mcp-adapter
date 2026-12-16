@@ -1,0 +1,21 @@
+.github/workflows/ci.yml
+  s_8bd3f9c88bd85f::t_174af3c19c2968 45
+package.json
+  s_8bd3f9c88bd85f::t_529b307b0580ed 57
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "8fa5f47c59fa6a0011f7067ae3020ba613ef508b",
+  "prompts": {},
+  "sessions": {
+    "s_8bd3f9c88bd85f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2779e-69c2-7c11-9e95-9cd42a1a6aef",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Mike Willbanks <me@mike.engineer>"
+    }
+  }
+}
