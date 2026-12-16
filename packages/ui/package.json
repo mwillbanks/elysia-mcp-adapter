@@ -25,7 +25,8 @@
     "crud",
     "admin-dashboard",
     "tanstack-query",
-    "tanstack-form"
+    "tanstack-form",
+    "tanstack-intent"
   ],
   "exports": {
     ".": {

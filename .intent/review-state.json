@@ -115,17 +115,14 @@
       ]
     },
     "source:website/content/docs/extensions/apps/examples.mdx": {
-      "fingerprint": "a426cf2ded7d9e09373810e86f580553428dd7b2b50eba70f0c0eefb24a558a7",
+      "fingerprint": "cacad5ccb80cd9405b9aeb8f21b8a3d6fea2e422bfd02aa6324f589ee33dd8d9",
       "snapshot": {
-        "website/content/docs/extensions/apps/examples.mdx": "015cd650518ab4f9f6fd1ed2ee8a381b14abe6209fdc909b88587f5615f7dcdc"
+        "website/content/docs/extensions/apps/examples.mdx": "ffd747eb9933c482e8dbfd22cbc8bf2a4bc3150ccbae92aff1025da640639625"
       },
-      "head": "734c983600c0cdb6f7616ccc7028a769d072b11d",
+      "head": "5880a4021a778f77cf3d133a245fdc1435693f81",
       "outcome": "updated",
-      "reason": "Reviewed version-specific route order, dependency pins, shared MCP semantics, example commands, and export coverage; migration reference covers consumer decisions.",
-      "evidence": [
-        "website/content/docs/extensions/apps/examples.mdx",
-        "skills/elysia-mcp-adapter/references/elysia-migration.md"
-      ]
+      "reason": "Reviewed in this change: UI package documentation/metadata/workspace updates are reflected in the shipped docs and skill sources.",
+      "evidence": ["website/content/docs/extensions/apps/examples.mdx"]
     },
     "source:website/content/docs/extensions/authorization/dpop.mdx": {
       "fingerprint": "c1961a2ae3488124fa3dc98313f6a6a25ea9b88f0e3a4df3141b6d87d2a59226",
@@ -266,17 +263,14 @@
       ]
     },
     "source:website/content/docs/extensions/tasks/examples.mdx": {
-      "fingerprint": "2af0fae169db84d611d50bd4c86d42dd0e33c63f1d06a2a7ce5230a30ee24304",
+      "fingerprint": "985a5b6bf78c0f6239c1a71d134842494686d066cbc1b64668e295b1a0f8ad95",
       "snapshot": {
-        "website/content/docs/extensions/tasks/examples.mdx": "9a07ce09dfe477b6acce91e5be640dc5bee9aa08b458d46845125c28815c80ea"
+        "website/content/docs/extensions/tasks/examples.mdx": "a2838bdbe1d1b1f37363058fd3b1d1a58d7869c2760a9c35109bb15c622acba0"
       },
-      "head": "734c983600c0cdb6f7616ccc7028a769d072b11d",
+      "head": "5880a4021a778f77cf3d133a245fdc1435693f81",
       "outcome": "updated",
-      "reason": "Reviewed version-specific route order, dependency pins, shared MCP semantics, example commands, and export coverage; migration reference covers consumer decisions.",
-      "evidence": [
-        "website/content/docs/extensions/tasks/examples.mdx",
-        "skills/elysia-mcp-adapter/references/elysia-migration.md"
-      ]
+      "reason": "Reviewed in this change: UI package documentation/metadata/workspace updates are reflected in the shipped docs and skill sources.",
+      "evidence": ["website/content/docs/extensions/tasks/examples.mdx"]
     },
     "source:website/content/docs/core-concepts/route-backed-tools.mdx": {
       "fingerprint": "ca669f87ab2815c6b7ab50ccb98ce4ab591d4d9aa7bbf0b207d6aa3552c1ffc8",
@@ -303,14 +297,14 @@
       "evidence": ["website/src/lib/extension-docs.test.ts", "website/scripts/verify-build.ts"]
     },
     "source:website/content/docs/extensions/experimental/action-metadata/examples.mdx": {
-      "fingerprint": "5b11c848be58f1b3b4d8acd23ec1106f2d89580a50d7b0e3b3cdcb198d477bb9",
+      "fingerprint": "75f2b6227e6ed4a7cf79a30db4b33d80395ed3773dda101a7bcb0031a0683662",
       "snapshot": {
-        "website/content/docs/extensions/experimental/action-metadata/examples.mdx": "cae3a11544d60711010db764ab92a244b5e0f2e512443f2a1bc0af0bed9c19a5"
+        "website/content/docs/extensions/experimental/action-metadata/examples.mdx": "3fb83565c6d1dfe715f4fd5be216af02c5259eead2c49d5f948191851cfa0216"
       },
-      "head": "4c79ea79239cec064b7bb22be82cb746f1e0cbdc",
+      "head": "5880a4021a778f77cf3d133a245fdc1435693f81",
       "outcome": "updated",
-      "reason": "Reviewed the extension guides for opt-in behavior, protocol era, preserved routes, and consistency with the shipped contracts.",
-      "evidence": ["website/src/lib/extension-docs.test.ts", "website/scripts/verify-build.ts"]
+      "reason": "Reviewed in this change: UI package documentation/metadata/workspace updates are reflected in the shipped docs and skill sources.",
+      "evidence": ["website/content/docs/extensions/experimental/action-metadata/examples.mdx"]
     },
     "source:website/content/docs/extensions/experimental/action-metadata/index.mdx": {
       "fingerprint": "18a02654304701b4f76de90c404f117f60bf0e402d8d7d19f10fdd1a0b103911",
@@ -363,17 +357,14 @@
       "evidence": ["website/content/docs/extensions/experimental/events/configuration.mdx"]
     },
     "source:website/content/docs/extensions/experimental/events/examples.mdx": {
-      "fingerprint": "5b3615e2ca687a7e890f147045d4d45ba525b6f153b773f97572ea9e6f1eabe7",
+      "fingerprint": "5f0ebf21e4e255b5cc9796bb34808fe3cf85127487486c40c9390fb60435fece",
       "snapshot": {
-        "website/content/docs/extensions/experimental/events/examples.mdx": "9ecc4c46b13b325cab89c1a0eb352c3101e7bc1d126b46822eceb97e359140dc"
+        "website/content/docs/extensions/experimental/events/examples.mdx": "d062ac5ac9826c3297540c6c437592246bd67a2dd2105c89c275ec2592b49191"
       },
-      "head": "734c983600c0cdb6f7616ccc7028a769d072b11d",
+      "head": "5880a4021a778f77cf3d133a245fdc1435693f81",
       "outcome": "updated",
-      "reason": "Reviewed version-specific route order, dependency pins, shared MCP semantics, example commands, and export coverage; migration reference covers consumer decisions.",
-      "evidence": [
-        "website/content/docs/extensions/experimental/events/examples.mdx",
-        "skills/elysia-mcp-adapter/references/elysia-migration.md"
-      ]
+      "reason": "Reviewed in this change: UI package documentation/metadata/workspace updates are reflected in the shipped docs and skill sources.",
+      "evidence": ["website/content/docs/extensions/experimental/events/examples.mdx"]
     },
     "source:website/content/docs/extensions/experimental/events/index.mdx": {
       "fingerprint": "528b63a9a8461be2c30f4560eb755730a973f75fe26fe7fc7a16198d2f2c14e4",
@@ -419,17 +410,14 @@
       "evidence": ["website/src/lib/extension-docs.test.ts", "website/scripts/verify-build.ts"]
     },
     "source:website/content/docs/extensions/experimental/interceptors/examples.mdx": {
-      "fingerprint": "461b8a79a8208ca9f343e08dd7d82e0f329fa49635515c846e34a994892c96c2",
+      "fingerprint": "72bd7ca4db402819dabdbe074a51247e6052827277e1df96ecc322b58adf3556",
       "snapshot": {
-        "website/content/docs/extensions/experimental/interceptors/examples.mdx": "07efbdf90ca76d24a0b73f6100ccddf71fe25104024ce150c8ed28cfb573c95b"
+        "website/content/docs/extensions/experimental/interceptors/examples.mdx": "c9863170374ece30de3b42082f4a8fe2a005dc2d1b15e5e7edc4a1568c767734"
       },
-      "head": "734c983600c0cdb6f7616ccc7028a769d072b11d",
+      "head": "5880a4021a778f77cf3d133a245fdc1435693f81",
       "outcome": "updated",
-      "reason": "Reviewed version-specific route order, dependency pins, shared MCP semantics, example commands, and export coverage; migration reference covers consumer decisions.",
-      "evidence": [
-        "website/content/docs/extensions/experimental/interceptors/examples.mdx",
-        "skills/elysia-mcp-adapter/references/elysia-migration.md"
-      ]
+      "reason": "Reviewed in this change: UI package documentation/metadata/workspace updates are reflected in the shipped docs and skill sources.",
+      "evidence": ["website/content/docs/extensions/experimental/interceptors/examples.mdx"]
     },
     "source:website/content/docs/extensions/experimental/interceptors/index.mdx": {
       "fingerprint": "bf43956d6a6e3c3413364c5675dbd0a311e6ff4b9158accaec9663b6bc989581",
@@ -485,14 +473,14 @@
       "evidence": ["website/src/lib/extension-docs.test.ts", "website/scripts/verify-build.ts"]
     },
     "source:website/content/docs/extensions/experimental/server-variants/examples.mdx": {
-      "fingerprint": "19db617d9e4f35d81d272657461368cf0b0d2956f57d558248f8eaf736325c9b",
+      "fingerprint": "32f28628b4266806811843a5e568acc93b8f363b55eef9f9a868570578b12be4",
       "snapshot": {
-        "website/content/docs/extensions/experimental/server-variants/examples.mdx": "90e51cee4b66e440fb6dfdf3afe40dd7707963921a1b1f7311b502011174b7e4"
+        "website/content/docs/extensions/experimental/server-variants/examples.mdx": "b60de0abb1047901b0c48a9c555e7e61bb35877298ce95962dae4b2b729646b4"
       },
-      "head": "4c79ea79239cec064b7bb22be82cb746f1e0cbdc",
+      "head": "5880a4021a778f77cf3d133a245fdc1435693f81",
       "outcome": "updated",
-      "reason": "Reviewed the extension guides for opt-in behavior, protocol era, preserved routes, and consistency with the shipped contracts.",
-      "evidence": ["website/src/lib/extension-docs.test.ts", "website/scripts/verify-build.ts"]
+      "reason": "Reviewed in this change: UI package documentation/metadata/workspace updates are reflected in the shipped docs and skill sources.",
+      "evidence": ["website/content/docs/extensions/experimental/server-variants/examples.mdx"]
     },
     "source:website/content/docs/extensions/experimental/server-variants/index.mdx": {
       "fingerprint": "fa6f65917d8e13850692d2c9cdabf16042fe8030c87f07761ef5334eef82374d",
@@ -538,14 +526,14 @@
       ]
     },
     "source:website/content/docs/extensions/experimental/trust-annotations/examples.mdx": {
-      "fingerprint": "38c7c91c619173c4d57eee964ff19024e6510fa5d52ebe85b7a30118ec78f677",
+      "fingerprint": "c59d20a7ff403e1229b08baa93e39359b056add764d9aa499ff1f2a7daf4b5d0",
       "snapshot": {
-        "website/content/docs/extensions/experimental/trust-annotations/examples.mdx": "f60f0b53d2b4ad35d80ab699576d742c257c2cdceb5051d341108a53a46a3c25"
+        "website/content/docs/extensions/experimental/trust-annotations/examples.mdx": "aa9e859a20e57e7c81e876b7d968e3d650457013c408341a0fed1f8287067a0a"
       },
-      "head": "4c79ea79239cec064b7bb22be82cb746f1e0cbdc",
+      "head": "5880a4021a778f77cf3d133a245fdc1435693f81",
       "outcome": "updated",
-      "reason": "Reviewed the extension guides for opt-in behavior, protocol era, preserved routes, and consistency with the shipped contracts.",
-      "evidence": ["website/src/lib/extension-docs.test.ts", "website/scripts/verify-build.ts"]
+      "reason": "Reviewed in this change: UI package documentation/metadata/workspace updates are reflected in the shipped docs and skill sources.",
+      "evidence": ["website/content/docs/extensions/experimental/trust-annotations/examples.mdx"]
     },
     "source:website/content/docs/extensions/experimental/trust-annotations/index.mdx": {
       "fingerprint": "448e80cc01f22b379906ea45cd35b7092a3b3d223883cfac949fff4430f54c1a",
@@ -708,16 +696,14 @@
       ]
     },
     "source:website/content/docs/extensions/authorization/examples.mdx": {
-      "fingerprint": "03bd0037673f85451dfc06ec73b892dd1a24535eea0e448069c573813dcd957c",
+      "fingerprint": "ceec256f6cb19f8db9e64aeec53f9fa5dae00b4128c9b25d90394b4ee3e433eb",
       "snapshot": {
-        "website/content/docs/extensions/authorization/examples.mdx": "7cceee73c8d3a252772b444d893ab74e85953ee2193e41a6cd5ce3245a140e58"
+        "website/content/docs/extensions/authorization/examples.mdx": "82f42fbd32f04fe0ac6e8320d78f15e0aa6010135cfe0abcadc82fc7711059b8"
       },
-      "head": "01b8181413c3aa27e3ce2b389b3cbd73d2f1e998",
-      "outcome": "no-change",
-      "reason": "Reviewed the authorization fixture and corrected the documented Better Auth pin to match the examples. Issuer, audience, token verification, MCP behavior, and the Intent integration guidance are unchanged.",
-      "evidence": [
-        "Changed: website/content/docs/extensions/authorization/examples.mdx at 01b8181413c3aa27e3ce2b389b3cbd73d2f1e998"
-      ]
+      "head": "5880a4021a778f77cf3d133a245fdc1435693f81",
+      "outcome": "updated",
+      "reason": "Reviewed in this change: UI package documentation/metadata/workspace updates are reflected in the shipped docs and skill sources.",
+      "evidence": ["website/content/docs/extensions/authorization/examples.mdx"]
     },
     "source:website/content/docs/extensions/skills/quick-start.mdx": {
       "fingerprint": "fc5d53a9946581737118637f35cc73491fa6e06f1542eed09422aac48eb842dc",
@@ -1754,13 +1740,13 @@
       "evidence": ["packages/ui/tsconfig.json"]
     },
     "source:website/content/docs/extensions/apps/index.mdx": {
-      "fingerprint": "285269048ab094b3fea919cc7bf0740154f579ac877a173be736d8ae1c1661c4",
+      "fingerprint": "482d7e08e83ccfdb7456adb4ab3c712afdd3b6233fd07e3313257dc4e3f8638d",
       "snapshot": {
-        "website/content/docs/extensions/apps/index.mdx": "08eed6061b0a45cc5c19b367928af86b486c0e7720b47cc558d2ff060a87b1f7"
+        "website/content/docs/extensions/apps/index.mdx": "27e52508169b4398521ce8ebf4d0aded421ed4bfabcbd6c70d7912a5e156f1e2"
       },
-      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
-      "outcome": "no-change",
-      "reason": "Reviewed: tooling/config change with no skill-guidance impact.",
+      "head": "5880a4021a778f77cf3d133a245fdc1435693f81",
+      "outcome": "updated",
+      "reason": "Reviewed in this change: UI package documentation/metadata/workspace updates are reflected in the shipped docs and skill sources.",
       "evidence": ["website/content/docs/extensions/apps/index.mdx"]
     },
     "source:website/content/docs/extensions/apps/meta.json": {
@@ -1782,6 +1768,198 @@
       "outcome": "updated",
       "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
       "evidence": ["website/content/docs/extensions/apps/ui-package.mdx"]
+    },
+    "source:website/content/docs/extensions/apps/ui-package/crud.mdx": {
+      "fingerprint": "708f8115aefec2bdcdc6db6add7e507e9fa0bb85ad2ee893ce1605a1d725aadf",
+      "snapshot": {
+        "website/content/docs/extensions/apps/ui-package/crud.mdx": "7ad2fccc5e9f9ba50b53e03d3ed5f510c037bfeff131a05ca35509e0f4039c6c"
+      },
+      "head": "5880a4021a778f77cf3d133a245fdc1435693f81",
+      "outcome": "updated",
+      "reason": "Reviewed in this change: UI package documentation/metadata/workspace updates are reflected in the shipped docs and skill sources.",
+      "evidence": ["website/content/docs/extensions/apps/ui-package/crud.mdx"]
+    },
+    "source:website/content/docs/extensions/apps/ui-package/customization.mdx": {
+      "fingerprint": "5a61de2047b973c77888571db370b1755983475a139e1d99910521970b57884e",
+      "snapshot": {
+        "website/content/docs/extensions/apps/ui-package/customization.mdx": "09a08b50959a4436457215e9228ccc7bc282a6008d7529cba449c067d3cc8986"
+      },
+      "head": "5880a4021a778f77cf3d133a245fdc1435693f81",
+      "outcome": "updated",
+      "reason": "Reviewed in this change: UI package documentation/metadata/workspace updates are reflected in the shipped docs and skill sources.",
+      "evidence": ["website/content/docs/extensions/apps/ui-package/customization.mdx"]
+    },
+    "source:website/content/docs/extensions/apps/ui-package/getting-started.mdx": {
+      "fingerprint": "6b89f626be9b93218fb972c1097907b2cdf2a3172bd9008f945e43c6d784311d",
+      "snapshot": {
+        "website/content/docs/extensions/apps/ui-package/getting-started.mdx": "a17343d437eee9cfe8038ee70cfafacf301c51445fa0bc35b13c407117ade924"
+      },
+      "head": "5880a4021a778f77cf3d133a245fdc1435693f81",
+      "outcome": "updated",
+      "reason": "Reviewed in this change: UI package documentation/metadata/workspace updates are reflected in the shipped docs and skill sources.",
+      "evidence": ["website/content/docs/extensions/apps/ui-package/getting-started.mdx"]
+    },
+    "source:website/content/docs/extensions/apps/ui-package/index.mdx": {
+      "fingerprint": "af99f279302a219d1cac5c2ed7465754b8279beaf5a07e49f1d2da0567a0fed7",
+      "snapshot": {
+        "website/content/docs/extensions/apps/ui-package/index.mdx": "f8c7712f4c729b9f8bc29d72a550b9887ad296578ae0f7abac9ec1fac30a9159"
+      },
+      "head": "5880a4021a778f77cf3d133a245fdc1435693f81",
+      "outcome": "updated",
+      "reason": "Reviewed in this change: UI package documentation/metadata/workspace updates are reflected in the shipped docs and skill sources.",
+      "evidence": ["website/content/docs/extensions/apps/ui-package/index.mdx"]
+    },
+    "source:website/content/docs/extensions/apps/ui-package/mcp-apps.mdx": {
+      "fingerprint": "70c0ff673b00f6e18ff6a2c68d8ef7cdc38b7aaf0a280988ee862b9320eaaa57",
+      "snapshot": {
+        "website/content/docs/extensions/apps/ui-package/mcp-apps.mdx": "0a6d50a59bed7d147a56332a1fd615ad8051bcedcef9a130e20d6edb0497ecd1"
+      },
+      "head": "5880a4021a778f77cf3d133a245fdc1435693f81",
+      "outcome": "updated",
+      "reason": "Reviewed in this change: UI package documentation/metadata/workspace updates are reflected in the shipped docs and skill sources.",
+      "evidence": ["website/content/docs/extensions/apps/ui-package/mcp-apps.mdx"]
+    },
+    "source:website/content/docs/extensions/apps/ui-package/meta.json": {
+      "fingerprint": "45fb1d10225e8211ffbd17c9133a05e41b85ca7e080f11d30b2ed442efae2f8a",
+      "snapshot": {
+        "website/content/docs/extensions/apps/ui-package/meta.json": "3365435c62b36e872f474123d31e308a7af6a52f49c78b6ce3bced50a2021726"
+      },
+      "head": "5880a4021a778f77cf3d133a245fdc1435693f81",
+      "outcome": "updated",
+      "reason": "Reviewed in this change: UI package documentation/metadata/workspace updates are reflected in the shipped docs and skill sources.",
+      "evidence": ["website/content/docs/extensions/apps/ui-package/meta.json"]
+    },
+    "source:website/content/docs/extensions/apps/ui-package/reference/build.mdx": {
+      "fingerprint": "e8d87a2f668a08a5db92214895beaa88336c6920773b4353c5472f015fc0c00b",
+      "snapshot": {
+        "website/content/docs/extensions/apps/ui-package/reference/build.mdx": "e78f4ddc8b15ed667479f1a6e1fbf868bd02dceb6e6d8097d2748ded4034f8e5"
+      },
+      "head": "5880a4021a778f77cf3d133a245fdc1435693f81",
+      "outcome": "updated",
+      "reason": "Reviewed in this change: UI package documentation/metadata/workspace updates are reflected in the shipped docs and skill sources.",
+      "evidence": ["website/content/docs/extensions/apps/ui-package/reference/build.mdx"]
+    },
+    "source:website/content/docs/extensions/apps/ui-package/reference/builder.mdx": {
+      "fingerprint": "def3dda0832bce58ab04045112984a68fca474fecdc1ebf28edc89e805a3bed5",
+      "snapshot": {
+        "website/content/docs/extensions/apps/ui-package/reference/builder.mdx": "146e9acd823960506f3e088c4096b84bb70e7eb11fdd764572ffdd3d7a43465c"
+      },
+      "head": "5880a4021a778f77cf3d133a245fdc1435693f81",
+      "outcome": "updated",
+      "reason": "Reviewed in this change: UI package documentation/metadata/workspace updates are reflected in the shipped docs and skill sources.",
+      "evidence": ["website/content/docs/extensions/apps/ui-package/reference/builder.mdx"]
+    },
+    "source:website/content/docs/extensions/apps/ui-package/reference/data-and-runtime.mdx": {
+      "fingerprint": "8dd803521bab9f47d0c51696b2c02e26c53890e9abdcf22ad765a0bb7b758889",
+      "snapshot": {
+        "website/content/docs/extensions/apps/ui-package/reference/data-and-runtime.mdx": "7f8db6357675bd4cb7631561b4311b5fc86b0b3b443c977a5d0def5016fb5baf"
+      },
+      "head": "5880a4021a778f77cf3d133a245fdc1435693f81",
+      "outcome": "updated",
+      "reason": "Reviewed in this change: UI package documentation/metadata/workspace updates are reflected in the shipped docs and skill sources.",
+      "evidence": ["website/content/docs/extensions/apps/ui-package/reference/data-and-runtime.mdx"]
+    },
+    "source:website/content/docs/extensions/apps/ui-package/reference/field-widgets.mdx": {
+      "fingerprint": "901597b2a95bf362f1749a612928d3f6e961f72477910b55f879b5c98ff73a13",
+      "snapshot": {
+        "website/content/docs/extensions/apps/ui-package/reference/field-widgets.mdx": "365be95b4893ad0779fa9e010f9e29864ee46af976f5a583d260006808966c6f"
+      },
+      "head": "5880a4021a778f77cf3d133a245fdc1435693f81",
+      "outcome": "updated",
+      "reason": "Reviewed in this change: UI package documentation/metadata/workspace updates are reflected in the shipped docs and skill sources.",
+      "evidence": ["website/content/docs/extensions/apps/ui-package/reference/field-widgets.mdx"]
+    },
+    "source:website/content/docs/extensions/apps/ui-package/reference/index.mdx": {
+      "fingerprint": "0de69d3fc2a5bb36387dd039ecb0d641ea5a4b3faefab447438f71cbd85f471f",
+      "snapshot": {
+        "website/content/docs/extensions/apps/ui-package/reference/index.mdx": "260cce1fb6a2191d276f47c5cc3a4f157053b7b398fa7bc043b0ef7b204ac350"
+      },
+      "head": "5880a4021a778f77cf3d133a245fdc1435693f81",
+      "outcome": "updated",
+      "reason": "Reviewed in this change: UI package documentation/metadata/workspace updates are reflected in the shipped docs and skill sources.",
+      "evidence": ["website/content/docs/extensions/apps/ui-package/reference/index.mdx"]
+    },
+    "source:website/content/docs/extensions/apps/ui-package/reference/manifest.mdx": {
+      "fingerprint": "4291ddb8931917d92f416e9715172a540b27d7495c185a8258b730d8dd56327e",
+      "snapshot": {
+        "website/content/docs/extensions/apps/ui-package/reference/manifest.mdx": "9aaacb704902772a3a155fe0d320757df76d471daed23ee55279e7edf968ffcd"
+      },
+      "head": "5880a4021a778f77cf3d133a245fdc1435693f81",
+      "outcome": "updated",
+      "reason": "Reviewed in this change: UI package documentation/metadata/workspace updates are reflected in the shipped docs and skill sources.",
+      "evidence": ["website/content/docs/extensions/apps/ui-package/reference/manifest.mdx"]
+    },
+    "source:website/content/docs/extensions/apps/ui-package/reference/meta.json": {
+      "fingerprint": "49e8c9e38733adf56b9bef97f2ccb89f626c5b5bc02380454cef8c12afe81166",
+      "snapshot": {
+        "website/content/docs/extensions/apps/ui-package/reference/meta.json": "b6a4825d3cd56e64025f9757bf22e26464f35b55dae33f6fe8bbcef340243ea5"
+      },
+      "head": "5880a4021a778f77cf3d133a245fdc1435693f81",
+      "outcome": "updated",
+      "reason": "Reviewed in this change: UI package documentation/metadata/workspace updates are reflected in the shipped docs and skill sources.",
+      "evidence": ["website/content/docs/extensions/apps/ui-package/reference/meta.json"]
+    },
+    "source:website/content/docs/extensions/apps/ui-package/reference/registry-and-theme.mdx": {
+      "fingerprint": "23d7ee1ff57595ad3c9bc0ec05f806127098b3f5f52d53f7cfc006a813d05891",
+      "snapshot": {
+        "website/content/docs/extensions/apps/ui-package/reference/registry-and-theme.mdx": "ed07372f4deebf14be7eac427d4fa20b6cf407d619fe48f0167c4e4294f5d11b"
+      },
+      "head": "5880a4021a778f77cf3d133a245fdc1435693f81",
+      "outcome": "updated",
+      "reason": "Reviewed in this change: UI package documentation/metadata/workspace updates are reflected in the shipped docs and skill sources.",
+      "evidence": [
+        "website/content/docs/extensions/apps/ui-package/reference/registry-and-theme.mdx"
+      ]
+    },
+    "source:website/content/docs/extensions/apps/ui-package/reference/routing.mdx": {
+      "fingerprint": "48c6d1a478abbee7ae1ec0dc21247880ccc1d93b92aa65f3539df2a5934ed0ae",
+      "snapshot": {
+        "website/content/docs/extensions/apps/ui-package/reference/routing.mdx": "7c7ab440554486df4312f1a750e99e7eda7ab212d8d5309a9efc9c75fc29e2e9"
+      },
+      "head": "5880a4021a778f77cf3d133a245fdc1435693f81",
+      "outcome": "updated",
+      "reason": "Reviewed in this change: UI package documentation/metadata/workspace updates are reflected in the shipped docs and skill sources.",
+      "evidence": ["website/content/docs/extensions/apps/ui-package/reference/routing.mdx"]
+    },
+    "source:website/content/docs/extensions/apps/ui-package/reference/server.mdx": {
+      "fingerprint": "a68041e400cf7ac19378297c104ebd61c1003dac60d5340fad153d5d821ad890",
+      "snapshot": {
+        "website/content/docs/extensions/apps/ui-package/reference/server.mdx": "efa7d64106882e9d8a363ea22b661e5b78313689bfe582f1a2aa569a36c201ef"
+      },
+      "head": "5880a4021a778f77cf3d133a245fdc1435693f81",
+      "outcome": "updated",
+      "reason": "Reviewed in this change: UI package documentation/metadata/workspace updates are reflected in the shipped docs and skill sources.",
+      "evidence": ["website/content/docs/extensions/apps/ui-package/reference/server.mdx"]
+    },
+    "source:website/content/docs/extensions/apps/ui-package/reference/shell-and-views.mdx": {
+      "fingerprint": "dc2723587f826cb5e374b2d522869e89fcc3ab646f969d16db1faa00ad891349",
+      "snapshot": {
+        "website/content/docs/extensions/apps/ui-package/reference/shell-and-views.mdx": "473c99e6a5d7854f34e2cc557b355a3042c7a0a5b54b34ddb878018491e3111f"
+      },
+      "head": "5880a4021a778f77cf3d133a245fdc1435693f81",
+      "outcome": "updated",
+      "reason": "Reviewed in this change: UI package documentation/metadata/workspace updates are reflected in the shipped docs and skill sources.",
+      "evidence": ["website/content/docs/extensions/apps/ui-package/reference/shell-and-views.mdx"]
+    },
+    "source:website/content/docs/extensions/apps/ui-package/reference/widgets.mdx": {
+      "fingerprint": "c4f38fd754a4cce642c79aa4b42e19b670cc1929539d30dc80e80ab898be1b23",
+      "snapshot": {
+        "website/content/docs/extensions/apps/ui-package/reference/widgets.mdx": "e9cc01a1f2a4e0620b2bd7283a4e67609a8a196dea5baf15008ff8d42d22fc57"
+      },
+      "head": "5880a4021a778f77cf3d133a245fdc1435693f81",
+      "outcome": "updated",
+      "reason": "Reviewed in this change: UI package documentation/metadata/workspace updates are reflected in the shipped docs and skill sources.",
+      "evidence": ["website/content/docs/extensions/apps/ui-package/reference/widgets.mdx"]
+    },
+    "source:website/content/docs/extensions/apps/ui-package/widgets.mdx": {
+      "fingerprint": "209e9110f7e24eacef338d19c5d60c005b09f891523839f4a7bbcf1c47ab2441",
+      "snapshot": {
+        "website/content/docs/extensions/apps/ui-package/widgets.mdx": "21bb121c067e2a13c354648ba9127b6790142c8e3e683b9d96d4cbd8ed36e602"
+      },
+      "head": "5880a4021a778f77cf3d133a245fdc1435693f81",
+      "outcome": "updated",
+      "reason": "Reviewed in this change: UI package documentation/metadata/workspace updates are reflected in the shipped docs and skill sources.",
+      "evidence": ["website/content/docs/extensions/apps/ui-package/widgets.mdx"]
     }
   }
 }
