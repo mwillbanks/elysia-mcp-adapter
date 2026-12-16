@@ -1,0 +1,45 @@
+packages/ui/src/args.ts
+  s_9051c18bc70293::t_fcc5662ba60668 4,65,69-84,312-313,318-324,326,330,423-428
+packages/ui/src/crud/entity-delete-dialog.tsx
+  s_9051c18bc70293::t_2fc7eb8f09f389 5,64
+packages/ui/src/crud/entity-detail.tsx
+  s_9051c18bc70293::t_9dc38821afd992 12,175-179
+packages/ui/src/crud/entity-form.tsx
+  s_9051c18bc70293::t_8ed6cf48aaec01 7-8,33,188-194,200,203-204,310
+packages/ui/src/crud/entity-list.tsx
+  s_9051c18bc70293::t_29bfe74f5de149 39,96-99,127,142-143,164,290-297,485-486,489
+packages/ui/src/crud/field-widgets.tsx
+  s_9051c18bc70293::t_4e01fc879d7287 45-57
+packages/ui/src/crud/registry-parts.ts
+  s_9051c18bc70293::t_0c4e9648e9ec6f 161-164
+packages/ui/src/data/hooks.ts
+  s_9051c18bc70293::t_2b5f9f4e97b4f8 129-135,137,143-144
+packages/ui/src/data/index.ts
+  s_9051c18bc70293::t_b259230fbc0041 14-16
+packages/ui/src/routing.ts
+  s_9051c18bc70293::t_94cc87cc6fb51a 4,198-261,275
+packages/ui/src/runtime/rest.ts
+  s_9051c18bc70293::t_07e9e273b00f87 2-9,42-47,50
+packages/ui/src/shell/shell.tsx
+  s_9051c18bc70293::t_b3af47fe2b700a 30,33,136-141,145-146,214-215,217,232,255,259,275,289-290,312,323,334,348
+packages/ui/test/crud-views.test.tsx
+  s_9051c18bc70293::t_94e93bd45076c9 318,1640-1737
+packages/ui/test/registry.test.tsx
+  s_9051c18bc70293::t_520cb6612ae418 297-372
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0b32fd39808cb0c03e423a172f091520bb584b2a",
+  "prompts": {},
+  "sessions": {
+    "s_9051c18bc70293": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8b7abaed-feb2-4afc-a297-91cf20109db4",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Mike Willbanks <me@mike.engineer>"
+    }
+  }
+}
