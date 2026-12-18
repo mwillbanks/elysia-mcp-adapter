@@ -105,6 +105,35 @@ describe('ui-admin example', () => {
     )
   })
 
+  test('orders list carries userId, items, config, and notes; manifest declares the relation and widgets', async () => {
+    const list = await rpc('tools/call', { name: 'orders.list', arguments: {} })
+    expect(list.result.structuredContent).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          userId: '1',
+          items: [
+            { id: 'i1', label: 'Widget' },
+            { id: 'i2', label: 'Docs' }
+          ],
+          config: 'export const fee = 42.5\n',
+          notes: '# Pending\nShips tomorrow.\n'
+        })
+      ])
+    )
+
+    const manifest = injectedManifest(
+      (await rpc('resources/read', { uri: 'ui://admin/index.html' })).result.contents[0].text
+    )
+    const orders = manifest.entities.find((e: any) => e.key === 'orders')
+    expect(orders.relations).toContainEqual(
+      expect.objectContaining({ field: 'userId', entity: 'users', targetField: 'id' })
+    )
+    expect(orders.fields.find((f: any) => f.name === 'config')).toMatchObject({ widget: 'code' })
+    expect(orders.fields.find((f: any) => f.name === 'notes')).toMatchObject({
+      widget: 'markdown'
+    })
+  })
+
   test('orders.metrics groups orders by status into count and total', async () => {
     const metrics = await rpc('tools/call', { name: 'orders.metrics', arguments: {} })
     expect(metrics.result.structuredContent).toEqual({
