@@ -1,3 +1,4 @@
+import { createElement } from 'react'
 import {
   columnFilteringFeature,
   createColumnHelper,
@@ -12,6 +13,7 @@ import type { ColumnFiltersState, SortingState } from '@tanstack/react-table'
 import { listPageArgs, type TableStateArgs } from '../paging.js'
 import type { CustomRowAction, TableOptions } from '../config.js'
 import type { ManifestEntity } from '../manifest/types.js'
+import { widgetForField } from '../crud/field-widgets.js'
 
 export type Row = Record<string, unknown>
 
@@ -81,7 +83,12 @@ export function entityColumns(entity: ManifestEntity) {
     entity.fields.map((field) =>
       columnHelper.accessor(field.name, {
         header: field.label,
-        cell: (ctx) => formatCellValue(ctx.getValue())
+        cell: (ctx) => {
+          const Widget = widgetForField(field)
+          return Widget
+            ? createElement(Widget, { entity, field, value: ctx.getValue() })
+            : formatCellValue(ctx.getValue())
+        }
       })
     )
   )

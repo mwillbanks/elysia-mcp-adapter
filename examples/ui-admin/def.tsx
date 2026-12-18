@@ -39,6 +39,7 @@ export default mcpApp({ name: 'admin', title: 'Admin' })
         notes: { widget: 'markdown' }
       },
       relations: [{ field: 'userId', entity: 'users', targetField: 'id' }],
+      table: { expandable: true },
       can: ({ action, scopes }) => action !== 'delete' || scopes.includes('orders:delete')
     })
   )

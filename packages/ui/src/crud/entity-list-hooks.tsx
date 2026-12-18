@@ -247,6 +247,7 @@ function applyUpdater<T>(set: (updater: (prev: T) => T) => void, updater: Update
  * memoization contract exactly.
  */
 export interface ListChrome {
+  bulkError?: string
   expandable: boolean
   expanded: ReadonlySet<string>
   toggleExpanded(id: string): void
@@ -286,6 +287,7 @@ export function useEntityListTable(input: {
   const queryClient = useQueryClient()
   // shortcut: selection, expansion, and column visibility live in this list mount, not persisted view state — upgrade when a view-state store exists
   const [selected, setSelected] = useState<ReadonlySet<string>>(() => new Set())
+  const [bulkError, setBulkError] = useState<string | undefined>(undefined)
   const [hidden, setHidden] = useState<ReadonlySet<string>>(() => new Set())
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(() => new Set())
   const baseColumns = useMemo(() => entityColumns(entity), [entity])
@@ -296,7 +298,7 @@ export function useEntityListTable(input: {
             {
               id: 'select',
               header: () =>
-                selected.size > 0 ? (
+                selected.size > 0 && entity.views.delete ? (
                   <Button
                     variant="destructive"
                     size="sm"
@@ -307,13 +309,23 @@ export function useEntityListTable(input: {
                         return selected.has(id) && allows('delete', record)
                       })
                       void (async () => {
-                        for (const record of pending) {
-                          await client.callEntity(entity, 'delete', {
-                            [idArgKey(entity, 'delete')]: record[entity.idField]
-                          })
+                        const deleted: string[] = []
+                        try {
+                          for (const record of pending) {
+                            await client.callEntity(entity, 'delete', {
+                              [idArgKey(entity, 'delete')]: record[entity.idField]
+                            })
+                            deleted.push(String(record[entity.idField] ?? ''))
+                          }
+                        } catch (error) {
+                          setBulkError(error instanceof Error ? error.message : 'Delete failed')
                         }
-                        setSelected(new Set())
-                        await invalidateEntityQueries(queryClient, entity.key)
+                        setSelected((prev) => {
+                          const next = new Set(prev)
+                          for (const id of deleted) next.delete(id)
+                          return next
+                        })
+                        if (deleted.length) await invalidateEntityQueries(queryClient, entity.key)
                       })()
                     }}
                   >
@@ -323,11 +335,18 @@ export function useEntityListTable(input: {
               cell: ({ row }: { row: { original: Row } }) => {
                 const id = String(row.original[entity.idField] ?? '')
                 return (
-                  <Checkbox
-                    aria-label={`Select ${id}`}
-                    checked={selected.has(id)}
-                    onCheckedChange={() => toggleSet(setSelected, id)}
-                  />
+                  <span className="inline-flex items-center gap-2">
+                    <Checkbox
+                      aria-label={`Select ${id}`}
+                      checked={selected.has(id)}
+                      onCheckedChange={() => toggleSet(setSelected, id)}
+                    />
+                    {bulkError && row.index === 0 ? (
+                      <span role="alert" className="text-sm text-destructive">
+                        {bulkError}
+                      </span>
+                    ) : null}
+                  </span>
                 )
               }
             }
@@ -348,7 +367,15 @@ export function useEntityListTable(input: {
       }
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [baseColumns, entity, selected, input.items, options.bulkSelect, ...input.columnsDeps]
+    [
+      baseColumns,
+      entity,
+      selected,
+      bulkError,
+      input.items,
+      options.bulkSelect,
+      ...input.columnsDeps
+    ]
   )
   const table = useTable({
     features: entityTableFeatures,
@@ -376,6 +403,7 @@ export function useEntityListTable(input: {
     rowCount: input.support.serverPagination || input.limitOnly ? input.total : undefined
   })
   const listChrome: ListChrome = {
+    bulkError,
     expandable: options.expandable,
     expanded,
     toggleExpanded: (id) => toggleSet(setExpanded, id),

@@ -132,6 +132,7 @@ describe('ui-admin example', () => {
     expect(orders.fields.find((f: any) => f.name === 'notes')).toMatchObject({
       widget: 'markdown'
     })
+    expect(orders.table).toMatchObject({ expandable: true })
   })
 
   test('orders.metrics groups orders by status into count and total', async () => {

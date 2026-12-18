@@ -153,7 +153,7 @@ export function wrapToolArgs(
  * name (`/orders/:orderId` → `orderId`, from params schema or the path
  * template) when the manifest carries route ops, else the record's `idField`.
  */
-export function idArgKey(entity: ManifestEntity, verb: Verb = 'get'): string {
+export function idArgKey(entity: ManifestEntity, verb: string = 'get'): string {
   for (const v of [verb, 'get'] as const) {
     const first = Object.keys(schemaProperties(entity.routeOps?.[v]?.paramsSchema))[0]
     if (first) return first

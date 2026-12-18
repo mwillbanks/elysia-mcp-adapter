@@ -2943,6 +2943,127 @@ describe('code and markdown widgets render (review fix)', () => {
   })
 })
 
+describe('review fixes', () => {
+  const tableEntity = () =>
+    users({
+      table: {
+        rowMenu: 'menu',
+        bulkSelect: true,
+        expandable: true,
+        customActions: [{ id: 'track', label: 'Track', tool: 'orders.track' }]
+      }
+    })
+
+  it('bulk delete keeps the selection and reports the error when the delete tool throws', async () => {
+    const entity = tableEntity()
+    const { client } = fakeClient(({ verb }) => {
+      if (verb === 'list') return { items: ROWS }
+      throw new McpUiToolError('db down')
+    })
+    render(<EntityListView entity={entity} entities={[entity]} />, client)
+    await flush()
+    click(document.querySelector('[aria-label="Select 1"]')!)
+    await flush()
+    click(buttonByText('Delete selected')!)
+    await flush()
+    expect(text()).toContain('db down')
+    expect((document.querySelector('[aria-label="Select 1"]') as HTMLInputElement).checked).toBe(
+      true
+    )
+  })
+
+  it('bulk delete leaves rows it is not allowed to delete still selected', async () => {
+    const entity = tableEntity()
+    const can = ({ action, record }: { action: string; record?: unknown }) =>
+      action !== 'delete' || (record as Row | undefined)?.id === '1'
+    const { client } = fakeClient(({ verb }) => (verb === 'list' ? { items: ROWS } : { ok: true }))
+    client.host = { user: { id: 'me' }, scopes: [] }
+    const el = document.createElement('div')
+    document.body.appendChild(el)
+    root = createRoot(el)
+    act(() => {
+      root!.render(
+        <QueryClientProvider
+          client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
+        >
+          <RegistryProvider
+            config={
+              {
+                name: 'admin',
+                entities: [{ key: 'users', can }],
+                routes: [],
+                widgets: [],
+                include: [],
+                exclude: []
+              } as McpAppConfig
+            }
+            client={client}
+          >
+            <McpUiProvider client={client}>
+              <EntityListView entity={entity} entities={[entity]} />
+            </McpUiProvider>
+          </RegistryProvider>
+        </QueryClientProvider>
+      )
+    })
+    await flush()
+    click(document.querySelector('[aria-label="Select 1"]')!)
+    click(document.querySelector('[aria-label="Select 2"]')!)
+    await flush()
+    click(buttonByText('Delete selected')!)
+    await flush()
+    expect((document.querySelector('[aria-label="Select 2"]') as HTMLInputElement).checked).toBe(
+      true
+    )
+  })
+
+  it('a custom row action sends the path-derived id argument name', async () => {
+    const entity = tableEntity()
+    entity.routeOps = {
+      get: { path: '/users/:userId', paramsSchema: { properties: { userId: { type: 'string' } } } }
+    } as unknown as ManifestEntity['routeOps']
+    const toolCalls: { tool: string; args?: Row }[] = []
+    const { client } = fakeClient(({ verb }) => (verb === 'list' ? { items: ROWS } : { ok: true }))
+    client.call = async (tool, args) => {
+      toolCalls.push({ tool, args })
+      return { ok: true }
+    }
+    render(<EntityListView entity={entity} entities={[entity]} />, client)
+    await flush()
+    click(document.querySelector('[aria-label="Row actions"]')!)
+    await flush()
+    click(buttonByText('Track')!)
+    await flush()
+    expect(toolCalls).toContainEqual({ tool: 'orders.track', args: { userId: '1' } })
+  })
+
+  it('list cells render the code and markdown widgets', async () => {
+    const entity = users({
+      fields: [
+        ...users().fields,
+        { name: 'notes', type: 'string', label: 'Notes', required: false, widget: 'markdown' }
+      ]
+    })
+    const { client } = fakeClient(() => ({ items: [{ ...ROWS[0], notes: '# Hello' }] }))
+    render(<EntityListView entity={entity} entities={[entity]} />, client)
+    await flush()
+    expect(document.querySelector('h1')).toBeTruthy()
+  })
+
+  it('an expanded row shows array items but not other nested objects', async () => {
+    const entity = users({ table: { expandable: true } })
+    const { client } = fakeClient(() => ({
+      items: [{ ...ROWS[0], items: [{ id: 'i1', label: 'Widget' }], meta: { secret: 'hidden' } }]
+    }))
+    render(<EntityListView entity={entity} entities={[entity]} />, client)
+    await flush()
+    click(document.querySelector('[aria-label="Expand row"]')!)
+    await flush()
+    expect(text()).toContain('Widget')
+    expect(text()).not.toContain('hidden')
+  })
+})
+
 describe('relation links in detail (Task 5)', () => {
   it('relation value renders as a link that navigates to the related record detail', async () => {
     const entity = users()

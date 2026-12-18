@@ -14,6 +14,7 @@ import { DropdownMenu, DropdownMenuItem } from '../components/ui/dropdown-menu.j
 import { useOptionalMcpUiClient } from '../data/hooks.js'
 import type { ListChrome } from './entity-list-hooks.js'
 import { Input } from '../components/ui/input.js'
+import { idArgKey } from '../args.js'
 import {
   Table,
   TableBody,
@@ -92,7 +93,9 @@ function RowMenuItems({
         <DropdownMenuItem
           key={action.id}
           onSelect={() => {
-            void client?.call(action.tool, { [entity.idField]: record[entity.idField] })
+            void client?.call(action.tool, {
+              [idArgKey(entity, action.tool)]: record[entity.idField]
+            })
           }}
         >
           {action.label}
@@ -212,7 +215,7 @@ interface TableLike {
 }
 
 function nestedEntries(record: Row): Array<[string, unknown]> {
-  return Object.entries(record).filter(([, value]) => value !== null && typeof value === 'object')
+  return Object.entries(record).filter(([, value]) => Array.isArray(value))
 }
 
 function nestedText(value: unknown): string {
