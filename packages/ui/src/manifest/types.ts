@@ -27,6 +27,8 @@ export interface ManifestField {
   enum?: readonly (string | number | boolean | null)[]
   options?: readonly { value: string | number | boolean | null; label: string }[]
   order?: number
+  /** When false, the field stays on the detail page and is omitted from the list. */
+  list?: boolean
   /** Raw JSON Schema fragment the field was inferred from. */
   schema?: Record<string, unknown>
 }

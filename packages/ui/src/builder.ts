@@ -60,8 +60,8 @@ export class McpAppBuilder {
   }
 
   // fallow-ignore-next-line unused-class-member
-  route(path: string, component: ComponentType<any>): this {
-    this.config.routes.push({ path, component })
+  route(path: string, component: ComponentType<any>, title?: string): this {
+    this.config.routes.push({ path, component, ...(title ? { title } : {}) })
     return this
   }
 

@@ -96,7 +96,7 @@ describe('ui-admin example', () => {
     // Zero-config inferred entity, scoped only by .include('users.*').
     expect(byKey.users.tools).toMatchObject({ list: 'users.list', get: 'users.get' })
     // Declared entity: field override landed on the inferred field.
-    expect(byKey.orders.fields.find((f: any) => f.name === 'total').label).toBe('Order total')
+    expect(byKey.orders.fields.find((f: any) => f.name === 'total').label).toBe('Total')
     expect(byKey.orders.widgets ?? manifest.widgets).toContainEqual(
       expect.objectContaining({ name: 'orders.track', tool: 'orders.track' })
     )
@@ -107,19 +107,26 @@ describe('ui-admin example', () => {
 
   test('orders list carries userId, items, config, and notes; manifest declares the relation and widgets', async () => {
     const list = await rpc('tools/call', { name: 'orders.list', arguments: {} })
-    expect(list.result.structuredContent).toEqual(
+    expect(list.result.structuredContent.items).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
           userId: '1',
+          reference: 'ORD-1000',
           items: [
-            { id: 'i1', label: 'Widget' },
-            { id: 'i2', label: 'Docs' }
+            { sku: 'PST-001', product: 'Midnight Poster', qty: 1, price: 24 },
+            { sku: 'PST-014', product: 'Harbor Print', qty: 1, price: 18.5 }
           ],
-          config: 'export const fee = 42.5\n',
-          notes: '# Pending\nShips tomorrow.\n'
+          city: 'Portland'
         })
       ])
     )
+    expect(list.result.structuredContent.total).toBeGreaterThan(10)
+    const page2 = await rpc('tools/call', {
+      name: 'orders.list',
+      arguments: { query: { page: 2, pageSize: 10 } }
+    })
+    expect(page2.result.structuredContent.page).toBe(2)
+    expect(page2.result.structuredContent.items).toHaveLength(10)
 
     const manifest = injectedManifest(
       (await rpc('resources/read', { uri: 'ui://admin/index.html' })).result.contents[0].text
@@ -140,17 +147,17 @@ describe('ui-admin example', () => {
     const metricsTool = tools.result.tools.find((t: any) => t.name === 'orders.metrics')
     expect(metricsTool._meta.ui).toMatchObject({ resourceUri: 'ui://admin/admin.metrics.html' })
     const metrics = await rpc('tools/call', { name: 'orders.metrics', arguments: {} })
-    expect(metrics.result.structuredContent).toEqual({
-      byStatus: [
-        { status: 'pending', count: 1, total: 42.5 },
-        { status: 'shipped', count: 1, total: 7 }
-      ]
-    })
+    const byStatus = metrics.result.structuredContent.byStatus as {
+      count: number
+      total: number
+    }[]
+    expect(byStatus.reduce((sum, row) => sum + row.count, 0)).toBe(24)
   })
 
   test('server can hides orders.delete without the scope, shows it with', async () => {
     const denied = injectedManifest(
-      (await rpc('resources/read', { uri: 'ui://admin/index.html' })).result.contents[0].text
+      (await rpc('resources/read', { uri: 'ui://admin/index.html' }, { 'x-demo-scopes': '' }))
+        .result.contents[0].text
     )
     const orders = denied.entities.find((e: any) => e.key === 'orders')
     expect(orders.tools.delete).toBeUndefined()

@@ -159,12 +159,13 @@ function useNavItems(
   return useMemo(() => {
     // Only entities with a concrete list route get a nav link. Detail-only
     // entities are omitted (their detail path needs a record id).
-    const items: NavItem[] = navEntities(manifest.entities).flatMap((entity) => {
+    const items: NavItem[] = (config?.routes ?? []).map((route) => ({
+      label: route.title ?? route.path,
+      path: route.path
+    }))
+    for (const entity of navEntities(manifest.entities)) {
       const path = resolvedByKey.get(entity.key)?.routes.list?.path
-      return path ? [{ label: entity.title, path, entityKey: entity.key }] : []
-    })
-    for (const route of config?.routes ?? []) {
-      items.push({ label: route.path, path: route.path })
+      if (path) items.push({ label: entity.title, path, entityKey: entity.key })
     }
     return items
   }, [manifest.entities, config?.routes, resolvedByKey])

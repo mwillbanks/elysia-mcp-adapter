@@ -1,4 +1,3 @@
-import { createElement } from 'react'
 import {
   columnFilteringFeature,
   createColumnHelper,
@@ -13,7 +12,6 @@ import type { ColumnFiltersState, SortingState } from '@tanstack/react-table'
 import { listPageArgs, type TableStateArgs } from '../paging.js'
 import type { CustomRowAction, TableOptions } from '../config.js'
 import type { ManifestEntity } from '../manifest/types.js'
-import { widgetForField } from '../crud/field-widgets.js'
 
 export type Row = Record<string, unknown>
 
@@ -78,18 +76,31 @@ export function resolveTableOptions(table: TableOptions | undefined): ResolvedTa
   }
 }
 
-export function entityColumns(entity: ManifestEntity) {
+/** One line for a table cell. Arrays and objects are not dumped as JSON;
+ * the detail view and the expanded row show the real value. */
+export function listCellText(value: unknown): string {
+  if (Array.isArray(value)) return value.length === 1 ? '1 item' : `${value.length} items`
+  if (value !== null && typeof value === 'object') return ''
+  const text = formatCellValue(value)
+    .replace(/[#*_`]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+  return text.length > 72 ? `${text.slice(0, 69)}…` : text
+}
+
+export function entityColumns(
+  entity: ManifestEntity,
+  render?: (field: ManifestEntity['fields'][number], value: unknown, row: Row) => unknown
+) {
   return columnHelper.columns(
-    entity.fields.map((field) =>
-      columnHelper.accessor(field.name, {
-        header: field.label,
-        cell: (ctx) => {
-          const Widget = widgetForField(field)
-          return Widget
-            ? createElement(Widget, { entity, field, value: ctx.getValue() })
-            : formatCellValue(ctx.getValue())
-        }
-      })
-    )
+    entity.fields
+      .filter((field) => field.list !== false)
+      .map((field) =>
+        columnHelper.accessor(field.name, {
+          header: field.label,
+          cell: (ctx) =>
+            render ? render(field, ctx.getValue(), ctx.row.original) : listCellText(ctx.getValue())
+        })
+      )
   )
 }

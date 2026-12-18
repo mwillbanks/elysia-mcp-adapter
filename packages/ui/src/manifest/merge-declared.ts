@@ -281,14 +281,18 @@ function applyFieldOverride(
     fields.push(field)
   }
   if (override.hidden) return fields.filter((f) => f.name !== name)
+  copyFieldOverride(field, override)
+  return fields
+}
+
+function copyFieldOverride(field: ManifestField, override: DeclaredFieldOverride) {
   if (override.label !== undefined) field.label = override.label
   if (override.widget !== undefined) field.widget = override.widget
   if (override.required !== undefined) field.required = override.required
   if (override.readOnly !== undefined) field.readOnly = override.readOnly
   if (override.order !== undefined) field.order = override.order
+  if (override.list !== undefined) field.list = override.list
   if (override.options !== undefined) field.options = override.options
-  // `component` overrides are client-side registry concerns; the wire manifest drops them.
-  return fields
 }
 
 function mergeDeclaredFields(entity: ManifestEntity, declared: DeclaredEntity): ManifestField[] {

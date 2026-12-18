@@ -84,4 +84,13 @@ describe('extractRecord', () => {
   it('collectionKey holding an array unwraps to its first element', () => {
     expect(extractRecord(entity({ collectionKey: 'users' }), { users: rows })).toEqual(rows[0])
   })
+
+  it('does not unwrap a record that has its own items array', () => {
+    const order = { id: '9', total: 42, items: [{ sku: 'PST-001', qty: 1 }] }
+    expect(extractRecord(entity(), order)).toEqual(order)
+  })
+
+  it('still unwraps a bare items envelope', () => {
+    expect(extractRecord(entity(), { items: rows, total: 2 })).toEqual(rows[0])
+  })
 })

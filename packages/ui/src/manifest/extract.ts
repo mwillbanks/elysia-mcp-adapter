@@ -27,13 +27,24 @@ export function extractList(entity: EntityRef, payload: unknown): ExtractedList 
 /** Canonical record extraction: unwraps item/record envelopes, else the payload itself. */
 export function extractRecord(entity: EntityRef, payload: unknown): unknown {
   if (Array.isArray(payload)) return payload[0]
-  if (isRecord(payload)) {
-    for (const key of [entity.collectionKey, 'item', 'record'] as const) {
-      if (!key) continue
-      if (isRecord(payload[key])) return payload[key]
-      if (Array.isArray(payload[key])) return payload[key][0]
-    }
-    if (Array.isArray(payload.items)) return payload.items[0]
+  if (!isRecord(payload)) return payload
+  return unwrapRecord(entity, payload) ?? payload
+}
+
+function unwrapRecord(entity: EntityRef, payload: Record<string, unknown>): unknown {
+  for (const key of [entity.collectionKey, 'item', 'record'] as const) {
+    if (!key) continue
+    if (isRecord(payload[key])) return payload[key]
+    if (Array.isArray(payload[key])) return payload[key][0]
   }
-  return payload
+  // `{ items: [record] }` is a list envelope. A record with its own `items`
+  // array (order line items) is not.
+  if (Array.isArray(payload.items) && isListEnvelope(payload)) return payload.items[0]
+  return undefined
+}
+
+const ENVELOPE_KEYS = new Set(['items', 'page', 'total', 'nextCursor', 'cursor'])
+
+function isListEnvelope(payload: Record<string, unknown>): boolean {
+  return Object.keys(payload).every((key) => ENVELOPE_KEYS.has(key))
 }

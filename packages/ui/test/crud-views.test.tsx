@@ -886,7 +886,7 @@ describe('search debounce', () => {
           toolName: 'users.list',
           method: 'GET',
           path: '/users',
-          querySchema: { type: 'object', properties: { role: { type: 'string' } } }
+          querySchema: { type: 'object', properties: { city: { type: 'string' } } }
         }
       }
     })
@@ -894,7 +894,7 @@ describe('search debounce', () => {
     render(<EntityListView entity={entity} entities={[entity]} />, client)
     await flush()
     const input = document.querySelector(
-      'input[aria-label="Filter role"]'
+      'input[aria-label="Filter city"]'
     ) as HTMLInputElement | null
     expect(input).toBeTruthy()
     setValue(input!, 'a')
@@ -904,9 +904,9 @@ describe('search debounce', () => {
       await new Promise((resolve) => setTimeout(resolve, 350))
     })
     await flush()
-    const filtered = calls.filter((c) => c.verb === 'list' && c.args?.role !== undefined)
+    const filtered = calls.filter((c) => c.verb === 'list' && c.args?.city !== undefined)
     expect(filtered.length).toBe(1)
-    expect(filtered[0]?.args?.role).toBe('admin')
+    expect(filtered[0]?.args?.city).toBe('admin')
   })
 })
 
@@ -2450,7 +2450,7 @@ describe('filter-only contract (client pagination, server filter args)', () => {
       false
     )
 
-    const control = document.querySelector('input[aria-label="Filter role"]') as HTMLInputElement
+    const control = document.querySelector('select[aria-label="Filter role"]') as HTMLSelectElement
     expect(control).toBeTruthy()
     setValue(control, 'admin')
     // Filter inputs debounce ~250ms like search.
@@ -3047,7 +3047,8 @@ describe('review fixes', () => {
     const { client } = fakeClient(() => ({ items: [{ ...ROWS[0], notes: '# Hello' }] }))
     render(<EntityListView entity={entity} entities={[entity]} />, client)
     await flush()
-    expect(document.querySelector('h1')).toBeTruthy()
+    expect(document.querySelector('h1')).toBeNull()
+    expect(text()).toContain('Hello')
   })
 
   it('an expanded row shows array items but not other nested objects', async () => {

@@ -55,6 +55,8 @@ export interface DeclaredFieldOverride {
   required?: boolean
   readOnly?: boolean
   order?: number
+  /** Omit from the list table. The field still shows on the detail page. */
+  list?: boolean
   options?: readonly { value: string | number | boolean | null; label: string }[]
   relation?: DeclaredRelation
 }
@@ -130,6 +132,8 @@ export interface DeclaredEntity {
 export interface AppRouteDefinition {
   path: string
   component: ComponentType<any>
+  /** Nav label. Falls back to the path. */
+  title?: string
 }
 
 export interface WidgetOptions {

@@ -80,6 +80,8 @@ function EntityListInner({ entity, entities, navigate, client }: EntityListViewP
     setSortingState: list.setSortingState,
     setColumnFiltersState: list.setColumnFiltersState,
     allows,
+    entities,
+    navigate,
     actions: {
       onView: openDetail,
       onEdit: (record) => openForm('update', record),
@@ -121,7 +123,9 @@ function EntityListInner({ entity, entities, navigate, client }: EntityListViewP
       <ListToolbar
         entity={entity}
         support={support}
+        items={items}
         searchInput={list.searchInput}
+        onOpen={openDetail}
         onSearchInput={(value) => {
           list.setSearchInput(value)
           list.resetToFirstPage()

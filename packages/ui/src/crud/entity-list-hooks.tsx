@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { createElement, useEffect, useMemo, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import {
   useTable,
@@ -30,7 +30,7 @@ import {
 } from '../data/table.js'
 import { Button } from '../components/ui/button.js'
 import { Checkbox } from '../components/ui/checkbox.js'
-import { ListActionsCell, type ListActions } from './entity-list-parts.js'
+import { ListActionsCell, ListFieldCell, type ListActions } from './entity-list-parts.js'
 import { advanceListArgs, pageSignature, seenVisitorState } from '../paging.js'
 
 /** Servers may cap the requested size: once page 1 settles, the observed
@@ -279,6 +279,8 @@ export function useEntityListTable(input: {
   setColumnFiltersState: (updater: (p: ColumnFiltersState) => ColumnFiltersState) => void
   allows(action: 'get' | 'update' | 'delete', record?: Row): boolean
   actions: ListActions
+  entities?: readonly ManifestEntity[]
+  navigate?: (action: import('./registry-parts.js').CrudNavigateAction) => void
   columnsDeps: readonly unknown[]
 }) {
   const { entity, actions, allows } = input
@@ -290,7 +292,20 @@ export function useEntityListTable(input: {
   const [bulkError, setBulkError] = useState<string | undefined>(undefined)
   const [hidden, setHidden] = useState<ReadonlySet<string>>(() => new Set())
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(() => new Set())
-  const baseColumns = useMemo(() => entityColumns(entity), [entity])
+  const baseColumns = useMemo(
+    () =>
+      entityColumns(entity, (field, value, row) =>
+        createElement(ListFieldCell, {
+          entity,
+          entities: input.entities,
+          field,
+          value,
+          record: row,
+          navigate: input.navigate
+        })
+      ),
+    [entity, input.entities, input.navigate]
+  )
   const columns = useMemo(
     () => [
       ...(options.bulkSelect

@@ -72,6 +72,50 @@ function RelationValue({
   )
 }
 
+function detailText(field: ManifestField, value: unknown): string {
+  if ((field.name === 'total' || field.name === 'price') && typeof value === 'number') {
+    return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(value)
+  }
+  if (field.name === 'placedAt' || field.format === 'date-time') {
+    const date = new Date(String(value))
+    if (!Number.isNaN(date.getTime())) return date.toLocaleString()
+  }
+  if (field.name === 'status' && typeof value === 'string') {
+    return value.charAt(0).toUpperCase() + value.slice(1)
+  }
+  return formatCellValue(value)
+}
+
+function DetailItems({ items }: { items: unknown[] }) {
+  const rows = items.filter((item) => item !== null && typeof item === 'object') as Row[]
+  const keys = Object.keys(rows[0] ?? {}).filter((key) => key !== 'id')
+  if (!rows.length || !keys.length) return <>{formatCellValue(items)}</>
+  return (
+    <table className="text-sm">
+      <thead>
+        <tr>
+          {keys.map((key) => (
+            <th key={key} className="px-2 py-1 text-left text-xs capitalize text-muted-foreground">
+              {key}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((row, index) => (
+          <tr key={String(row.id ?? index)}>
+            {keys.map((key) => (
+              <td key={key} className="px-2 py-1">
+                {formatCellValue(row[key])}
+              </td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )
+}
+
 function DetailFieldRow({
   entity,
   entities,
@@ -93,8 +137,10 @@ function DetailFieldRow({
       <RelationValue related={related} relation={relation} value={value} navigate={navigate} />
     ) : Widget ? (
       <Widget entity={entity} field={field} value={value} />
+    ) : Array.isArray(value) ? (
+      <DetailItems items={value} />
     ) : (
-      formatCellValue(value)
+      detailText(field, value)
     )
   return (
     <div className="contents">

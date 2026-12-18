@@ -14,48 +14,154 @@ const metricsHtml = await Bun.file(
 const userSchema = t.Object({ id: t.String(), email: t.String(), name: t.String() })
 const orderSchema = t.Object({
   id: t.String(),
+  reference: t.String(),
   status: t.String(),
   total: t.Number(),
   userId: t.String(),
-  items: t.Array(t.Object({ id: t.String(), label: t.String() })),
+  placedAt: t.String(),
+  city: t.String(),
+  address: t.String(),
+  items: t.Array(
+    t.Object({
+      sku: t.String(),
+      product: t.String(),
+      qty: t.Number(),
+      price: t.Number()
+    })
+  ),
   config: t.String(),
   notes: t.String()
 })
 
-let users = [
-  { id: '1', email: 'ada@example.dev', name: 'Ada' },
-  { id: '2', email: 'grace@example.dev', name: 'Grace' }
+const userNames = [
+  'Ada',
+  'Grace',
+  'Lin',
+  'Ken',
+  'Nia',
+  'Omar',
+  'Priya',
+  'Quinn',
+  'Rosa',
+  'Sam',
+  'Tara',
+  'Uma'
 ]
-let orders = [
-  {
-    id: '9',
-    status: 'pending',
-    total: 42.5,
-    userId: '1',
-    items: [
-      { id: 'i1', label: 'Widget' },
-      { id: 'i2', label: 'Docs' }
-    ],
-    config: 'export const fee = 42.5\n',
-    notes: '# Pending\nShips tomorrow.\n'
-  },
-  {
-    id: '10',
-    status: 'shipped',
-    total: 7,
-    userId: '2',
-    items: [{ id: 'i3', label: 'Cable' }],
-    config: 'export const fee = 7\n',
-    notes: '# Shipped\nDelivered.\n'
+let users = userNames.map((name, index) => ({
+  id: String(index + 1),
+  email: `${name.toLowerCase()}@example.dev`,
+  name
+}))
+
+const statuses = ['pending', 'shipped', 'cancelled'] as const
+const catalog = [
+  { sku: 'PST-001', product: 'Midnight Poster', price: 24 },
+  { sku: 'PST-014', product: 'Harbor Print', price: 18.5 },
+  { sku: 'PST-022', product: 'Northline Map', price: 32 },
+  { sku: 'FRM-003', product: 'Oak Frame', price: 16 }
+]
+const cities = ['Portland', 'Austin', 'Chicago', 'Denver', 'Seattle', 'Boston']
+
+function lineItems(seed: number) {
+  const count = 1 + (seed % 3)
+  return Array.from({ length: count }, (_, index) => {
+    const product = catalog[(seed + index) % catalog.length]!
+    const qty = 1 + ((seed + index) % 2)
+    return {
+      sku: product.sku,
+      product: product.product,
+      qty,
+      price: product.price
+    }
+  })
+}
+
+function shippingConfig(seed: number) {
+  return JSON.stringify(
+    {
+      carrier: seed % 2 === 0 ? 'UPS' : 'USPS',
+      service: seed % 3 === 0 ? 'Ground' : 'Priority',
+      signature: seed % 4 === 0
+    },
+    null,
+    2
+  )
+}
+
+let orders = Array.from({ length: 24 }, (_, index) => {
+  const items =
+    index === 0
+      ? [
+          { sku: 'PST-001', product: 'Midnight Poster', qty: 1, price: 24 },
+          { sku: 'PST-014', product: 'Harbor Print', qty: 1, price: 18.5 }
+        ]
+      : lineItems(index)
+  const total = Math.round(items.reduce((sum, item) => sum + item.qty * item.price, 0) * 100) / 100
+  const status = index === 0 ? 'pending' : statuses[index % statuses.length]!
+  const name = userNames[index % userNames.length]!
+  return {
+    id: index === 0 ? '9' : String(10 + index - 1),
+    reference: `ORD-${String(1000 + index)}`,
+    status,
+    total,
+    userId: String((index % userNames.length) + 1),
+    placedAt: new Date(Date.UTC(2026, 11, 18 - (index % 20), 15, index % 60)).toISOString(),
+    city: cities[index % cities.length]!,
+    address: `${100 + index} Market Street, ${cities[index % cities.length]}`,
+    items,
+    config: shippingConfig(index),
+    notes: `Leave with the front desk if ${name} is out.\n\n**Status:** ${status}.`
   }
-]
+})
+
+const pageQuery = {
+  page: t.Optional(t.Numeric()),
+  pageSize: t.Optional(t.Numeric()),
+  search: t.Optional(t.String()),
+  sort: t.Optional(t.String())
+}
+
+function pageRows<T extends Record<string, unknown>>(
+  rows: T[],
+  query: { page?: number; pageSize?: number; search?: string; sort?: string; status?: string },
+  searchFields: (keyof T)[]
+) {
+  const term = (query.search ?? '').toLowerCase()
+  let filtered = term
+    ? rows.filter((row) =>
+        searchFields.some((field) =>
+          String(row[field] ?? '')
+            .toLowerCase()
+            .includes(term)
+        )
+      )
+    : [...rows]
+  if (query.status) filtered = filtered.filter((row) => String(row.status) === query.status)
+  if (query.sort) {
+    const desc = query.sort.startsWith('-')
+    const key = desc ? query.sort.slice(1) : query.sort
+    filtered.sort((a, b) =>
+      String(a[key] ?? '').localeCompare(String(b[key] ?? ''), undefined, { numeric: true })
+    )
+    if (desc) filtered.reverse()
+  }
+  const pageSize = Number(query.pageSize) > 0 ? Number(query.pageSize) : 10
+  const page = Number(query.page) > 0 ? Number(query.page) : 1
+  const start = (page - 1) * pageSize
+  return { items: filtered.slice(start, start + pageSize), page, total: filtered.length }
+}
 
 export const app = new Elysia()
   .use(mcp({ extensions: { apps: {} }, transport: { allowedOrigins: ['http://localhost:3000'] } }))
   // Inferred-only entity: these route-backed tools are picked up by manifest
   // inference once def.tsx includes `users.*`.
-  .get('/users', () => users, {
-    response: t.Array(userSchema),
+  .get('/users', ({ query }) => pageRows(users, query, ['name', 'email']), {
+    query: t.Object(pageQuery),
+    response: t.Object({
+      items: t.Array(userSchema),
+      page: t.Number(),
+      total: t.Number()
+    }),
     mcp: { name: 'users.list' }
   })
   .get('/users/:id', ({ params }) => users.find((u) => u.id === params.id) ?? null, {
@@ -96,10 +202,19 @@ export const app = new Elysia()
   )
   // Declared entity (def.tsx): field overrides + server `can` layer on top of
   // the same inferred routes.
-  .get('/orders', () => orders, {
-    response: t.Array(orderSchema),
-    mcp: { name: 'orders.list' }
-  })
+  .get(
+    '/orders',
+    ({ query }) => pageRows(orders, query, ['reference', 'status', 'city', 'notes']),
+    {
+      query: t.Object({ ...pageQuery, status: t.Optional(t.String()) }),
+      response: t.Object({
+        items: t.Array(orderSchema),
+        page: t.Number(),
+        total: t.Number()
+      }),
+      mcp: { name: 'orders.list' }
+    }
+  )
   .get('/orders/:id', ({ params }) => orders.find((o) => o.id === params.id) ?? null, {
     params: t.Object({ id: t.String() }),
     response: t.Optional(orderSchema),
@@ -194,12 +309,18 @@ registerMcpApp(app, def, {
   },
   // Demo principal: comma-separated scopes in `x-demo-scopes`. Real apps
   // resolve the principal from their own auth (see resolvePrincipal docs).
-  resolvePrincipal: (request) => ({
-    scopes: (request.headers.get('x-demo-scopes') ?? '')
-      .split(',')
-      .map((s) => s.trim())
-      .filter(Boolean)
-  }),
+  // Missing header is the live demo principal (delete works in the browser).
+  // An explicit header, including an empty one, is the scope list.
+  resolvePrincipal: (request) => {
+    const raw = request.headers.get('x-demo-scopes')
+    if (raw === null) return { scopes: ['orders:delete'] }
+    return {
+      scopes: raw
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean)
+    }
+  },
   standalone: { basePath: '/admin' }
 })
 
