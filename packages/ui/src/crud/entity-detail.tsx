@@ -11,6 +11,7 @@ import { EntityError, EntityLoading } from './states.js'
 import {
   entityViewKey,
   presentationFor,
+  type CrudNavigateAction,
   type EntityDetailViewProps,
   type ViewPresentation
 } from './registry-parts.js'
@@ -41,11 +42,13 @@ function findRelated(
 function RelationValue({
   related,
   relation,
-  value
+  value,
+  navigate
 }: {
   related: ManifestEntity
   relation: ManifestRelation
   value: unknown
+  navigate?: (action: CrudNavigateAction) => void
 }) {
   const query = useMcpAllRows(related, {
     enabled: value !== null && value !== undefined && typeof value !== 'object'
@@ -55,19 +58,31 @@ function RelationValue({
   }
   const found = findRelated((query.data ?? []) as Row[], relation, value)
   if (!found) return <>{formatCellValue(value)}</>
-  return <>{formatCellValue(labelOfRecord(found, relation, value))}</>
+  const label = formatCellValue(labelOfRecord(found, relation, value))
+  if (!navigate) return <>{label}</>
+  return (
+    <Button
+      variant="ghost"
+      className="px-0 text-left underline"
+      onClick={() => navigate({ view: 'detail', entity: related, id: found[relation.targetField] })}
+    >
+      {label}
+    </Button>
+  )
 }
 
 function DetailFieldRow({
   entity,
   entities,
   field,
-  value
+  value,
+  navigate
 }: {
   entity: ManifestEntity
   entities: readonly ManifestEntity[] | undefined
   field: ManifestField
   value: unknown
+  navigate?: (action: CrudNavigateAction) => void
 }) {
   const relation = entity.relations.find((r) => r.field === field.name)
   const related = relation ? entities?.find((e) => e.key === relation.entity) : undefined
@@ -76,7 +91,7 @@ function DetailFieldRow({
       <dt className="font-medium text-muted-foreground">{field.label}</dt>
       <dd>
         {related && relation ? (
-          <RelationValue related={related} relation={relation} value={value} />
+          <RelationValue related={related} relation={relation} value={value} navigate={navigate} />
         ) : (
           formatCellValue(value)
         )}
@@ -286,6 +301,7 @@ function EntityDetailInner({
             entities={entities}
             field={field}
             value={record[field.name]}
+            navigate={navigate}
           />
         ))}
       </dl>

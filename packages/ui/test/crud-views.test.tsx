@@ -2778,3 +2778,35 @@ describe('code and markdown default field widgets (Task 4)', () => {
     expect(typeof defaultFieldWidgets.markdown).toBe('function')
   })
 })
+
+describe('relation links in detail (Task 5)', () => {
+  it('relation value renders as a link that navigates to the related record detail', async () => {
+    const entity = users()
+    const teamsEntity = teams()
+    const navigated: CrudNavigateAction[] = []
+    const { client } = fakeClient(({ entityKey, verb }) => {
+      if (entityKey === 'teams' && verb === 'list')
+        return { items: [{ id: 't1', name: 'Platform' }] }
+      if (verb === 'get') return ROWS[0]
+      return { items: [] }
+    })
+    render(
+      <EntityDetailView
+        entity={entity}
+        entities={[entity, teamsEntity]}
+        record={ROWS[0]}
+        navigate={(a) => navigated.push(a)}
+      />,
+      client
+    )
+    await flush()
+    expect(text()).toContain('Platform')
+    const link = [...document.querySelectorAll('button')].find((b) =>
+      b.textContent?.includes('Platform')
+    )
+    expect(link).toBeTruthy()
+    click(link!)
+    await flush()
+    expect(navigated).toEqual([{ view: 'detail', entity: teamsEntity, id: 't1' }])
+  })
+})
