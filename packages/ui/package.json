@@ -94,6 +94,9 @@
   "peerDependencies": {
     "@modelcontextprotocol/ext-apps": "^2.0.0",
     "@mwillbanks/elysia-mcp-adapter": "^0.7.0",
+    "@tanstack/charts": "1.5.1",
+    "@tanstack/highlight": "1.2.12",
+    "@tanstack/markdown": "1.2.3",
     "@tanstack/react-form": "^1.0.0",
     "@tanstack/react-query": "^5.0.0",
     "@tanstack/react-table": "^9.0.0",
@@ -101,6 +104,15 @@
     "react-dom": "^19.0.0"
   },
   "peerDependenciesMeta": {
+    "@tanstack/charts": {
+      "optional": true
+    },
+    "@tanstack/highlight": {
+      "optional": true
+    },
+    "@tanstack/markdown": {
+      "optional": true
+    },
     "@tanstack/react-form": {
       "optional": true
     },

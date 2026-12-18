@@ -1,3 +1,5 @@
+import { highlightToHtml } from '@tanstack/highlight'
+import { Markdown } from '@tanstack/markdown/react'
 import { Input } from '../components/ui/input.js'
 import { decodeOptionValue, encodeOptionValue, NULL_OPTION_VALUE } from '../data/form.js'
 import { Select } from '../components/ui/select.js'
@@ -100,5 +102,18 @@ export const defaultFieldWidgets: Record<string, FieldWidgetComponent> = {
         onInput={(e) => onChange?.(e.currentTarget.value)}
       />
     )
+  },
+  code: function DefaultCodeFieldWidget({ value }: FieldWidgetProps) {
+    const code = value === undefined || value === null ? '' : String(value)
+    return (
+      <pre
+        className="overflow-x-auto rounded-md border border-input bg-muted p-3 text-sm"
+        dangerouslySetInnerHTML={{ __html: highlightToHtml(code) }}
+      />
+    )
+  },
+  markdown: function DefaultMarkdownFieldWidget({ value }: FieldWidgetProps) {
+    const text = value === undefined || value === null ? '' : String(value)
+    return <Markdown>{text}</Markdown>
   }
 }

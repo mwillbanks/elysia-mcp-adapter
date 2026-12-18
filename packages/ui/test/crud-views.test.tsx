@@ -21,6 +21,7 @@ import {
   type FormLike
 } from '../src/data/form.js'
 import { entityColumns, fetchAllRows, listSupport, serverListArgs } from '../src/data/table.js'
+import { defaultFieldWidgets } from '../src/crud/field-widgets.js'
 import {
   EntityDeleteDialog,
   EntityDetailView,
@@ -2768,5 +2769,12 @@ describe('EntityLoading skeleton default (Task 3)', () => {
     await flush()
     expect(text()).not.toContain('Loading…')
     expect(document.querySelector('[role="status"]')).toBeTruthy()
+  })
+})
+
+describe('code and markdown default field widgets (Task 4)', () => {
+  it('are registered in defaultFieldWidgets', () => {
+    expect(typeof defaultFieldWidgets.code).toBe('function')
+    expect(typeof defaultFieldWidgets.markdown).toBe('function')
   })
 })
