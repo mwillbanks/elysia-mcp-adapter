@@ -2713,3 +2713,48 @@ describe('delete dialog built-in close button (Task 1)', () => {
     expect(buttonByText('Close')).toBeUndefined()
   })
 })
+
+describe('form cancel button (Task 2)', () => {
+  it('create dialog form footer has a Cancel button next to the submit', async () => {
+    const entity = users({
+      views: { list: true, detail: true, create: 'dialog', update: false, delete: false }
+    })
+    const { client } = fakeClient(() => ({ items: ROWS }))
+    render(<EntityListView entity={entity} entities={[entity]} />, client)
+    await flush()
+    click(buttonByText('Create')!)
+    await flush()
+    expect(buttonByText('Create Users')).toBeTruthy()
+    expect(buttonByText('Cancel')).toBeTruthy()
+  })
+})
+
+describe('form cancel button (Task 2)', () => {
+  it('create dialog form footer has a Cancel button next to the submit', async () => {
+    const entity = users({
+      views: { list: true, detail: true, create: 'dialog', update: false, delete: false }
+    })
+    const { client } = fakeClient(() => ({ items: ROWS }))
+    render(<EntityListView entity={entity} entities={[entity]} />, client)
+    await flush()
+    click(buttonByText('Create')!)
+    await flush()
+    expect(buttonByText('Create Users')).toBeTruthy()
+    expect(buttonByText('Cancel')).toBeTruthy()
+  })
+
+  it('clicking Cancel in the inline create dialog closes the overlay', async () => {
+    const entity = users({
+      views: { list: true, detail: true, create: 'dialog', update: false, delete: false }
+    })
+    const { client } = fakeClient(() => ({ items: ROWS }))
+    render(<EntityListView entity={entity} entities={[entity]} />, client)
+    await flush()
+    click(buttonByText('Create')!)
+    await flush()
+    expect(document.querySelector('[role="dialog"]')).toBeTruthy()
+    click(buttonByText('Cancel')!)
+    await flush()
+    expect(document.querySelector('[role="dialog"]')).toBeNull()
+  })
+})

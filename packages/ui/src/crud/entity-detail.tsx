@@ -158,6 +158,7 @@ function EditChrome({
         mode="update"
         record={record}
         onSuccess={onClose}
+        onCancel={onClose}
       />
     </PresentationChrome>
   )

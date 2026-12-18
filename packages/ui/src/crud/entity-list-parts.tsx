@@ -290,6 +290,7 @@ export function FormOverlay({
         mode={state.mode}
         record={state.record}
         onSuccess={onClose}
+        onCancel={onClose}
       />
     </PresentationChrome>
   )

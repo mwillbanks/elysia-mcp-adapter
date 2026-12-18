@@ -231,8 +231,10 @@ function EntityFormInner({
   entities,
   mode,
   record,
-  onSuccess
-}: Omit<EntityFormViewProps, 'client' | 'navigate'>) {
+  onSuccess,
+  navigate,
+  onCancel
+}: Omit<EntityFormViewProps, 'client'>) {
   const mutation = useMcpMutation(entity, mode)
   const [unmapped, setUnmapped] = useState<ServerIssue[]>([])
   const [formError, setFormError] = useState<string | undefined>(undefined)
@@ -304,6 +306,8 @@ function EntityFormInner({
     )
   }
 
+  const cancel = onCancel ?? (navigate ? () => navigate({ view: 'list', entity }) : undefined)
+
   return (
     <form
       className="flex flex-col gap-4"
@@ -332,6 +336,11 @@ function EntityFormInner({
         </div>
       ) : null}
       <div className="flex justify-end gap-2">
+        {cancel ? (
+          <Button type="button" variant="outline" onClick={cancel}>
+            Cancel
+          </Button>
+        ) : null}
         <Button type="submit" disabled={mutation.isPending}>
           {mode === 'create' ? `Create ${entity.title}` : `Update ${entity.title}`}
         </Button>

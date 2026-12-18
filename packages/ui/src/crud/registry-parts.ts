@@ -54,6 +54,9 @@ export interface EntityDetailViewProps extends CrudViewProps {
 export interface EntityFormViewProps extends CrudViewProps {
   mode: FormMode
   record?: Row
+  /** Inline close action (dialog/sheet/page overlays). When absent, a
+   * routed (navigate-provided) form cancels by navigating to the list. */
+  onCancel?: () => void
 }
 
 export interface EntityDeleteDialogProps extends CrudViewProps {
