@@ -4,6 +4,11 @@ Notable changes to the Elysia MCP Adapter are documented here. Each published ve
 
 ## [Unreleased]
 
+### Added
+
+- Export `getMcpRouteMetadata(app)`, returning per-slot route schemas (`paramsSchema`, `querySchema`, `bodySchema`, `responseSchema`), the effective `inputMode`, and final post-collision tool names for route-backed tools. Also export the `McpToolDefinition` type from the core package root.
+- Add `@mwillbanks/elysia-mcp-adapter-ui`, an optional companion package for building MCP Apps, widgets, standalone apps, and schema-generated CRUD surfaces on top of this adapter. It ships runnable examples, website docs, and an Intent skill (`@mwillbanks/elysia-mcp-adapter-ui#elysia-mcp-adapter-ui`), and is wired into Release Please as an independent workspace package (no version bump yet).
+
 ## [0.7.0] - 2026-11-30
 
 ### Elysia 2 and runtime compatibility

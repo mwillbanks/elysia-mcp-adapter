@@ -11,10 +11,10 @@
   },
   "dependencies": {
     "@mwillbanks/elysia-mcp-adapter": "link:@mwillbanks/elysia-mcp-adapter",
-    "elysia": "1.4.32"
+    "elysia": "catalog:"
   },
   "devDependencies": {
-    "@types/bun": "1.4.5",
-    "typescript": "7.0.2"
+    "@types/bun": "catalog:",
+    "typescript": "catalog:"
   }
 }

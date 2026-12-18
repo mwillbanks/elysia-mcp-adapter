@@ -1,0 +1,140 @@
+{
+  "name": "@mwillbanks/elysia-mcp-adapter-ui",
+  "version": "0.1.0",
+  "description": "React UI surfaces for Elysia MCP servers: schema-generated CRUD apps, MCP App widgets, standalone admin dashboards, builder, manifest, and transport APIs.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Mike Willbanks",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mwillbanks/elysia-mcp-adapter.git",
+    "directory": "packages/ui"
+  },
+  "homepage": "https://mwillbanks.github.io/elysia-mcp-adapter/docs/extensions/apps/ui-package/",
+  "bugs": {
+    "url": "https://github.com/mwillbanks/elysia-mcp-adapter/issues"
+  },
+  "sideEffects": false,
+  "keywords": [
+    "elysia",
+    "elysiajs",
+    "mcp",
+    "model-context-protocol",
+    "mcp-apps",
+    "react",
+    "crud",
+    "admin-dashboard",
+    "tanstack-query",
+    "tanstack-form",
+    "tanstack-intent"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./src/index.ts"
+    },
+    "./server": {
+      "types": "./dist/server/index.d.ts",
+      "import": "./src/server/index.ts"
+    },
+    "./build": {
+      "types": "./dist/build/index.d.ts",
+      "import": "./src/build/index.ts"
+    },
+    "./manifest": {
+      "types": "./dist/manifest/index.d.ts",
+      "import": "./src/manifest/index.ts"
+    },
+    "./styles.css": "./src/theme/theme.css",
+    "./crud": {
+      "types": "./dist/crud/index.d.ts",
+      "import": "./src/crud/index.ts"
+    },
+    "./widgets": {
+      "types": "./dist/widgets/index.d.ts",
+      "import": "./src/widgets/index.ts"
+    },
+    "./runtime": {
+      "types": "./dist/runtime/index.d.ts",
+      "import": "./src/runtime/index.ts"
+    },
+    "./data": {
+      "types": "./dist/data/index.d.ts",
+      "import": "./src/data/index.ts"
+    },
+    "./shell": {
+      "types": "./dist/shell/index.d.ts",
+      "import": "./src/shell/index.ts"
+    },
+    "./registry": {
+      "types": "./dist/registry.d.ts",
+      "import": "./src/registry.tsx"
+    },
+    "./routing": {
+      "types": "./dist/routing.d.ts",
+      "import": "./src/routing.ts"
+    }
+  },
+  "files": [
+    "src",
+    "dist",
+    "skills",
+    "README.md"
+  ],
+  "scripts": {
+    "typecheck": "bun --bun tsc -p tsconfig.json",
+    "test": "bun test",
+    "build:types": "bun --bun tsc -p tsconfig.build.json",
+    "prepack": "bun --bun run typecheck && bun --bun run build:types"
+  },
+  "dependencies": {
+    "bun-plugin-tailwind": "catalog:",
+    "tailwindcss": "catalog:"
+  },
+  "peerDependencies": {
+    "@modelcontextprotocol/ext-apps": "^2.0.0",
+    "@mwillbanks/elysia-mcp-adapter": "^0.7.0",
+    "@tanstack/charts": "1.5.1",
+    "@tanstack/highlight": "1.2.12",
+    "@tanstack/markdown": "1.2.3",
+    "@tanstack/react-form": "^1.0.0",
+    "@tanstack/react-query": "^5.0.0",
+    "@tanstack/react-table": "^9.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@tanstack/charts": {
+      "optional": true
+    },
+    "@tanstack/highlight": {
+      "optional": true
+    },
+    "@tanstack/markdown": {
+      "optional": true
+    },
+    "@tanstack/react-form": {
+      "optional": true
+    },
+    "@tanstack/react-table": {
+      "optional": true
+    }
+  },
+  "engines": {
+    "bun": ">=1.1",
+    "node": ">=22.18"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/ext-apps": "catalog:",
+    "@mwillbanks/elysia-mcp-adapter": "link:@mwillbanks/elysia-mcp-adapter",
+    "@tanstack/react-form": "1.33.6",
+    "@tanstack/react-query": "catalog:",
+    "@tanstack/react-table": "9.3.1",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "happy-dom": "^21.0.4",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "typescript": "catalog:"
+  }
+}

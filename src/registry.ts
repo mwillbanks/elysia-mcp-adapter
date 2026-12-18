@@ -398,6 +398,7 @@ function createRouteTool(
     fileDownloads: routeMcp.fileDownloads,
     app: routeMcp.app,
     prompt: routeMcp.prompt?.render ? routeMcp.prompt : undefined,
+    route: operation,
     invoke: (args, context) => invokeRouteTool(operation, args ?? {}, inputSchema, context, options)
   }
 }

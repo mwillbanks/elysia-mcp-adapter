@@ -1,0 +1,81 @@
+---
+title: Field widgets reference
+description: Default form widgets by field kind, the field-kind mapping, and the custom widget contract.
+---
+
+Generated forms render each editable field through a _field widget_ chosen
+by kind. Kinds come from the manifest field (`format`, `widget`, enum/options
+presence, type), mapped by `fieldKindFor(field)` (exported from the package
+root and `/registry`):
+
+| Kind       | When                                   | Default widget                            |
+| ---------- | -------------------------------------- | ----------------------------------------- |
+| `email`    | `format: "email"` or `widget: "email"` | Email input                               |
+| `password` | password format/widget                 | Password input; never prefilled on update |
+| `date`     | `format: "date"`                       | Date input                                |
+| `datetime` | `format: "date-time"`                  | `datetime-local` input, ISO on submit     |
+| `number`   | numeric type                           | Number input with `step="any"`            |
+| `select`   | enum or declared options present       | Select over `enum ∪ options`              |
+| `switch`   | boolean type or `widget: "switch"`     | Switch                                    |
+| `textarea` | `widget: "textarea"`                   | Textarea                                  |
+| `text`     | everything else editable               | Text input                                |
+
+Array/object fields are not editable in v1 (no widget can round-trip them
+through text inputs without corruption); update forms resubmit their
+original record values unchanged. The identity field and `readOnly` fields
+are excluded from forms. Relation fields render the relation select (fetched
+options), not a kind widget.
+
+<auto-type-table
+  path="../../../../../../../packages/ui/src/crud/registry-parts.ts"
+  name="FieldKind"
+/>
+
+## The custom widget contract
+
+Register a custom widget per kind or per field (see
+[Customization](/docs/extensions/apps/ui-package/customization) for
+precedence). With the registry, your component receives typed values:
+
+```tsx
+function RatingField({ field, id, value, onChange, disabled }: FieldWidgetProps) {
+  return (
+    <select
+      id={id}
+      aria-label={field.label}
+      disabled={disabled}
+      value={value === null || value === undefined ? "" : String(value)}
+      onChange={(e) => onChange?.(Number(e.currentTarget.value))}
+    >
+      <option value="">Select…</option>
+      {[1, 2, 3, 4, 5].map((n) => (
+        <option key={n} value={n}>
+          {n} star{n === 1 ? "" : "s"}
+        </option>
+      ))}
+    </select>
+  );
+}
+```
+
+Contract points the form layer relies on:
+
+- `value` is the _decoded typed_ value for option fields; your `onChange`
+  receives typed values back and the form encodes them for state.
+- Clearing is signalled with `""`, `undefined`, or `null` — all pass through
+  as clears unless that exact value is a declared option.
+- Option fields validate by membership in `enum ∪ options`; declared
+  options may carry labels and typed values (including `null`, rendered as
+  the `(null)` choice).
+- Per-kind overrides never replace relation selects; per-field overrides
+  always win.
+
+<auto-type-table
+  path="../../../../../../../packages/ui/src/crud/registry-parts.ts"
+  name="FieldWidgetProps"
+/>
+
+<auto-type-table
+  path="../../../../../../../packages/ui/src/crud/registry-parts.ts"
+  name="FieldWidgetComponent"
+/>

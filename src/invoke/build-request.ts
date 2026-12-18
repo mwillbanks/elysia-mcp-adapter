@@ -19,7 +19,14 @@ export function normalizeRouteToolInput(
   options: NormalizedMcpPluginOptions
 ): RouteInvocationInput {
   const value = isRecord(args) ? args : {}
-  if (options.inputMode === 'flatten') return normalizeFlattenedInput(value, operation, options)
+  // A route-level input override declares a flat advertised schema, so its
+  // calls flatten even under the global envelope mode (metadata reports
+  // 'flatten' for such routes — invocation must match).
+  if (
+    options.inputMode === 'flatten' ||
+    routeInputSchemaForSlot(operation, 'input', options) !== undefined
+  )
+    return normalizeFlattenedInput(value, operation, options)
   return normalizeStructuredInput(value)
 }
 

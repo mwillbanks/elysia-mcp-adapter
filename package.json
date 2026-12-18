@@ -4,16 +4,38 @@
   "packageManager": "bun@1.4.5",
   "description": "Expose Elysia HTTP routes, prompts, and resources through a native-feeling MCP adapter.",
   "type": "module",
-  "workspaces": [
-    "examples/tasks",
-    "examples/auth",
-    "examples/apps-vanilla",
-    "examples/apps-react",
-    "examples/core",
-    "examples/skills",
-    "examples/experimental",
-    "examples/events"
-  ],
+  "workspaces": {
+    "packages": [
+      "packages/ui",
+      "examples/tasks",
+      "examples/auth",
+      "examples/apps-vanilla",
+      "examples/apps-react",
+      "examples/ui-admin",
+      "examples/ui-widget",
+      "examples/core",
+      "examples/skills",
+      "examples/experimental",
+      "examples/events"
+    ],
+    "catalog": {
+      "typescript": "^7.0.2",
+      "react": "^19.3.1",
+      "react-dom": "^19.3.1",
+      "@types/react": "^19.3.3",
+      "@types/react-dom": "^19.3.0",
+      "@tanstack/react-query": "5.108.7",
+      "@modelcontextprotocol/client": "2.4.0",
+      "@modelcontextprotocol/ext-apps": "2.0.4",
+      "elysia": "1.4.32",
+      "tailwindcss": "^4.3.5",
+      "bun-plugin-tailwind": "^0.1.2",
+      "@types/bun": "^1.4.5",
+      "@tanstack/charts": "1.5.1",
+      "@tanstack/highlight": "1.2.12",
+      "@tanstack/markdown": "1.2.3"
+    }
+  },
   "license": "MIT",
   "author": "Mike Willbanks",
   "repository": {
@@ -38,6 +60,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./schema": {
+      "types": "./dist/schema/index.d.ts",
+      "import": "./dist/schema/index.js"
     }
   },
   "main": "./dist/index.js",
@@ -53,7 +79,7 @@
   "scripts": {
     "build": "bun scripts/clean-dist.ts && bun --bun tsc -p tsconfig.build.json",
     "typecheck": "bun check",
-    "test": "bun test --bail",
+    "test": "bun test --bail && bun run --filter @mwillbanks/elysia-mcp-adapter-ui test",
     "lint": "bun fmt --check src test scripts examples \"*.json\" bunfig.toml",
     "format": "bun fmt src test scripts examples \"*.json\" bunfig.toml && bun run --cwd website format",
     "fallow": "bun --bun ./node_modules/fallow/bin/fallow --no-cache --fail-on-issues && bun --bun ./node_modules/fallow/bin/fallow --root website --no-cache --fail-on-issues",
@@ -69,7 +95,8 @@
     "intent:check": "intent maintainer check",
     "prepack": "bun --bun run build",
     "prepare": "bun -e \"import { existsSync } from 'node:fs'; if(existsSync('.git'))process.exit(Bun.spawnSync([process.execPath,'node_modules/husky/bin.js'],{stdout:'inherit',stderr:'inherit'}).exitCode)\"",
-    "pack:check": "bun scripts/check-packed-consumer.ts"
+    "pack:check": "bun scripts/check-packed-consumer.ts",
+    "pack:ui-check": "bun scripts/check-packed-ui-consumer.ts"
   },
   "dependencies": {
     "@opentelemetry/api-logs": "^0.223.0",
@@ -91,15 +118,15 @@
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
-    "@modelcontextprotocol/client": "2.4.0",
-    "@modelcontextprotocol/ext-apps": "2.0.4",
+    "@modelcontextprotocol/client": "catalog:",
+    "@modelcontextprotocol/ext-apps": "catalog:",
     "@sinclair/typebox": "^0.34.52",
     "@tanstack/intent": "0.5.6",
-    "@types/bun": "^1.4.5",
-    "elysia": "^1.4.32",
+    "@types/bun": "catalog:",
+    "elysia": "catalog:",
     "fallow": "^3.51.0",
     "husky": "^9.1.7",
-    "typescript": "^7.0.2",
+    "typescript": "catalog:",
     "zod": "^4.6.7"
   },
   "engines": {

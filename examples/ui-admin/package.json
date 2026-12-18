@@ -1,0 +1,31 @@
+{
+  "name": "elysia-mcp-ui-admin-example",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "bun --bun run build.ts",
+    "test": "bun test --bail",
+    "typecheck": "bun check",
+    "smoke": "bun --bun run typecheck && bun --bun run build && bun --bun run test"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/client": "catalog:",
+    "@modelcontextprotocol/ext-apps": "catalog:",
+    "@mwillbanks/elysia-mcp-adapter": "link:@mwillbanks/elysia-mcp-adapter",
+    "@mwillbanks/elysia-mcp-adapter-ui": "workspace:*",
+    "@tanstack/charts": "catalog:",
+    "@tanstack/highlight": "catalog:",
+    "@tanstack/markdown": "catalog:",
+    "@tanstack/react-query": "catalog:",
+    "elysia": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "typescript": "catalog:"
+  },
+  "packageManager": "bun@1.4.5"
+}

@@ -1,0 +1,65 @@
+---
+title: Build reference
+description: buildMcpApp, entry generation, component-buildability assertions, and build errors.
+---
+
+Import from `@mwillbanks/elysia-mcp-adapter-ui/build`. The build bundles one
+self-contained HTML per surface (`per-surface`, default) or a single shared
+HTML (`shared`). Output HTML contains the manifest/surface placeholders that
+`registerMcpApp` replaces per request.
+
+```ts
+import { buildMcpApp } from "@mwillbanks/elysia-mcp-adapter-ui/build";
+import { fileURLToPath } from "node:url";
+
+const { outputs } = await buildMcpApp(def, {
+  outdir: "./dist/mcp-ui",
+  mode: "per-surface",
+  defModule: fileURLToPath(new URL("./def.tsx", import.meta.url)),
+});
+// outputs: ["…/index.html", "…/orders.track.html"]
+```
+
+<auto-type-table
+  path="../../../../../../../packages/ui/src/build/index.ts"
+  name="BuildMcpAppOptions"
+/>
+
+<auto-type-table
+  path="../../../../../../../packages/ui/src/build/index.ts"
+  name="BuildMcpAppResult"
+/>
+
+## Rules the build enforces
+
+- **`defModule` required with components.** If the config carries any
+  component or function (widgets, custom routes, registry/field overrides,
+  client `can`), generated entries import them from the def module so the
+  bundler follows your import graph. Without it, only component-less
+  configs build — from the serialized config subset — and anything else
+  throws before building.
+- **Surface collisions throw.** A widget named `index` or named after the
+  app (or two widgets sharing a name) would overwrite the app surface file;
+  `buildMcpApp` throws `McpUiBuildCollisionError` naming the widget. Rename
+  the widget.
+- **Standalone HTML, no runtime fetches.** Bundles inline their JS/CSS; the
+  only runtime data is the injected manifest script. Keep remote origins
+  out of Apps CSP unless your host policy requires them.
+
+## Lower-level exports
+
+```ts
+function entrySource(
+  surface: string | null,
+  config: McpAppConfig,
+  opts: BuildMcpAppOptions,
+): string;
+function assertComponentBuildable(config: McpAppConfig, options: BuildMcpAppOptions): void;
+```
+
+`entrySource` returns the generated browser entry source for one surface
+(`null` = shared/all-surfaces entry). It is exported for build tooling and
+tests — most apps just call `buildMcpApp`. `assertComponentBuildable` runs
+the `defModule` check standalone, which is handy in custom build scripts
+that bundle entries themselves. `MCP_UI_MANIFEST_PLACEHOLDER` and
+`MCP_UI_SURFACE_PLACEHOLDER` are re-exported here for hand-rolled shells.

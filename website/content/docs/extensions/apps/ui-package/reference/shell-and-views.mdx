@@ -1,0 +1,112 @@
+---
+title: Shell and views reference
+description: AppShell, the default shell chrome, generated CRUD views, and their props.
+---
+
+`AppShell` (package root and `/shell`) is the generated application: sidebar
+navigation across manifest entities, routed list/detail/create/edit views,
+header/page-action slots, and delete handling, all inside the theme and
+registry providers. Prebuilt bundles mount it for you; embed it directly
+when you host the surface yourself.
+
+```tsx
+import { AppShell } from "@mwillbanks/elysia-mcp-adapter-ui";
+import { createHttpClient } from "@mwillbanks/elysia-mcp-adapter-ui";
+
+<AppShell
+  manifest={manifest}
+  config={def}
+  client={createHttpClient({ endpoint: "/mcp", manifest })}
+  title="Admin"
+  initialPath="/users"
+/>;
+```
+
+Without a `config`, the shell derives entity routes from the manifest alone
+(serialized built-entry configs take this path). `navEntities(entities)`
+returns the entities that belong in navigation (those with a list tool).
+
+<auto-type-table path="../../../../../../../packages/ui/src/shell/shell.tsx" name="AppShellProps" />
+
+## Generated CRUD views
+
+Import from `@mwillbanks/elysia-mcp-adapter-ui/crud`. Each view accepts
+`CrudViewProps` (`entity`, optional `client`, `entities` for relations,
+`navigate`, `onSuccess`) plus its own extras, reads its client from
+`McpUiProvider` when none is passed, and is wrapped by the shell's error
+boundary in app surfaces.
+
+```tsx
+import {
+  EntityDeleteDialog,
+  EntityDetailView,
+  EntityFormView,
+  EntityListView,
+} from "@mwillbanks/elysia-mcp-adapter-ui/crud";
+
+<EntityListView entity={users} entities={manifest.entities} />
+<EntityDetailView entity={users} entities={manifest.entities} record={user} />
+<EntityFormView entity={users} mode="update" record={user} onSuccess={close} />
+<EntityDeleteDialog entity={users} record={user} open={open} onOpenChange={setOpen} />
+```
+
+<auto-type-table
+  path="../../../../../../../packages/ui/src/crud/registry-parts.ts"
+  name="CrudViewProps"
+/>
+
+<auto-type-table
+  path="../../../../../../../packages/ui/src/crud/registry-parts.ts"
+  name="EntityListViewProps"
+/>
+
+<auto-type-table
+  path="../../../../../../../packages/ui/src/crud/registry-parts.ts"
+  name="EntityDetailViewProps"
+/>
+
+<auto-type-table
+  path="../../../../../../../packages/ui/src/crud/registry-parts.ts"
+  name="EntityFormViewProps"
+/>
+
+<auto-type-table
+  path="../../../../../../../packages/ui/src/crud/registry-parts.ts"
+  name="EntityDeleteDialogProps"
+/>
+
+<auto-type-table
+  path="../../../../../../../packages/ui/src/crud/registry-parts.ts"
+  name="CrudNavigateAction"
+/>
+
+<auto-type-table
+  path="../../../../../../../packages/ui/src/crud/registry-parts.ts"
+  name="ViewPresentation"
+/>
+
+`presentationFor(mode, navigate)` resolves a declared view mode to its
+runtime presentation (`page`, `dialog`, `sheet`, `navigate`, `none`).
+
+## State components
+
+`EntityLoading`, `EntityError`, and `EntityEmpty` (from `/crud`) are the
+default feedback surfaces; each delegates to the registry's resolved state
+component for the entity when one is registered, and renders its own default
+otherwise. They are what the shell boundary and views show — replace them
+via the registry rather than wrapping views.
+
+<auto-type-table
+  path="../../../../../../../packages/ui/src/crud/registry-parts.ts"
+  name="EmptyStateProps"
+/>
+
+<auto-type-table
+  path="../../../../../../../packages/ui/src/crud/registry-parts.ts"
+  name="LoadingStateProps"
+/>
+
+<auto-type-table
+  path="../../../../../../../packages/ui/src/crud/registry-parts.ts"
+  name="ErrorStateProps"
+/>

@@ -7,9 +7,29 @@ skills:
   - slug: elysia-mcp-adapter
     domain: adapter-integration
     tasks:
-      - Resolve installed Elysia versions and migrate route syntax and companion plugins.
+      - Resolve installed Elysia versions and migrate route syntax and companion
+        plugins.
       - Select existing Elysia routes and preserve their guards and validation.
       - Register standalone tools, resources, resource templates, and prompts.
       - Configure MCP HTTP transport and enforce authorization.
       - Select, upgrade, or retire MCP extension revisions.
+  - name: elysia-mcp-adapter-ui
+    slug: elysia-mcp-adapter-ui
+    domain: ui-surfaces
+    description: Use when adding @mwillbanks/elysia-mcp-adapter-ui surfaces to an
+      Elysia MCP server — schema-driven CRUD apps, tool-linked widgets,
+      standalone admin serving, manifest inference/scoping, or the server-side
+      `can` visibility boundary.
+    packages:
+      - '@mwillbanks/elysia-mcp-adapter-ui'
+    tasks:
+      - Build an MCP App or standalone Elysia-served surface from one app
+        definition (builder/config, theme, routing, serving).
+      - Generate schema-driven CRUD from Elysia route metadata with declared
+        entities, relations, and mandatory include/exclude scoping.
+      - Configure the server-side `can` visibility boundary so manifest
+        entities and per-record actions match the principal.
+      - Add tool-linked widgets with the host bridge, HTTP, or REST client.
+      - Build single-file MCP App and widget bundles (buildMcpApp, defModule).
+    covers: []
 gaps: []

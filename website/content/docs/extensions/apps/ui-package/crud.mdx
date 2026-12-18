@@ -1,0 +1,158 @@
+---
+title: Schema-generated CRUD
+description: How entities, fields, relations, and views are inferred from routes, declared, scoped, and gated.
+---
+
+Generated CRUD is the default surface: give the adapter conventional REST
+routes with named MCP tools, and the UI package infers entities, fields,
+relations, and views from the same schemas. This page explains the inference
+rules and every override that changes them. The running example is
+[examples/ui-admin](https://github.com/mwillbanks/elysia-mcp-adapter/tree/main/examples/ui-admin).
+
+## Inference: routes in, entities out
+
+Inference works per tool group. A canonical REST set — `users.list`,
+`users.get`, `users.create`, `users.update`, `users.delete` route-backed
+tools with object schemas — infers a `users` entity with:
+
+- tools mapped by verb (`list`, `get`, `create`, `update`, `delete`);
+- fields merged from request and response schemas (labels humanized, types
+  and formats preserved, enums and optionality carried over);
+- relations detected from foreign-key-shaped fields (`<name>Id` pointing at
+  another inferred entity);
+- views resolved from the available verbs: list/detail when `list`/`get`
+  exist, create/update defaulting to `page`, delete to `dialog`.
+
+Inference is deliberately conservative. Ambiguous shapes (for example a verb
+whose operation cannot be determined, or nested routes that do not group
+cleanly) degrade to read-only inferred entities with a manifest warning
+rather than guessing mutations. Warnings land on the manifest and in
+`inspectMcpUiManifest(app, def)` output — check there first when an entity
+looks wrong.
+
+Explicit `mcp.inputSchema` / `mcp.outputSchema` on a route override the
+inferred slot schemas for that tool, exactly as they do for MCP tool
+definition. The registry schema format stays JSON Schema end to end; nothing
+is translated to or from Zod or TypeBox types.
+
+## Scoping: include/exclude is mandatory
+
+Inferred entities **never ship unscoped**. Seeding a manifest is an opt-in
+decision per app definition:
+
+```ts
+mcpApp({ name: "admin" })
+  .include("users.*") // segment glob: '*' matches one segment; '*' matches all
+  .exclude("secrets.*")
+  .build();
+```
+
+Patterns are segment globs over tool names and entity keys: `users.*`
+matches every `users` verb, `secrets.*` matches the whole `secrets` entity,
+`*` matches everything. Excludes always win over includes, including an
+entity-key exclude over a declared entity, and a tool-pattern exclude over a
+declared tool mapping — if every tool of an entity filters out, the entity
+does not ship at all (no empty ghost entities). Scoping is per app
+definition: two apps on the same server never leak entities into each
+other's manifests.
+
+Declared entities (next section) ship on their own declaration and do not
+need an include match, but excludes still apply to them.
+
+## Declared entities: `crud(...)`
+
+```ts
+.entity(
+  crud("orders", {
+    tools: { list: "orders.list", get: "orders.get", /* ... */ },
+    fields: {
+      total: { label: "Order total" },
+      status: {
+        widget: "select",
+        options: [
+          { value: "pending", label: "Pending" },
+          { value: "shipped", label: "Shipped" },
+        ],
+      },
+    },
+    can: ({ action, scopes }) => action !== "delete" || scopes.includes("orders:delete"),
+  }),
+);
+```
+
+Declared config merges over the inferred entity for the same key (declared
+wins per property); with no inferable base, the declaration alone defines
+the entity. The full shape is `DeclaredEntity` — see
+[Reference: Builder](/docs/extensions/apps/ui-package/reference/builder).
+
+Field overrides (`DeclaredFieldOverride`) support `label`, `widget`,
+`component` (a per-field component), `hidden`, `required`, `readOnly`,
+`order`, `options` (declared select options beyond the schema enum), and
+`relation`. `columns` sets list column order; unlisted fields append in
+schema order. `views` accepts booleans or presentation modes
+(`'page' | 'dialog' | 'sheet' | false`) per view, including custom view
+names. `transport` picks `'mcp'` or `'rest'` per app, per entity, or per
+verb.
+
+### Relations
+
+Declare a relation explicitly when inference cannot know it:
+
+```ts
+crud("users", {
+  relations: [{ field: "teamId", entity: "teams", labelField: "name" }],
+});
+```
+
+`targetField` defaults to the related entity's `idField`. Relation fields
+render as selects populated from the related entity's list (through the same
+client transport), support clearing, and display the related record's label
+in detail views. A missing foreign key never matches an id-less related row.
+
+## The `can` boundary
+
+`can` is a visibility gate evaluated twice, at two different layers:
+
+- **Server `can`** runs while generating the manifest (it may be async). For
+  the requesting principal — auth-extension principal first, else
+  `resolvePrincipal(request)`, else allow-all — denied actions strip the
+  corresponding tools and views from that principal's manifest, and denied
+  entities disappear entirely. The manifest a principal receives therefore
+  only contains what they may see.
+- **Client `can`** additionally gates per record (it receives `record` in
+  the context) — for example hiding delete on rows you do not own. Client
+  `can` must be synchronous; a returned Promise is treated as deny.
+
+Neither layer is authorization. Tools and routes still enforce auth on every
+call; `can` only decides what the UI offers. `edit` is an alias of
+`update`: denying `update` also denies `edit`, and no view setting can
+resurrect a denied action.
+
+## Generated view behavior
+
+- **List** — server pagination, sorting, and filtering when the list tool's
+  schema declares those arguments; client paging over the fetched set
+  otherwise (including `limit`-only contracts, fetched fully). Deleting the
+  last row of the last page steps back a page instead of stranding on an
+  empty page. Page counts only trust a server `total` when paging is
+  actually server/limit-driven.
+- **Detail** — field display with relation labels resolved, edit/delete
+  affordances gated by tools + `can`.
+- **Create/update forms** — fields derived from schemas with types, formats,
+  required/enum validation, and server-issue mapping back onto fields.
+  Option values round-trip typed (cross-type collisions like `1` vs `"1"`
+  stay distinct), unset optional enums stay unset, and clearing a select is
+  a real clear — never an encoded sentinel leak. Secret-looking fields
+  (password format/widget or name) are never prefilled and are omitted when
+  left empty on update. Array/object fields are not editable in v1 and are
+  resubmitted unchanged on update.
+- **Delete** — confirmation dialog by default; page/sheet presentation when
+  configured. Navigation-based (page) deletes return to the list route.
+
+## Debugging inference
+
+`inspectMcpUiManifest(app, def)` (async) resolves the manifest and reports
+inferred entities, warnings (with codes such as `unknown-tool` for declared
+mappings that resolve to nothing), and `can`-stripped entries per principal
+inputs. To know why an entity is missing, check in order: include/exclude
+scoping, `can` stripping, then inference warnings.

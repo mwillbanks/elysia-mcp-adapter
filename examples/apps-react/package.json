@@ -9,20 +9,20 @@
     "smoke": "bun --bun run typecheck && bun --bun run build && bun ../../scripts/verify-app-build.ts dist/index.html && bun --bun run test"
   },
   "dependencies": {
-    "@modelcontextprotocol/client": "2.4.0",
-    "@modelcontextprotocol/ext-apps": "2.0.4",
+    "@modelcontextprotocol/client": "catalog:",
+    "@modelcontextprotocol/ext-apps": "catalog:",
     "@mwillbanks/elysia-mcp-adapter": "link:@mwillbanks/elysia-mcp-adapter",
-    "elysia": "1.4.32",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1",
+    "elysia": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@types/react": "^19.3.3",
-    "@types/react-dom": "^19.3.0",
-    "bun-plugin-tailwind": "^0.1.2",
-    "tailwindcss": "^4.3.5",
-    "typescript": "^7.0.2"
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "bun-plugin-tailwind": "catalog:",
+    "tailwindcss": "catalog:",
+    "typescript": "catalog:"
   },
   "packageManager": "bun@1.4.5"
 }

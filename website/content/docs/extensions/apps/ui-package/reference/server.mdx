@@ -1,0 +1,119 @@
+---
+title: Server reference
+description: registerMcpApp, manifest inspection, and server-side can helpers.
+---
+
+Import from `@mwillbanks/elysia-mcp-adapter-ui/server`.
+
+## `registerMcpApp`
+
+```ts
+function registerMcpApp(
+  app: Elysia,
+  def: McpAppDefinition,
+  options: RegisterMcpAppOptions,
+): RegisterMcpAppResult;
+```
+
+Registers one `ui://` resource per surface (app index plus each widget),
+the `<app>.open` opener tool, and — with `standalone` — Elysia GET routes
+serving the app at `basePath` with SPA fallback. Per request it injects the
+principal-scoped manifest and surface id by replacing the build
+placeholders.
+
+```ts
+import { registerMcpApp } from "@mwillbanks/elysia-mcp-adapter-ui/server";
+
+const result = registerMcpApp(app, def, {
+  html: { perSurface: { index: indexHtml, "orders.track": widgetHtml } },
+  resolvePrincipal: (request) => principalFrom(request.headers),
+  standalone: { basePath: "/admin" },
+});
+
+result.resourceUris; // string[] — every registered ui:// URI
+result.openerTool; // "<app-name>.open"
+const manifest = await result.inspect(); // current manifest (allow-all principal)
+```
+
+<auto-type-table
+  path="../../../../../../../packages/ui/src/server/register.ts"
+  name="RegisterMcpAppOptions"
+/>
+
+<auto-type-table
+  path="../../../../../../../packages/ui/src/server/register.ts"
+  name="StandaloneOptions"
+/>
+
+<auto-type-table
+  path="../../../../../../../packages/ui/src/server/register.ts"
+  name="RegisterMcpAppResult"
+/>
+
+`MCP_UI_MANIFEST_PLACEHOLDER` (`<!--mcp-ui-manifest-->`) and
+`MCP_UI_SURFACE_PLACEHOLDER` (`<!--mcp-ui-surface-->`) are the constants the
+build emits and registration replaces; export them from `/server` or `/build`
+when you hand-roll HTML shells.
+
+## Manifest inspection
+
+```ts
+async function inspectMcpUiManifest(
+  app: Elysia,
+  def: McpAppDefinition,
+  principal?: McpPrincipalLike,
+): Promise<InspectMcpUiManifestResult>;
+
+async function resolveUiManifest(
+  app: Elysia,
+  def: McpAppDefinition,
+  principal?: McpPrincipalLike,
+): Promise<McpUiManifest>;
+```
+
+`inspectMcpUiManifest` is the debugging surface: inferred entities, merge
+warnings, and `can`-stripped entries for the principal shape you pass.
+`resolveUiManifest` returns just the manifest (what registration serves).
+`McpAppDefinition` is `McpAppConfig | { config: McpAppConfig }` — a built
+config directly, or a builder-shaped object exposing `.config`.
+
+<auto-type-table
+  path="../../../../../../../packages/ui/src/server/inspect.ts"
+  name="McpAppDefinition"
+/>
+
+<auto-type-table
+  path="../../../../../../../packages/ui/src/server/inspect.ts"
+  name="InspectMcpUiManifestResult"
+/>
+
+## Server `can` helpers
+
+```ts
+async function resolveServerPrincipal(
+  context: McpResourceInvocationContext | undefined,
+  resolvePrincipal?: ResolvePrincipal,
+): Promise<McpPrincipalLike | undefined>;
+
+async function applyServerCan(
+  manifest: McpUiManifest,
+  config: McpAppConfig,
+  principal: McpPrincipalLike | undefined,
+): Promise<{ manifest: McpUiManifest; stripped: StrippedEntry[] }>;
+```
+
+Principal precedence is identical at `resources/read` and on standalone
+HTTP reads: auth-extension principal, else your `resolvePrincipal(request)`,
+else allow-all.
+
+<auto-type-table
+  path="../../../../../../../packages/ui/src/server/can.ts"
+  name="McpPrincipalLike"
+/>
+
+<auto-type-table
+  path="../../../../../../../packages/ui/src/server/can.ts"
+  name="ResolvePrincipal"
+/>
+
+<auto-type-table path="../../../../../../../packages/ui/src/server/can.ts" name="StrippedEntry" />

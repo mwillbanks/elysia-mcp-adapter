@@ -516,6 +516,18 @@ export interface McpRouteOperation {
   mcp?: McpRouteOptions
 }
 
+export interface McpRouteMetadata {
+  toolName: string
+  method: McpRouteOperation['method']
+  path: string
+  /** Effective MCP input mode for this tool ('flatten' when an `mcp.inputSchema` override replaces slot schemas). */
+  inputMode?: McpInputMode
+  paramsSchema?: JsonSchema
+  querySchema?: JsonSchema
+  bodySchema?: JsonSchema
+  responseSchema?: JsonSchema
+}
+
 export interface RouteInvocationInput {
   params?: Record<string, unknown>
   query?: Record<string, unknown>
@@ -615,6 +627,7 @@ export type McpToolHandlerResult = McpToolResult | McpInputRequiredResult
 
 export interface McpToolDefinition {
   source: 'route' | 'explicit'
+  route?: McpRouteOperation
   name: string
   title?: string
   description?: string

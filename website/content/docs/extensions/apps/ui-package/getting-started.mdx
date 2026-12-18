@@ -1,0 +1,167 @@
+---
+title: Getting started
+description: From Elysia routes to a built MCP App and standalone admin page in one pass.
+---
+
+This page takes you from plain Elysia routes to a working UI package surface:
+an iframe MCP App plus the same admin app served standalone by your own
+server. It assumes the peer dependencies from the
+[overview](/docs/extensions/apps/ui-package) are installed.
+
+## 1. Expose routes as MCP tools
+
+The UI package reads the same route metadata the core adapter uses. Give each
+route an explicit tool name and schemas; a canonical REST set is enough for
+inference to recognize the entity:
+
+```ts
+import { mcp } from "@mwillbanks/elysia-mcp-adapter";
+import { Elysia, t } from "elysia";
+
+const userSchema = t.Object({
+  id: t.String(),
+  email: t.String(),
+  name: t.String(),
+});
+
+let users = [{ id: "1", email: "ada@example.dev", name: "Ada" }];
+
+export const app = new Elysia()
+  .use(
+    mcp({
+      extensions: { apps: {} },
+      // Browsers always send Origin on POST; the standalone HTTP
+      // transport needs its own origin allowlisted (demo server below).
+      transport: { allowedOrigins: ["http://localhost:3000"] },
+    }),
+  )
+  .get("/users", () => users, {
+    response: t.Array(userSchema),
+    mcp: { name: "users.list" },
+  })
+  .get("/users/:id", ({ params }) => users.find((u) => u.id === params.id) ?? null, {
+    params: t.Object({ id: t.String() }),
+    response: t.Optional(userSchema),
+    mcp: { name: "users.get" },
+  })
+  .post("/users", ({ body }) => ((users = [...users, body]), body), {
+    body: userSchema,
+    response: userSchema,
+    mcp: { name: "users.create" },
+  })
+  .put(
+    "/users/:id",
+    ({ params, body }) => {
+      users = users.map((u) => (u.id === params.id ? { ...body, id: params.id } : u));
+      return users.find((u) => u.id === params.id);
+    },
+    {
+      params: t.Object({ id: t.String() }),
+      body: userSchema,
+      response: t.Optional(userSchema),
+      mcp: { name: "users.update" },
+    },
+  )
+  .delete(
+    "/users/:id",
+    ({ params }) => {
+      users = users.filter((u) => u.id !== params.id);
+      return { ok: true };
+    },
+    {
+      params: t.Object({ id: t.String() }),
+      mcp: { name: "users.delete" },
+    },
+  );
+```
+
+Nothing UI-specific happens here: these are ordinary route-backed tools with
+validation, hooks, and auth intact. The manifest inference in
+[Schema-generated CRUD](/docs/extensions/apps/ui-package/crud) explains how
+the package recognizes `users` as an entity with list/get/create/update/delete.
+
+## 2. Define the app
+
+Put the definition in its own module (`def.tsx` if it imports components).
+The builder is a fluent view over a plain config object; `createMcpApp({...})`
+is exactly equivalent. The one mandatory step for inferred entities is
+`.include(...)` scoping:
+
+```tsx
+import { mcpApp } from "@mwillbanks/elysia-mcp-adapter-ui";
+
+export default mcpApp({ name: "admin", title: "Admin" })
+  .include("users.*") // inferred entities ship only when included
+  .build();
+```
+
+At this point the app is a component-less config: pure generated CRUD. That
+builds without `defModule`. The moment you add a widget component, a custom
+view, a registry override, or a client `can`, you must build through a def
+module (step 3) because generated entries import those components.
+
+## 3. Build the HTML surfaces
+
+```ts
+import { buildMcpApp } from "@mwillbanks/elysia-mcp-adapter-ui/build";
+import { fileURLToPath } from "node:url";
+import def from "./def.js";
+
+const { outputs } = await buildMcpApp(def, {
+  outdir: "./dist/mcp-ui",
+  defModule: fileURLToPath(new URL("./def.tsx", import.meta.url)),
+});
+```
+
+`buildMcpApp` emits one self-contained HTML file per surface by default
+(`per-surface` mode): `index.html` for the app and `<widget-name>.html` for
+each widget. `mode: "shared"` emits a single HTML and the server injects the
+surface id per request. See the
+[MCP Apps guide](/docs/extensions/apps/ui-package/mcp-apps) for both modes.
+
+## 4. Register and serve
+
+```ts
+import { registerMcpApp } from "@mwillbanks/elysia-mcp-adapter-ui/server";
+
+const indexHtml = await Bun.file(new URL("./dist/mcp-ui/index.html", import.meta.url)).text();
+
+registerMcpApp(app, def, {
+  html: indexHtml,
+  standalone: { basePath: "/admin" },
+});
+```
+
+`registerMcpApp` does three things:
+
+- registers one `ui://<app-name>/…` MCP App resource per surface, plus an
+  `<app-name>.open` opener tool that hosts can launch;
+- injects a per-request manifest into the HTML (after server `can` stripping
+  for the current principal);
+- with `standalone`, also serves the app from your Elysia server at
+  `basePath` (SPA fallback to the index surface).
+
+## 5. Run and verify
+
+```bash
+bun run server.ts
+curl localhost:3000/admin/users   # your route, unchanged
+curl localhost:3000/admin/        # the standalone admin app
+```
+
+Debugging the manifest itself: `inspectMcpUiManifest(app, def)` returns the
+inferred entities, warnings, and any `can`-stripped entries for a principal
+shape you choose, without starting a server.
+
+## Next steps
+
+- [MCP Apps](/docs/extensions/apps/ui-package/mcp-apps) — build modes, the
+  host bridge, opener tools, and standalone serving in depth.
+- [Widgets](/docs/extensions/apps/ui-package/widgets) — tool-linked cards
+  with `useWidget`, including rendering them outside a host.
+- [Schema-generated CRUD](/docs/extensions/apps/ui-package/crud) — inference
+  rules, declared entities, scoping, relations, and the `can` boundary.
+- [Customization](/docs/extensions/apps/ui-package/customization) — theme,
+  registry layers, custom views and field widgets, and your own types.
+- [Reference](/docs/extensions/apps/ui-package/reference) — every exported
+  component, hook, function, and type.

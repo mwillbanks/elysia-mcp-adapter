@@ -1,0 +1,99 @@
+---
+title: Manifest reference
+description: buildManifest and the manifest types the generated views render from.
+---
+
+Import from `@mwillbanks/elysia-mcp-adapter-ui/manifest`. The manifest is the
+per-session, principal-scoped document the server injects into every surface:
+entities with tools, route ops, fields, relations, views, and transports,
+plus widgets and warnings. Generated views render from it; you usually
+consume it through the server (`resolveUiManifest`) rather than building one
+by hand.
+
+```ts
+import { buildManifest } from "@mwillbanks/elysia-mcp-adapter-ui/manifest";
+import { getMcpRegistry, getMcpRouteMetadata } from "@mwillbanks/elysia-mcp-adapter";
+
+const manifest = buildManifest({
+  config: def,
+  tools: getMcpRegistry(app).tools.values(),
+  routeMeta: getMcpRouteMetadata(app),
+});
+```
+
+`buildManifest` is the pure core of registration: inference from tools +
+route metadata, declared merge (declared wins), include/exclude scoping,
+and view resolution. It is synchronous and transport-free, which makes it
+the right unit for testing what a given `def` will ship.
+
+Helpers exported alongside: `inferEntities(tools, routeMeta)`,
+`extractList(payload, entity)` / `extractRecord(payload)` (payload
+unwrapping for list/get results), and `idArgKey(entity, verb)` (the argument
+name an update/delete call uses for the record id).
+
+<auto-type-table
+  path="../../../../../../../packages/ui/src/manifest/types.ts"
+  name="McpUiManifest"
+/>
+
+<auto-type-table
+  path="../../../../../../../packages/ui/src/manifest/types.ts"
+  name="ManifestEntity"
+/>
+
+<auto-type-table
+  path="../../../../../../../packages/ui/src/manifest/types.ts"
+  name="ManifestField"
+/>
+
+<auto-type-table
+  path="../../../../../../../packages/ui/src/manifest/types.ts"
+  name="ManifestFieldType"
+/>
+
+<auto-type-table
+  path="../../../../../../../packages/ui/src/manifest/types.ts"
+  name="ManifestRelation"
+/>
+
+<auto-type-table
+  path="../../../../../../../packages/ui/src/manifest/types.ts"
+  name="ManifestWidget"
+/>
+
+<auto-type-table
+  path="../../../../../../../packages/ui/src/manifest/types.ts"
+  name="ResolvedViews"
+/>
+
+<auto-type-table
+  path="../../../../../../../packages/ui/src/manifest/types.ts"
+  name="ManifestToolMap"
+/>
+
+<auto-type-table
+  path="../../../../../../../packages/ui/src/manifest/types.ts"
+  name="ManifestTransportMap"
+/>
+
+<auto-type-table
+  path="../../../../../../../packages/ui/src/manifest/types.ts"
+  name="ManifestRouteOpMap"
+/>
+
+<auto-type-table
+  path="../../../../../../../packages/ui/src/manifest/types.ts"
+  name="ManifestWarning"
+/>
+
+<auto-type-table
+  path="../../../../../../../packages/ui/src/manifest/types.ts"
+  name="ExtractedList"
+/>
+
+<auto-type-table path="../../../../../../../packages/ui/src/manifest/types.ts" name="Verb" />
+
+<auto-type-table
+  path="../../../../../../../packages/ui/src/manifest/merge.ts"
+  name="BuildManifestInput"
+/>

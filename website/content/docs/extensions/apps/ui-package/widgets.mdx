@@ -1,0 +1,147 @@
+---
+title: Widgets guide
+description: Tool-linked widget surfaces with useWidget, host updates, and standalone rendering.
+---
+
+A widget is a focused card bound to one tool: when the host runs the tool,
+the widget renders the tool's `structuredContent`. Widgets are defined with
+the same builder as apps, built by the same build step, and inherit the same
+manifest scoping. The canonical example is
+[examples/ui-widget](https://github.com/mwillbanks/elysia-mcp-adapter/tree/main/examples/ui-widget);
+ui-admin carries the same `orders.track` widget inside a full app.
+
+## Define and build a widget
+
+```tsx
+// def.tsx
+import { mcpApp } from "@mwillbanks/elysia-mcp-adapter-ui";
+import { OrderCard } from "./order-card.js";
+
+export default mcpApp({ name: "tracker", title: "Order tracker" })
+  .widget("orders.track", OrderCard, { tool: "orders.track" })
+  .build();
+```
+
+```tsx
+// order-card.tsx
+import { useWidget } from "@mwillbanks/elysia-mcp-adapter-ui/widgets";
+
+interface OrderData {
+  id: string;
+  status: string;
+  total: number;
+}
+
+export function OrderCard() {
+  const { data, call } = useWidget<OrderData>();
+  return (
+    <section>
+      <h2>Order {data?.id ?? "…"}</h2>
+      <p>Status: {data?.status ?? "unknown"}</p>
+      <button onClick={() => call("orders.track", { id: data?.id })}>Refresh</button>
+    </section>
+  );
+}
+```
+
+Widget components live in real modules with their own imports, which is why
+the build requires `defModule` whenever a widget is present (see
+[MCP Apps](/docs/extensions/apps/ui-package/mcp-apps)). `.widget(name,
+component, { tool })` binds the surface to the tool whose result feeds it;
+the widget name is also its surface id (`orders.track`) and file stem
+(`orders.track.html`).
+
+## `useWidget`
+
+`useWidget<TData>()` returns the narrow widget context
+(`WidgetContextValue<TData>`):
+
+| Field                       | Meaning                                                                                         |
+| --------------------------- | ----------------------------------------------------------------------------------------------- |
+| `data`                      | The latest tool `structuredContent`, typed by your generic. Replaced on every host tool re-run. |
+| `call(tool, args)`          | Call an app-visible tool through the active client, with manifest argument wrapping applied.    |
+| `sendMessage(message)`      | Ask the host to post a message; strings are wrapped for you.                                    |
+| `publishModelContext(data)` | Publish model context to the host; strings are wrapped.                                         |
+| `openLink(url)`             | Ask the host to open a link.                                                                    |
+| `host`                      | Host context (theme, capabilities, session scopes).                                             |
+
+`useWidget` throws outside a `<WidgetShell>`, which makes misplacement loud
+in development instead of rendering an empty card.
+
+### Call allowlist
+
+`call` is restricted to app-visible tools: every manifest entity tool, each
+manifest widget's own tool, and the `<app>.open` opener — plus any tools you
+declare explicitly (`allowedTools`, or the widget definition's `tool`)
+before a manifest exists. Calling anything else throws
+`McpUiForbiddenToolError` before the client is touched. This is
+defense-in-depth, not a security boundary: the host/server still enforces
+real app visibility.
+
+When no manifest and no explicit tools are known (a standalone widget with
+an injected client), calls pass straight through to the client — the
+server/host remains the enforcement point.
+
+### Tool re-runs and errors
+
+In a host iframe, the bridge delivers a fresh `toolresult` notification
+whenever the tool re-runs; `data` is replaced and your component re-renders.
+An error tool result keeps the last good data instead of blanking the
+widget. A widget that _throws during render_ is caught by the shared error
+boundary inside `WidgetShell`: the surface shows the registry error state,
+the shell (and its toolresult subscription) stays alive, and the next tool
+result retries the widget.
+
+## Rendering widgets outside a host
+
+Three supported shapes, all through `WidgetShell`
+(`@mwillbanks/elysia-mcp-adapter-ui/widgets`):
+
+```tsx
+import { WidgetShell } from "@mwillbanks/elysia-mcp-adapter-ui/widgets";
+import { createHttpClient } from "@mwillbanks/elysia-mcp-adapter-ui";
+
+// Standalone in your own page: injected client + initial data, no bridge.
+<WidgetShell
+  client={createHttpClient({ endpoint: "/mcp" })}
+  surface="orders.track"
+  data={{ id: "42", status: "pending", total: 42.5 }}
+>
+  <OrderCard />
+</WidgetShell>;
+```
+
+- **Children or `component`** — pass your component as children or via the
+  `component` prop. `surface` resolves the config widget definition (its
+  `tool` joins the call allowlist); `tool` and `allowedTools` declare
+  callable tools directly.
+- **`app` (bridge)** — pass the host bridge app and `WidgetShell`
+  subscribes to `toolresult` notifications for you.
+- **Prebuilt surfaces** — generated bundle entries mount through
+  `mountMcpUiSurface` (the package's client-app runtime): it reads the
+  injected manifest/surface scripts, picks the component by surface,
+  connects via bridge by default, or uses an injected client for
+  standalone/tests. You write the entry only when hand-rolling a bundle, in
+  which case build tools generate it for you.
+
+`WidgetShell` provides the app theme (including host light/dark), the
+component registry, the React Query client when a client is injected, and
+the `useWidget` context — no shell chrome, no router.
+
+## Debugging
+
+- `widgetForTool(manifest, toolName)` resolves which manifest widget a tool
+  feeds — useful when a host shows the wrong card.
+- If `data` never arrives: check the widget's `tool` binding, that the tool
+  returns `structuredContent`, and that the surface was built from the same
+  def module you registered.
+- If a call throws `McpUiForbiddenToolError`, the tool is not app-visible
+  for this surface: declare it in the manifest (entity tool, widget tool,
+  or opener) or pass it via `allowedTools`.
+
+## Next
+
+- [Reference: Widgets](/docs/extensions/apps/ui-package/reference/widgets)
+  for `WidgetShellProps`, `WidgetContextValue`, and mount options.
+- [Reference: Data and runtime](/docs/extensions/apps/ui-package/reference/data-and-runtime)
+  for the client factories behind `call`.

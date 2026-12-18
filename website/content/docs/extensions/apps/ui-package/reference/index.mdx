@@ -1,0 +1,57 @@
+---
+title: Reference overview
+description: Every exported component, hook, function, and type in the UI package, organized by area.
+---
+
+The reference is organized by area, matching the package's subpath exports.
+Functions and components are documented with usage; interfaces and types are
+generated from the TypeScript sources with `<auto-type-table>`, so what you
+see is what ships.
+
+## The tree
+
+### App definition
+
+- [Builder](/docs/extensions/apps/ui-package/reference/builder) — `mcpApp`,
+  `createMcpApp`, `crud`, `widget`, `McpAppBuilder`, and the config types
+  (`McpAppConfig`, `DeclaredEntity`, …). Subpath: package root.
+
+### Server
+
+- [Server](/docs/extensions/apps/ui-package/reference/server) —
+  `registerMcpApp`, `inspectMcpUiManifest`, `resolveUiManifest`,
+  server `can` helpers. Subpath: `/server`.
+
+### Manifest
+
+- [Manifest](/docs/extensions/apps/ui-package/reference/manifest) —
+  `buildManifest` and the manifest type family (`McpUiManifest`,
+  `ManifestEntity`, `ManifestField`, …). Subpath: `/manifest`.
+
+### Components
+
+- [Shell and views](/docs/extensions/apps/ui-package/reference/shell-and-views)
+  — `AppShell`, `DefaultShell`, `DefaultSidebar`, generated CRUD views and
+  their state components. Subpaths: root, `/shell`, `/crud`.
+- [Field widgets](/docs/extensions/apps/ui-package/reference/field-widgets)
+  — default field widgets by kind, `fieldKindFor`, and the field-widget
+  contract. Registry only (no direct subpath).
+- [Widgets](/docs/extensions/apps/ui-package/reference/widgets) —
+  `WidgetShell`, `useWidget`, `mountMcpUiSurface`, widget context.
+  Subpath: `/widgets`.
+
+### Data and runtime
+
+- [Data and runtime](/docs/extensions/apps/ui-package/reference/data-and-runtime)
+  — client factories (bridge/HTTP/REST/standalone), `McpUiProvider`, query
+  and mutation hooks, the form codec. Subpaths: root, `/data`, `/runtime`.
+
+### Cross-cutting
+
+- [Registry and theme](/docs/extensions/apps/ui-package/reference/registry-and-theme)
+  — `RegistryProvider`, `ThemedRoot`, registry hooks, theme tokens.
+  Subpaths: root, `/registry`.
+- [Routing](/docs/extensions/apps/ui-package/reference/routing) — entity
+  route/view resolution and path helpers. Subpath: `/routing` (also root).
+- [Build](/docs/extensions/apps/ui-package/reference/build) — `buildMcpApp`,
+  `entrySource`, build errors. Subpath: `/build`.
