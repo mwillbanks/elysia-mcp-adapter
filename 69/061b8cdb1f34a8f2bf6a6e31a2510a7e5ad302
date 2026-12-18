@@ -1,0 +1,30 @@
+packages/ui/src/components/ui/checkbox.tsx
+  h_0d88d2d82561a7 1-32
+packages/ui/src/components/ui/dropdown-menu.tsx
+  h_0d88d2d82561a7 1-47
+packages/ui/src/config.ts
+  h_0d88d2d82561a7 62-75,123-124
+packages/ui/src/crud/entity-list-hooks.tsx
+  h_0d88d2d82561a7 2,11-18,26,31-32,249-266,284-290,294-335,351,353,378-386
+packages/ui/src/crud/entity-list-parts.tsx
+  h_0d88d2d82561a7 1,10,12-15,67-104,117-123,199,202,204-226,240-242,247-260,266,268,270,278-282,284-286,295-334
+packages/ui/src/data/table.ts
+  h_0d88d2d82561a7 13,48-78
+packages/ui/src/manifest/merge-declared.ts
+  h_0d88d2d82561a7 337
+packages/ui/src/manifest/types.ts
+  h_0d88d2d82561a7 2,70-71
+packages/ui/test/crud-views.test.tsx
+  h_0d88d2d82561a7 2782-2900
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "69061b8cdb1f34a8f2bf6a6e31a2510a7e5ad302",
+  "prompts": {},
+  "humans": {
+    "h_0d88d2d82561a7": {
+      "author": "Mike Willbanks <me@mike.engineer>"
+    }
+  }
+}
