@@ -26,6 +26,7 @@ import {
   EntityDetailView,
   EntityFormView,
   EntityListView,
+  EntityLoading,
   type CrudNavigateAction
 } from '../src/crud/index.js'
 import { Dialog } from '../src/components/ui/dialog.js'
@@ -2756,5 +2757,16 @@ describe('form cancel button (Task 2)', () => {
     click(buttonByText('Cancel')!)
     await flush()
     expect(document.querySelector('[role="dialog"]')).toBeNull()
+  })
+})
+
+describe('EntityLoading skeleton default (Task 3)', () => {
+  it('renders a skeleton matching entity columns instead of the loading text', async () => {
+    const entity = users()
+    const { client } = fakeClient(() => ({}))
+    render(<EntityLoading entity={entity} />, client)
+    await flush()
+    expect(text()).not.toContain('Loading…')
+    expect(document.querySelector('[role="status"]')).toBeTruthy()
   })
 })
