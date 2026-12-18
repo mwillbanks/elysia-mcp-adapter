@@ -332,7 +332,7 @@ export function useEntityListTable(input: {
                     Delete selected
                   </Button>
                 ) : null,
-              cell: ({ row }: { row: { original: Row } }) => {
+              cell: ({ row }: { row: { index: number; original: Row } }) => {
                 const id = String(row.original[entity.idField] ?? '')
                 return (
                   <span className="inline-flex items-center gap-2">

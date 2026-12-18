@@ -154,41 +154,70 @@ function FieldControl({
   // Named default widgets (code, markdown) render their value directly.
   const named = widgetForField(field)
 
+  const props = { entity, field, id, value, onChange }
   // Registry custom widget wins, except per-kind overrides on relation
   // fields (which need the fetched options); per-field always wins.
-  if (named && !widget?.perField) {
-    return createElement(named, { entity, field, id, value, onChange })
-  }
-  if (isCustomWidget(widget, Boolean(related))) {
-    return (
-      <CustomWidgetControl
-        widget={widget}
-        entity={entity}
-        field={field}
-        id={id}
-        value={value}
-        onChange={onChange}
-      />
-    )
-  }
-  if (related && relation) {
-    return (
-      <RelationSelect
-        related={related}
-        relation={relation}
-        id={id}
-        value={decodedOptionValue(field, value)}
-        onChange={(v) => onChange(encodeTypedChange(field, v))}
-      />
-    )
-  }
+  const chosen =
+    namedWidget(named, widget, props) ??
+    customWidget(widget, Boolean(related), props) ??
+    relationWidget(related, relation, field, id, value, onChange) ??
+    builtinWidget(field, id, value, onChange)
+  return chosen ?? <TextFieldControl field={field} id={id} value={value} onChange={onChange} />
+}
+
+interface ControlProps {
+  entity: ManifestEntity
+  field: ManifestField
+  id: string
+  value: unknown
+  onChange(value: unknown): void
+}
+
+function namedWidget(
+  named: FieldWidgetComponent | undefined,
+  widget: { perField: boolean } | undefined,
+  props: ControlProps
+) {
+  return named && !widget?.perField ? createElement(named, props) : null
+}
+
+function customWidget(
+  widget: { component: FieldWidgetComponent; custom: boolean; perField: boolean } | undefined,
+  hasRelated: boolean,
+  props: ControlProps
+) {
+  return isCustomWidget(widget, hasRelated) ? (
+    <CustomWidgetControl widget={widget} {...props} />
+  ) : null
+}
+
+function relationWidget(
+  related: ManifestEntity | undefined,
+  relation: ManifestRelation | undefined,
+  field: ManifestField,
+  id: string,
+  value: unknown,
+  onChange: (value: unknown) => void
+) {
+  return related && relation ? (
+    <RelationSelect
+      related={related}
+      relation={relation}
+      id={id}
+      value={decodedOptionValue(field, value)}
+      onChange={(v) => onChange(encodeTypedChange(field, v))}
+    />
+  ) : null
+}
+
+function builtinWidget(
+  field: ManifestField,
+  id: string,
+  value: unknown,
+  onChange: (value: unknown) => void
+) {
   if (isOptionField(field)) {
-    return createElement(defaultFieldWidgets.select!, {
-      field,
-      id,
-      value,
-      onChange: (v: unknown) => onChange(v)
-    })
+    return createElement(defaultFieldWidgets.select!, { field, id, value, onChange })
   }
   if (field.widget === 'textarea') {
     return createElement(defaultFieldWidgets.textarea!, {
@@ -196,7 +225,7 @@ function FieldControl({
       id,
       value,
       disabled: Boolean(field.readOnly),
-      onChange: (v: unknown) => onChange(v)
+      onChange
     })
   }
   if (field.type === 'boolean' || field.widget === 'switch') {
@@ -209,7 +238,7 @@ function FieldControl({
       />
     )
   }
-  return <TextFieldControl field={field} id={id} value={value} onChange={onChange} />
+  return null
 }
 
 /** Payload + id arg for a submit. Array/object fields are not editable in

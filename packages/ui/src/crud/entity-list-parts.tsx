@@ -1,4 +1,11 @@
-import { Fragment, createElement, useEffect, useState, type ComponentType } from 'react'
+import {
+  Fragment,
+  createElement,
+  useEffect,
+  useState,
+  type ComponentType,
+  type ReactNode
+} from 'react'
 import { useDebouncedValue } from '../data/hooks.js'
 import { PresentationChrome } from './presentation.js'
 import { EntityDeleteDialog } from './entity-delete-dialog.js'
@@ -295,48 +302,95 @@ export function ListTable({
         ))}
       </TableHeader>
       <TableBody>
-        {table.getRowModel().rows.map((row) => {
-          const recordId = String(row.original?.[entity.idField] ?? row.id)
-          const nested = chrome?.expandable ? nestedEntries(row.original ?? {}) : []
-          const open = chrome?.expanded.has(recordId) ?? false
-          const cells = row.getAllCells().filter((cell) => visible(cell.column.id))
-          return (
-            <Fragment key={row.id}>
-              <TableRow>
-                {chrome?.expandable ? (
-                  <TableCell>
-                    {nested.length ? (
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        aria-label={open ? 'Collapse row' : 'Expand row'}
-                        onClick={() => chrome.toggleExpanded(recordId)}
-                      >
-                        {open ? '▾' : '▸'}
-                      </Button>
-                    ) : null}
-                  </TableCell>
-                ) : null}
-                {cells.map((cell) => (
-                  <TableCell key={cell.id}>
-                    {createElement(table.FlexRender as ComponentType<{ cell: unknown }>, { cell })}
-                  </TableCell>
-                ))}
-              </TableRow>
-              {open ? (
-                <TableRow>
-                  <TableCell colSpan={cells.length + 1}>
-                    {nested.map(([key, value]) => (
-                      <div key={key}>{nestedText(value)}</div>
-                    ))}
-                  </TableCell>
-                </TableRow>
-              ) : null}
-            </Fragment>
-          )
-        })}
+        {table.getRowModel().rows.map((row) => (
+          <ListTableRow
+            key={row.id}
+            row={row}
+            entity={entity}
+            chrome={chrome}
+            visible={visible}
+            renderCell={(cell) =>
+              createElement(table.FlexRender as ComponentType<{ cell: unknown }>, { cell })
+            }
+          />
+        ))}
       </TableBody>
     </Table>
+  )
+}
+
+interface ListTableRowModel {
+  id: string
+  original: Row
+  getAllCells(): Array<{ id: string; column: { id: string } }>
+}
+
+/** One body row plus its expanded nested-items row. Split out so the table
+ * render stays under the complexity gate. */
+function ListTableRow({
+  row,
+  entity,
+  chrome,
+  visible,
+  renderCell
+}: {
+  row: ListTableRowModel
+  entity: ManifestEntity
+  chrome: ListChrome | undefined
+  visible(id: string): boolean
+  renderCell(cell: { id: string }): ReactNode
+}) {
+  const recordId = String(row.original?.[entity.idField] ?? row.id)
+  const nested = chrome?.expandable ? nestedEntries(row.original ?? {}) : []
+  const open = chrome?.expanded.has(recordId) ?? false
+  const cells = row.getAllCells().filter((cell) => visible(cell.column.id))
+  const expandCell = expandableCell(chrome, nested.length > 0, open, recordId)
+  const detail = open ? nestedDetail(cells.length, nested) : null
+  return (
+    <Fragment>
+      <TableRow>
+        {expandCell}
+        {cells.map((cell) => (
+          <TableCell key={cell.id}>{renderCell(cell)}</TableCell>
+        ))}
+      </TableRow>
+      {detail}
+    </Fragment>
+  )
+}
+
+function expandableCell(
+  chrome: ListChrome | undefined,
+  hasNested: boolean,
+  open: boolean,
+  recordId: string
+) {
+  if (!chrome?.expandable) return null
+  return (
+    <TableCell>
+      {hasNested ? (
+        <Button
+          variant="ghost"
+          size="sm"
+          aria-label={open ? 'Collapse row' : 'Expand row'}
+          onClick={() => chrome.toggleExpanded(recordId)}
+        >
+          {open ? '▾' : '▸'}
+        </Button>
+      ) : null}
+    </TableCell>
+  )
+}
+
+function nestedDetail(span: number, nested: Array<[string, unknown]>) {
+  return (
+    <TableRow>
+      <TableCell colSpan={span + 1}>
+        {nested.map(([key, value]) => (
+          <div key={key}>{nestedText(value)}</div>
+        ))}
+      </TableCell>
+    </TableRow>
   )
 }
 
