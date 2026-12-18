@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { McpUiProvider, useMcpAllRows, useMcpQuery } from '../data/hooks.js'
 import type { ManifestEntity, ManifestField, ManifestRelation } from '../manifest/index.js'
 import { formatCellValue, type Row } from '../data/table.js'
+import { widgetForField } from './field-widgets.js'
 import { Button } from '../components/ui/button.js'
 import { PresentationChrome } from './presentation.js'
 import { useClientCan } from './client-can.js'
@@ -84,18 +85,21 @@ function DetailFieldRow({
   value: unknown
   navigate?: (action: CrudNavigateAction) => void
 }) {
+  const Widget = widgetForField(field)
   const relation = entity.relations.find((r) => r.field === field.name)
   const related = relation ? entities?.find((e) => e.key === relation.entity) : undefined
+  const rendered =
+    related && relation ? (
+      <RelationValue related={related} relation={relation} value={value} navigate={navigate} />
+    ) : Widget ? (
+      <Widget entity={entity} field={field} value={value} />
+    ) : (
+      formatCellValue(value)
+    )
   return (
     <div className="contents">
       <dt className="font-medium text-muted-foreground">{field.label}</dt>
-      <dd>
-        {related && relation ? (
-          <RelationValue related={related} relation={relation} value={value} navigate={navigate} />
-        ) : (
-          formatCellValue(value)
-        )}
-      </dd>
+      <dd>{rendered}</dd>
     </div>
   )
 }

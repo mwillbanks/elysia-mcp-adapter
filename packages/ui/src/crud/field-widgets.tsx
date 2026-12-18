@@ -4,7 +4,8 @@ import { Input } from '../components/ui/input.js'
 import { decodeOptionValue, encodeOptionValue, NULL_OPTION_VALUE } from '../data/form.js'
 import { Select } from '../components/ui/select.js'
 import { Switch } from '../components/ui/switch.js'
-import type { FieldWidgetComponent, FieldWidgetProps } from './registry-parts.js'
+import type { ManifestField } from '../manifest/index.js'
+import { fieldKindFor, type FieldWidgetComponent, type FieldWidgetProps } from './registry-parts.js'
 
 /** Default field widgets by kind. Custom kinds fall back to `text`. */
 function DefaultTextFieldWidget({ field, id, value, onChange, disabled }: FieldWidgetProps) {
@@ -116,4 +117,13 @@ export const defaultFieldWidgets: Record<string, FieldWidgetComponent> = {
     const text = value === undefined || value === null ? '' : String(value)
     return <Markdown>{text}</Markdown>
   }
+}
+
+/** Display widget for a field's kind. Input-kind defaults (email, select,
+ * switch, …) are excluded: they are form controls, not read renderers. */
+const DISPLAY_WIDGET_KINDS = new Set(['code', 'markdown'])
+
+export function widgetForField(field: ManifestField): FieldWidgetComponent | undefined {
+  const kind = fieldKindFor(field)
+  return DISPLAY_WIDGET_KINDS.has(kind) ? defaultFieldWidgets[kind] : undefined
 }

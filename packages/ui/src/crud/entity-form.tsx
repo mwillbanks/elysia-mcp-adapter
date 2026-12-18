@@ -23,7 +23,7 @@ import { Label } from '../components/ui/label.js'
 import { Switch } from '../components/ui/switch.js'
 import type { Row } from '../data/table.js'
 import { useOptionalMcpUiRegistry } from '../registry-context.js'
-import { defaultFieldWidgets } from './field-widgets.js'
+import { defaultFieldWidgets, widgetForField } from './field-widgets.js'
 import { createElement } from 'react'
 import {
   entityViewKey,
@@ -151,9 +151,14 @@ function FieldControl({
   const relation = relationFor(entity, field.name)
   const related = relation ? relatedEntity(entities, relation.entity) : undefined
   const widget = registryCtx?.fieldWidgetFor(entity, field)
+  // Named default widgets (code, markdown) render their value directly.
+  const named = widgetForField(field)
 
   // Registry custom widget wins, except per-kind overrides on relation
   // fields (which need the fetched options); per-field always wins.
+  if (named && !widget?.perField) {
+    return createElement(named, { entity, field, id, value, onChange })
+  }
   if (isCustomWidget(widget, Boolean(related))) {
     return (
       <CustomWidgetControl

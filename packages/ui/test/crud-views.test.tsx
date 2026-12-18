@@ -2898,6 +2898,51 @@ describe('data table features (Task 8)', () => {
   })
 })
 
+describe('code and markdown widgets render (review fix)', () => {
+  const coded = () =>
+    users({
+      fields: [
+        ...users().fields,
+        { name: 'config', type: 'string', label: 'Config', required: false, widget: 'code' },
+        { name: 'notes', type: 'string', label: 'Notes', required: false, widget: 'markdown' }
+      ]
+    })
+
+  it('detail view renders code highlighted and markdown parsed, not raw text', async () => {
+    const entity = coded()
+    const { client } = fakeClient(() => null)
+    render(
+      <EntityDetailView
+        entity={entity}
+        entities={[entity]}
+        record={{ ...ROWS[0], config: 'const x = 1', notes: '# Hello' }}
+      />,
+      client
+    )
+    await flush()
+    expect(document.querySelector('pre')).toBeTruthy()
+    expect(document.querySelector('h1')).toBeTruthy()
+  })
+
+  it('edit form renders the code and markdown widgets for those fields', async () => {
+    const entity = coded()
+    const { client } = fakeClient(() => null)
+    render(
+      <EntityFormView
+        entity={entity}
+        entities={[entity]}
+        mode="update"
+        record={{ ...ROWS[0], config: 'const x = 1', notes: '# Hello' }}
+        client={client}
+      />,
+      client
+    )
+    await flush()
+    expect(document.querySelector('pre')).toBeTruthy()
+    expect(document.querySelector('h1')).toBeTruthy()
+  })
+})
+
 describe('relation links in detail (Task 5)', () => {
   it('relation value renders as a link that navigates to the related record detail', async () => {
     const entity = users()

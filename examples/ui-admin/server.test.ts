@@ -135,6 +135,9 @@ describe('ui-admin example', () => {
   })
 
   test('orders.metrics groups orders by status into count and total', async () => {
+    const tools = await rpc('tools/list')
+    const metricsTool = tools.result.tools.find((t: any) => t.name === 'orders.metrics')
+    expect(metricsTool._meta.ui).toMatchObject({ resourceUri: 'ui://admin/admin.metrics.html' })
     const metrics = await rpc('tools/call', { name: 'orders.metrics', arguments: {} })
     expect(metrics.result.structuredContent).toEqual({
       byStatus: [

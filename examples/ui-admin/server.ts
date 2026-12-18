@@ -179,7 +179,8 @@ export const app = new Elysia()
     },
     {
       description: 'Order counts and totals by status',
-      inputSchema: { type: 'object', properties: {}, additionalProperties: false }
+      inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+      app: { resourceUri: 'ui://admin/admin.metrics.html', visibility: ['model', 'app'] }
     }
   )
 
