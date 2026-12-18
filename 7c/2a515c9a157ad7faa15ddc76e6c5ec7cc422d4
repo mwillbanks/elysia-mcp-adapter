@@ -1,0 +1,67 @@
+examples/ui-admin/def.tsx
+  s_ae7ed9e0a66791::t_fb5dc88171fbab 3,21,31,33-39,41,45-46,49-58,65
+examples/ui-admin/metrics-page.tsx
+  s_0bfe841a61a230::t_1d2c1a64f95109 1-116
+packages/ui/src/builder.ts
+  s_ae7ed9e0a66791::t_1a23ce595450e0 63-64
+packages/ui/src/config.ts
+  s_ae7ed9e0a66791::t_5298176cec926b 58-59,135-136
+packages/ui/src/crud/entity-detail.tsx
+  s_ae7ed9e0a66791::t_928f82c45810be 75-118,140-141,143
+packages/ui/src/crud/entity-list-hooks.tsx
+  s_9c1f92fc12b18a::t_25c0dd8112fbca 1,33,282-283,295-308
+packages/ui/src/crud/entity-list.tsx
+  s_3113ca9684543a::t_ead1a0bf378c46 83-84,126,128
+packages/ui/src/manifest/extract.ts
+  s_0bfe841a61a230::t_0f60449b0bd2d7 30-38,40-49
+packages/ui/src/manifest/merge-declared.ts
+  s_0bfe841a61a230::t_d0df02febb21ff 284-288,294
+packages/ui/src/manifest/types.ts
+  s_ae7ed9e0a66791::t_ec2a65af254436 30-31
+packages/ui/src/shell/shell.tsx
+  s_0bfe841a61a230::t_2adf79ce6c6170 162-166,168
+packages/ui/test/crud-views.test.tsx
+  s_9c1f92fc12b18a::t_feafa2515db6e2 889,897,907,909,2453,3050-3051
+packages/ui/test/manifest-extract.test.ts
+  s_ae7ed9e0a66791::t_91551e13237691 87-95
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "7c2a515c9a157ad7faa15ddc76e6c5ec7cc422d4",
+  "prompts": {},
+  "sessions": {
+    "s_0bfe841a61a230": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a28abf-ec66-7720-b8c2-cb0c7712fdd3",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Mike Willbanks <me@mike.engineer>"
+    },
+    "s_3113ca9684543a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dfadd6a6-529a-4826-b2ac-79150af4dc18",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Mike Willbanks <me@mike.engineer>"
+    },
+    "s_9c1f92fc12b18a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "6146c3a8-d157-4fca-be92-2fc28b3e7eab",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Mike Willbanks <me@mike.engineer>"
+    },
+    "s_ae7ed9e0a66791": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a28a2b-2626-7843-8a12-744b538093ec",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Mike Willbanks <me@mike.engineer>"
+    }
+  }
+}
