@@ -30,7 +30,7 @@
       "evidence": ["skills/elysia-mcp-adapter/SKILL.md"]
     },
     "planning:_artifacts": {
-      "fingerprint": "0c5a3231a571d5d3aa9ec9f304ac1d14e9308c37f7d9169cb8bb60d24f3eb755",
+      "fingerprint": "8095d6ab885c6d9a7bcd65db87a977eb6c3102cba305f28bc616c09a7f47da2f",
       "snapshot": {
         "README.md": "92337f53af2db1cbfd46689686921ae64cab58576db45430f8ac9ee56d7703a6",
         "_artifacts/domain_map.yaml": "1394b796ee05b31a80cc059cb0cd2e01781ed43218760eb41fd19481f7b59b7b",
@@ -44,8 +44,8 @@
         "packages/ui/skills/elysia-mcp-adapter-ui/references/transports.md": "c967770b6888747323ecfd7263ac2cd0a5ee1d074e1424fe63659a71132c2b9f",
         "packages/ui/skills/elysia-mcp-adapter-ui/references/widgets-build.md": "59feb24ed52c7e0140f38d55d3eaf0b550f994dac358ab66abbb1c7789aaa113",
         "packages/ui/src/build/index.ts": "99decd457c4c99edc2801182c9285b00eb84772993a82d9047de5f32749af06d",
-        "packages/ui/src/builder.ts": "a120216118e5a47e994be2a9224b1daaf9e561e6e2ad53e81d7daebf20fa0221",
-        "packages/ui/src/config.ts": "62c5c07c71be12292dd0d922eb64e5eac014c81261b001a64c25cbe49d69e253",
+        "packages/ui/src/builder.ts": "205aa49f15438ef2b2bcf1a0d5c5731bddc4762ce538fd817e686f9b82f180f2",
+        "packages/ui/src/config.ts": "f5c7eb4cd6f7556bbf810211ea0920ab8144b54ca9f0aa6b484cf043492b0931",
         "packages/ui/src/crud/client-can.ts": "63f0e35db0347e32cf0690f73c10a7945aa35bd190bd6e17ba873a81b69f2f13",
         "packages/ui/src/server/register.ts": "a3c565cc54fba580e7e88e05b6db853205ad54d8a0d382e9a1010a7ac60648c3",
         "packages/ui/src/widgets/WidgetShell.tsx": "6e299593637fa20c25fc520b5ba366777aa8bd12d441702038ea0bc8bfdcb96b",
@@ -67,9 +67,9 @@
         "website/content/docs/extensions/versioning.mdx": "8c8b3690248ee90322f9fcfd8934371c0c280593b1a227b166aa9cf2679a716a",
         "website/content/docs/getting-started/migration-elysia-2.mdx": "8a6146dc4fb438b731d89f2231edca7aded1af70818ad2c23c511b56f383360d"
       },
-      "head": "0d8aa41c05b468293108dd1cc91d6a79be36b9b4",
+      "head": "7c2a515c9a157ad7faa15ddc76e6c5ec7cc422d4",
       "outcome": "no-change",
-      "reason": "Reviewed against the admin UI feedback changes; existing guidance still holds.",
+      "reason": "Reviewed the admin demo polish; existing guidance still holds.",
       "evidence": ["_artifacts"]
     },
     "source:examples/events/README.md": {
@@ -909,7 +909,7 @@
       "evidence": ["website/content/docs/releases/meta.json"]
     },
     "skill:packages/ui/skills/elysia-mcp-adapter-ui/SKILL.md": {
-      "fingerprint": "64281426fe5e05fa83819835498d064c13d3c693e9898536d02c781b04f53d1a",
+      "fingerprint": "5a17e023e3dda15073e727748922cadcec1a262be89fad0910275847c530cb1b",
       "snapshot": {
         "packages/ui/README.md": "901d102a8fd2d6af7449cb62bfe43658b2902056214f0c44149ed126425021ca",
         "packages/ui/skills/elysia-mcp-adapter-ui/SKILL.md": "c033cae489715eef0738cdc5c5e5504a341376f15dffd01e30758f243392a957",
@@ -919,15 +919,15 @@
         "packages/ui/skills/elysia-mcp-adapter-ui/references/transports.md": "c967770b6888747323ecfd7263ac2cd0a5ee1d074e1424fe63659a71132c2b9f",
         "packages/ui/skills/elysia-mcp-adapter-ui/references/widgets-build.md": "59feb24ed52c7e0140f38d55d3eaf0b550f994dac358ab66abbb1c7789aaa113",
         "packages/ui/src/build/index.ts": "99decd457c4c99edc2801182c9285b00eb84772993a82d9047de5f32749af06d",
-        "packages/ui/src/builder.ts": "a120216118e5a47e994be2a9224b1daaf9e561e6e2ad53e81d7daebf20fa0221",
-        "packages/ui/src/config.ts": "62c5c07c71be12292dd0d922eb64e5eac014c81261b001a64c25cbe49d69e253",
+        "packages/ui/src/builder.ts": "205aa49f15438ef2b2bcf1a0d5c5731bddc4762ce538fd817e686f9b82f180f2",
+        "packages/ui/src/config.ts": "f5c7eb4cd6f7556bbf810211ea0920ab8144b54ca9f0aa6b484cf043492b0931",
         "packages/ui/src/crud/client-can.ts": "63f0e35db0347e32cf0690f73c10a7945aa35bd190bd6e17ba873a81b69f2f13",
         "packages/ui/src/server/register.ts": "a3c565cc54fba580e7e88e05b6db853205ad54d8a0d382e9a1010a7ac60648c3",
         "packages/ui/src/widgets/WidgetShell.tsx": "6e299593637fa20c25fc520b5ba366777aa8bd12d441702038ea0bc8bfdcb96b"
       },
-      "head": "0d8aa41c05b468293108dd1cc91d6a79be36b9b4",
+      "head": "7c2a515c9a157ad7faa15ddc76e6c5ec7cc422d4",
       "outcome": "no-change",
-      "reason": "Reviewed against the admin UI feedback changes; existing guidance still holds.",
+      "reason": "Reviewed the admin demo polish; existing guidance still holds.",
       "evidence": ["packages/ui/skills/elysia-mcp-adapter-ui/SKILL.md"]
     },
     "source:docs/superpowers/plans/2026-12-15-elysia-mcp-adapter-ui.md": {
@@ -1111,13 +1111,13 @@
       "evidence": ["packages/ui/src/crud/entity-delete-dialog.tsx"]
     },
     "source:packages/ui/src/crud/entity-detail.tsx": {
-      "fingerprint": "f6e634ea28a9cfd6049cb6cc3f622479f1e3670e340a2258d918df388a616f59",
+      "fingerprint": "8ae752a1ffe4bbd9f95d3fb225c32350fdaa6c6ce5f4cc2a3f210b5e0926504c",
       "snapshot": {
-        "packages/ui/src/crud/entity-detail.tsx": "d069b0f6bdd4496970324b586ef95d2782aa25f5df04769d5d5183d31b3dcf5a"
+        "packages/ui/src/crud/entity-detail.tsx": "78f24717b8428838de9d55558cb25a35ed624988ea00cb5d2b6608fa9b461a7f"
       },
-      "head": "0d8aa41c05b468293108dd1cc91d6a79be36b9b4",
+      "head": "7c2a515c9a157ad7faa15ddc76e6c5ec7cc422d4",
       "outcome": "no-change",
-      "reason": "Reviewed against the admin UI feedback changes; existing guidance still holds.",
+      "reason": "Reviewed the admin demo polish; existing guidance still holds.",
       "evidence": ["packages/ui/src/crud/entity-detail.tsx"]
     },
     "source:packages/ui/src/crud/entity-form.tsx": {
@@ -1131,13 +1131,13 @@
       "evidence": ["packages/ui/src/crud/entity-form.tsx"]
     },
     "source:packages/ui/src/crud/entity-list.tsx": {
-      "fingerprint": "066045fe747709b3ddf98b67b248589ecc1d9a73f21189b6fe9b6a250f05832f",
+      "fingerprint": "37bac070dcec60c0b8f164be584f49bd6e90a7a16154c1dd67bd345e68c61086",
       "snapshot": {
-        "packages/ui/src/crud/entity-list.tsx": "133a09d54850cec24b63b39522a60e3be171eb376292d9091ba466d9239c6e2b"
+        "packages/ui/src/crud/entity-list.tsx": "f9c75186ed2d0e00a1de92559d136ae259864908883162d2227ff352626f6858"
       },
-      "head": "43dfd6055ac6f9c9e6536d8df2e1fbcb0ef124df",
+      "head": "7c2a515c9a157ad7faa15ddc76e6c5ec7cc422d4",
       "outcome": "no-change",
-      "reason": "list view: internal decomposition for complexity thresholds only; public behavior and contracts unchanged, suites green.",
+      "reason": "Reviewed the admin demo polish; existing guidance still holds.",
       "evidence": ["packages/ui/src/crud/entity-list.tsx"]
     },
     "source:packages/ui/src/crud/field-widgets.tsx": {
@@ -1221,13 +1221,13 @@
       "evidence": ["packages/ui/src/data/index.ts"]
     },
     "source:packages/ui/src/data/table.ts": {
-      "fingerprint": "188d04f9b76edda8112a26562d0b2c583c535711e283c47366fbc7907e86845a",
+      "fingerprint": "81c85578bc216d9ef68e95959ffc97c08e47128e1f5b86c800857f1ff8a5b694",
       "snapshot": {
-        "packages/ui/src/data/table.ts": "4205db65aac00a25ec7b743e9a9f0e10fe1c9549c750045dfdef1ca4cb32ad48"
+        "packages/ui/src/data/table.ts": "8121d2308a0c0e4aee023a6e1389e82da479bfbc59a59ad853ca58f334e99bdf"
       },
-      "head": "0d8aa41c05b468293108dd1cc91d6a79be36b9b4",
+      "head": "7c2a515c9a157ad7faa15ddc76e6c5ec7cc422d4",
       "outcome": "no-change",
-      "reason": "Reviewed against the admin UI feedback changes; existing guidance still holds.",
+      "reason": "Reviewed the admin demo polish; existing guidance still holds.",
       "evidence": ["packages/ui/src/data/table.ts"]
     },
     "source:packages/ui/src/error-boundary.tsx": {
@@ -1251,13 +1251,13 @@
       "evidence": ["packages/ui/src/index.ts"]
     },
     "source:packages/ui/src/manifest/extract.ts": {
-      "fingerprint": "f4c9215030b3727b78dfd58ea59c19259738d062259dccf09274cc4e6cedc9f5",
+      "fingerprint": "c91962a8ce398851b20f4112262c69ae0f521bb364254cbedada813be9d451b1",
       "snapshot": {
-        "packages/ui/src/manifest/extract.ts": "93fac0bd7516e7b05e27fed6a9e2e011f5f71b812a22d29dfb57ba91cd9dc747"
+        "packages/ui/src/manifest/extract.ts": "280c372d44f12e5b769ce8c4a70e20a1f47e3e5ee9b9c071636cdedb3a56f4d9"
       },
-      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
-      "outcome": "updated",
-      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "head": "7c2a515c9a157ad7faa15ddc76e6c5ec7cc422d4",
+      "outcome": "no-change",
+      "reason": "Reviewed the admin demo polish; existing guidance still holds.",
       "evidence": ["packages/ui/src/manifest/extract.ts"]
     },
     "source:packages/ui/src/manifest/index.ts": {
@@ -1291,13 +1291,13 @@
       "evidence": ["packages/ui/src/manifest/merge.ts"]
     },
     "source:packages/ui/src/manifest/types.ts": {
-      "fingerprint": "0d3e1dcd58fc99bf2e05027e4eb3f7769aca07950e4bac76160e420eabdc9ba1",
+      "fingerprint": "17d8b1ee11e125237196beb419287e5c852cb7bddd12c7b1df4c6dbf1c1baabc",
       "snapshot": {
-        "packages/ui/src/manifest/types.ts": "694c429340524dc277bfde1d71a035e3af5756864a928a98ee0fb20bbce09bef"
+        "packages/ui/src/manifest/types.ts": "c0e08a1079bd9013587c154d7ddd8d2cb9352b56680536ea7f62c5bed765927b"
       },
-      "head": "0d8aa41c05b468293108dd1cc91d6a79be36b9b4",
+      "head": "7c2a515c9a157ad7faa15ddc76e6c5ec7cc422d4",
       "outcome": "no-change",
-      "reason": "Reviewed against the admin UI feedback changes; existing guidance still holds.",
+      "reason": "Reviewed the admin demo polish; existing guidance still holds.",
       "evidence": ["packages/ui/src/manifest/types.ts"]
     },
     "source:packages/ui/src/registry-context.ts": {
@@ -1451,13 +1451,13 @@
       "evidence": ["packages/ui/src/shell/index.ts"]
     },
     "source:packages/ui/src/shell/shell.tsx": {
-      "fingerprint": "8c8203d367e0414a6882970cc1c86db8b211cbb64497ae40efa888bebfaad06b",
+      "fingerprint": "be3023e2d22223f2714e7e8c294dc8f3ea32e0422bbfbaa70fa66051eebddb33",
       "snapshot": {
-        "packages/ui/src/shell/shell.tsx": "4c066c44feb583f49c9214f6724263a398f094fca69c77539bf923840dfe1537"
+        "packages/ui/src/shell/shell.tsx": "57aaeedad4997200b952708eb5f811966e290fbb3af4e6fe5ac493f1c5907582"
       },
-      "head": "27060b531ad3085b1c2e8eea1ed28528eb129e72",
+      "head": "7c2a515c9a157ad7faa15ddc76e6c5ec7cc422d4",
       "outcome": "no-change",
-      "reason": "Page-mode delete precedence restored (replaces view); shell composition otherwise unchanged.",
+      "reason": "Reviewed the admin demo polish; existing guidance still holds.",
       "evidence": ["packages/ui/src/shell/shell.tsx"]
     },
     "source:packages/ui/src/standalone.ts": {
@@ -1561,13 +1561,13 @@
       "evidence": ["packages/ui/test/builder.test.ts"]
     },
     "source:packages/ui/test/crud-views.test.tsx": {
-      "fingerprint": "db04cb8381708ee940d9e72ef161b72b60f67d0edd4f9054128ca713c00244c1",
+      "fingerprint": "3909a62090de6cd4e661b5f5000c15ebc713c7275b485fae7c3c7beb43e7d6b1",
       "snapshot": {
-        "packages/ui/test/crud-views.test.tsx": "9abd9e12bc39515268123da9e83a9c6bb1ea445fa8102853eb21f745376635d4"
+        "packages/ui/test/crud-views.test.tsx": "51e7072ecf6a38fcf18369af93412e52174592e3c4fea2f6caeacb423c2d4221"
       },
-      "head": "0d8aa41c05b468293108dd1cc91d6a79be36b9b4",
+      "head": "7c2a515c9a157ad7faa15ddc76e6c5ec7cc422d4",
       "outcome": "no-change",
-      "reason": "Reviewed against the admin UI feedback changes; existing guidance still holds.",
+      "reason": "Reviewed the admin demo polish; existing guidance still holds.",
       "evidence": ["packages/ui/test/crud-views.test.tsx"]
     },
     "source:packages/ui/test/data-hooks.test.tsx": {
@@ -1621,13 +1621,13 @@
       "evidence": ["packages/ui/test/fixtures/widget-helper.ts"]
     },
     "source:packages/ui/test/manifest-extract.test.ts": {
-      "fingerprint": "fce87149bf2d91cbe2e1a601afebe81a9e5b2811e418406965cac1ab7b2ea893",
+      "fingerprint": "2f7a86b845ab9d755d1b9a77bcd0a6cb051e197f3451f9149bd3b21c3e9e0b97",
       "snapshot": {
-        "packages/ui/test/manifest-extract.test.ts": "f2fa65c8545b880b8d9b4cf3b056e4cf5358d9a8c2ce428f67ccdf914a5bf29a"
+        "packages/ui/test/manifest-extract.test.ts": "c4e9888b5e70d043e05cc673b9aae8f7fd07771442c7f9b83ee6234239073a4c"
       },
-      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
-      "outcome": "updated",
-      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "head": "7c2a515c9a157ad7faa15ddc76e6c5ec7cc422d4",
+      "outcome": "no-change",
+      "reason": "Reviewed the admin demo polish; existing guidance still holds.",
       "evidence": ["packages/ui/test/manifest-extract.test.ts"]
     },
     "source:packages/ui/test/manifest-infer.test.ts": {
@@ -1973,23 +1973,23 @@
       "evidence": ["website/content/docs/extensions/apps/ui-package/widgets.mdx"]
     },
     "source:packages/ui/src/crud/entity-list-hooks.tsx": {
-      "fingerprint": "e00def2c4892160eceec34dc7ec2e787b99f161721ff2d501a71d8ab470d08ac",
+      "fingerprint": "6fd41fd4be39c602803528f6929d4d228cfa9317de048b862e45afb4f82fce66",
       "snapshot": {
-        "packages/ui/src/crud/entity-list-hooks.tsx": "532c36619cb756d2a343546f3bb27b423308e0e09fd25fa6f3aa67c826551651"
+        "packages/ui/src/crud/entity-list-hooks.tsx": "8cd53ce430f37e975269b7a08e60b86a5910600eaeacbb47fda71ab297d1f113"
       },
-      "head": "0d8aa41c05b468293108dd1cc91d6a79be36b9b4",
+      "head": "7c2a515c9a157ad7faa15ddc76e6c5ec7cc422d4",
       "outcome": "no-change",
-      "reason": "Reviewed against the admin UI feedback changes; existing guidance still holds.",
+      "reason": "Reviewed the admin demo polish; existing guidance still holds.",
       "evidence": ["packages/ui/src/crud/entity-list-hooks.tsx"]
     },
     "source:packages/ui/src/crud/entity-list-parts.tsx": {
-      "fingerprint": "ab17c303e072901baced625513d15c72669c5316898d1f088ea2ace9593337e4",
+      "fingerprint": "dbcc1ba6fd88256b34269055f0d436fc51dddea564473fd7512baaa7b635f939",
       "snapshot": {
-        "packages/ui/src/crud/entity-list-parts.tsx": "7f55e77ac62aa02b2aeabb5760b6ae105b2cba201e944091ce993039728f7ebe"
+        "packages/ui/src/crud/entity-list-parts.tsx": "0e084112693442353e0425b62cce0ee39a02e54b7319acb4efc0f4fd12d704c7"
       },
-      "head": "0d8aa41c05b468293108dd1cc91d6a79be36b9b4",
+      "head": "7c2a515c9a157ad7faa15ddc76e6c5ec7cc422d4",
       "outcome": "no-change",
-      "reason": "Reviewed against the admin UI feedback changes; existing guidance still holds.",
+      "reason": "Reviewed the admin demo polish; existing guidance still holds.",
       "evidence": ["packages/ui/src/crud/entity-list-parts.tsx"]
     },
     "source:packages/ui/src/crud/relation-select.tsx": {
@@ -2023,13 +2023,13 @@
       "evidence": ["packages/ui/src/manifest/infer-fields.ts"]
     },
     "source:packages/ui/src/manifest/merge-declared.ts": {
-      "fingerprint": "fdc994a32046603f9cf14a99b3500b2e71d1120ab32a28116f8151f841189b14",
+      "fingerprint": "ac82c7418dfb599d48f947e0b7bbe20685e8b32524713faecd466f973577bbfd",
       "snapshot": {
-        "packages/ui/src/manifest/merge-declared.ts": "389234f61c902b292c8ba445770f70508a5b90635c7b6b97270a9072bf111549"
+        "packages/ui/src/manifest/merge-declared.ts": "c6637500da1ea7ca29636b120b44b9fbb82f052f8b38ca22342884e66af5d072"
       },
-      "head": "0d8aa41c05b468293108dd1cc91d6a79be36b9b4",
+      "head": "7c2a515c9a157ad7faa15ddc76e6c5ec7cc422d4",
       "outcome": "no-change",
-      "reason": "Reviewed against the admin UI feedback changes; existing guidance still holds.",
+      "reason": "Reviewed the admin demo polish; existing guidance still holds.",
       "evidence": ["packages/ui/src/manifest/merge-declared.ts"]
     },
     "source:packages/ui/src/paging.ts": {
