@@ -1,0 +1,14 @@
+examples/ui-admin/server.test.ts
+  h_0d88d2d82561a7 108-136
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "262a88bbaa5b064bff390df5bc9b1bba9caeffa0",
+  "prompts": {},
+  "humans": {
+    "h_0d88d2d82561a7": {
+      "author": "Mike Willbanks <me@mike.engineer>"
+    }
+  }
+}
