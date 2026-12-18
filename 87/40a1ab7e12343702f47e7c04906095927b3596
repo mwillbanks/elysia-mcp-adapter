@@ -1,0 +1,20 @@
+examples/ui-admin/def.tsx
+  h_0d88d2d82561a7 2,37-39,41,46
+examples/ui-admin/server.ts
+  h_0d88d2d82561a7 10-12,18-22,30-50,165-184,190-191
+examples/ui-admin/server.test.ts
+  h_0d88d2d82561a7 63,75-79,103-115
+examples/ui-admin/metrics-card.tsx
+  h_0d88d2d82561a7 1-48
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "8740a1ab7e12343702f47e7c04906095927b3596",
+  "prompts": {},
+  "humans": {
+    "h_0d88d2d82561a7": {
+      "author": "Mike Willbanks <me@mike.engineer>"
+    }
+  }
+}
