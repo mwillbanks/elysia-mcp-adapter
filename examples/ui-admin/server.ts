@@ -7,12 +7,19 @@ const indexHtml = await Bun.file(new URL('./dist/mcp-ui/index.html', import.meta
 const widgetHtml = await Bun.file(
   new URL('./dist/mcp-ui/orders.track.html', import.meta.url)
 ).text()
+const metricsHtml = await Bun.file(
+  new URL('./dist/mcp-ui/admin.metrics.html', import.meta.url)
+).text()
 
 const userSchema = t.Object({ id: t.String(), email: t.String(), name: t.String() })
 const orderSchema = t.Object({
   id: t.String(),
   status: t.String(),
-  total: t.Number()
+  total: t.Number(),
+  userId: t.String(),
+  items: t.Array(t.Object({ id: t.String(), label: t.String() })),
+  config: t.String(),
+  notes: t.String()
 })
 
 let users = [
@@ -20,8 +27,27 @@ let users = [
   { id: '2', email: 'grace@example.dev', name: 'Grace' }
 ]
 let orders = [
-  { id: '9', status: 'pending', total: 42.5 },
-  { id: '10', status: 'shipped', total: 7 }
+  {
+    id: '9',
+    status: 'pending',
+    total: 42.5,
+    userId: '1',
+    items: [
+      { id: 'i1', label: 'Widget' },
+      { id: 'i2', label: 'Docs' }
+    ],
+    config: 'export const fee = 42.5\n',
+    notes: '# Pending\nShips tomorrow.\n'
+  },
+  {
+    id: '10',
+    status: 'shipped',
+    total: 7,
+    userId: '2',
+    items: [{ id: 'i3', label: 'Cable' }],
+    config: 'export const fee = 7\n',
+    notes: '# Shipped\nDelivered.\n'
+  }
 ]
 
 export const app = new Elysia()
@@ -136,12 +162,33 @@ export const app = new Elysia()
       app: { resourceUri: 'ui://admin/orders.track.html', visibility: ['model', 'app'] }
     }
   )
+  .mcpTool(
+    'orders.metrics',
+    () => {
+      const byStatus = new Map<string, { status: string; count: number; total: number }>()
+      for (const order of orders) {
+        const row = byStatus.get(order.status) ?? { status: order.status, count: 0, total: 0 }
+        row.count += 1
+        row.total += order.total
+        byStatus.set(order.status, row)
+      }
+      return {
+        content: [{ type: 'text' as const, text: 'Order metrics by status' }],
+        structuredContent: { byStatus: [...byStatus.values()] }
+      }
+    },
+    {
+      description: 'Order counts and totals by status',
+      inputSchema: { type: 'object', properties: {}, additionalProperties: false }
+    }
+  )
 
 registerMcpApp(app, def, {
   html: {
     perSurface: {
       index: indexHtml,
-      'orders.track': widgetHtml
+      'orders.track': widgetHtml,
+      'admin.metrics': metricsHtml
     }
   },
   // Demo principal: comma-separated scopes in `x-demo-scopes`. Real apps

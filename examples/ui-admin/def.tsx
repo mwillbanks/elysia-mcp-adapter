@@ -1,4 +1,5 @@
 import { crud, mcpApp } from '@mwillbanks/elysia-mcp-adapter-ui'
+import { MetricsCard } from './metrics-card.js'
 import { OrderCard } from './order-card.js'
 
 /**
@@ -33,10 +34,14 @@ export default mcpApp({ name: 'admin', title: 'Admin' })
             { value: 'pending', label: 'Pending' },
             { value: 'shipped', label: 'Shipped' }
           ]
-        }
+        },
+        config: { widget: 'code' },
+        notes: { widget: 'markdown' }
       },
+      relations: [{ field: 'userId', entity: 'users', targetField: 'id' }],
       can: ({ action, scopes }) => action !== 'delete' || scopes.includes('orders:delete')
     })
   )
   .widget('orders.track', OrderCard, { tool: 'orders.track' })
+  .widget('admin.metrics', MetricsCard, { tool: 'orders.metrics' })
   .build()

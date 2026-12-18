@@ -60,7 +60,7 @@ function injectedManifest(html: string) {
 
 describe('ui-admin example', () => {
   test('built surfaces are single self-contained HTML files via defModule', async () => {
-    for (const name of ['index.html', 'orders.track.html']) {
+    for (const name of ['index.html', 'orders.track.html', 'admin.metrics.html']) {
       const html = await Bun.file(new URL(`./dist/mcp-ui/${name}`, import.meta.url)).text()
       assertSelfContained(html)
       // Build placeholders are present on disk; registerMcpApp replaces them.
@@ -72,6 +72,11 @@ describe('ui-admin example', () => {
     ).text()
     // Proves the multi-file widget (order-card.tsx -> money.ts) bundled.
     expect(widgetHtml).toContain('order-tracking-card')
+    const metricsHtml = await Bun.file(
+      new URL('./dist/mcp-ui/admin.metrics.html', import.meta.url)
+    ).text()
+    // Proves the metrics widget (metrics-card.tsx -> TanStack Charts) bundled.
+    expect(metricsHtml).toContain('metrics-card')
   })
 
   test('opener tool opens the app; inferred users + declared orders manifest', async () => {
@@ -95,6 +100,19 @@ describe('ui-admin example', () => {
     expect(byKey.orders.widgets ?? manifest.widgets).toContainEqual(
       expect.objectContaining({ name: 'orders.track', tool: 'orders.track' })
     )
+    expect(manifest.widgets ?? manifest.widgets).toContainEqual(
+      expect.objectContaining({ name: 'admin.metrics', tool: 'orders.metrics' })
+    )
+  })
+
+  test('orders.metrics groups orders by status into count and total', async () => {
+    const metrics = await rpc('tools/call', { name: 'orders.metrics', arguments: {} })
+    expect(metrics.result.structuredContent).toEqual({
+      byStatus: [
+        { status: 'pending', count: 1, total: 42.5 },
+        { status: 'shipped', count: 1, total: 7 }
+      ]
+    })
   })
 
   test('server can hides orders.delete without the scope, shows it with', async () => {
