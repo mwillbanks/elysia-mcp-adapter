@@ -15,6 +15,7 @@ export function PresentationChrome({
   onOpenChange,
   title,
   heading = false,
+  showCloseButton,
   children
 }: {
   presentation: ViewPresentation
@@ -22,6 +23,7 @@ export function PresentationChrome({
   onOpenChange?(open: boolean): void
   title?: string
   heading?: boolean
+  showCloseButton?: boolean
   children: ReactNode
 }) {
   if (presentation === 'sheet') {
@@ -42,7 +44,12 @@ export function PresentationChrome({
   }
   if (presentation === 'dialog') {
     return (
-      <Dialog open={open} onOpenChange={onOpenChange} title={title}>
+      <Dialog
+        open={open}
+        onOpenChange={onOpenChange}
+        title={title}
+        showCloseButton={showCloseButton}
+      >
         {children}
       </Dialog>
     )

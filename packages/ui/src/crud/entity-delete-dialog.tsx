@@ -54,6 +54,7 @@ function EntityDeleteDialogInner({
       onOpenChange={onOpenChange}
       title={`Delete ${entity.title}`}
       heading
+      showCloseButton={false}
     >
       {body}
     </PresentationChrome>

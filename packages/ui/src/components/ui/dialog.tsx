@@ -5,6 +5,9 @@ export interface DialogProps {
   onOpenChange?(open: boolean): void
   title?: string
   children: ReactNode
+  /** Hide the built-in bottom Close button (e.g. when the content already
+   * provides Cancel/Confirm actions). Escape and overlay close still work. */
+  showCloseButton?: boolean
 }
 
 const FOCUSABLE =
@@ -70,7 +73,7 @@ export function useOverlayA11y(
 }
 
 /** Minimal dialog: overlay panel below the host app's theme root. No portal/radix dependency in v1. */
-export function Dialog({ open, onOpenChange, title, children }: DialogProps) {
+export function Dialog({ open, onOpenChange, title, children, showCloseButton }: DialogProps) {
   const panelRef = useRef<HTMLDivElement>(null)
   const close = onOpenChange ? () => onOpenChange(false) : undefined
   useOverlayA11y(panelRef, open, close)
@@ -90,13 +93,15 @@ export function Dialog({ open, onOpenChange, title, children }: DialogProps) {
       >
         {title ? <h2 className="mb-4 text-lg font-semibold">{title}</h2> : null}
         {children}
-        <button
-          type="button"
-          className="mt-4 text-sm text-muted-foreground hover:text-foreground"
-          onClick={() => onOpenChange?.(false)}
-        >
-          Close
-        </button>
+        {showCloseButton !== false ? (
+          <button
+            type="button"
+            className="mt-4 text-sm text-muted-foreground hover:text-foreground"
+            onClick={() => onOpenChange?.(false)}
+          >
+            Close
+          </button>
+        ) : null}
       </div>
     </div>
   )

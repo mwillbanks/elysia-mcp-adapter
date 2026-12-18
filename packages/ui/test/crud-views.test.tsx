@@ -2699,3 +2699,17 @@ describe('Dialog a11y', () => {
     expect(document.querySelector('[role="dialog"]')!.contains(document.activeElement)).toBe(true)
   })
 })
+
+describe('delete dialog built-in close button (Task 1)', () => {
+  it('does not render the built-in Close button in the delete dialog', async () => {
+    const entity = users()
+    const { client } = fakeClient(({ verb }) => (verb === 'list' ? { items: ROWS } : { ok: true }))
+    render(<EntityListView entity={entity} entities={[entity]} />, client)
+    await flush()
+    click(buttonByText('Delete')!)
+    await flush()
+    expect(text()).toContain('Cancel')
+    expect(text()).toContain('Confirm delete')
+    expect(buttonByText('Close')).toBeUndefined()
+  })
+})
