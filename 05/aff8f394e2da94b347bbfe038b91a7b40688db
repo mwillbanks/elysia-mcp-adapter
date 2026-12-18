@@ -1,0 +1,33 @@
+packages/ui/src/components/ui/dialog.tsx
+  s_ae7ed9e0a66791::t_cf45f5afb5a360 8-10,76,96-104
+packages/ui/src/crud/entity-delete-dialog.tsx
+  s_ae7ed9e0a66791::t_9a14cd8a3c265c 57
+packages/ui/src/crud/presentation.tsx
+  s_ae7ed9e0a66791::t_b160f685b7dc83 18,26,47-52
+packages/ui/test/crud-views.test.tsx
+  s_51ea228743e425::t_a2ae00a56333fa 2702-2715
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "05aff8f394e2da94b347bbfe038b91a7b40688db",
+  "prompts": {},
+  "sessions": {
+    "s_51ea228743e425": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a28a43-29c6-7c91-ae8b-4530bbaa3ee8",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Mike Willbanks <me@mike.engineer>"
+    },
+    "s_ae7ed9e0a66791": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a28a2b-2626-7843-8a12-744b538093ec",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Mike Willbanks <me@mike.engineer>"
+    }
+  }
+}
