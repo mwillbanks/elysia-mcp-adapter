@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import {
   useTable,
   type ColumnFiltersState,
@@ -7,7 +8,14 @@ import {
   type SortingState,
   type Updater
 } from '@tanstack/react-table'
-import { useDebouncedValue, useMcpAllRows, useMcpQuery } from '../data/hooks.js'
+import { idArgKey } from '../args.js'
+import {
+  invalidateEntityQueries,
+  useDebouncedValue,
+  useMcpAllRows,
+  useMcpQuery,
+  useOptionalMcpUiClient
+} from '../data/hooks.js'
 import { stableStringify } from '../shared.js'
 import type { ExtractedList, ManifestEntity } from '../manifest/index.js'
 import {
@@ -15,10 +23,13 @@ import {
   entityColumns,
   entityTableFeatures,
   listSupport,
+  resolveTableOptions,
   serverListArgs,
   type ListSupport,
   type Row
 } from '../data/table.js'
+import { Button } from '../components/ui/button.js'
+import { Checkbox } from '../components/ui/checkbox.js'
 import { ListActionsCell, type ListActions } from './entity-list-parts.js'
 import { advanceListArgs, pageSignature, seenVisitorState } from '../paging.js'
 
@@ -235,6 +246,24 @@ function applyUpdater<T>(set: (updater: (prev: T) => T) => void, updater: Update
  * memo (declared can/host/navigate from the view), preserving the previous
  * memoization contract exactly.
  */
+export interface ListChrome {
+  expandable: boolean
+  expanded: ReadonlySet<string>
+  toggleExpanded(id: string): void
+  columnCustomization: boolean
+  hidden: ReadonlySet<string>
+  toggleHidden(name: string): void
+}
+
+function toggleSet(set: (updater: (prev: ReadonlySet<string>) => Set<string>) => void, id: string) {
+  set((prev) => {
+    const next = new Set(prev)
+    if (next.has(id)) next.delete(id)
+    else next.add(id)
+    return next
+  })
+}
+
 export function useEntityListTable(input: {
   entity: ManifestEntity
   items: Row[]
@@ -252,9 +281,58 @@ export function useEntityListTable(input: {
   columnsDeps: readonly unknown[]
 }) {
   const { entity, actions, allows } = input
+  const options = resolveTableOptions(entity.table)
+  const client = useOptionalMcpUiClient()
+  const queryClient = useQueryClient()
+  // shortcut: selection, expansion, and column visibility live in this list mount, not persisted view state — upgrade when a view-state store exists
+  const [selected, setSelected] = useState<ReadonlySet<string>>(() => new Set())
+  const [hidden, setHidden] = useState<ReadonlySet<string>>(() => new Set())
+  const [expanded, setExpanded] = useState<ReadonlySet<string>>(() => new Set())
   const baseColumns = useMemo(() => entityColumns(entity), [entity])
   const columns = useMemo(
     () => [
+      ...(options.bulkSelect
+        ? [
+            {
+              id: 'select',
+              header: () =>
+                selected.size > 0 ? (
+                  <Button
+                    variant="destructive"
+                    size="sm"
+                    onClick={() => {
+                      if (!client) return
+                      const pending = input.items.filter((record) => {
+                        const id = String(record[entity.idField] ?? '')
+                        return selected.has(id) && allows('delete', record)
+                      })
+                      void (async () => {
+                        for (const record of pending) {
+                          await client.callEntity(entity, 'delete', {
+                            [idArgKey(entity, 'delete')]: record[entity.idField]
+                          })
+                        }
+                        setSelected(new Set())
+                        await invalidateEntityQueries(queryClient, entity.key)
+                      })()
+                    }}
+                  >
+                    Delete selected
+                  </Button>
+                ) : null,
+              cell: ({ row }: { row: { original: Row } }) => {
+                const id = String(row.original[entity.idField] ?? '')
+                return (
+                  <Checkbox
+                    aria-label={`Select ${id}`}
+                    checked={selected.has(id)}
+                    onCheckedChange={() => toggleSet(setSelected, id)}
+                  />
+                )
+              }
+            }
+          ]
+        : []),
       ...baseColumns,
       {
         id: 'actions',
@@ -270,9 +348,9 @@ export function useEntityListTable(input: {
       }
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [baseColumns, entity, ...input.columnsDeps]
+    [baseColumns, entity, selected, input.items, options.bulkSelect, ...input.columnsDeps]
   )
-  return useTable({
+  const table = useTable({
     features: entityTableFeatures,
     columns: columns as never,
     data: input.items,
@@ -297,6 +375,15 @@ export function useEntityListTable(input: {
     // plain lists the fetched set is the whole dataset (see pageCount).
     rowCount: input.support.serverPagination || input.limitOnly ? input.total : undefined
   })
+  const listChrome: ListChrome = {
+    expandable: options.expandable,
+    expanded,
+    toggleExpanded: (id) => toggleSet(setExpanded, id),
+    columnCustomization: options.columnCustomization,
+    hidden,
+    toggleHidden: (name) => toggleSet(setHidden, name)
+  }
+  return Object.assign(table, { listChrome })
 }
 
 /**

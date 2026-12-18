@@ -1,4 +1,4 @@
-import { useEffect, useState, type ComponentType } from 'react'
+import { Fragment, createElement, useEffect, useState, type ComponentType } from 'react'
 import { useDebouncedValue } from '../data/hooks.js'
 import { PresentationChrome } from './presentation.js'
 import { EntityDeleteDialog } from './entity-delete-dialog.js'
@@ -7,8 +7,12 @@ import { EntityFormView } from './entity-form.js'
 import { EntityEmpty, EntityError, EntityLoading } from './states.js'
 import type { EntityListViewProps, ViewPresentation } from './registry-parts.js'
 import type { ManifestEntity } from '../manifest/index.js'
-import type { ListSupport, Row } from '../data/table.js'
+import { formatCellValue, resolveTableOptions, type ListSupport, type Row } from '../data/table.js'
 import { Button } from '../components/ui/button.js'
+import { Checkbox } from '../components/ui/checkbox.js'
+import { DropdownMenu, DropdownMenuItem } from '../components/ui/dropdown-menu.js'
+import { useOptionalMcpUiClient } from '../data/hooks.js'
+import type { ListChrome } from './entity-list-hooks.js'
 import { Input } from '../components/ui/input.js'
 import {
   Table,
@@ -60,6 +64,44 @@ export interface ListActions {
   onDelete(record: Row): void
 }
 
+function RowMenuItems({
+  entity,
+  record,
+  allows,
+  actions
+}: {
+  entity: ManifestEntity
+  record: Row
+  allows(action: 'get' | 'update' | 'delete', record?: Row): boolean
+  actions: ListActions
+}) {
+  const client = useOptionalMcpUiClient()
+  const custom = resolveTableOptions(entity.table).customActions
+  return (
+    <>
+      {entity.views.detail && allows('get', record) ? (
+        <DropdownMenuItem onSelect={() => actions.onView(record)}>View</DropdownMenuItem>
+      ) : null}
+      {entity.views.update && allows('update', record) ? (
+        <DropdownMenuItem onSelect={() => actions.onEdit(record)}>Edit</DropdownMenuItem>
+      ) : null}
+      {entity.views.delete && allows('delete', record) ? (
+        <DropdownMenuItem onSelect={() => actions.onDelete(record)}>Delete</DropdownMenuItem>
+      ) : null}
+      {custom.map((action) => (
+        <DropdownMenuItem
+          key={action.id}
+          onSelect={() => {
+            void client?.call(action.tool, { [entity.idField]: record[entity.idField] })
+          }}
+        >
+          {action.label}
+        </DropdownMenuItem>
+      ))}
+    </>
+  )
+}
+
 /** Per-row View/Edit/Delete actions, each gated by view config + client `can`. */
 export function ListActionsCell({
   entity,
@@ -72,6 +114,13 @@ export function ListActionsCell({
   allows(action: 'get' | 'update' | 'delete', record?: Row): boolean
   actions: ListActions
 }) {
+  if (resolveTableOptions(entity.table).rowMenu === 'menu') {
+    return (
+      <DropdownMenu label="Row actions">
+        <RowMenuItems entity={entity} record={record} allows={allows} actions={actions} />
+      </DropdownMenu>
+    )
+  }
   return (
     <span className="flex gap-1">
       {entity.views.detail && allows('get', record) ? (
@@ -147,12 +196,34 @@ export function ListToolbar({
 }
 
 interface TableLike {
+  listChrome?: ListChrome
   getHeaderGroups(): Array<{
     id: string
-    headers: Array<{ id: string; column: { columnDef: { header?: unknown } } }>
+    headers: Array<{ id: string; column: { id: string; columnDef: { header?: unknown } } }>
   }>
-  getRowModel(): { rows: Array<{ id: string; getAllCells(): Array<{ id: string }> }> }
-  FlexRender: ComponentType<{ cell: never }>
+  getRowModel(): {
+    rows: Array<{
+      id: string
+      original: Row
+      getAllCells(): Array<{ id: string; column: { id: string } }>
+    }>
+  }
+  FlexRender: ComponentType<never>
+}
+
+function nestedEntries(record: Row): Array<[string, unknown]> {
+  return Object.entries(record).filter(([, value]) => value !== null && typeof value === 'object')
+}
+
+function nestedText(value: unknown): string {
+  if (!Array.isArray(value)) return formatCellValue(value)
+  return value
+    .map((item) =>
+      item && typeof item === 'object' && 'label' in item
+        ? String((item as { label: unknown }).label)
+        : formatCellValue(item)
+    )
+    .join(', ')
 }
 
 export function ListTable({
@@ -166,17 +237,37 @@ export function ListTable({
   sorting: SortingState
   onToggleSort(fieldName: string): void
 }) {
+  const chrome = table.listChrome
+  const hidden = chrome?.hidden
+  const visible = (id: string) => !hidden?.has(id)
   const sortSuffix = (fieldName: string): string => {
     if (sorting[0]?.id !== fieldName) return ''
     return sorting[0].desc ? ' ↓' : ' ↑'
   }
+  const columnMenu = chrome?.columnCustomization ? (
+    <DropdownMenu label="Customize columns">
+      {entity.fields.map((field) => (
+        <label key={field.name} className="flex items-center gap-2 px-2 py-1 text-sm">
+          <Checkbox
+            aria-label={field.label}
+            checked={!hidden?.has(field.name)}
+            onCheckedChange={() => chrome.toggleHidden(field.name)}
+          />
+          {field.label}
+        </label>
+      ))}
+    </DropdownMenu>
+  ) : null
   return (
     <Table>
       <TableHeader>
         {table.getHeaderGroups().map((group) => (
           <TableRow key={group.id}>
+            {chrome?.expandable ? <TableHead /> : null}
             {group.headers.map((header) => {
+              if (!visible(header.id)) return null
               const field = entity.fields.find((f) => f.name === header.id)
+              const def = header.column.columnDef.header
               return (
                 <TableHead key={header.id}>
                   {field ? (
@@ -184,8 +275,15 @@ export function ListTable({
                       {field.label}
                       {sortSuffix(field.name)}
                     </button>
+                  ) : typeof def === 'string' ? (
+                    <span className="inline-flex items-center gap-1">
+                      {def}
+                      {header.id === 'actions' ? columnMenu : null}
+                    </span>
                   ) : (
-                    (header.column.columnDef.header as string)
+                    createElement(table.FlexRender as ComponentType<{ header: unknown }>, {
+                      header
+                    })
                   )}
                 </TableHead>
               )
@@ -194,15 +292,46 @@ export function ListTable({
         ))}
       </TableHeader>
       <TableBody>
-        {table.getRowModel().rows.map((row) => (
-          <TableRow key={row.id}>
-            {row.getAllCells().map((cell) => (
-              <TableCell key={cell.id}>
-                <table.FlexRender cell={cell as never} />
-              </TableCell>
-            ))}
-          </TableRow>
-        ))}
+        {table.getRowModel().rows.map((row) => {
+          const recordId = String(row.original?.[entity.idField] ?? row.id)
+          const nested = chrome?.expandable ? nestedEntries(row.original ?? {}) : []
+          const open = chrome?.expanded.has(recordId) ?? false
+          const cells = row.getAllCells().filter((cell) => visible(cell.column.id))
+          return (
+            <Fragment key={row.id}>
+              <TableRow>
+                {chrome?.expandable ? (
+                  <TableCell>
+                    {nested.length ? (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        aria-label={open ? 'Collapse row' : 'Expand row'}
+                        onClick={() => chrome.toggleExpanded(recordId)}
+                      >
+                        {open ? '▾' : '▸'}
+                      </Button>
+                    ) : null}
+                  </TableCell>
+                ) : null}
+                {cells.map((cell) => (
+                  <TableCell key={cell.id}>
+                    {createElement(table.FlexRender as ComponentType<{ cell: unknown }>, { cell })}
+                  </TableCell>
+                ))}
+              </TableRow>
+              {open ? (
+                <TableRow>
+                  <TableCell colSpan={cells.length + 1}>
+                    {nested.map(([key, value]) => (
+                      <div key={key}>{nestedText(value)}</div>
+                    ))}
+                  </TableCell>
+                </TableRow>
+              ) : null}
+            </Fragment>
+          )
+        })}
       </TableBody>
     </Table>
   )

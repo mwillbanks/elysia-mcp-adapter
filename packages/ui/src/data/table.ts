@@ -10,6 +10,7 @@ import {
 } from '@tanstack/react-table'
 import type { ColumnFiltersState, SortingState } from '@tanstack/react-table'
 import { listPageArgs, type TableStateArgs } from '../paging.js'
+import type { CustomRowAction, TableOptions } from '../config.js'
 import type { ManifestEntity } from '../manifest/types.js'
 
 export type Row = Record<string, unknown>
@@ -43,6 +44,37 @@ export function formatCellValue(value: unknown): string {
 }
 
 const columnHelper = createColumnHelper<typeof entityTableFeatures, Row>()
+
+export interface ResolvedTableOptions {
+  rowMenu: 'buttons' | 'menu'
+  bulkSelect: boolean
+  columnCustomization: boolean
+  expandable: boolean
+  customActions: readonly CustomRowAction[]
+}
+
+/**
+ * Absent `table` keeps the button row so existing lists stay unchanged.
+ * A present fragment fills omitted keys from the documented defaults.
+ */
+export function resolveTableOptions(table: TableOptions | undefined): ResolvedTableOptions {
+  if (!table) {
+    return {
+      rowMenu: 'buttons',
+      bulkSelect: false,
+      columnCustomization: false,
+      expandable: false,
+      customActions: []
+    }
+  }
+  return {
+    rowMenu: table.rowMenu ?? 'menu',
+    bulkSelect: table.bulkSelect ?? true,
+    columnCustomization: table.columnCustomization ?? true,
+    expandable: table.expandable ?? false,
+    customActions: table.customActions ?? []
+  }
+}
 
 export function entityColumns(entity: ManifestEntity) {
   return columnHelper.columns(

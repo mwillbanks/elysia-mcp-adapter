@@ -2779,6 +2779,125 @@ describe('code and markdown default field widgets (Task 4)', () => {
   })
 })
 
+describe('data table features (Task 8)', () => {
+  const tableEntity = () =>
+    users({
+      table: {
+        rowMenu: 'menu',
+        bulkSelect: true,
+        columnCustomization: true,
+        expandable: true,
+        customActions: [{ id: 'track', label: 'Track', tool: 'orders.track' }]
+      }
+    })
+  const tableRows: Row[] = [{ ...ROWS[0], items: [{ id: 'i1', label: 'Widget' }] }, { ...ROWS[1] }]
+  const byAria = (label: string) => document.querySelector(`[aria-label="${label}"]`)
+
+  it('renders a 3-dot row menu with Edit, Delete, and custom actions instead of row buttons', async () => {
+    const entity = tableEntity()
+    const toolCalls: { tool: string; args?: Row }[] = []
+    const { client } = fakeClient(({ verb }) =>
+      verb === 'list' ? { items: tableRows } : { ok: true }
+    )
+    client.call = async (tool, args) => {
+      toolCalls.push({ tool, args })
+      return { ok: true }
+    }
+    render(<EntityListView entity={entity} entities={[entity]} />, client)
+    await flush()
+    expect(buttonByText('View')).toBeUndefined()
+    expect(buttonByText('Edit')).toBeUndefined()
+    expect(buttonByText('Delete')).toBeUndefined()
+    click(byAria('Row actions')!)
+    await flush()
+    const menu = document.querySelector('[role="menu"]')
+    expect(menu?.textContent).toContain('Edit')
+    expect(menu?.textContent).toContain('Delete')
+    expect(menu?.textContent).toContain('Track')
+    click(buttonByText('Track')!)
+    await flush()
+    expect(toolCalls).toContainEqual({ tool: 'orders.track', args: { id: '1' } })
+  })
+
+  it('selects rows and bulk-deletes only records can allows', async () => {
+    const entity = tableEntity()
+    const can = ({ action, record }: { action: string; record?: unknown }) =>
+      action !== 'delete' || (record as Row | undefined)?.id === '1'
+    const { client, calls } = fakeClient(({ verb }) =>
+      verb === 'list' ? { items: tableRows } : { ok: true }
+    )
+    client.host = { user: { id: 'me' }, scopes: [] }
+    const el = document.createElement('div')
+    document.body.appendChild(el)
+    root = createRoot(el)
+    const r = root
+    act(() => {
+      r.render(
+        <QueryClientProvider
+          client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
+        >
+          <RegistryProvider
+            config={
+              {
+                name: 'admin',
+                entities: [{ key: 'users', can }],
+                routes: [],
+                widgets: [],
+                include: [],
+                exclude: []
+              } as McpAppConfig
+            }
+            client={client}
+          >
+            <McpUiProvider client={client}>
+              <EntityListView entity={entity} entities={[entity]} />
+            </McpUiProvider>
+          </RegistryProvider>
+        </QueryClientProvider>
+      )
+    })
+    await flush()
+    expect(byAria('Select 1')).toBeTruthy()
+    expect(byAria('Select 2')).toBeTruthy()
+    click(byAria('Select 1')!)
+    click(byAria('Select 2')!)
+    await flush()
+    click(buttonByText('Delete selected')!)
+    await flush()
+    expect(calls.filter((c) => c.verb === 'delete')).toEqual([
+      { entityKey: 'users', verb: 'delete', args: { id: '1' } }
+    ])
+  })
+
+  it('toggles column visibility from the column header menu', async () => {
+    const entity = tableEntity()
+    const { client } = fakeClient(() => ({ items: tableRows }))
+    render(<EntityListView entity={entity} entities={[entity]} />, client)
+    await flush()
+    expect(text()).toContain('ada@example.com')
+    click(byAria('Customize columns')!)
+    await flush()
+    click(byAria('Email')!)
+    await flush()
+    expect(text()).not.toContain('ada@example.com')
+    expect(text()).toContain('Ada')
+  })
+
+  it('expands rows that have nested values and collapses them', async () => {
+    const entity = tableEntity()
+    const { client } = fakeClient(() => ({ items: tableRows }))
+    render(<EntityListView entity={entity} entities={[entity]} />, client)
+    await flush()
+    expect(text()).not.toContain('Widget')
+    click(byAria('Expand row')!)
+    await flush()
+    expect(text()).toContain('Widget')
+    click(byAria('Collapse row')!)
+    await flush()
+    expect(text()).not.toContain('Widget')
+  })
+})
+
 describe('relation links in detail (Task 5)', () => {
   it('relation value renders as a link that navigates to the related record detail', async () => {
     const entity = users()

@@ -1,5 +1,5 @@
 import type { McpRouteMetadata } from '@mwillbanks/elysia-mcp-adapter'
-import type { EntityVerb, EntityViewMode, McpTransport } from '../config.js'
+import type { EntityVerb, EntityViewMode, McpTransport, TableOptions } from '../config.js'
 
 export type { McpRouteMetadata }
 export type Verb = EntityVerb
@@ -67,6 +67,8 @@ export interface ManifestEntity {
   relations: ManifestRelation[]
   views: ResolvedViews
   transports: ManifestTransportMap
+  /** Present when the declared entity set list-view capabilities. */
+  table?: TableOptions
 }
 
 /** Client-visible widget surface entry (no component/bundle — those stay build-side). */

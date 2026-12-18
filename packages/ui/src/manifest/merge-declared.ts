@@ -334,6 +334,7 @@ export function mergeDeclared(
     routeOps,
     fields: mergeDeclaredFields(entity, declared)
   }
+  if (declared.table) merged.table = declared.table
   if (merged.collectionKey === undefined) delete merged.collectionKey
   return merged
 }

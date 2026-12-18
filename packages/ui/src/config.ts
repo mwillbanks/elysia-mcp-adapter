@@ -59,6 +59,20 @@ export interface DeclaredFieldOverride {
   relation?: DeclaredRelation
 }
 
+export interface CustomRowAction {
+  id: string
+  label: string
+  tool: string
+}
+
+export interface TableOptions {
+  rowMenu?: 'buttons' | 'menu' // default 'menu'
+  bulkSelect?: boolean // default true
+  columnCustomization?: boolean // default true
+  expandable?: boolean // default false
+  customActions?: readonly CustomRowAction[]
+}
+
 export interface EntityViews {
   list?: boolean
   detail?: boolean | EntityViewMode
@@ -106,6 +120,8 @@ export interface DeclaredEntity {
     | McpTransport
     | (Partial<Record<EntityVerb, McpTransport>> & Record<string, McpTransport | undefined>)
   relations?: readonly DeclaredRelation[]
+  /** List-view capabilities. Omitted keys use the defaults on `TableOptions`. */
+  table?: TableOptions
   can?: EntityCan
   /** Per-entity registry overrides (entity layer; app-level registry wins per part). */
   components?: RegistryOverrides
