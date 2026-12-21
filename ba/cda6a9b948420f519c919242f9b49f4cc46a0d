@@ -1,0 +1,37 @@
+.github/workflows/docs.yml
+  s_e8b2baf8af6885::t_e44719f7882f29 35,37,43,71,75,93
+.github/workflows/publish-ui.yml
+  s_e8b2baf8af6885::t_c1445596906513 25,28,31
+.github/workflows/release.yml
+  s_e8b2baf8af6885::t_26875a9835b8bf 39,54,59,89,94,97
+.intent/review-state.json
+  s_e8b2baf8af6885::t_807fe78e3e1246 1129,1131
+packages/ui/src/crud/field-widgets.tsx
+  s_e8b2baf8af6885::t_9ab84df9e9b3af 111-115
+.github/workflows/ci.yml
+  s_4da6c9fe3c44b6::t_10a27b3e1512d3 27,30,34,45-53
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "bacda6a9b948420f519c919242f9b49f4cc46a0d",
+  "prompts": {},
+  "sessions": {
+    "s_4da6c9fe3c44b6": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a29ad2-637d-79d2-80e5-f4d3a3d908cb",
+        "model": "unknown"
+      },
+      "human_author": "Mike Willbanks <me@mike.engineer>"
+    },
+    "s_e8b2baf8af6885": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a29a18-5cc5-7511-8cb1-db946f946322",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Mike Willbanks <me@mike.engineer>"
+    }
+  }
+}
