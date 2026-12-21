@@ -1126,9 +1126,9 @@
       "evidence": ["packages/ui/src/crud/entity-list.tsx"]
     },
     "source:packages/ui/src/crud/field-widgets.tsx": {
-      "fingerprint": "12836697a516c3e17a5602d6ea2242748cb7df0fb336c574a94786bb3e56cc8c",
+      "fingerprint": "187175cd5b10d5f93b0cab65428d691ef0875d399fcfa0a98ca3758d49928ea8",
       "snapshot": {
-        "packages/ui/src/crud/field-widgets.tsx": "77be05c5f2e5ed60b685d48d8d9cd4cb7452cbdca6d5e128ac5f580845b6dba0"
+        "packages/ui/src/crud/field-widgets.tsx": "2c0263932f13caf95d56a86d1d16802946e22e6c6f3f1ef19d666bdeca7f1788"
       },
       "head": "6ef44329be5649789a0f7a9c376e8d4f9ea4fc23",
       "outcome": "no-change",

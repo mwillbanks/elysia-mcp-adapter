@@ -88,7 +88,6 @@
     "prepack": "bun --bun run typecheck && bun --bun run build:types"
   },
   "dependencies": {
-    "@tanstack/highlight": "catalog:",
     "@tanstack/markdown": "catalog:",
     "bun-plugin-tailwind": "catalog:",
     "tailwindcss": "catalog:"

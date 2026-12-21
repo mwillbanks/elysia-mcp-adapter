@@ -24,14 +24,14 @@ jobs:
           --health-timeout 3s
           --health-retries 10
     steps:
-      - uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - uses: actions/setup-node@v7.2.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26.13.1
           package-manager-cache: false
-      - uses: oven-sh/setup-bun@v2.2.0
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version: 1.5.0
       - run: bun scripts/release-notes.ts check
@@ -42,23 +42,15 @@ jobs:
         with:
           version: 2.18.0
           files: all
-      - uses: mwillbanks/bun-revet-scanner@bun-revet-scanner-v0.7.0
-        with:
-          kind: secrets
-          base: ${{ github.base_ref }}
-          use-installed-scanner: true
-          upload-sarif: false
-      - uses: mwillbanks/bun-revet-scanner@bun-revet-scanner-v0.7.0
-        with:
-          kind: code
-          base: ${{ github.base_ref }}
-          use-installed-scanner: true
-          upload-sarif: false
-      - uses: mwillbanks/bun-revet-scanner@bun-revet-scanner-v0.7.0
-        with:
-          kind: deps
-          use-installed-scanner: true
-          upload-sarif: false
+      - name: Scan changes and dependencies
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          for kind in secrets code; do
+            bun run bun-revet-scanner scan --kind "$kind" --changed "$BASE_SHA" --download-binaries --no-custom-adapters
+          done
+          bun audit
+          bun audit --cwd website
       - run: bun --bun run typecheck
       - run: bun run --cwd website typecheck
       # Build core first: workspace consumers (packages/ui tests resolve the

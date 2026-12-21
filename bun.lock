@@ -180,7 +180,6 @@
       "name": "@mwillbanks/elysia-mcp-adapter-ui",
       "version": "0.1.0",
       "dependencies": {
-        "@tanstack/highlight": "catalog:",
         "@tanstack/markdown": "catalog:",
         "bun-plugin-tailwind": "catalog:",
         "tailwindcss": "catalog:",
@@ -219,7 +218,6 @@
     "@modelcontextprotocol/client": "2.6.0",
     "@modelcontextprotocol/ext-apps": "2.2.0",
     "@tanstack/charts": "1.5.1",
-    "@tanstack/highlight": "1.2.12",
     "@tanstack/markdown": "1.2.3",
     "@tanstack/react-query": "5.108.9",
     "@types/bun": "^1.5.0",
@@ -398,8 +396,6 @@
     "@tanstack/devtools-event-client": ["@tanstack/devtools-event-client@0.5.1", "", {}, "sha512-MiBx6Ybr65MFatCnk8IJzhGxd4hvsvEap4aT0gXOC274rV4hm0UPNHxznB5KGYtu84aXrIAsJEBElqzdPe+eeg=="],
 
     "@tanstack/form-core": ["@tanstack/form-core@1.33.6", "", { "dependencies": { "@tanstack/devtools-event-client": "^0.5.1", "@tanstack/pacer-lite": "^0.1.1", "@tanstack/store": "^0.11.0" } }, "sha512-kyJN+qYVIxv4dXatQzKkay++NwEDkwS2hmZe80lRGxs4i+AbWKAucbKPndYgwSczbEoZms2VRqNeR+WnM4jucg=="],
-
-    "@tanstack/highlight": ["@tanstack/highlight@1.2.12", "", {}, "sha512-5QTL7DhqmzcVFVZhQmdrZyywI2L6hy0MX/lU1BJJarDrs7lARJnmt10MkZ9qHiPri8FSiHOtfjRSGnHOd6xnpw=="],
 
     "@tanstack/intent": ["@tanstack/intent@0.5.7", "", { "bin": { "intent": "dist/cli.mjs" } }, "sha512-d20Ra+ejIe7VH4hYmxtPKpsODHVi96102spYwf87zVA5VxfVj9tFMik4EN6e5IJQNaQyLHRo+LBNxQa4BYt2Mw=="],
 

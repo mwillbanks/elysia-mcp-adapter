@@ -32,7 +32,6 @@
       "bun-plugin-tailwind": "^0.1.2",
       "@types/bun": "^1.5.0",
       "@tanstack/charts": "1.5.1",
-      "@tanstack/highlight": "1.2.12",
       "@tanstack/markdown": "1.2.3"
     }
   },
