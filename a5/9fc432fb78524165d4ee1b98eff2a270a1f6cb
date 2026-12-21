@@ -1,0 +1,281 @@
+website/src/routes/docs/$.tsx
+  s_4da6c9fe3c44b6::t_ff99638321ed33 8,11,18,39-40,42-44,47-52,55-56,60,62
+  s_4da6c9fe3c44b6::t_574ef704b4004a 33-34,38,45-46,61
+src/extensions/files/runtime.ts
+  s_4da6c9fe3c44b6::t_dd2ccc6c84a53f 291-295
+  s_4da6c9fe3c44b6::t_663b9e017de497 29,139-140,149,210,296
+src/extensions/manifest.ts
+  s_4da6c9fe3c44b6::t_dd2ccc6c84a53f 325,329,332,334,401,404-412,463-494,540,542,804,806,818,820,849,860,862-863,971,973,1015,1043-1066,1074,1076,1086,1088
+  s_4da6c9fe3c44b6::t_2136c2f66cf9ae 47,49,248,250,327,1097,1099
+scripts/check-extension-drift.ts
+  s_4da6c9fe3c44b6::t_07f09cf965ab7a 374-376
+  s_71aae83d3ed1dd::t_b5fc5c92b5e062 60-63,120-121,288-290,300-301,310,313,342-348,373
+website/source.config.ts
+  s_4da6c9fe3c44b6::t_ff99638321ed33 1
+website/src/lib/source.ts
+  s_4da6c9fe3c44b6::t_ff99638321ed33 1,6-7
+  s_4da6c9fe3c44b6::t_eea9b4680011f1 8
+test/upstream-inventory.test.ts
+  s_4da6c9fe3c44b6::t_dd2ccc6c84a53f 113
+  s_4da6c9fe3c44b6::t_83fc7af9343658 58-59,67,89-90,94,103-104,107,110-112,114,265
+.intent/review-state.json
+  s_4da6c9fe3c44b6::t_580f9215a76229 6,8,18,21,23-24,27,29,33,35,51,61,64,66-67,70,72,76,78,80,82,86,88,90,92,118,120,122-124,171,173,175,177,223,225,227,229,243,245,247,249,253,255,257-260,263,265,267-270,337,339,341-344,347,349,351,353,370,372,374,376-377,453,455,457,459-460,536,538,540-543,600,602,604,606,610,612,614-617,620,622,624-627,630,632,634,636,640,642,644,646,650,652,654,656,787,789,791,793-794,897,911,913,915,999,1001,1003-1005,1099,1101,1103,1105,1129,1131,1133,1135,1179,1181,1183,1185,1269,1271,1273,1275,1329,1331,1333-1335,1369,1371,1373,1375,1439,1441,1443,1445,1709,1711,1713-1715,1961,1963,1965,1967,1971,1973,1975,1977,2021,2023,2025,2027,2069-2159,2162,2164-2166
+  s_4da6c9fe3c44b6::t_3b1f6072c103d2 2160-2161
+  s_4da6c9fe3c44b6::t_2e9b00ab7e2a52 2163
+  s_4da6c9fe3c44b6::t_17ddfb6b64c126 2167-2168
+src/extensions/annotations/schemes.ts
+  s_4da6c9fe3c44b6::t_3a1950eac1b9d1 1-17,20-22,24-25,29-31,37-87,91-115
+  s_4da6c9fe3c44b6::t_07f09cf965ab7a 18-19,23,26-28,32-36
+  s_f9621c292e6d31::t_52bc95507def55 88-90
+src/transport/discovery.ts
+  s_4da6c9fe3c44b6::t_07f09cf965ab7a 3-6
+  s_4da6c9fe3c44b6::t_46d87516c4c9ac 222,224-227
+src/extensions/files/types.ts
+  s_4da6c9fe3c44b6::t_dd2ccc6c84a53f 57-58
+website/tsconfig.json
+  s_4da6c9fe3c44b6::t_ff99638321ed33 14
+website/content/docs/extensions/files.mdx
+  s_4da6c9fe3c44b6::t_dd2ccc6c84a53f 59-63,84
+website/content/docs/extensions/specification-inventory.mdx
+  s_4da6c9fe3c44b6::t_dd2ccc6c84a53f 41,65-68,70,77-81,95,104,129,134,136,169-170,174,183,190,193-196
+  s_03d266261204f7::t_760efa2e6b4cd8 6,30-31,35,197
+website/scripts/typescript.test.ts
+  s_4da6c9fe3c44b6::t_f4d19396ae9ee9 1-20,22-36
+  s_4da6c9fe3c44b6::t_fc8f034b04a66f 21
+src/extensions/governance.ts
+  s_4da6c9fe3c44b6::t_dd2ccc6c84a53f 117,157
+  s_7a65a071a34514::t_2eccfac7cb0152 32,34,50,52,109,111,163,165,171,173,181,183,216,218,248,264,266,328,330,560-575,580,679,685,768,780-786
+test/files.test.ts
+  s_4da6c9fe3c44b6::t_dd2ccc6c84a53f 724,751-753,755-756
+test/experimental-wp6a.test.ts
+  s_4da6c9fe3c44b6::t_07f09cf965ab7a 10-11,1117-1165
+  s_7a65a071a34514::t_4e445505f3bb5b 1166
+website/package.json
+  s_4da6c9fe3c44b6::t_ff99638321ed33 13
+  s_71aae83d3ed1dd::t_5fe399c344819e 4,8-9,11-12,18-20,22-25,28,33,35-36,38-40,42-43
+src/extensions/events/runtime.ts
+  s_4da6c9fe3c44b6::t_07f09cf965ab7a 24-28
+  s_4da6c9fe3c44b6::t_d30228c8139f38 2040-2041,2132,2150
+.fallowrc.json
+  s_71aae83d3ed1dd::t_232b2736422260 4,39
+.github/workflows/ci.yml
+  s_71aae83d3ed1dd::t_a9df92a224f892 18,30,36,41-61,63,73,75-79,82
+.github/workflows/docs.yml
+  s_71aae83d3ed1dd::t_ba55fc65ba49c4 37-41,45,51,54,57,62,67,75
+.github/workflows/publish-ui.yml
+  s_4da6c9fe3c44b6::t_a0c8237fdb48a5 1-52
+.github/workflows/release.yml
+  s_4da6c9fe3c44b6::t_f104ea09a918ab 39,61,96-97
+.gitignore
+  s_7a65a071a34514::t_6a15800367c106 7
+AGENTS.md
+  s_f9621c292e6d31::t_ee1466ebe39550 21,25,33-34
+CHANGELOG.md
+  s_4da6c9fe3c44b6::t_282abd3107a21c 7-12
+README.md
+  s_7a65a071a34514::t_db9cec99e28c3a 32,173-177,235,274,321,329
+bun.lock
+  s_4da6c9fe3c44b6::t_12c594713142a9 18,20,23,72-73,75,131,133,183-184,193,203,219-220,224-226,229,233,242,244,246,248,250,252,254,256,258,260,310,312,314,316,318,320,322,324,328,330,332,346-347,358,392-393,404,410,414,418,422,428,454-456,458,460,462,464,466,468,470,472,474,476,478,480,482,484,486,488,490,492,494,514,520,526,542,608,644,674,778,818-819,822-823
+examples/apps-react/README.md
+  s_7a65a071a34514::t_e2c95fad43dd9b 51
+examples/apps-react/package.json
+  s_7a65a071a34514::t_e24ae508a7daf0 27
+examples/apps-vanilla/README.md
+  s_7a65a071a34514::t_a20e378c884172 52
+examples/apps-vanilla/package.json
+  s_7a65a071a34514::t_7f579bcb906d33 21
+examples/auth/README.md
+  s_7a65a071a34514::t_ab4232b90bdc53 56,68
+examples/auth/package.json
+  s_7a65a071a34514::t_9adcf479165785 5,13-14,16
+examples/core/README.md
+  s_7a65a071a34514::t_c8f1381a5d800c 35,38,50
+examples/core/package.json
+  s_7a65a071a34514::t_d34cb005f57e2c 5
+examples/elysia-2/README.md
+  s_7a65a071a34514::t_2b69ad2867eb0c 7
+examples/events/README.md
+  s_7a65a071a34514::t_d8753e6806da29 51
+examples/events/event-source.ts
+  s_4da6c9fe3c44b6::t_c55fd0e0d28a9c 56,58,63,70-91
+examples/events/package.json
+  s_7a65a071a34514::t_94d8fb94c66458 5
+examples/events/server.test.ts
+  s_e8b2baf8af6885::t_ecae922f876b0a 69,83,125-142
+examples/experimental/README.md
+  s_7a65a071a34514::t_958d4891b4c061 41
+examples/experimental/package.json
+  s_7a65a071a34514::t_d356b37065a2d5 5
+examples/skills/README.md
+  s_7a65a071a34514::t_47e7df28dfcd3e 46
+examples/skills/package.json
+  s_7a65a071a34514::t_753b10763bf285 19
+examples/tasks/README.md
+  s_7a65a071a34514::t_8b2e4697f701b5 103
+examples/tasks/package.json
+  s_7a65a071a34514::t_b3a54b2eb52d90 13,15,21
+examples/ui-admin/package.json
+  s_f9621c292e6d31::t_a22032dda7b0b7 28
+examples/ui-widget/package.json
+  s_7a65a071a34514::t_a7db1bb61a7038 27
+hk.pkl
+  s_71aae83d3ed1dd::t_29ce47a798a98d 1-42
+package.json
+  s_4da6c9fe3c44b6::t_d5952d962f6b35 4,22,25,27-30,33,80,83,123,126,128-129
+packages/ui/package.json
+  s_e8b2baf8af6885::t_78be321fa515ce 91-92,98,126
+packages/ui/src/client-app.tsx
+  s_f9621c292e6d31::t_1cf11b4cf49d75 2,6,144-146
+packages/ui/src/crud/entity-detail.tsx
+  s_e8b2baf8af6885::t_4f66a693693c42 75-76,79
+packages/ui/src/crud/entity-list-hooks.tsx
+  s_71aae83d3ed1dd::t_41e5a85ffa95d2 119,122,276,475,487,489
+packages/ui/src/crud/entity-list-parts.tsx
+  s_e8b2baf8af6885::t_deaa6a58d9559d 5-6,11,108-115,120,122-125,172-173,177
+packages/ui/src/crud/field-widgets.tsx
+  s_e8b2baf8af6885::t_a19295be444882 96,100
+packages/ui/src/data/form.ts
+  s_e8b2baf8af6885::t_4a0685ceb91088 403,405
+packages/ui/src/manifest/merge.ts
+  s_e8b2baf8af6885::t_36c546dc769ef6 142,145,188-189
+packages/ui/src/paging.ts
+  s_e8b2baf8af6885::t_3d7a3acf2aec29 50-51,108,110
+packages/ui/src/runtime/bridge.ts
+  s_e8b2baf8af6885::t_39a45dff45db6e 7,135-139,146-156
+packages/ui/src/runtime/rest.ts
+  s_e8b2baf8af6885::t_0512f985ec2f7a 89,91
+packages/ui/src/shell/shell.tsx
+  s_f9621c292e6d31::t_f15ab64900b97f 98-99,104,109,112,115,124,129-133,143,145,180-181,188-194,219
+packages/ui/src/widgets/WidgetShell.tsx
+  s_e8b2baf8af6885::t_21502d7e4e0a9d 64-71,78,92
+packages/ui/test/widgets.test.tsx
+  s_f9621c292e6d31::t_7bbf3dc77207fe 2-3,16,76-98
+scripts/check-packed-ui-consumer.ts
+  s_e8b2baf8af6885::t_428aa4ed0750f4 48-53,66,70,72-73,78,80
+src/extensions/annotations/types.ts
+  s_4da6c9fe3c44b6::t_5b53aaffa73a24 5-18
+src/extensions/apps/index.ts
+  s_7a65a071a34514::t_d11ac98468d847 26-27
+src/extensions/apps/types.ts
+  s_7a65a071a34514::t_d5a715bfc76026 5-10,31-32,38
+src/extensions/apps/validation.ts
+  s_7a65a071a34514::t_21871561c4ff62 123,137-171
+src/extensions/events/types.ts
+  s_4da6c9fe3c44b6::t_ce65912b4ed0a7 13-16,38
+src/extensions/events/validation.ts
+  s_4da6c9fe3c44b6::t_639daf0d716b8f 18-19
+src/extensions/interceptors/invocation-validation.ts
+  s_4da6c9fe3c44b6::t_2c02b322d6b1cb 1
+src/extensions/specification-notices.ts
+  s_4da6c9fe3c44b6::t_b75b7be20644ea 81-82,159-160
+src/internal.ts
+  s_4da6c9fe3c44b6::t_caf34a0a153449 4-18
+src/options/extensions.ts
+  s_4da6c9fe3c44b6::t_fc3403a2c635ee 1,280-281
+src/transport/result-serialization.ts
+  s_4da6c9fe3c44b6::t_d49357facb1981 2,72-77,86,133,136-141
+src/transport/subscriptions.ts
+  s_e8b2baf8af6885::t_554703ef4ea573 1,716-721
+src/types.ts
+  s_7a65a071a34514::t_4c2fd97fc01dd0 2-7,84-85,464-465,619-623,629,635,667,672,714
+test/apps.test.ts
+  s_7a65a071a34514::t_c95df66bc21dbe 163-194
+test/events-headers.test.ts
+  s_7a65a071a34514::t_5549a4be687514 245-249
+test/events.test.ts
+  s_4da6c9fe3c44b6::t_636e119a7a1120 173,186
+test/extensions-integration.test.ts
+  s_f9621c292e6d31::t_0b59d5fb3d565a 7,528-530,532,535-558,560-562,595-597
+test/specification-notices.test.ts
+  s_4da6c9fe3c44b6::t_c57fc32b7e0623 87
+website/bun.lock
+  s_4da6c9fe3c44b6::t_bd4df15807241d 8-10,12-15,18,23,25-26,28-30,32-33,64-65,72,74,90-91,112,114,116,118,120,122,124,126,128,130,132,134,136,138,140,142,144,146,188,190,192,194,196,200,202,204,208,212,214,216,218,224,240,242,248,250,252,254,256,258,260,262,264,266,268,270,272,274,276,278,280,282,284,286,288,292,314,328,372,408,410,412,414,424,490,610,616,626,666-668,678,688,710,744,778
+website/content/docs/core-concepts/modern-core.mdx
+  s_4da6c9fe3c44b6::t_caba0431588748 71,75
+website/content/docs/core-concepts/specification-notices.mdx
+  s_03d266261204f7::t_dda291083adedf 41-48
+website/content/docs/extensions/apps/configuration.mdx
+  s_7a65a071a34514::t_f92457e074f4fd 20-25
+website/content/docs/extensions/apps/examples.mdx
+  s_4da6c9fe3c44b6::t_68863a71b9470c 24
+website/content/docs/extensions/experimental/annotations.mdx
+  s_03d266261204f7::t_c0364f4b29c0d4 2-3,6-7,9-54
+website/content/docs/extensions/experimental/events/configuration.mdx
+  s_4da6c9fe3c44b6::t_b2040d30048930 8,55
+website/content/docs/extensions/experimental/events/index.mdx
+  s_4da6c9fe3c44b6::t_38654285a07442 6
+website/content/docs/extensions/experimental/index.mdx
+  s_03d266261204f7::t_ea0151fec123d8 8-14
+website/content/docs/extensions/experimental/meta.json
+  s_03d266261204f7::t_19f7f40196727b 3-10
+website/content/docs/extensions/experimental/trust-annotations/index.mdx
+  s_4da6c9fe3c44b6::t_801d59760b78f3 6-8
+website/content/docs/extensions/tasks/examples.mdx
+  s_4da6c9fe3c44b6::t_8a41047b65bf40 22
+website/content/docs/extensions/versioning.mdx
+  s_4da6c9fe3c44b6::t_b8af35b7a0ff74 15
+website/content/docs/getting-started/limitations.mdx
+  s_03d266261204f7::t_6f0ea74568d69e 27,30,35-48
+website/src/components/search.tsx
+  s_4da6c9fe3c44b6::t_b5eb679761b894 3,27,30,38
+website/src/lib/extension-docs.test.ts
+  s_03d266261204f7::t_7c2885afc8abca 50-55,88
+revet-scanner.toml
+  s_4da6c9fe3c44b6::t_1dcf0e097a180c 1-10
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a59fc432fb78524165d4ee1b98eff2a270a1f6cb",
+  "prompts": {},
+  "sessions": {
+    "s_03d266261204f7": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a29975-5537-79f1-8748-e6aeeb5aee66",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Mike Willbanks <me@mike.engineer>"
+    },
+    "s_4da6c9fe3c44b6": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a29ad2-637d-79d2-80e5-f4d3a3d908cb",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Mike Willbanks <me@mike.engineer>"
+    },
+    "s_71aae83d3ed1dd": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a29930-2157-7602-a528-1858341ba17a",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Mike Willbanks <me@mike.engineer>"
+    },
+    "s_7a65a071a34514": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a29aa6-c976-7e30-9fe4-056b18ca9226",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Mike Willbanks <me@mike.engineer>"
+    },
+    "s_e8b2baf8af6885": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a29a18-5cc5-7511-8cb1-db946f946322",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Mike Willbanks <me@mike.engineer>"
+    },
+    "s_f9621c292e6d31": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a299ba-62ef-7b62-9df9-eba9af6d7f6f",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Mike Willbanks <me@mike.engineer>"
+    }
+  }
+}
