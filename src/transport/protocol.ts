@@ -10,7 +10,7 @@ import { assertClientCapabilities, assertClientInfo } from './capability-validat
 import { type McpRequestLanguage, resolveHttpRequestLanguage } from './language.js'
 import { MCP_LOG_LEVEL_META_KEY, type McpLogLevel, requestLogLevel } from './notifications.js'
 import { McpProtocolError } from './protocol-error.js'
-import { requestTargetName } from './protocol-routing.js'
+import { allowsMissingTargetName, requestTargetName } from './protocol-routing.js'
 import { isRequestId } from './request-id.js'
 
 export { McpProtocolError } from './protocol-error.js'
@@ -187,6 +187,7 @@ function assertRoutingHeaders(request: Request, payload: JsonRpcRequest): void {
 
   const expectedName = requestTargetName(payload)
   const headerName = request.headers.get('mcp-name')
+  if (headerName === null && allowsMissingTargetName(payload.method)) return
   const decodedName = headerName === null ? null : decodeMcpHeaderValue(headerName, 'Mcp-Name')
   if (expectedName !== undefined && decodedName !== expectedName) {
     throw new McpProtocolError(-32020, 'Mcp-Name header must match the request target', 400)

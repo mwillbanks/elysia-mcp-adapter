@@ -11,6 +11,12 @@ const NAME_METHODS = new Set([
 ])
 const URI_METHODS = new Set(['resources/read', 'resources/directory/read', 'skills/get'])
 const TASK_METHODS = new Set(['tasks/get', 'tasks/update', 'tasks/cancel'])
+// The Skills specification does not define Mcp-Name for these methods, so clients may omit it.
+const OPTIONAL_NAME_METHODS = new Set(['resources/directory/read', 'skills/get'])
+
+export function allowsMissingTargetName(method: string): boolean {
+  return OPTIONAL_NAME_METHODS.has(method)
+}
 
 export function requestTargetName(payload: JsonRpcRequest): string | undefined {
   const params = isRecord(payload.params) ? payload.params : {}
