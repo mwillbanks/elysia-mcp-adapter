@@ -1,0 +1,25 @@
+CHANGELOG.md
+  s_71aae83d3ed1dd::t_e2cb356cfe3866 12-15
+src/transport/protocol-routing.ts
+  s_71aae83d3ed1dd::t_7f07d31352a64f 14-19
+src/transport/protocol.ts
+  s_71aae83d3ed1dd::t_00b36abd1da72b 13,190
+test/skills.test.ts
+  s_71aae83d3ed1dd::t_e00cb5e40136e3 1039-1096
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "28fccd86b0bec5d85b3575a6a44d3d8d720f4e1b",
+  "prompts": {},
+  "sessions": {
+    "s_71aae83d3ed1dd": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a29930-2157-7602-a528-1858341ba17a",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Mike Willbanks <me@mike.engineer>"
+    }
+  }
+}
