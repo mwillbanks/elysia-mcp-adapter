@@ -1,5 +1,10 @@
 import type { Elysia } from 'elysia'
-import type { McpActionMetadata, McpTrustAnnotations } from './extensions/annotations/index.js'
+import type {
+  McpActionMetadata,
+  McpAnnotationSchemes,
+  McpPrimitiveAnnotations,
+  McpTrustAnnotations
+} from './extensions/annotations/index.js'
 import type {
   McpAppsProtocolVersionSelector,
   McpAppsResourceCsp,
@@ -76,6 +81,8 @@ export interface McpTasksOptions {
 }
 
 export interface McpExtensionOptions {
+  dataLabels?: McpAnnotationSchemes
+  primitiveAnnotations?: McpPrimitiveAnnotations
   tasks?: McpTasksOptions
   auth?: McpAuthOptions
   apps?: McpAppsOptions
@@ -454,6 +461,8 @@ export interface NormalizedMcpPluginOptions extends Required<
   marshal: Required<McpResponseMarshalOptions>
   transport: Required<NonNullable<McpPluginOptions['transport']>>
   extensions: {
+    dataLabels?: McpAnnotationSchemes
+    primitiveAnnotations?: McpPrimitiveAnnotations
     tasks?: McpTasksOptions & { version: Exclude<TasksVersionInput, 'current'> }
     auth?: Omit<McpAuthOptions, 'dpop' | 'structuredDenials'> & {
       version: Exclude<McpAuthVersion, 'current'>
@@ -607,18 +616,23 @@ export type McpEmbeddedResourceContent = {
   annotations?: McpAnnotations
 }
 
-export type McpContent =
+type McpLabeledMetadata = Record<string, unknown> & {
+  'io.modelcontextprotocol/data-labels'?: { schemes: Record<string, unknown> }
+}
+
+export type McpContent = (
   | McpTextContent
   | McpImageContent
   | McpAudioContent
   | McpResourceLinkContent
   | McpEmbeddedResourceContent
+) & { _meta?: McpLabeledMetadata }
 
 export interface McpToolResult {
   content: McpContent[]
   isError?: boolean
   structuredContent?: unknown
-  _meta?: Record<string, unknown> & {
+  _meta?: McpLabeledMetadata & {
     'io.modelcontextprotocol/trust-annotations'?: McpTrustAnnotations
   }
 }
@@ -650,12 +664,12 @@ export interface McpResourceContent {
   text?: string
   blob?: string
   annotations?: McpAnnotations
-  _meta?: Record<string, unknown>
+  _meta?: McpLabeledMetadata
 }
 
 export interface McpResourceReadResult {
   contents: McpResourceContent[]
-  _meta?: Record<string, unknown>
+  _meta?: McpLabeledMetadata
 }
 
 export type McpResourceHandlerResult = McpResourceReadResult | McpInputRequiredResult
@@ -697,7 +711,7 @@ export interface McpPromptMessage {
 export interface McpPromptResult {
   description?: string
   messages: McpPromptMessage[]
-  _meta?: Record<string, unknown>
+  _meta?: McpLabeledMetadata
 }
 
 export type McpPromptHandlerResult = McpPromptResult | McpInputRequiredResult

@@ -45,9 +45,12 @@ console.log(checks.map(String).join(','))
 
 async function main(): Promise<void> {
   try {
-    // UI peer-depends on the core adapter; pack both from this workspace so
-    // the consumer exercises the exact source + .d.ts model that ships.
-    const coreArchive = await pack(workspace, 'core')
+    // CI tests the checkout. Publication must also work with the minimum published peer.
+    const coreArchive = process.argv.includes('--published-core')
+      ? (await Bun.file(join(uiWorkspace, 'package.json')).json()).peerDependencies[
+          '@mwillbanks/elysia-mcp-adapter'
+        ].replace(/^\^/u, '')
+      : await pack(workspace, 'core')
     const uiArchive = await pack(uiWorkspace, 'ui')
     const directory = join(temporary, 'consumer')
     mkdirSync(directory, { recursive: true })
@@ -60,21 +63,21 @@ async function main(): Promise<void> {
           dependencies: {
             '@mwillbanks/elysia-mcp-adapter': coreArchive,
             '@mwillbanks/elysia-mcp-adapter-ui': uiArchive,
-            '@modelcontextprotocol/ext-apps': '2.0.4',
+            '@modelcontextprotocol/ext-apps': '2.2.0',
             '@tanstack/react-form': '1.33.6',
             '@tanstack/react-hotkeys': '0.38.0',
             '@tanstack/react-pacer': '0.24.1',
-            '@tanstack/react-query': '5.108.7',
+            '@tanstack/react-query': '5.108.9',
             '@tanstack/react-router': '1.171.0',
-            '@tanstack/react-table': '9.3.1',
-            elysia: '1.4.32',
+            '@tanstack/react-table': '9.3.4',
+            elysia: '1.4.34',
             react: '19.3.1',
             'react-dom': '19.3.1'
           },
           devDependencies: {
-            '@types/react': '19.3.3',
+            '@types/react': '19.3.4',
             '@types/react-dom': '19.3.0',
-            typescript: '7.0.2'
+            typescript: '7.1.2'
           }
         },
         null,

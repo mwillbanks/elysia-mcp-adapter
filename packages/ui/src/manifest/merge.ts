@@ -139,13 +139,10 @@ function finalizeEntity(input: {
 function warningSurvives(
   warning: ManifestWarning,
   finalKeys: ReadonlySet<string>,
-  entities: ManifestEntity[]
+  finalTools: ReadonlySet<string | undefined>
 ): boolean {
   if (warning.entity !== undefined) return finalKeys.has(warning.entity)
-  return (
-    warning.tool !== undefined &&
-    entities.some((e) => Object.values(e.tools).includes(warning.tool))
-  )
+  return warning.tool !== undefined && finalTools.has(warning.tool)
 }
 
 export function buildManifest(input: BuildManifestInput): McpUiManifest {
@@ -188,7 +185,8 @@ export function buildManifest(input: BuildManifestInput): McpUiManifest {
   }
 
   const finalKeys = new Set(entities.map((e) => e.key))
-  const scopedWarnings = inferWarnings.filter((w) => warningSurvives(w, finalKeys, entities))
+  const finalTools = new Set(entities.flatMap((entity) => Object.values(entity.tools)))
+  const scopedWarnings = inferWarnings.filter((w) => warningSurvives(w, finalKeys, finalTools))
 
   return {
     version: 1,

@@ -2,6 +2,12 @@ import type { MCP_APPS_RESOURCE_MIME_TYPE, MCP_APPS_RESOURCE_URI_META_KEY } from
 
 export type McpAppsResourceMimeType = typeof MCP_APPS_RESOURCE_MIME_TYPE
 export type McpAppsVisibility = 'model' | 'app'
+export type McpAppsDisplayMode = 'inline' | 'fullscreen' | 'pip'
+
+export interface McpAppsEntrypoint {
+  type: string
+  [key: string]: unknown
+}
 
 export interface McpAppsResourceCsp {
   connectDomains?: string[]
@@ -22,11 +28,14 @@ export interface McpAppsResourceMeta {
   permissions?: McpAppsResourcePermissions
   domain?: string
   prefersBorder?: boolean
+  availableDisplayModes?: McpAppsDisplayMode[]
+  preferredDisplayMode?: McpAppsDisplayMode
 }
 
 export interface McpAppsToolMeta {
   resourceUri?: string
   visibility?: McpAppsVisibility[]
+  entrypoints?: McpAppsEntrypoint[]
 }
 
 export interface McpAppsMetadata {

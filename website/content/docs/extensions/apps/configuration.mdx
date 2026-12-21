@@ -17,7 +17,12 @@ Resource `_meta.ui` can declare:
 - `csp.connectDomains` and `csp.resourceDomains`;
 - permissions supported by the selected Apps codec;
 - a dedicated application `domain`;
-- `prefersBorder` for host presentation.
+- `prefersBorder` for host presentation;
+- draft `availableDisplayModes` (`inline`, `fullscreen`, or `pip`) and `preferredDisplayMode`.
+
+Set `preferredDisplayMode` to a mode the View supports. If you also set `availableDisplayModes`, include the preferred mode in that list. The host can ignore the preference.
+
+With the draft codec, tool `_meta.ui.entrypoints` can declare `[{ "type": "global" }]` for a host launcher or `[{ "type": "thread" }]` inside a conversation. The tool must reference a UI resource and accept empty arguments for either entrypoint. Use read-only behavior when opening the View. The host controls whether to offer an entrypoint and may open it only after a user action. The adapter does not implement host-side view state persistence or display-mode negotiation.
 
 Listing metadata is static. `resources/read` may return content-specific metadata, which takes
 precedence as a whole value. A controlled generic metadata escape hatch is available, but selected

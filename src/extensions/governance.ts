@@ -29,9 +29,9 @@ export const MCP_SPECIFICATION_GOVERNANCE_SOURCES = {
   actionableDenials: {
     source: {
       repository: 'https://github.com/monmohan/ext-auth',
-      revision: 'bceccc59b8ec8f543f6b15965dccedddb2d188d7',
+      revision: 'a98ec7c42bc09cd9f5f61a0e57ef5728a53a501e',
       path: 'specification/experimental/actionable-denials.mdx',
-      sha256: '5fbf23edee821cba1e48a82e278a91f3ee5541a9cbbe7c93839313a319aa571b',
+      sha256: 'ce6949152743a3acd66bcfd99696c41a76a6c43f8dc34dedf66f496e15a47a92',
       trackHead: false
     }
   },
@@ -47,9 +47,9 @@ export const MCP_SPECIFICATION_GOVERNANCE_SOURCES = {
   sdkExtensionPoints: {
     source: {
       repository: 'https://github.com/sambhav/modelcontextprotocol',
-      revision: 'af7a80be433fa986c8d3fbc664016f92bde3a3ba',
+      revision: 'bd7195475ead6e603c3a9e7bda4409e4125c55e5',
       path: 'seps/3371-sdk-extension-points.md',
-      sha256: '3a798324c1cb27ee25f78689acee3638961eb1d102851858988571baf833b2be',
+      sha256: '53fb2ee78e31d451bd528e18473a4cb8a209f0c84e6c8dd54102f59bc3c07a21',
       trackHead: false
     }
   },
@@ -106,15 +106,15 @@ export const MCP_SPECIFICATION_GOVERNANCE_SOURCES = {
   eventsRepository: {
     source: {
       repository: 'https://github.com/modelcontextprotocol/ext-events',
-      revision: 'c77b84395eff0ae32f53b0516c2214fe276ed050',
+      revision: '537c03d0815f422ce2b347651185164d53abbd32',
       path: 'README.md',
-      sha256: '73a4d00c7f208c586205b9dc74db9aa2a07842d60725129984dc51907f0fc372'
+      sha256: '02ca3ecf57ef8f537eef00385119d4843766c821d8f103c3de42a0c7311e0482'
     }
   },
   fileUploadsRepository: {
     source: {
       repository: 'https://github.com/modelcontextprotocol/experimental-ext-file-uploads',
-      revision: '8a859b8f268926fe4beb84d78565e7cc6f9fa617',
+      revision: 'de5d3fb0e82cbc6ed3c5f2644704f6d81897106b',
       path: 'README.md',
       sha256: 'be9e068dfab5eec631e3126e29f40d3e4741c6c50efd18619c99fa6bcf934bf4'
     }
@@ -154,23 +154,23 @@ export const MCP_SPECIFICATION_GOVERNANCE_SOURCES = {
       path: 'specification/2026-01-26/apps.mdx',
       sha256: 'ee452a7d1b9b7fb900acfeb4d6932d3963375b0f3f37d196a4b93eb80312af0e',
       packageName: '@modelcontextprotocol/ext-apps',
-      packageVersion: '2.0.4'
+      packageVersion: '2.2.0'
     }
   },
   appsDraft: {
     source: {
       repository: 'https://github.com/modelcontextprotocol/ext-apps',
-      revision: '19256f52cad5517ba8272581ed2e11d6a81273d5',
+      revision: '28501ce9f6db6f3adf170915ebdbb2dac6915da3',
       path: 'specification/draft/apps.mdx',
-      sha256: '9a38887ea6aaae24c97200ca41620cf5b0404aa69ed55c5bd95e48b32a84dfa1'
+      sha256: '4baa134d22ecb1cfca7bf07db8c35a68c65e69c3e156ef80d22142547b56fa46'
     }
   },
   tasks: {
     source: {
       repository: 'https://github.com/modelcontextprotocol/ext-tasks',
-      revision: 'cc9aaac1047a9440b07486e38f37060bbebeef4c',
+      revision: '09781e83a0ff0367b7df591ceb21ad9562d0e229',
       path: 'specification/2026-07-28/tasks.md',
-      sha256: '5fc22b9b5ff248703927c69855f751a061c2d6170f4dc3923204452f859f91a5',
+      sha256: '6e1814a57d2adc9082f40c5b61a76f07c27de85c98ee30dd1ea9cf3f0bc885e2',
       packageName: '@modelcontextprotocol/ext-tasks',
       packageVersion: '0.2.3'
     }
@@ -178,9 +178,9 @@ export const MCP_SPECIFICATION_GOVERNANCE_SOURCES = {
   tasksDraft: {
     source: {
       repository: 'https://github.com/modelcontextprotocol/ext-tasks',
-      revision: 'cc9aaac1047a9440b07486e38f37060bbebeef4c',
+      revision: '09781e83a0ff0367b7df591ceb21ad9562d0e229',
       path: 'specification/draft/tasks.md',
-      sha256: '5d1dd2d95c287f7defa97b20823990a3908f9ed93d49977ac8d5de559b6ff49b'
+      sha256: 'a4dbc90dcefdec69481cbbd24c19ad6a9747f482a3e4f41109d243b7a64ff8fa'
     }
   },
   skills: {
@@ -213,9 +213,9 @@ export const MCP_SPECIFICATION_GOVERNANCE_SOURCES = {
   filesystems: {
     source: {
       repository: 'https://github.com/modelcontextprotocol/experimental-ext-filesystems',
-      revision: '80238acb936513e74cb82359585215fe6299dd59',
+      revision: '386ba00c1dc25e6f94753a237e430b16381ac086',
       path: 'README.md',
-      sha256: '45fc2751dff41973f696894c929aa78e6e64005d8d9a3a14b6a5eba8a1ac341c'
+      sha256: 'f8165d12be4d89729711d13d91ae49f8490e4d7e8cc66c61b1722dde68ee0813'
     }
   },
   catalog: {
@@ -245,7 +245,7 @@ export const MCP_SPECIFICATION_GOVERNANCE_SOURCES = {
   eventsCharter: {
     source: {
       repository: 'https://github.com/modelcontextprotocol/modelcontextprotocol',
-      revision: '1f91d4918d3ac1bcba1ecfa06832c2ef1429994c',
+      revision: '43e2083f8df5ee10b3d07ead4b63a358d4b84200',
       path: 'docs/community/working-groups/tasks-events.mdx',
       sha256: 'e34cef2ed28a0f298a7dc28cf707d408db4f502b4afe8c185f76f5fb241973a4'
     }
@@ -261,9 +261,9 @@ export const MCP_SPECIFICATION_GOVERNANCE_SOURCES = {
   annotationsCharter: {
     source: {
       repository: 'https://github.com/modelcontextprotocol/modelcontextprotocol',
-      revision: '1f91d4918d3ac1bcba1ecfa06832c2ef1429994c',
+      revision: '43e2083f8df5ee10b3d07ead4b63a358d4b84200',
       path: 'docs/community/interest-groups/tool-annotations.mdx',
-      sha256: '6ab9edc31f372f68723b4580e74184d0377945632ea754398361839b79aea96d'
+      sha256: '4001c37c98460f0d186acf0488bf377e46b02cdab5f4304693e956bd8ad2c5fa'
     }
   },
   uploadsCharter: {
@@ -325,9 +325,9 @@ export const MCP_SPECIFICATION_GOVERNANCE_SOURCES = {
   annotationsDisposition: {
     source: {
       repository: 'https://github.com/modelcontextprotocol/experimental-ext-tool-annotations',
-      revision: 'fecace78a9552f70ba735d750fc3c4b190e20429',
+      revision: '427b71649ba06333fc8e1b09ea70d30aa097f603',
       path: 'docs/sep-disposition.md',
-      sha256: '6ff8f68b27dd020ebee2a4795d46034c8bd13469e49f485268fb77c37df870ff'
+      sha256: 'a2380c5929316d08bd846516617dbb69da3205d7a458d137b8824708b79f8153'
     }
   },
   oldEvents: MCP_EXTENSION_LATEST_REVIEWED.triggersEvents,
@@ -557,11 +557,27 @@ export const MCP_SPECIFICATION_INVENTORY = {
     source: reviewed.actionMetadata.source,
     group: annotationsGroup
   },
+  dataLabels: {
+    stage: 'draft',
+    approval: 'unapproved',
+    scope: 'server',
+    disposition: 'implemented',
+    source: reviewed.dataLabels.source,
+    group: annotationsGroup
+  },
+  primitiveAnnotations: {
+    stage: 'proposal',
+    approval: 'unapproved',
+    scope: 'server',
+    disposition: 'implemented',
+    source: reviewed.primitiveAnnotations.source,
+    group: annotationsGroup
+  },
   trustAnnotations: {
     stage: 'experimental',
     approval: 'unapproved',
     scope: 'server',
-    disposition: 'implemented',
+    disposition: 'deprecated',
     source: reviewed.trustAnnotations.source,
     group: annotationsGroup
   },
@@ -660,13 +676,13 @@ export const MCP_SPECIFICATION_INVENTORY = {
   },
   sdkExtensionPoints: {
     stage: 'draft',
-    approval: 'accepted',
+    approval: 'unapproved',
     scope: 'external',
     disposition: 'inventory',
     source: sources.sdkExtensionPoints.source,
     proposal: pull(3371),
     reason:
-      'Accepted SDK extension hooks concern SDK architecture and do not add a server wire contract.'
+      'Proposed SDK extension hooks concern SDK architecture and do not add a server wire contract.'
   },
   filesystems: {
     stage: 'experimental',
@@ -749,7 +765,7 @@ export const MCP_SPECIFICATION_PROPOSAL_HEADS = [
     repository: 'modelcontextprotocol/modelcontextprotocol',
     number: 3371,
     pin: sources.sdkExtensionPoints.source,
-    accepted: true
+    accepted: false
   },
   {
     repository: 'modelcontextprotocol/ext-auth',
@@ -761,6 +777,13 @@ export const MCP_SPECIFICATION_PROPOSAL_HEADS = [
 
 /** Runtime notices use only these catalog values, never request fields. */
 export const MCP_SPECIFICATION_LIFECYCLE = {
+  trustAnnotations: {
+    featureId: reviewed.trustAnnotations.identifier,
+    revision: reviewed.trustAnnotations.source.revision,
+    sourceUrl: `${reviewed.trustAnnotations.source.repository}/blob/${reviewed.trustAnnotations.source.revision}/${reviewed.trustAnnotations.source.path}`,
+    migration: 'Move result labels to io.modelcontextprotocol/data-labels under schemes.',
+    adapterRemoval: 'later minor'
+  },
   serverVariants: {
     featureId: 'io.modelcontextprotocol/server-variants',
     revision: reviewed.variants.source.revision,

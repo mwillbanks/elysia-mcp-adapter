@@ -18,11 +18,11 @@ This project uses Bun as its package manager and test runner. Run these checks b
 considering a change complete:
 
 ```bash
-bun run lint       # bun fmt --check
+bun run lint       # bun fmt --check and bun lint
 bun run typecheck  # bun check
 bun test           # bun:test suites in test/
 bun run fallow     # dead code + duplication gate
-bun run build      # TypeScript 7 ESM + d.ts output
+bun run build      # bun build --library ESM + d.ts output
 ```
 
 Keep CI on one Ubuntu runner with the default Bun toolchain. Do not add OS, runtime,
@@ -30,8 +30,8 @@ compiler, or Elysia-version matrices. Run the Elysia 2 examples and alternate pa
 peer checks on demand. The process timeout regression is local-only
 (`bun scripts/check-run-bun-timeout.ts`).
 
-Commits are validated by husky: `commit-msg` runs commitlint (Conventional Commits) and
-`pre-commit` runs bun fmt on staged files. Release Please proposes releases from Conventional Commit history. Follow the release checklist below.
+Install hooks with `hk install`. hk validates commits: `commit-msg` runs commitlint (Conventional Commits) and
+`pre-commit` checks staged formatting and scans for secrets. Release Please proposes releases from Conventional Commit history. Follow the release checklist below.
 
 ## Source map
 

@@ -1,3 +1,4 @@
+import { applyAnnotationSchemes } from '../extensions/annotations/schemes.js'
 import type { McpAuthorizationContext } from '../extensions/auth/index.js'
 import { missingRequiredScopes } from '../extensions/auth/index.js'
 import { reportInputRequestNotices } from '../extensions/specification-notices.js'
@@ -712,7 +713,12 @@ function taskNotification(
 ): Record<string, unknown> {
   const inputRequests = pendingTaskInputRequests(task)
   reportInputRequestNotices(options.diagnostics.reportSpecificationNotice, inputRequests)
-  const params = { ...task, _meta: { 'io.modelcontextprotocol/subscriptionId': subscriptionId } }
+  const params = applyAnnotationSchemes(
+    'notifications/tasks',
+    { ...task, _meta: { 'io.modelcontextprotocol/subscriptionId': subscriptionId } },
+    options.extensions,
+    protocol.clientCapabilities.extensions
+  )
   return {
     jsonrpc: JSON_RPC_VERSION,
     method: 'notifications/tasks',

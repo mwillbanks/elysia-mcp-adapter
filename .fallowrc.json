@@ -1,6 +1,7 @@
 {
   "$schema": "https://raw.githubusercontent.com/fallow-rs/fallow/main/schema.json",
   "entry": [
+    "content/docs/**/*.mdx",
     "examples/apps-react/app.tsx",
     "examples/apps-react/build.ts",
     "examples/apps-react/index.html",
@@ -35,6 +36,7 @@
   ],
   "ignorePatterns": ["website/**", "examples/elysia-2/**"],
   "ignoreDependencies": [
+    "@mwillbanks/bun-revet-scanner",
     "@mwillbanks/elysia-mcp-adapter",
     "bun-plugin-tailwind",
     "@sinclair/typebox",

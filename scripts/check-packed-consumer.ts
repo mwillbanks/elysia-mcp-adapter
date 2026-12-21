@@ -18,7 +18,6 @@ const temporary = mkdtempSync(join(tmpdir(), 'elysia-mcp-packed-'))
 async function main(): Promise<void> {
   try {
     const elysia = selectedPeer(process.argv.slice(2).filter((entry) => entry !== '--'))
-    await verifyNoGitPrepare()
     await run(['pm', 'pack', '--destination', temporary], workspace)
     await verifyStaticNodeCompatibility()
     const archive = readdirSync(temporary).find((name) => name.endsWith('.tgz'))
@@ -37,29 +36,6 @@ function selectedPeer(requested: string[]): QualifiedPeer {
   if (!peer || requested.length !== 1)
     throw new Error(`Choose one Elysia version from ${qualifiedPeers.join(', ')}`)
   return peer
-}
-
-async function verifyNoGitPrepare(): Promise<void> {
-  const directory = join(temporary, 'prepare-without-git')
-  mkdirSync(directory)
-  const workspaceManifest = (await Bun.file(join(workspace, 'package.json')).json()) as {
-    scripts?: { prepare?: unknown }
-  }
-  const prepare = workspaceManifest.scripts?.prepare
-  assertBunPrepare(prepare)
-  const instrumentedPrepare = `${prepare} && bun -e "await Bun.write('prepare-ran','yes')"`
-  await Bun.write(
-    join(directory, 'package.json'),
-    JSON.stringify({ private: true, scripts: { prepare: instrumentedPrepare } }, null, 2)
-  )
-  await run(['install'], directory)
-  if ((await Bun.file(join(directory, 'prepare-ran')).text()) !== 'yes')
-    throw new Error('The no-Git prepare lifecycle did not run')
-}
-
-function assertBunPrepare(prepare: unknown): asserts prepare is string {
-  if (typeof prepare !== 'string' || !/^bun(?:\s|$)/u.test(prepare))
-    throw new Error('The root prepare lifecycle must execute with Bun')
 }
 
 async function verifyStaticNodeCompatibility(): Promise<void> {

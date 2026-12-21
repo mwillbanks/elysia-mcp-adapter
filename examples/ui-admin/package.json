@@ -14,8 +14,6 @@
     "@mwillbanks/elysia-mcp-adapter": "link:@mwillbanks/elysia-mcp-adapter",
     "@mwillbanks/elysia-mcp-adapter-ui": "workspace:*",
     "@tanstack/charts": "catalog:",
-    "@tanstack/highlight": "catalog:",
-    "@tanstack/markdown": "catalog:",
     "@tanstack/react-query": "catalog:",
     "elysia": "catalog:",
     "react": "catalog:",
@@ -27,5 +25,5 @@
     "@types/react-dom": "catalog:",
     "typescript": "catalog:"
   },
-  "packageManager": "bun@1.4.5"
+  "packageManager": "bun@1.5.0"
 }

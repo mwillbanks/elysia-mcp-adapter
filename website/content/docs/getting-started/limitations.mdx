@@ -24,17 +24,28 @@ MRTR transports elicitation, sampling, and roots requests inside input-required 
 
 ## Client compatibility
 
-Reviewed on November 30, 2026. A modern client uses per-request protocol metadata on MCP
+Reviewed on December 21, 2026. A modern client uses per-request protocol metadata on MCP
 `2026-07-28`. A classic client initializes with `2025-11-25` on endpoints that enable it.
 
-The repository's TypeScript client SDK `2.4.0` tests cover discovery, progress SSE, prompts,
+The repository's TypeScript client SDK `2.6.0` tests cover discovery, progress SSE, prompts,
 task reads, and task cancellation. The SDK rejects a valid `resultType: 'task'` response after the
 server creates the task. Use the [minimal Tasks clients](/docs/extensions/tasks/examples) to create
 tasks. A decoder error can leave a running task, so verify its status before issuing another call.
 
-The upstream client matrix lists ChatGPT as webhook-only for Events and OpenCode as push-only.
-Many host implementations track a draft of Events. Verify extension and delivery support for the
-host version in use. [MCP Extension Support Matrix](https://modelcontextprotocol.io/extensions/client-matrix)
+The [MCP Extension Support Matrix](https://modelcontextprotocol.io/extensions/client-matrix)
+lists the following host capabilities. These are upstream reports, not local host tests.
+
+| Client         | Listed extensions    | Events delivery |
+| -------------- | -------------------- | --------------- |
+| ChatGPT        | Apps, partial Skills | Webhook         |
+| Claude Code    | Skills, Tasks        | Poll and push   |
+| Claude web     | Apps, Skills, Tasks  | Not listed      |
+| Claude Desktop | Apps                 | Not listed      |
+| OpenCode       | Skills               | Push            |
+| OpenClaw       | Skills               | Webhook         |
+
+Check the client's negotiated revision before relying on a feature. For staged uploads, a
+client must process file targets in `input_required` metadata before an automatic retry.
 
 Use [Files](/docs/extensions/files) for explicit file argument schemas and negotiated downloads.
 

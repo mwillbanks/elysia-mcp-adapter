@@ -400,8 +400,9 @@ export function applyServerIssues(
   knownFields?: readonly string[]
 ): ServerIssue[] {
   const unmapped: ServerIssue[] = []
+  const knownPaths = knownFields && new Set(knownFields)
   for (const issue of issues) {
-    const known = knownFields ? knownFields.includes(issue.path) : isKnownField(form, issue.path)
+    const known = knownPaths ? knownPaths.has(issue.path) : isKnownField(form, issue.path)
     if (!known) {
       unmapped.push(issue)
       continue

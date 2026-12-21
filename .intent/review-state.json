@@ -3,9 +3,9 @@
   "baseline": "32721f89f69c642946a6ec0e37f57f95dd8e8351",
   "items": {
     "skill:skills/elysia-mcp-adapter/SKILL.md": {
-      "fingerprint": "5f51e908c94b6c560c56fc8d9ac2ca98e4c5d6c3ee0bec625b195ccd0438f6cf",
+      "fingerprint": "8ddb82a3bdcceaf44b399b03ae95a004eed17323c5413832cca839c5f4e9f463",
       "snapshot": {
-        "README.md": "92337f53af2db1cbfd46689686921ae64cab58576db45430f8ac9ee56d7703a6",
+        "README.md": "13a4938d1759aae9f32cdaf3ea683ad9a026836d9c4e11e1562e88d6c6a34246",
         "skills/elysia-mcp-adapter/SKILL.md": "ffd5a9d414b53662e7a8a472e9e08441cba2fd48f4a586ad354682c94c01e720",
         "skills/elysia-mcp-adapter/references/elysia-migration.md": "77a819efbae0d2b01b3e5fc682e83ffec1a34bae6fae3ad98c88d7f575464d66",
         "skills/elysia-mcp-adapter/references/extensions.md": "1dfbb682ec58c1e2f77b833db498271fb1c853013b6a5b7aa75638d63c3322ed",
@@ -15,24 +15,24 @@
         "website/content/docs/api-reference/route-backed-tools.mdx": "698aa0be1aaeeb2d045b5fc23883e33937f051c6674c44fa42472edfc1630929",
         "website/content/docs/api-reference/standalone-primitives.mdx": "386ee8839e0bf9adc4ba7e2c7b3e6dfaf143469a95854a4fa5b60e9f41f11d27",
         "website/content/docs/core-concepts/security.mdx": "c5bbbf9c939cf6b11fb26171429da36b3dbd5b84648e725374d1e586cc4e26f7",
-        "website/content/docs/core-concepts/specification-notices.mdx": "f2b4cc4bd45baca28299aeee06bc6447dec33debbf7a496d59b6f7175d50f766",
+        "website/content/docs/core-concepts/specification-notices.mdx": "9785f3aa962888429ea2c508de6d8dca29e66225ee72a813846ecfdcaf2b146c",
         "website/content/docs/core-concepts/transportation.mdx": "8849f7b3f526f402cbe4c754be63a6438d4a94e3475dcdc033b08481135129ff",
         "website/content/docs/extensions/authorization/configuration.mdx": "03b0a31096b2f2240f5029c03765c9fb6132dfca4a3de23b46e4b42e9ffdab36",
-        "website/content/docs/extensions/files.mdx": "c1d954232741c458da5284f48c2c55925d18b9e602b5a01c9c607f469f5d050b",
+        "website/content/docs/extensions/files.mdx": "4d1c76ab472d0d882d97ea1ca9e730928fafe4d0265cc682dfe83795f48db3bd",
         "website/content/docs/extensions/index.mdx": "4f0dd3c83d60f81ba55e1d7a18d0e7515cf72e1e2f64f7743ad65f9e49ab3b9e",
-        "website/content/docs/extensions/specification-inventory.mdx": "66dd2617b026c7c1885fd28d2cc49fb774c76a2e4993a9ea03e458d87e6f322b",
-        "website/content/docs/extensions/versioning.mdx": "8c8b3690248ee90322f9fcfd8934371c0c280593b1a227b166aa9cf2679a716a",
+        "website/content/docs/extensions/specification-inventory.mdx": "2629e33ec1a7a9b492cc6d1b5eccf1f105efdcc075cff6a5fa29733320a69afe",
+        "website/content/docs/extensions/versioning.mdx": "875bbc6b3d951a273429db7ab5f6104a1d093ee54aa554868e7f82c68a05ec5d",
         "website/content/docs/getting-started/migration-elysia-2.mdx": "8a6146dc4fb438b731d89f2231edca7aded1af70818ad2c23c511b56f383360d"
       },
-      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "head": "6ef44329be5649789a0f7a9c376e8d4f9ea4fc23",
       "outcome": "no-change",
-      "reason": "README change is an additive UI-package section; core integration guidance remains accurate.",
+      "reason": "Updated extension profiles and client versions do not change the documented skill invocation or setup flow.",
       "evidence": ["skills/elysia-mcp-adapter/SKILL.md"]
     },
     "planning:_artifacts": {
-      "fingerprint": "8095d6ab885c6d9a7bcd65db87a977eb6c3102cba305f28bc616c09a7f47da2f",
+      "fingerprint": "cb50386233da5a95fe54447f62749955929e2e6ba8c2ced7b7c28416e830e92f",
       "snapshot": {
-        "README.md": "92337f53af2db1cbfd46689686921ae64cab58576db45430f8ac9ee56d7703a6",
+        "README.md": "13a4938d1759aae9f32cdaf3ea683ad9a026836d9c4e11e1562e88d6c6a34246",
         "_artifacts/domain_map.yaml": "1394b796ee05b31a80cc059cb0cd2e01781ed43218760eb41fd19481f7b59b7b",
         "_artifacts/skill_spec.md": "d0610d3f4062001590028f27c1a766f8e1de27be92389ad9ed419554a33d0cf7",
         "_artifacts/skill_tree.yaml": "1b91837b5f09ac76d43bbd3b4c2b0fcd15bf92bd0527e7114dc928286400d02e",
@@ -48,7 +48,7 @@
         "packages/ui/src/config.ts": "f5c7eb4cd6f7556bbf810211ea0920ab8144b54ca9f0aa6b484cf043492b0931",
         "packages/ui/src/crud/client-can.ts": "63f0e35db0347e32cf0690f73c10a7945aa35bd190bd6e17ba873a81b69f2f13",
         "packages/ui/src/server/register.ts": "a3c565cc54fba580e7e88e05b6db853205ad54d8a0d382e9a1010a7ac60648c3",
-        "packages/ui/src/widgets/WidgetShell.tsx": "6e299593637fa20c25fc520b5ba366777aa8bd12d441702038ea0bc8bfdcb96b",
+        "packages/ui/src/widgets/WidgetShell.tsx": "0658797858f5facbcb952fa47c12642da7627a0372b049feda433d7861e96c28",
         "skills/elysia-mcp-adapter/SKILL.md": "ffd5a9d414b53662e7a8a472e9e08441cba2fd48f4a586ad354682c94c01e720",
         "skills/elysia-mcp-adapter/references/elysia-migration.md": "77a819efbae0d2b01b3e5fc682e83ffec1a34bae6fae3ad98c88d7f575464d66",
         "skills/elysia-mcp-adapter/references/extensions.md": "1dfbb682ec58c1e2f77b833db498271fb1c853013b6a5b7aa75638d63c3322ed",
@@ -58,38 +58,38 @@
         "website/content/docs/api-reference/route-backed-tools.mdx": "698aa0be1aaeeb2d045b5fc23883e33937f051c6674c44fa42472edfc1630929",
         "website/content/docs/api-reference/standalone-primitives.mdx": "386ee8839e0bf9adc4ba7e2c7b3e6dfaf143469a95854a4fa5b60e9f41f11d27",
         "website/content/docs/core-concepts/security.mdx": "c5bbbf9c939cf6b11fb26171429da36b3dbd5b84648e725374d1e586cc4e26f7",
-        "website/content/docs/core-concepts/specification-notices.mdx": "f2b4cc4bd45baca28299aeee06bc6447dec33debbf7a496d59b6f7175d50f766",
+        "website/content/docs/core-concepts/specification-notices.mdx": "9785f3aa962888429ea2c508de6d8dca29e66225ee72a813846ecfdcaf2b146c",
         "website/content/docs/core-concepts/transportation.mdx": "8849f7b3f526f402cbe4c754be63a6438d4a94e3475dcdc033b08481135129ff",
         "website/content/docs/extensions/authorization/configuration.mdx": "03b0a31096b2f2240f5029c03765c9fb6132dfca4a3de23b46e4b42e9ffdab36",
-        "website/content/docs/extensions/files.mdx": "c1d954232741c458da5284f48c2c55925d18b9e602b5a01c9c607f469f5d050b",
+        "website/content/docs/extensions/files.mdx": "4d1c76ab472d0d882d97ea1ca9e730928fafe4d0265cc682dfe83795f48db3bd",
         "website/content/docs/extensions/index.mdx": "4f0dd3c83d60f81ba55e1d7a18d0e7515cf72e1e2f64f7743ad65f9e49ab3b9e",
-        "website/content/docs/extensions/specification-inventory.mdx": "66dd2617b026c7c1885fd28d2cc49fb774c76a2e4993a9ea03e458d87e6f322b",
-        "website/content/docs/extensions/versioning.mdx": "8c8b3690248ee90322f9fcfd8934371c0c280593b1a227b166aa9cf2679a716a",
+        "website/content/docs/extensions/specification-inventory.mdx": "2629e33ec1a7a9b492cc6d1b5eccf1f105efdcc075cff6a5fa29733320a69afe",
+        "website/content/docs/extensions/versioning.mdx": "875bbc6b3d951a273429db7ab5f6104a1d093ee54aa554868e7f82c68a05ec5d",
         "website/content/docs/getting-started/migration-elysia-2.mdx": "8a6146dc4fb438b731d89f2231edca7aded1af70818ad2c23c511b56f383360d"
       },
-      "head": "7c2a515c9a157ad7faa15ddc76e6c5ec7cc422d4",
+      "head": "6ef44329be5649789a0f7a9c376e8d4f9ea4fc23",
       "outcome": "no-change",
-      "reason": "Reviewed the admin demo polish; existing guidance still holds.",
+      "reason": "Updated extension profiles and client versions do not change the documented skill invocation or setup flow.",
       "evidence": ["_artifacts"]
     },
     "source:examples/events/README.md": {
-      "fingerprint": "46889c63ed023df14bc29ce56f8bd5bbabbeafeb4758a932ae89f3b1ddbb1876",
+      "fingerprint": "32503e4b1315083a5da843490aa0f4e072ff8f03c4c300dc323805150e3da637",
       "snapshot": {
-        "examples/events/README.md": "bf9359465d1d8cb9ba358194c37f521dc18d27d658923b45b9a934845f3fd471"
+        "examples/events/README.md": "c053307ca29d26545279893a04b7fc8be0d9856a9092dbce4611cfb1d98189f6"
       },
-      "head": "ca2df292fe384a456e0f8a34b8132b2f9d5c792e",
+      "head": "6ef44329be5649789a0f7a9c376e8d4f9ea4fc23",
       "outcome": "no-change",
-      "reason": "The accepted Events baseline link now names the inventory source repository and keeps the reviewed revision.",
+      "reason": "Updated extension profiles and client versions do not change the documented skill invocation or setup flow.",
       "evidence": ["examples/events/README.md"]
     },
     "source:examples/tasks/README.md": {
-      "fingerprint": "94d0cac664a451dab1b3f45b9faea74c5d9e955d82c2f58462ee47ea6ea9d2e2",
+      "fingerprint": "0c3acdb196c5fc7f151d577d2eeb1d7e50294fed1474d15943eb5958fdbf3729",
       "snapshot": {
-        "examples/tasks/README.md": "630879df83286e97c04b084b018563755d3dab07a814f5e13a9dba0aa01edbc6"
+        "examples/tasks/README.md": "4cd5c00bf0f0fdc2e52211b7f63a070bf5a54820c30dce4b41036b5716bba594"
       },
-      "head": "0d0a6cef7979a42bc056d8290fa65059d1a3c76c",
+      "head": "6ef44329be5649789a0f7a9c376e8d4f9ea4fc23",
       "outcome": "no-change",
-      "reason": "Verified the Bun qualification pin for the existing subprocess and Redis-backed Tasks examples.",
+      "reason": "Updated extension profiles and client versions do not change the documented skill invocation or setup flow.",
       "evidence": ["examples/tasks/README.md"]
     },
     "source:website/content/docs/core-concepts/language-preference.mdx": {
@@ -115,13 +115,13 @@
       ]
     },
     "source:website/content/docs/extensions/apps/examples.mdx": {
-      "fingerprint": "cacad5ccb80cd9405b9aeb8f21b8a3d6fea2e422bfd02aa6324f589ee33dd8d9",
+      "fingerprint": "2dfa2aa945bdae6026ce88a6d8afe43f0465bc3ad086cfe1bab20f6df4460f73",
       "snapshot": {
-        "website/content/docs/extensions/apps/examples.mdx": "ffd747eb9933c482e8dbfd22cbc8bf2a4bc3150ccbae92aff1025da640639625"
+        "website/content/docs/extensions/apps/examples.mdx": "0e87a28c512962d9f92c3a76cc8506c6a35eeba413dc4134575076449aa75252"
       },
-      "head": "5880a4021a778f77cf3d133a245fdc1435693f81",
-      "outcome": "updated",
-      "reason": "Reviewed in this change: UI package documentation/metadata/workspace updates are reflected in the shipped docs and skill sources.",
+      "head": "6ef44329be5649789a0f7a9c376e8d4f9ea4fc23",
+      "outcome": "no-change",
+      "reason": "Updated extension profiles and client versions do not change the documented skill invocation or setup flow.",
       "evidence": ["website/content/docs/extensions/apps/examples.mdx"]
     },
     "source:website/content/docs/extensions/authorization/dpop.mdx": {
@@ -168,13 +168,13 @@
       "evidence": ["website/src/lib/extension-docs.test.ts", "website/scripts/verify-build.ts"]
     },
     "source:website/content/docs/extensions/experimental/index.mdx": {
-      "fingerprint": "b89c6cddf5032d7b179ba8290cfbc39209b37596e01f91b1fba7b705e7078db4",
+      "fingerprint": "f6fbf7cb3cd8b61bbac9c1f5accf1fb22bdf88c92d088105222dae7dda0cad2e",
       "snapshot": {
-        "website/content/docs/extensions/experimental/index.mdx": "b4f99db6ab1b351a085bbe7318d9a234b176b38d694c684e5961e7c1720ec6b9"
+        "website/content/docs/extensions/experimental/index.mdx": "078b79da3adfee96c275a1b7d2bebbb830e241dc4a9b2a82e167404336d9ed4a"
       },
-      "head": "ca2df292fe384a456e0f8a34b8132b2f9d5c792e",
+      "head": "6ef44329be5649789a0f7a9c376e8d4f9ea4fc23",
       "outcome": "no-change",
-      "reason": "The overview links directly to the Events Beta guide and retains the example link.",
+      "reason": "Updated extension profiles and client versions do not change the documented skill invocation or setup flow.",
       "evidence": ["website/content/docs/extensions/experimental/index.mdx"]
     },
     "source:website/content/docs/extensions/experimental/interceptors.mdx": {
@@ -220,13 +220,13 @@
       ]
     },
     "source:examples/auth/README.md": {
-      "fingerprint": "b7901d553ed2ed5776c8831c31631e159c50926db2d89d45d20ef935ec82c49b",
+      "fingerprint": "6519c85e1ed111be35ee097bfcd867bfbfbdb0c92ca4c430dae81a6699985dde",
       "snapshot": {
-        "examples/auth/README.md": "65bedac25a223fd25266cafd0d6a4db3fe355e3a332ccd66f4671227341c12f1"
+        "examples/auth/README.md": "8d6d59ed6b346e12948fd5a36d03ef04d392b7dcc9982771a917383a470af0cf"
       },
-      "head": "0d0a6cef7979a42bc056d8290fa65059d1a3c76c",
+      "head": "6ef44329be5649789a0f7a9c376e8d4f9ea4fc23",
       "outcome": "no-change",
-      "reason": "Verified the Bun qualification pin and the Better Auth fixture requirements. The existing authorization guidance covers issuer, audience, and token verification.",
+      "reason": "Updated extension profiles and client versions do not change the documented skill invocation or setup flow.",
       "evidence": ["examples/auth/README.md"]
     },
     "source:website/content/docs/extensions/experimental/server-card.mdx": {
@@ -240,40 +240,34 @@
       "evidence": ["website/src/lib/extension-docs.test.ts", "website/scripts/verify-build.ts"]
     },
     "source:examples/core/README.md": {
-      "fingerprint": "366882c31e2ed5b732fe5022f1fc96a7928071cfddfbbd0e35a3af0bf72e9ad5",
+      "fingerprint": "6346c3fefe613f96e34e0e6c2c1407df7d6cdfd8e2279b6dd116740dafa285ae",
       "snapshot": {
-        "examples/core/README.md": "5043d4d38e008bf9f2ac221888159f870e99e2e8d6f42fe75eea4037211a8295"
+        "examples/core/README.md": "1a458d583ae060132f1b18e75cf3b52d141a86d9fe62020d03f9c84f1fca3c32"
       },
-      "head": "0d0a6cef7979a42bc056d8290fa65059d1a3c76c",
+      "head": "6ef44329be5649789a0f7a9c376e8d4f9ea4fc23",
       "outcome": "no-change",
-      "reason": "Verified the Bun qualification pin. The guide already covers the modern profile and legacy transport used by the example.",
+      "reason": "Updated extension profiles and client versions do not change the documented skill invocation or setup flow.",
       "evidence": ["examples/core/README.md"]
     },
     "source:website/content/docs/core-concepts/modern-core.mdx": {
-      "fingerprint": "b8fb3086724c3b971a5e268d05cdde55e72b2009cb10f8e0d2694cd9f68d6f4a",
+      "fingerprint": "032bf23c8a4cedfe415a3c3606d5fad0bf0d992f35067002acc18258c11612d0",
       "snapshot": {
-        "website/content/docs/core-concepts/modern-core.mdx": "c812dc3de8feb48c1b9801e902030e325211b34902c8362d760213803cb62a56"
+        "website/content/docs/core-concepts/modern-core.mdx": "6875f869110774f3e6cc826840548796894d9808c8323c06fae211fed7f4bbb6"
       },
-      "head": "734c983600c0cdb6f7616ccc7028a769d072b11d",
-      "outcome": "updated",
-      "reason": "Reviewed version-specific route order, dependency pins, shared MCP semantics, example commands, and export coverage; migration reference covers consumer decisions.",
-      "evidence": [
-        "website/content/docs/core-concepts/modern-core.mdx",
-        "skills/elysia-mcp-adapter/references/elysia-migration.md"
-      ]
+      "head": "6ef44329be5649789a0f7a9c376e8d4f9ea4fc23",
+      "outcome": "no-change",
+      "reason": "Updated extension profiles and client versions do not change the documented skill invocation or setup flow.",
+      "evidence": ["website/content/docs/core-concepts/modern-core.mdx"]
     },
     "source:website/content/docs/extensions/tasks/examples.mdx": {
-      "fingerprint": "985a5b6bf78c0f6239c1a71d134842494686d066cbc1b64668e295b1a0f8ad95",
+      "fingerprint": "b2a74937cc1bec6250920ae576c79126d95c666dea5803ee80466f151f788f6e",
       "snapshot": {
-        "website/content/docs/extensions/tasks/examples.mdx": "a2838bdbe1d1b1f37363058fd3b1d1a58d7869c2760a9c35109bb15c622acba0"
+        "website/content/docs/extensions/tasks/examples.mdx": "0d17e7799105e5c2b01a217c03b68e05577331db7d57916034c6b03c00221a7b"
       },
-      "head": "5880a4021a778f77cf3d133a245fdc1435693f81",
-      "outcome": "updated",
-      "reason": "Reviewed version-specific route order, dependency pins, shared MCP semantics, example commands, and export coverage; migration reference covers consumer decisions.",
-      "evidence": [
-        "website/content/docs/extensions/tasks/examples.mdx",
-        "skills/elysia-mcp-adapter/references/elysia-migration.md"
-      ]
+      "head": "6ef44329be5649789a0f7a9c376e8d4f9ea4fc23",
+      "outcome": "no-change",
+      "reason": "Updated extension profiles and client versions do not change the documented skill invocation or setup flow.",
+      "evidence": ["website/content/docs/extensions/tasks/examples.mdx"]
     },
     "source:website/content/docs/core-concepts/route-backed-tools.mdx": {
       "fingerprint": "ca669f87ab2815c6b7ab50ccb98ce4ab591d4d9aa7bbf0b207d6aa3552c1ffc8",
@@ -340,23 +334,23 @@
       "evidence": ["website/src/lib/extension-docs.test.ts", "website/scripts/verify-build.ts"]
     },
     "source:website/content/docs/extensions/experimental/annotations.mdx": {
-      "fingerprint": "2b5858fa2938d39106a6fa15516f9d0243a3ce35c85b81b0197d8a2a283e5738",
+      "fingerprint": "59a9cda800e55eee92f4197174e5aff0f482f1c43691b5cc83186e6af20c4b55",
       "snapshot": {
-        "website/content/docs/extensions/experimental/annotations.mdx": "ca5f0275ac34c2da8141f1bef1252da52e51dd9897d2a7e2f7366b5c47eaf9c3"
+        "website/content/docs/extensions/experimental/annotations.mdx": "41c0c5a18c4cb87bb73303c7e2d3d6d3527badbe31b27e6208ee6e5ad9a24746"
       },
-      "head": "4c79ea79239cec064b7bb22be82cb746f1e0cbdc",
-      "outcome": "updated",
-      "reason": "Reviewed the extension guides for opt-in behavior, protocol era, preserved routes, and consistency with the shipped contracts.",
-      "evidence": ["website/src/lib/extension-docs.test.ts", "website/scripts/verify-build.ts"]
+      "head": "6ef44329be5649789a0f7a9c376e8d4f9ea4fc23",
+      "outcome": "no-change",
+      "reason": "Updated extension profiles and client versions do not change the documented skill invocation or setup flow.",
+      "evidence": ["website/content/docs/extensions/experimental/annotations.mdx"]
     },
     "source:website/content/docs/extensions/experimental/events/configuration.mdx": {
-      "fingerprint": "6ba69e1e7a9bed0070bc64e536bbc01db3340c7ae17c71ed9354a9bb7c282c6a",
+      "fingerprint": "49b4c4b69e22b1c875e8d6e3b190cccabdb06354f047595a7dcdb1f5f4d32140",
       "snapshot": {
-        "website/content/docs/extensions/experimental/events/configuration.mdx": "c6b87f14c080de2add7a7d0ca49b653afd3a1673592c499dff2136a894829ebe"
+        "website/content/docs/extensions/experimental/events/configuration.mdx": "3d77855c421f90551177c4c82108101d65f5a9d247894ef6de96673e316f64be"
       },
-      "head": "ca2df292fe384a456e0f8a34b8132b2f9d5c792e",
+      "head": "6ef44329be5649789a0f7a9c376e8d4f9ea4fc23",
       "outcome": "no-change",
-      "reason": "The guide explains unsubscribe behavior when the catalog cannot supply a valid header schema.",
+      "reason": "Updated extension profiles and client versions do not change the documented skill invocation or setup flow.",
       "evidence": ["website/content/docs/extensions/experimental/events/configuration.mdx"]
     },
     "source:website/content/docs/extensions/experimental/events/examples.mdx": {
@@ -373,17 +367,14 @@
       ]
     },
     "source:website/content/docs/extensions/experimental/events/index.mdx": {
-      "fingerprint": "528b63a9a8461be2c30f4560eb755730a973f75fe26fe7fc7a16198d2f2c14e4",
+      "fingerprint": "5297456d2543c09f5befc145d69010e63b84e122d0d05cfe69689daf48a72e33",
       "snapshot": {
-        "website/content/docs/extensions/experimental/events/index.mdx": "60d99cc803b86fbeef6929dbaef33577758f188f68469093fd08ba7a42666006"
+        "website/content/docs/extensions/experimental/events/index.mdx": "c8b88a803f28057d6e933d2f961679bdf73257769dbf09fedbf525f5c396f3dc"
       },
-      "head": "c4c55392af08d6adf300a25479e7fa502be74abf",
+      "head": "6ef44329be5649789a0f7a9c376e8d4f9ea4fc23",
       "outcome": "no-change",
-      "reason": "Reviewed Events Beta navigation and migration against the bundled extension-selection guidance.",
-      "evidence": [
-        "website/content/docs/extensions/experimental/events/index.mdx",
-        "skills/elysia-mcp-adapter/references/extensions.md"
-      ]
+      "reason": "Updated extension profiles and client versions do not change the documented skill invocation or setup flow.",
+      "evidence": ["website/content/docs/extensions/experimental/events/index.mdx"]
     },
     "source:website/content/docs/extensions/experimental/events/meta.json": {
       "fingerprint": "1284c380ae1de673e31d1cfbe71976c323e82d4a5864a69b884c2da696bcddc9",
@@ -459,17 +450,14 @@
       "evidence": ["website/src/lib/extension-docs.test.ts", "website/scripts/verify-build.ts"]
     },
     "source:website/content/docs/extensions/experimental/meta.json": {
-      "fingerprint": "91fde8ceb3f994df229a77387e2ecc3fa031f15667b6b841eea7f2752bf4c6d0",
+      "fingerprint": "072b56534fb34888e00188d40f3cfa62abf8658b1f8bcb223b05f34e6909a765",
       "snapshot": {
-        "website/content/docs/extensions/experimental/meta.json": "110e15fcf13a63f827c03c28a2079660f1589dc7d8d5b8408987145e8c3c83b9"
+        "website/content/docs/extensions/experimental/meta.json": "d3b7fed1079a5256c1e6cdec1deea416d54ec72b5d820e32e1b79b4c21f42b51"
       },
-      "head": "c4c55392af08d6adf300a25479e7fa502be74abf",
+      "head": "6ef44329be5649789a0f7a9c376e8d4f9ea4fc23",
       "outcome": "no-change",
-      "reason": "Reviewed Events Beta navigation and migration against the bundled extension-selection guidance.",
-      "evidence": [
-        "website/content/docs/extensions/experimental/meta.json",
-        "skills/elysia-mcp-adapter/references/extensions.md"
-      ]
+      "reason": "Updated extension profiles and client versions do not change the documented skill invocation or setup flow.",
+      "evidence": ["website/content/docs/extensions/experimental/meta.json"]
     },
     "source:website/content/docs/extensions/experimental/server-variants/configuration.mdx": {
       "fingerprint": "b147219f50d550dd9fa206696604dfbdc281fc614a111ed9f207d17e439f9a86",
@@ -545,14 +533,14 @@
       "evidence": ["website/src/lib/extension-docs.test.ts", "website/scripts/verify-build.ts"]
     },
     "source:website/content/docs/extensions/experimental/trust-annotations/index.mdx": {
-      "fingerprint": "448e80cc01f22b379906ea45cd35b7092a3b3d223883cfac949fff4430f54c1a",
+      "fingerprint": "9eee7bbc2764a3fc0a3ca86a0f6e90f718d85514a099ca908fc5d9d8dea10042",
       "snapshot": {
-        "website/content/docs/extensions/experimental/trust-annotations/index.mdx": "ca8ccb85b1a30cf92fd69f049f061fc5fbe09f48a6a1bc546d7402253b622877"
+        "website/content/docs/extensions/experimental/trust-annotations/index.mdx": "f727f7a74c1de767bff41e176f861ace0645e13278d1d78e1d64c69904c8e87b"
       },
-      "head": "4c79ea79239cec064b7bb22be82cb746f1e0cbdc",
-      "outcome": "updated",
-      "reason": "Reviewed the extension guides for opt-in behavior, protocol era, preserved routes, and consistency with the shipped contracts.",
-      "evidence": ["website/src/lib/extension-docs.test.ts", "website/scripts/verify-build.ts"]
+      "head": "6ef44329be5649789a0f7a9c376e8d4f9ea4fc23",
+      "outcome": "no-change",
+      "reason": "Updated extension profiles and client versions do not change the documented skill invocation or setup flow.",
+      "evidence": ["website/content/docs/extensions/experimental/trust-annotations/index.mdx"]
     },
     "source:website/content/docs/extensions/experimental/trust-annotations/meta.json": {
       "fingerprint": "4a952b51e394e2f7402bbcc66d5a69fb680f6ef60d8dd79d444d7386baae75c4",
@@ -609,63 +597,63 @@
       ]
     },
     "source:.fallowrc.json": {
-      "fingerprint": "3d95f80c0e661bc615315c2ddad4b44d0c8074fc2d16830b9e4c8eaf936ef066",
+      "fingerprint": "ef9af140dac0a7992dfb41953cc4d0f8f014e9c8207052e8735a468d42be3b35",
       "snapshot": {
-        ".fallowrc.json": "e11e975b8dc4f578226669d9b0bf6aababd629b923e00b02f0d8bba9dd019977"
+        ".fallowrc.json": "8858740d30338ce55e132ce829426e1388b35ecca7f17d35846beea2f5e88cd6"
       },
-      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
+      "head": "6ef44329be5649789a0f7a9c376e8d4f9ea4fc23",
       "outcome": "no-change",
-      "reason": "Reviewed: tooling/config change with no skill-guidance impact.",
+      "reason": "Build, test and hook configuration does not alter consumer guidance.",
       "evidence": [".fallowrc.json"]
     },
     "source:examples/apps-react/README.md": {
-      "fingerprint": "047f93fa546039c15108fb37bf897057580cd2292d28cfd6257d091930091221",
+      "fingerprint": "d58adf400c93b77aa97b7f330dd1e850bc47a4642d30c546214d7ab38bcff3b5",
       "snapshot": {
-        "examples/apps-react/README.md": "45603b4492d4f6bfb49a29c84d3773fd5d5bbb1abb5000c646b232a3b107cbb7"
+        "examples/apps-react/README.md": "e4c087496a7a9aa8a987a908a766cf4a6493fb4378a5fb7951f3802d214769f5"
       },
-      "head": "0d0a6cef7979a42bc056d8290fa65059d1a3c76c",
-      "outcome": "updated",
-      "reason": "Updated the documented Bun baseline to 1.4.5 to match the package manager and CI toolchain.",
-      "evidence": ["examples/apps-react/README.md", "package.json"]
+      "head": "6ef44329be5649789a0f7a9c376e8d4f9ea4fc23",
+      "outcome": "no-change",
+      "reason": "Updated extension profiles and client versions do not change the documented skill invocation or setup flow.",
+      "evidence": ["examples/apps-react/README.md"]
     },
     "source:examples/apps-vanilla/README.md": {
-      "fingerprint": "6d0d5c61be40e317e5b28cbca4fd0ff20ea3cf04c05b20b94668e29bba6ff444",
+      "fingerprint": "82789555f1c56e2d70075ced4760ad147c1c93607b89b441391a9f81fb42b7d2",
       "snapshot": {
-        "examples/apps-vanilla/README.md": "5ea5bf3b62c088a3ac89b52501db846892f714e7f611f77617b4497a88c2bd3b"
+        "examples/apps-vanilla/README.md": "8f49c610521043667c14eb015f49c7c82443511e1fd863b91edac14ef1228206"
       },
-      "head": "0d0a6cef7979a42bc056d8290fa65059d1a3c76c",
-      "outcome": "updated",
-      "reason": "Updated the documented Bun baseline to 1.4.5 to match the root toolchain.",
-      "evidence": ["examples/apps-vanilla/README.md", "package.json"]
+      "head": "6ef44329be5649789a0f7a9c376e8d4f9ea4fc23",
+      "outcome": "no-change",
+      "reason": "Updated extension profiles and client versions do not change the documented skill invocation or setup flow.",
+      "evidence": ["examples/apps-vanilla/README.md"]
     },
     "source:examples/elysia-2/README.md": {
-      "fingerprint": "71cba7369f0a7858910c238918386d157cd2d164abb63ea9087fc262f4dadb12",
+      "fingerprint": "c9bde210e952f39a659ab3ff66623df5e9c6c4ecf516ee6ac4d550003e8dc3fb",
       "snapshot": {
-        "examples/elysia-2/README.md": "1830fc5580b09ab80df2aeedbf9bd2aef4a7d5d5ec32cc34ee044abcc36c43a6"
+        "examples/elysia-2/README.md": "80b1cc1ff523247d50f65b31c9a7804aa4eaeb1f52d77f7d63864bc94937d62b"
       },
-      "head": "0d0a6cef7979a42bc056d8290fa65059d1a3c76c",
+      "head": "6ef44329be5649789a0f7a9c376e8d4f9ea4fc23",
       "outcome": "no-change",
-      "reason": "Verified Bun 1.4.5 and the packed Elysia 2 prerelease. The existing migration guidance covers the unchanged Elysia and Node constraints.",
+      "reason": "Updated extension profiles and client versions do not change the documented skill invocation or setup flow.",
       "evidence": ["examples/elysia-2/README.md"]
     },
     "source:examples/experimental/README.md": {
-      "fingerprint": "8ddfb7574bb8226f2daa0d27456446194d4cce305fd487cd9c0e07e9003507f4",
+      "fingerprint": "81abf8722a7f84268ced13d32f1430c561251822ab0b2b2b0e9f2026d6e35e61",
       "snapshot": {
-        "examples/experimental/README.md": "7398d38ddb1450abe7e58760bc64c86f3acd07b779d45d1a962df34dbc9d0399"
+        "examples/experimental/README.md": "a30adb70e918b6fb03b511234641e00c02778fcc5b58d542aaa94b347ef5e291"
       },
-      "head": "0d0a6cef7979a42bc056d8290fa65059d1a3c76c",
+      "head": "6ef44329be5649789a0f7a9c376e8d4f9ea4fc23",
       "outcome": "no-change",
-      "reason": "Verified the new Bun qualification pin for the existing remote interceptor and experimental fixtures.",
+      "reason": "Updated extension profiles and client versions do not change the documented skill invocation or setup flow.",
       "evidence": ["examples/experimental/README.md"]
     },
     "source:examples/skills/README.md": {
-      "fingerprint": "6bb1929d7d447ec0ad3570b07700b77ef16f68f1a356bef0398ac3d39d154ce8",
+      "fingerprint": "71eae929d81dd7743372af3cfb79061660ec6b58755a390da26c9b9343739844",
       "snapshot": {
-        "examples/skills/README.md": "58522875eb552c37134ca483a86758bd6a963f0a3b014ec21fee9ae1602cb9ee"
+        "examples/skills/README.md": "a343b7a5e747f1f9cb4e6359b3cf293dd764476a949ce993d2e8447d10eba634"
       },
-      "head": "0d0a6cef7979a42bc056d8290fa65059d1a3c76c",
+      "head": "6ef44329be5649789a0f7a9c376e8d4f9ea4fc23",
       "outcome": "no-change",
-      "reason": "Verified the Bun qualification pin used by the metadata, discovery, and digest examples.",
+      "reason": "Updated extension profiles and client versions do not change the documented skill invocation or setup flow.",
       "evidence": ["examples/skills/README.md"]
     },
     "source:release-please-config.json": {
@@ -796,17 +784,14 @@
       ]
     },
     "source:website/content/docs/getting-started/limitations.mdx": {
-      "fingerprint": "1c66980269a6e6d81561fb07ad9a7bf82a972806ef930616f5b09138b8866196",
+      "fingerprint": "693b62bb49da27a8b7932e5c16b6d5f466c54886a19e48ecc3c12f997d8a4807",
       "snapshot": {
-        "website/content/docs/getting-started/limitations.mdx": "3ff49113d46d70c31751e93842f48f3352548d0e7c757bc634065afe1dc172fd"
+        "website/content/docs/getting-started/limitations.mdx": "4dac1ed2c6d6facaab3a5a19c05088d7bcd2a09e6e9f9b16f1ab8761b730090d"
       },
-      "head": "c4c55392af08d6adf300a25479e7fa502be74abf",
+      "head": "6ef44329be5649789a0f7a9c376e8d4f9ea4fc23",
       "outcome": "no-change",
-      "reason": "Reviewed upstream-reported client behavior and qualification limits against the specification inventory.",
-      "evidence": [
-        "website/content/docs/getting-started/limitations.mdx",
-        "website/content/docs/extensions/specification-inventory.mdx"
-      ]
+      "reason": "Updated extension profiles and client versions do not change the documented skill invocation or setup flow.",
+      "evidence": ["website/content/docs/getting-started/limitations.mdx"]
     },
     "source:website/content/docs/meta.json": {
       "fingerprint": "0a4aee6869549d43bf9bcecc93f005d6959f7af3956229c5392ba3e1b6d0dfcc",
@@ -909,7 +894,7 @@
       "evidence": ["website/content/docs/releases/meta.json"]
     },
     "skill:packages/ui/skills/elysia-mcp-adapter-ui/SKILL.md": {
-      "fingerprint": "5a17e023e3dda15073e727748922cadcec1a262be89fad0910275847c530cb1b",
+      "fingerprint": "03c29bb1c1b6924f7357df70915ae0b93040453f568b6038211aa20f05519a65",
       "snapshot": {
         "packages/ui/README.md": "901d102a8fd2d6af7449cb62bfe43658b2902056214f0c44149ed126425021ca",
         "packages/ui/skills/elysia-mcp-adapter-ui/SKILL.md": "c033cae489715eef0738cdc5c5e5504a341376f15dffd01e30758f243392a957",
@@ -923,11 +908,11 @@
         "packages/ui/src/config.ts": "f5c7eb4cd6f7556bbf810211ea0920ab8144b54ca9f0aa6b484cf043492b0931",
         "packages/ui/src/crud/client-can.ts": "63f0e35db0347e32cf0690f73c10a7945aa35bd190bd6e17ba873a81b69f2f13",
         "packages/ui/src/server/register.ts": "a3c565cc54fba580e7e88e05b6db853205ad54d8a0d382e9a1010a7ac60648c3",
-        "packages/ui/src/widgets/WidgetShell.tsx": "6e299593637fa20c25fc520b5ba366777aa8bd12d441702038ea0bc8bfdcb96b"
+        "packages/ui/src/widgets/WidgetShell.tsx": "0658797858f5facbcb952fa47c12642da7627a0372b049feda433d7861e96c28"
       },
-      "head": "7c2a515c9a157ad7faa15ddc76e6c5ec7cc422d4",
+      "head": "6ef44329be5649789a0f7a9c376e8d4f9ea4fc23",
       "outcome": "no-change",
-      "reason": "Reviewed the admin demo polish; existing guidance still holds.",
+      "reason": "Bridge lifecycle and widget rendering changes preserve documented consumer APIs.",
       "evidence": ["packages/ui/skills/elysia-mcp-adapter-ui/SKILL.md"]
     },
     "source:docs/superpowers/plans/2026-12-15-elysia-mcp-adapter-ui.md": {
@@ -1011,13 +996,13 @@
       "evidence": ["packages/ui/src/args.ts"]
     },
     "source:packages/ui/src/client-app.tsx": {
-      "fingerprint": "4e441941399314609a5f0a0b9f45ad6d8a51b3ab0020523148d63304af41f713",
+      "fingerprint": "b8e47b6f4937f233aaef4d4f4a65a4036abafe9af7c7aed93fe92bd737076ec7",
       "snapshot": {
-        "packages/ui/src/client-app.tsx": "7eb6299be4e217f2b34e765103c04faf03281c6a6076414aa35f07f3c90774ee"
+        "packages/ui/src/client-app.tsx": "65164b1dc695380944e30e80da94a4aa2fcdab0b949579cbbff7ee9766aaebe7"
       },
-      "head": "9daed64fd48d21a3f619894b92df1d8d411936c1",
-      "outcome": "updated",
-      "reason": "Guidance updated for live-validation fixes: standalone mount detection, generated-entry stylesheet import, and the Origin allowlist requirement for browser standalone apps.",
+      "head": "6ef44329be5649789a0f7a9c376e8d4f9ea4fc23",
+      "outcome": "no-change",
+      "reason": "Bridge lifecycle and widget rendering changes preserve documented consumer APIs.",
       "evidence": ["packages/ui/src/client-app.tsx"]
     },
     "source:packages/ui/src/components/ui/button.tsx": {
@@ -1111,13 +1096,13 @@
       "evidence": ["packages/ui/src/crud/entity-delete-dialog.tsx"]
     },
     "source:packages/ui/src/crud/entity-detail.tsx": {
-      "fingerprint": "8ae752a1ffe4bbd9f95d3fb225c32350fdaa6c6ce5f4cc2a3f210b5e0926504c",
+      "fingerprint": "29d22c9c9826a6474df27ead4a7d7613467c2f818894d417e8994d128e49b7c6",
       "snapshot": {
-        "packages/ui/src/crud/entity-detail.tsx": "78f24717b8428838de9d55558cb25a35ed624988ea00cb5d2b6608fa9b461a7f"
+        "packages/ui/src/crud/entity-detail.tsx": "402c69c9d9bf3228815f3d01124e262eae41883e633af0203a0e4e134eacd5a0"
       },
-      "head": "7c2a515c9a157ad7faa15ddc76e6c5ec7cc422d4",
+      "head": "6ef44329be5649789a0f7a9c376e8d4f9ea4fc23",
       "outcome": "no-change",
-      "reason": "Reviewed the admin demo polish; existing guidance still holds.",
+      "reason": "Bridge lifecycle and widget rendering changes preserve documented consumer APIs.",
       "evidence": ["packages/ui/src/crud/entity-detail.tsx"]
     },
     "source:packages/ui/src/crud/entity-form.tsx": {
@@ -1141,13 +1126,13 @@
       "evidence": ["packages/ui/src/crud/entity-list.tsx"]
     },
     "source:packages/ui/src/crud/field-widgets.tsx": {
-      "fingerprint": "c48a49a68c65cfbd8d9c7831fcbfac8a5e07b89c62cda97a05e935042e3ee112",
+      "fingerprint": "12836697a516c3e17a5602d6ea2242748cb7df0fb336c574a94786bb3e56cc8c",
       "snapshot": {
-        "packages/ui/src/crud/field-widgets.tsx": "157ca05d977de4c4579b090e0f5868007ca7184ea02badcd3ed31f80f4fa76fb"
+        "packages/ui/src/crud/field-widgets.tsx": "77be05c5f2e5ed60b685d48d8d9cd4cb7452cbdca6d5e128ac5f580845b6dba0"
       },
-      "head": "0d8aa41c05b468293108dd1cc91d6a79be36b9b4",
+      "head": "6ef44329be5649789a0f7a9c376e8d4f9ea4fc23",
       "outcome": "no-change",
-      "reason": "Reviewed against the admin UI feedback changes; existing guidance still holds.",
+      "reason": "Bridge lifecycle and widget rendering changes preserve documented consumer APIs.",
       "evidence": ["packages/ui/src/crud/field-widgets.tsx"]
     },
     "source:packages/ui/src/crud/index.ts": {
@@ -1191,13 +1176,13 @@
       "evidence": ["packages/ui/src/crud/states.tsx"]
     },
     "source:packages/ui/src/data/form.ts": {
-      "fingerprint": "94ac67055147fe6070fc21ae2947a3d314c4cf395763328f3a6f8f2d9a1c5ca2",
+      "fingerprint": "e0ab86743fdaeae22e961bde19d791d8e00d07f21a90e5994201da0d700a90a8",
       "snapshot": {
-        "packages/ui/src/data/form.ts": "d478f884991baefbdae52d0f444bdde889bb2575f1d2f72fe75da438ff36441e"
+        "packages/ui/src/data/form.ts": "e33d7c93a00cbb7edadc84ec27bc0d0879d99ccc8ee43bddc9703df4a48ae10b"
       },
-      "head": "27060b531ad3085b1c2e8eea1ed28528eb129e72",
+      "head": "6ef44329be5649789a0f7a9c376e8d4f9ea4fc23",
       "outcome": "no-change",
-      "reason": "date-time validation row restored; codec behavior otherwise unchanged.",
+      "reason": "Bridge lifecycle and widget rendering changes preserve documented consumer APIs.",
       "evidence": ["packages/ui/src/data/form.ts"]
     },
     "source:packages/ui/src/data/hooks.ts": {
@@ -1281,13 +1266,13 @@
       "evidence": ["packages/ui/src/manifest/infer.ts"]
     },
     "source:packages/ui/src/manifest/merge.ts": {
-      "fingerprint": "0e0bb8c2f1b33b8c2f7bb2b46609177353ed20fafda4c66a03a4ef2dca14f3ff",
+      "fingerprint": "13e020e8dab2db2a7452945750386b9e80d808dcb825b0f05fbfbeaa944e5284",
       "snapshot": {
-        "packages/ui/src/manifest/merge.ts": "706e8b05fa206eeacf16d6aa567e3699a9207c1663001455bbd1d6a2478167d2"
+        "packages/ui/src/manifest/merge.ts": "aefaac409bd5bc3f7b4d6536df62a2f0c63b8492603685144ed4abb2c90057b0"
       },
-      "head": "43dfd6055ac6f9c9e6536d8df2e1fbcb0ef124df",
+      "head": "6ef44329be5649789a0f7a9c376e8d4f9ea4fc23",
       "outcome": "no-change",
-      "reason": "manifest merge: internal decomposition for complexity thresholds only; public behavior and contracts unchanged, suites green.",
+      "reason": "Bridge lifecycle and widget rendering changes preserve documented consumer APIs.",
       "evidence": ["packages/ui/src/manifest/merge.ts"]
     },
     "source:packages/ui/src/manifest/types.ts": {
@@ -1341,13 +1326,13 @@
       "evidence": ["packages/ui/src/routing.ts"]
     },
     "source:packages/ui/src/runtime/bridge.ts": {
-      "fingerprint": "943529abf191cefcc5220cecad5c405e76858643bcf7ea39cc6cb0d88c4f8654",
+      "fingerprint": "6b08cc942c241844a20d6c21b1cbecfbf4317af369e26078744b317e826170fe",
       "snapshot": {
-        "packages/ui/src/runtime/bridge.ts": "d38546b50a1168ee0b4393fa20b7a120895b3aca33bbdb013a6fd07110c16a07"
+        "packages/ui/src/runtime/bridge.ts": "2f03236f95344accedbaefbf4a2da3df32168766778af73d0154adeae39f0295"
       },
-      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
-      "outcome": "updated",
-      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "head": "6ef44329be5649789a0f7a9c376e8d4f9ea4fc23",
+      "outcome": "no-change",
+      "reason": "Bridge lifecycle and widget rendering changes preserve documented consumer APIs.",
       "evidence": ["packages/ui/src/runtime/bridge.ts"]
     },
     "source:packages/ui/src/runtime/client.ts": {
@@ -1381,13 +1366,13 @@
       "evidence": ["packages/ui/src/runtime/index.ts"]
     },
     "source:packages/ui/src/runtime/rest.ts": {
-      "fingerprint": "f454959b6660bdb0845cb0ea82a66d975d3f7816ac8b75776dec728c8d4d4201",
+      "fingerprint": "c7292319914257a8e4f1b7a981b1613ee9111690163896e031c44f383af5d541",
       "snapshot": {
-        "packages/ui/src/runtime/rest.ts": "2a685fd56c672149637cd405dcba81f4f232d0f11522785b4f13aa328fbbdff6"
+        "packages/ui/src/runtime/rest.ts": "855000a71674c3943074eeb39cf5b4d5b2bbdde96e30347040f5e276fd3728cf"
       },
-      "head": "27060b531ad3085b1c2e8eea1ed28528eb129e72",
+      "head": "6ef44329be5649789a0f7a9c376e8d4f9ea4fc23",
       "outcome": "no-change",
-      "reason": "Import facade collapsed: internal callers import paging/errors directly; public surfaces unchanged.",
+      "reason": "Bridge lifecycle and widget rendering changes preserve documented consumer APIs.",
       "evidence": ["packages/ui/src/runtime/rest.ts"]
     },
     "source:packages/ui/src/server/can.ts": {
@@ -1451,13 +1436,13 @@
       "evidence": ["packages/ui/src/shell/index.ts"]
     },
     "source:packages/ui/src/shell/shell.tsx": {
-      "fingerprint": "be3023e2d22223f2714e7e8c294dc8f3ea32e0422bbfbaa70fa66051eebddb33",
+      "fingerprint": "548246000316e394a894c4374d86baf3bc6792dd3e0591119bf8b42c2a4f5408",
       "snapshot": {
-        "packages/ui/src/shell/shell.tsx": "57aaeedad4997200b952708eb5f811966e290fbb3af4e6fe5ac493f1c5907582"
+        "packages/ui/src/shell/shell.tsx": "ed6a8f176c156d6ea8f9dec8c78add4cdd6876c8d10f86922e09967ad3325015"
       },
-      "head": "7c2a515c9a157ad7faa15ddc76e6c5ec7cc422d4",
+      "head": "6ef44329be5649789a0f7a9c376e8d4f9ea4fc23",
       "outcome": "no-change",
-      "reason": "Reviewed the admin demo polish; existing guidance still holds.",
+      "reason": "Bridge lifecycle and widget rendering changes preserve documented consumer APIs.",
       "evidence": ["packages/ui/src/shell/shell.tsx"]
     },
     "source:packages/ui/src/standalone.ts": {
@@ -1721,13 +1706,13 @@
       "evidence": ["packages/ui/test/theme.test.ts"]
     },
     "source:packages/ui/test/widgets.test.tsx": {
-      "fingerprint": "8e49412dbf20d90719d362da9fb37c39ee0a6560a541cead3c7db08fd29cf797",
+      "fingerprint": "49e76c768017a389f89b5a3a678543e5755b3e85f7a3a4dc7b55ffc0bd08d874",
       "snapshot": {
-        "packages/ui/test/widgets.test.tsx": "f40b63becf029d73ddb44e76a20f53bb6d2d5602c52e318524db02e224af8ca2"
+        "packages/ui/test/widgets.test.tsx": "c378445c205fdee89f0cf355957d4de3e19659eb3a109014d37d594962d49960"
       },
-      "head": "9daed64fd48d21a3f619894b92df1d8d411936c1",
-      "outcome": "updated",
-      "reason": "Guidance updated for live-validation fixes: standalone mount detection, generated-entry stylesheet import, and the Origin allowlist requirement for browser standalone apps.",
+      "head": "6ef44329be5649789a0f7a9c376e8d4f9ea4fc23",
+      "outcome": "no-change",
+      "reason": "Bridge lifecycle and widget rendering changes preserve documented consumer APIs.",
       "evidence": ["packages/ui/test/widgets.test.tsx"]
     },
     "source:packages/ui/tsconfig.build.json": {
@@ -1973,23 +1958,23 @@
       "evidence": ["website/content/docs/extensions/apps/ui-package/widgets.mdx"]
     },
     "source:packages/ui/src/crud/entity-list-hooks.tsx": {
-      "fingerprint": "6fd41fd4be39c602803528f6929d4d228cfa9317de048b862e45afb4f82fce66",
+      "fingerprint": "755b3a3064e2752b337dc498c3fd00dde4f7d26fab878fea08e1649df99f2055",
       "snapshot": {
-        "packages/ui/src/crud/entity-list-hooks.tsx": "8cd53ce430f37e975269b7a08e60b86a5910600eaeacbb47fda71ab297d1f113"
+        "packages/ui/src/crud/entity-list-hooks.tsx": "38ca2dda1655aaa4a1c2c17ab4572cf4842c34e2da0f0a488ce1f1add3930c0c"
       },
-      "head": "7c2a515c9a157ad7faa15ddc76e6c5ec7cc422d4",
+      "head": "6ef44329be5649789a0f7a9c376e8d4f9ea4fc23",
       "outcome": "no-change",
-      "reason": "Reviewed the admin demo polish; existing guidance still holds.",
+      "reason": "Bridge lifecycle and widget rendering changes preserve documented consumer APIs.",
       "evidence": ["packages/ui/src/crud/entity-list-hooks.tsx"]
     },
     "source:packages/ui/src/crud/entity-list-parts.tsx": {
-      "fingerprint": "dbcc1ba6fd88256b34269055f0d436fc51dddea564473fd7512baaa7b635f939",
+      "fingerprint": "80dc72d18f31317a918fea355aad434502871003767a114a068629ce14c59a5f",
       "snapshot": {
-        "packages/ui/src/crud/entity-list-parts.tsx": "0e084112693442353e0425b62cce0ee39a02e54b7319acb4efc0f4fd12d704c7"
+        "packages/ui/src/crud/entity-list-parts.tsx": "7780bbc36043c1eaa392b6eba47f57fe44ce40ef4efe2c8fe4b1e30d9430acfd"
       },
-      "head": "7c2a515c9a157ad7faa15ddc76e6c5ec7cc422d4",
+      "head": "6ef44329be5649789a0f7a9c376e8d4f9ea4fc23",
       "outcome": "no-change",
-      "reason": "Reviewed the admin demo polish; existing guidance still holds.",
+      "reason": "Bridge lifecycle and widget rendering changes preserve documented consumer APIs.",
       "evidence": ["packages/ui/src/crud/entity-list-parts.tsx"]
     },
     "source:packages/ui/src/crud/relation-select.tsx": {
@@ -2033,13 +2018,13 @@
       "evidence": ["packages/ui/src/manifest/merge-declared.ts"]
     },
     "source:packages/ui/src/paging.ts": {
-      "fingerprint": "ac64ebc7f4f076aecb36d818b780922a473b4de1bb4f6bd648706ca99991869a",
+      "fingerprint": "21030f407a35a4709a935f666a3e60bbfb13db590ad4f8bc4ac0a8c55c0b7b46",
       "snapshot": {
-        "packages/ui/src/paging.ts": "a153f9ae2712e835c3db40f28fd5fed0dab0d650c92dbed52041d378409b688b"
+        "packages/ui/src/paging.ts": "4a3d2a971b89a544f5dadbbe64e496f74eca4b7c0224d8ba167491cf84b114a9"
       },
-      "head": "27060b531ad3085b1c2e8eea1ed28528eb129e72",
+      "head": "6ef44329be5649789a0f7a9c376e8d4f9ea4fc23",
       "outcome": "no-change",
-      "reason": "Import facade collapsed: internal callers import paging/errors directly; public surfaces unchanged.",
+      "reason": "Bridge lifecycle and widget rendering changes preserve documented consumer APIs.",
       "evidence": ["packages/ui/src/paging.ts"]
     },
     "source:packages/ui/src/shell/shell-views.tsx": {
@@ -2081,6 +2066,106 @@
       "outcome": "no-change",
       "reason": "Reviewed against the admin UI feedback changes; existing guidance still holds.",
       "evidence": ["packages/ui/src/crud/entity-skeleton.tsx"]
+    },
+    "source:.gitignore": {
+      "fingerprint": "8ef387bc5f23b656bb6022b8fa487069d205c1490fb9c9bc121117ea5bb6de1d",
+      "snapshot": {
+        ".gitignore": "f5f78605ff306ec875daf598c8c3ff4d3f9bbad042fc9e1a4be83f81316aa01d"
+      },
+      "head": "6ef44329be5649789a0f7a9c376e8d4f9ea4fc23",
+      "outcome": "no-change",
+      "reason": "Build, test and hook configuration does not alter consumer guidance.",
+      "evidence": [".gitignore"]
+    },
+    "source:.husky/commit-msg": {
+      "fingerprint": "32487fd5c2e57ba9f3d2b2a9c39d136b1934a3915c4cb7754221b0be5fa9cac6",
+      "snapshot": {
+        ".husky/commit-msg": null
+      },
+      "head": "6ef44329be5649789a0f7a9c376e8d4f9ea4fc23",
+      "outcome": "no-change",
+      "reason": "Build, test and hook configuration does not alter consumer guidance.",
+      "evidence": [".husky/commit-msg"]
+    },
+    "source:.husky/pre-commit": {
+      "fingerprint": "c516062075f4ae500ea6bc859ad13c8089c6671fdea1e475bcd45c43de51d296",
+      "snapshot": {
+        ".husky/pre-commit": null
+      },
+      "head": "6ef44329be5649789a0f7a9c376e8d4f9ea4fc23",
+      "outcome": "no-change",
+      "reason": "Build, test and hook configuration does not alter consumer guidance.",
+      "evidence": [".husky/pre-commit"]
+    },
+    "source:hk.pkl": {
+      "fingerprint": "acb18cf79701f7b52313760650a970aa08e4affc80d4d60a9a14bcf266de1bc6",
+      "snapshot": {
+        "hk.pkl": "cb5c74065c61856fb07785f48fd0dea8229eb64e95ad06daf9869c541842b1af"
+      },
+      "head": "6ef44329be5649789a0f7a9c376e8d4f9ea4fc23",
+      "outcome": "no-change",
+      "reason": "Build, test and hook configuration does not alter consumer guidance.",
+      "evidence": ["hk.pkl"]
+    },
+    "source:website/content/docs/extensions/apps/configuration.mdx": {
+      "fingerprint": "cd0326d0fb3e2aa932ef60eac790ab0bdef800dd25714d20d6fa633062325925",
+      "snapshot": {
+        "website/content/docs/extensions/apps/configuration.mdx": "4bbb94b37c66b0ce198a41a6973285747a64a6ed4db8a12a48d39194642a2640"
+      },
+      "head": "6ef44329be5649789a0f7a9c376e8d4f9ea4fc23",
+      "outcome": "no-change",
+      "reason": "Updated extension profiles and client versions do not change the documented skill invocation or setup flow.",
+      "evidence": ["website/content/docs/extensions/apps/configuration.mdx"]
+    },
+    "source:website/scripts/typescript-bun.test.ts": {
+      "fingerprint": "1cba2a9116cbcdb24e8917f469831f0f44f07be5d01351822c98cf022e542ad8",
+      "snapshot": {
+        "website/scripts/typescript-bun.test.ts": null
+      },
+      "head": "6ef44329be5649789a0f7a9c376e8d4f9ea4fc23",
+      "outcome": "no-change",
+      "reason": "Build, test and hook configuration does not alter consumer guidance.",
+      "evidence": ["website/scripts/typescript-bun.test.ts"]
+    },
+    "source:website/scripts/typescript.test.ts": {
+      "fingerprint": "b15b5977e66b061713428e0b8c0a5c81abc60f1a3aa7feca72cf2ec087f8066f",
+      "snapshot": {
+        "website/scripts/typescript.test.ts": "9ec602f48017c0ec6c2e5ac87a380a18024a9b638d5b6bc2936df4d050d992ef"
+      },
+      "head": "6ef44329be5649789a0f7a9c376e8d4f9ea4fc23",
+      "outcome": "no-change",
+      "reason": "Build, test and hook configuration does not alter consumer guidance.",
+      "evidence": ["website/scripts/typescript.test.ts"]
+    },
+    "source:website/source.config.ts": {
+      "fingerprint": "1dc0d6627be1dc0f38040813f57e11d1f0122e84bb9bcdb0c26bab7d13a7cb8e",
+      "snapshot": {
+        "website/source.config.ts": "12ac2e443a4aec5d8032d917b3a166d5b713656b88e090ddf0232e7b0c6a4dbc"
+      },
+      "head": "6ef44329be5649789a0f7a9c376e8d4f9ea4fc23",
+      "outcome": "no-change",
+      "reason": "Build, test and hook configuration does not alter consumer guidance.",
+      "evidence": ["website/source.config.ts"]
+    },
+    "source:website/tsconfig.json": {
+      "fingerprint": "96f14f5d3e3c198381e04ca87a4782419f8e4473221062b7baba2368c312530e",
+      "snapshot": {
+        "website/tsconfig.json": "e0cefe2bd65ebcf651049c368f09730e2a0961949c07ccc54dc16dff3b339b6d"
+      },
+      "head": "6ef44329be5649789a0f7a9c376e8d4f9ea4fc23",
+      "outcome": "no-change",
+      "reason": "Build, test and hook configuration does not alter consumer guidance.",
+      "evidence": ["website/tsconfig.json"]
+    },
+    "source:revet-scanner.toml": {
+      "fingerprint": "7d57b72e5a5c66d3ca0e56a49ca96368c212942d2f8fea92f1544a712ccabc78",
+      "snapshot": {
+        "revet-scanner.toml": "cc840c57e996a7cda9bf14c8d299da8f085d27ee7436d2ae5e808cf1bd4d599c"
+      },
+      "head": "6ef44329be5649789a0f7a9c376e8d4f9ea4fc23",
+      "outcome": "no-change",
+      "reason": "Scanner policy applies only to repository checks, not adapter usage.",
+      "evidence": ["revet-scanner.toml"]
     }
   }
 }

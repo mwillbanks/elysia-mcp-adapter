@@ -72,9 +72,11 @@ function RelationValue({
   )
 }
 
+const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })
+
 function detailText(field: ManifestField, value: unknown): string {
   if ((field.name === 'total' || field.name === 'price') && typeof value === 'number') {
-    return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(value)
+    return usd.format(value)
   }
   if (field.name === 'placedAt' || field.format === 'date-time') {
     const date = new Date(String(value))

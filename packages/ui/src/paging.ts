@@ -47,7 +47,8 @@ const SEARCH_NAMES = ['search', 'q', 'query'] as const
 export function listSupport(entity: ManifestEntity): ListSupport {
   const props = schemaProperties(entity.routeOps?.list?.querySchema)
   const names = Object.keys(props)
-  const pick = (candidates: readonly string[]) => candidates.find((c) => names.includes(c))
+  const knownNames = new Set(names)
+  const pick = (candidates: readonly string[]) => candidates.find((c) => knownNames.has(c))
   const reserved = new Set<string>([
     ...PAGE_NAMES,
     ...PAGE_SIZE_NAMES,
@@ -104,8 +105,9 @@ export function listPageArgs(
     args[support.sortArg] = desc ? `-${id}` : id
   }
   if (support.searchArg && state.search) args[support.searchArg] = state.search
+  const filterArgs = new Set(support.filterArgs)
   for (const filter of state.columnFilters) {
-    if (support.filterArgs.includes(filter.id)) args[filter.id] = filter.value
+    if (filterArgs.has(filter.id)) args[filter.id] = filter.value
   }
   return args
 }

@@ -93,10 +93,11 @@ export const defaultFieldWidgets: Record<string, FieldWidgetComponent> = {
       />
     )
   },
-  textarea: function DefaultTextareaFieldWidget({ id, value, onChange, disabled }) {
+  textarea: function DefaultTextareaFieldWidget({ field, id, value, onChange, disabled }) {
     return (
       <textarea
         id={id}
+        aria-label={field.label}
         className="flex min-h-[60px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
         value={value === undefined || value === null ? '' : String(value)}
         disabled={disabled}

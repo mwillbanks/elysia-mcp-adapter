@@ -1,5 +1,9 @@
 import { randomUUID } from 'node:crypto'
 import { LEGACY_PROTOCOL_VERSION } from '../constants.js'
+import {
+  MCP_DATA_LABELS_ID,
+  MCP_PRIMITIVE_ANNOTATIONS_ID
+} from '../extensions/annotations/types.js'
 import { MCP_APPS_EXTENSION_ID, MCP_APPS_RESOURCE_MIME_TYPE } from '../extensions/apps/index.js'
 import { authProfileCapabilities, type McpAuthorizationContext } from '../extensions/auth/index.js'
 import { MCP_EVENTS_CAPABILITY } from '../extensions/events/index.js'
@@ -215,8 +219,12 @@ function modernExtensions(
 function publishedModernExtensions(
   options: NormalizedMcpPluginOptions['extensions']
 ): Record<string, unknown> {
-  const { tasks, events, files, apps } = options
+  const { tasks, events, files, apps, dataLabels, primitiveAnnotations } = options
   return {
+    ...(dataLabels && { [MCP_DATA_LABELS_ID]: { schemes: dataLabels.schemes } }),
+    ...(primitiveAnnotations && {
+      [MCP_PRIMITIVE_ANNOTATIONS_ID]: { schemes: primitiveAnnotations.schemes }
+    }),
     ...(tasks && { 'io.modelcontextprotocol/tasks': {} }),
     ...(events && { [MCP_EVENTS_CAPABILITY]: eventCapabilities(events.listChanged) }),
     ...(files && { [MCP_FILES_EXTENSION_ID]: fileDiscoverySettings(files) }),

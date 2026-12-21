@@ -2,7 +2,7 @@
   "name": "@examples/experimental",
   "private": true,
   "type": "module",
-  "packageManager": "bun@1.4.5",
+  "packageManager": "bun@1.5.0",
   "scripts": {
     "build": "bun build server.ts client.ts smoke.ts interceptor-service.ts remote-interceptor.ts --outdir dist --target bun",
     "typecheck": "bun check",

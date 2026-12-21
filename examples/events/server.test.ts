@@ -66,7 +66,7 @@ describe('events example', () => {
   })
 
   test('replays stable retained events, advances cursors, filters, and reports history gaps', async () => {
-    let now = Date.now()
+    let now = 1_700_000_000_000
     const history = new InMemoryEventHistory(2, () => now)
     const handler = history.handler(5)
     const context = { request: new Request('http://localhost') } as never
@@ -80,7 +80,7 @@ describe('events example', () => {
       context
     )
     const first = history.publish('com.example.build.changed', { sequence: 1 }, 'a')
-    history.publish('com.example.build.changed', { sequence: 2 }, 'b')
+    const second = history.publish('com.example.build.changed', { sequence: 2 }, 'b')
     const replay = await handler(
       {
         name: 'com.example.build.changed',
@@ -122,8 +122,24 @@ describe('events example', () => {
       },
       context
     )
-    expect(agedOut).toMatchObject({ events: [], truncated: true })
-    history.publish('com.example.build.changed', { sequence: 3 }, 'a')
+    expect(agedOut).toMatchObject({ events: [], truncated: true, cursor: second.cursor })
+    const third = history.publish('com.example.build.changed', { sequence: 3 }, 'a')
+    const mixed = await handler(
+      {
+        name: 'com.example.build.changed',
+        arguments: {},
+        cursor: replay.cursor,
+        maxAgeMs: 0,
+        maxEvents: 10
+      },
+      context
+    )
+    expect(mixed).toMatchObject({
+      events: [third],
+      truncated: true,
+      replayStartCursor: second.cursor,
+      cursor: third.cursor
+    })
     const gap = await handler(
       {
         name: 'com.example.build.changed',

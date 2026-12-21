@@ -5,12 +5,13 @@ description: Explore opt-in MCP extensions with evolving wire contracts.
 
 Experimental extensions let applications evaluate capabilities whose protocol or implementation can change. Each extension is disabled by default. Review its maturity and protocol requirements, then enable it explicitly.
 
-| Extension                                                            | Protocol surface                                                     | Configuration                                     |
-| -------------------------------------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------- |
-| [Interceptors](/docs/extensions/experimental/interceptors)           | Interceptor discovery, validation, mutation, audit, and local chains | `extensions.interceptors` and `.mcpInterceptor()` |
-| [Server Variants](/docs/extensions/experimental/server-variants)     | Legacy initialization, variant sessions, and GET SSE                 | `extensions.variants` with legacy-only transport  |
-| [Action Metadata](/docs/extensions/experimental/action-metadata)     | Tool effect and review annotations                                   | Add `io.modelcontextprotocol/action-metadata`     |
-| [Trust Annotations](/docs/extensions/experimental/trust-annotations) | Tool result trust and evidence metadata                              | Add `io.modelcontextprotocol/trust-annotations`   |
+| Extension                                                                          | Protocol surface                                                     | Configuration                                                 |
+| ---------------------------------------------------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------- |
+| [Interceptors](/docs/extensions/experimental/interceptors)                         | Interceptor discovery, validation, mutation, audit, and local chains | `extensions.interceptors` and `.mcpInterceptor()`             |
+| [Server Variants](/docs/extensions/experimental/server-variants)                   | Legacy initialization, variant sessions, and GET SSE                 | `extensions.variants` with legacy-only transport              |
+| [Action Metadata](/docs/extensions/experimental/action-metadata)                   | Tool effect and review annotations                                   | Add `io.modelcontextprotocol/action-metadata`                 |
+| [Data Labels and Primitive Annotations](/docs/extensions/experimental/annotations) | Negotiated scheme metadata for results and definitions               | `extensions.dataLabels` and `extensions.primitiveAnnotations` |
+| [Trust Annotations (deprecated)](/docs/extensions/experimental/trust-annotations)  | Tool result trust and evidence metadata                              | Add `io.modelcontextprotocol/trust-annotations`               |
 
 Each extension has an overview, quick start, configuration reference, and examples. Read its configuration before enabling it. Pin an exported revision constant or use the supported `current` selector.
 

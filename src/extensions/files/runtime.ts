@@ -26,7 +26,7 @@ import {
 } from './types.js'
 
 const PREFIX = 'mcp-file.'
-const managedResults = new WeakSet<object>()
+const managedResults = new WeakMap<object, 'upload' | 'input'>()
 
 export function isManagedFileResult(result: object): boolean {
   return managedResults.has(result)
@@ -136,6 +136,8 @@ export async function runFileCall(call: FileCall): Promise<unknown> {
     hasFileSchema(tool.inputSchema) || call.resume
       ? await runMarkedFileCall(call, peer?.upload === true)
       : await invoke()
+  // Only adapter-issued upload requests may carry targets past download sanitization.
+  if (isRecord(result) && managedResults.get(result) === 'upload') return result
   const output = sanitizeFileDownloads(result, canDownload, invocation.request)
   if (
     output !== result &&
@@ -144,7 +146,7 @@ export async function runFileCall(call: FileCall): Promise<unknown> {
     isRecord(result) &&
     isManagedFileResult(result)
   ) {
-    managedResults.add(output)
+    managedResults.set(output, 'input')
   }
   return output
 }
@@ -205,7 +207,7 @@ async function runStagedFileCall(
   })
   if (expiresAt <= Date.now()) return fileFailure('The file continuation expired')
   const output = { ...result, requestState: token }
-  managedResults.add(output)
+  managedResults.set(output, 'input')
   return output
 }
 
@@ -286,8 +288,12 @@ async function issueUpload(
   if (!activeUploadTargets(uploads, context)) {
     return fileFailure('The server could not issue file uploads')
   }
-  const output: McpFileUploadResult = { resultType: 'upload_required', uploads, requestState }
-  managedResults.add(output)
+  const output: McpFileUploadResult = {
+    resultType: 'input_required',
+    requestState,
+    _meta: { [MCP_FILES_EXTENSION_ID]: { uploads } }
+  }
+  managedResults.set(output, 'upload')
   return output
 }
 

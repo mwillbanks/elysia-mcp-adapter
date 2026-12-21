@@ -29,7 +29,7 @@
 bun add @mwillbanks/elysia-mcp-adapter elysia
 ```
 
-Node.js `>=22.18` is required for both versions. The package declares Bun `>=1.1`; Bun `1.4.5` is the tested baseline for the Elysia 2 examples. TypeScript `>=5.8` is supported.
+Node.js `>=22.18` is required for both versions. The package declares Bun `>=1.1`; Bun `1.5.0` is the development baseline for the Elysia 2 examples. TypeScript `>=5.8` is supported.
 Elysia peer versions are `^1.4.0 || ^2.0.0-rc.5`.
 The Node.js floor increases from 20.11 for both Elysia versions.
 One package and import preserve all existing MCP APIs and extension options.
@@ -170,6 +170,11 @@ app.use(
       protocolVersions: ['2026-07-28', '2025-11-25']
     },
     extensions: {
+      dataLabels: { schemes: ['basic.v1'] },
+      primitiveAnnotations: {
+        schemes: ['com.example.v1'],
+        tools: { lookup: { 'com.example.v1': true } }
+      },
       tasks: {
         version: 'current',
         provider
@@ -227,7 +232,7 @@ See the [messaging guide](https://mwillbanks.github.io/elysia-mcp-adapter/docs/c
 
 Reviewed on November 30, 2026. Modern clients use `2026-07-28` and send protocol metadata on each request. Classic clients can use `2025-11-25` when the endpoint enables it. Classic clients send the negotiated `MCP-Protocol-Version` after initialization.
 
-The repository's TypeScript SDK `2.4.0` tests cover modern discovery, progress SSE, prompts, and task reads and cancellation. The SDK rejects `resultType: 'task'` after the server creates the task. Use the minimal Tasks clients for creation. A decoder error can leave a running task, so check its status before trying again.
+The repository's TypeScript SDK `2.6.0` tests cover modern discovery, progress SSE, prompts, and task reads and cancellation. The SDK rejects `resultType: 'task'` after the server creates the task. Use the minimal Tasks clients for creation. A decoder error can leave a running task, so check its status before trying again.
 
 The MCP project publishes host-reported extension coverage. It lists ChatGPT as webhook-only for Events and OpenCode as push-only. Many entries describe draft-era implementations, so confirm protocol and delivery support for the host version you use. [MCP Extension Support Matrix](https://modelcontextprotocol.io/extensions/client-matrix)
 
@@ -266,7 +271,7 @@ Legacy server variants bind discovery, selection, cursors, registries, subscript
 
 Action metadata describes destinations, sources, sensitivity, outcome, and review needs. Trust result metadata distinguishes an absent boolean from `false`. Evidence references are bounded descriptors; the adapter does not fetch them. Hosts own approval, union-strengthening, consent, evidence retrieval, and unavailable functionality. Behavioral annotations never grant authorization.
 
-Events require MCP `2026-07-28`. The accepted SEP-3415 is retained at [f77a5fe](https://github.com/pja-ant/modelcontextprotocol/blob/f77a5fe31b91c052dbfc2a37add98b9e84662b34/seps/3415-events-extension.md); the `current` selector uses the published [Beta Events specification](https://github.com/modelcontextprotocol/ext-events/blob/c77b84395eff0ae32f53b0516c2214fe276ed050/specification/beta/events/events.mdx). The adapter supports authorized discovery, replay polling, event-only SSE with negotiated idle heartbeats, and durable webhook subscriptions. Clients own replay cursors. Webhook providers atomically preserve ownership, verification, secrets, expiry, and status, then reauthorize every delivery. The runnable example performs real signed TLS subscription, rotation, restart recovery, and unsubscribe operations through the adapter.
+Events require MCP `2026-07-28`. The accepted SEP-3415 is retained at [f77a5fe](https://github.com/pja-ant/modelcontextprotocol/blob/f77a5fe31b91c052dbfc2a37add98b9e84662b34/seps/3415-events-extension.md); the `current` selector uses the published [Beta Events specification](https://github.com/modelcontextprotocol/ext-events/blob/537c03d0815f422ce2b347651185164d53abbd32/specification/beta/events/events.mdx). The adapter supports authorized discovery, replay polling, event-only SSE with negotiated idle heartbeats, and durable webhook subscriptions. Clients own replay cursors. Webhook providers atomically preserve ownership, verification, secrets, expiry, and status, then reauthorize every delivery. The runnable example performs real signed TLS subscription, rotation, restart recovery, and unsubscribe operations through the adapter.
 
 Client support changes independently of this package. Consult the canonical [MCP Extension Support Matrix](https://modelcontextprotocol.io/extensions/client-matrix).
 
@@ -313,7 +318,7 @@ the declared Node.js compatibility floor is checked statically.
 
 ## Extension revisions and toolchain
 
-Use Bun 1.4.5. `bun run lint` checks formatting with `bun fmt`; `bun run typecheck`
+Use Bun 1.5.0. `bun run lint` checks formatting with `bun fmt`; `bun run typecheck`
 uses `bun check`. Fallow remains the static analysis gate. No standalone lint package is required.
 
 Skills preserves optional JSON `_meta` on registrations and provider sources. Extension-owned keys
@@ -321,7 +326,7 @@ use `io.modelcontextprotocol.skills/`. Resource digests still cover exact publis
 Interceptors use the current `07c89a24` proposal, including timestamped invocation context,
 optional span/session identifiers, and per-call configuration validation. See the separate HTTP
 service in `examples/experimental`; local chain helpers remain local utilities.
-Events retains accepted SEP-3415 revision `f77a5fe` and implements the published Beta contract at `c77b843`. The `current` selector uses the Beta pin, which includes errors `-32023` through `-32027`. Migrate older Events pins to `current` and discover Events on `server/discover`. Server Variants still uses legacy transport.
+Events retains accepted SEP-3415 revision `f77a5fe` and implements the published Beta contract at `537c03d`. The `current` selector uses the Beta pin, which includes errors `-32023` through `-32027`. Migrate older Events pins to `current` and discover Events on `server/discover`. Server Variants still uses legacy transport.
 
 Apps, Client Credentials, and Enterprise-Managed Authorization have approved profiles.
 Server Cards follows Final SEP-2127. Tasks exposes approved and pinned draft selections.

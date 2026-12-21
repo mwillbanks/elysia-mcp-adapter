@@ -1,4 +1,11 @@
 {
   "title": "Experimental extensions",
-  "pages": ["index", "interceptors", "server-variants", "action-metadata", "trust-annotations"]
+  "pages": [
+    "index",
+    "interceptors",
+    "server-variants",
+    "action-metadata",
+    "annotations",
+    "trust-annotations"
+  ]
 }

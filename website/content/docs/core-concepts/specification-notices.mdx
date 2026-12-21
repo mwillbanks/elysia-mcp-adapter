@@ -38,13 +38,14 @@ The adapter emits notices outside the MCP protocol and does not create an OpenTe
 Server Variants remains available for this release. A later minor can remove the opt-in.
 The adapter reports Roots and Sampling when it sends a validated input request, including in task replies and subscription updates.
 
-| Feature ID                                | Migration                                                                        |
-| ----------------------------------------- | -------------------------------------------------------------------------------- |
-| `io.modelcontextprotocol/server-variants` | Publish distinct MCP endpoints for different tool sets.                          |
-| `io.modelcontextprotocol/core-roots`      | Pass directories through tool arguments, resource URIs, or server configuration. |
-| `io.modelcontextprotocol/core-sampling`   | Call the model provider API from the application.                                |
-| `io.modelcontextprotocol/core-logging`    | Use OpenTelemetry for server observability.                                      |
-| `sampling-include-context`                | Omit includeContext or set it to none.                                           |
+| Feature ID                                  | Migration                                                                        |
+| ------------------------------------------- | -------------------------------------------------------------------------------- |
+| `io.modelcontextprotocol/trust-annotations` | Move result labels to io.modelcontextprotocol/data-labels under schemes.         |
+| `io.modelcontextprotocol/server-variants`   | Publish distinct MCP endpoints for different tool sets.                          |
+| `io.modelcontextprotocol/core-roots`        | Pass directories through tool arguments, resource URIs, or server configuration. |
+| `io.modelcontextprotocol/core-sampling`     | Call the model provider API from the application.                                |
+| `io.modelcontextprotocol/core-logging`      | Use OpenTelemetry for server observability.                                      |
+| `sampling-include-context`                  | Omit includeContext or set it to none.                                           |
 
 See the [upstream deprecations](https://modelcontextprotocol.io/specification/2026-07-28/deprecated)
 for the removal schedule. The [inventory](/docs/extensions/specification-inventory) records which

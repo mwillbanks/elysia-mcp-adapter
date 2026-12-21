@@ -1,8 +1,9 @@
-import { expect, test } from "bun:test";
+import assert from "node:assert/strict";
+import { test } from "node:test";
 import { resolve } from "node:path";
 import { createGenerator, createProject } from "fumadocs-typescript";
 
-test("Bun generates semantic API tables and closes repeated native compiler sessions", async () => {
+test("generates semantic API tables and closes repeated native compiler sessions", async () => {
   for (let session = 0; session < 3; session++) {
     const project = await createProject({ tsconfigPath: resolve("tsconfig.json") });
     try {
@@ -12,18 +13,24 @@ test("Bun generates semantic API tables and closes repeated native compiler sess
         { path, content: "export interface Fixture { required: string; optional?: number }" },
         "Fixture",
       );
-      expect(first[0]?.entries.map(({ name, required }) => ({ name, required }))).toEqual([
-        { name: "required", required: true },
-        { name: "optional", required: false },
-      ]);
+      assert.deepEqual(
+        first[0]?.entries.map(({ name, required }) => ({ name, required })),
+        [
+          { name: "required", required: true },
+          { name: "optional", required: false },
+        ],
+      );
       const updated = await generator.generateDocumentation(
         { path, content: "export interface Fixture { changed: boolean }" },
         "Fixture",
       );
-      expect(updated[0]?.entries.map(({ name }) => name)).toEqual(["changed"]);
+      assert.deepEqual(
+        updated[0]?.entries.map(({ name }) => name),
+        ["changed"],
+      );
     } finally {
       project.close();
       project.close();
     }
   }
-}, 30_000);
+});

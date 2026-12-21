@@ -57,7 +57,10 @@ const packageManifestPaths = [
   'examples/core/package.json',
   'examples/skills/package.json',
   'examples/experimental/package.json',
-  'examples/events/package.json'
+  'examples/events/package.json',
+  'examples/ui-admin/package.json',
+  'examples/ui-widget/package.json',
+  'packages/ui/package.json'
 ] as const
 
 for (const record of records) {
@@ -114,8 +117,8 @@ for (const dependency of await declaredRegistryDependencies(packageManifestPaths
   await compareDeclaredPackage(dependency)
 for (const [repository, version] of await declaredActions())
   await compareGithubRelease(repository, version)
-await compareGithubRelease('oven-sh/bun', 'bun-v1.4.5')
-await compareRedisRelease('8.12.0')
+await compareGithubRelease('oven-sh/bun', 'bun-v1.5.0')
+await compareRedisRelease('8.12.2')
 
 const report = [
   '## MCP extension upstream drift report',
@@ -282,6 +285,9 @@ async function declaredRegistryDependencies(
   paths: readonly string[]
 ): Promise<DeclaredDependency[]> {
   const dependencies = new Map<string, DeclaredDependency>()
+  const { workspaces } = (await Bun.file('package.json').json()) as {
+    workspaces: { catalog: Record<string, string> }
+  }
   for (const path of paths) {
     const manifest = (await Bun.file(path).json()) as {
       dependencies?: Record<string, string>
@@ -291,7 +297,8 @@ async function declaredRegistryDependencies(
       ...manifest.dependencies,
       ...manifest.devDependencies
     })) {
-      recordDeclaredDependency(dependencies, name, range, path)
+      const resolved = range === 'catalog:' ? workspaces.catalog[name] : range
+      recordDeclaredDependency(dependencies, name, resolved, path)
     }
   }
   return [...dependencies.values()]
@@ -300,9 +307,10 @@ async function declaredRegistryDependencies(
 function recordDeclaredDependency(
   dependencies: Map<string, DeclaredDependency>,
   name: string,
-  range: string,
+  range: string | undefined,
   path: string
 ): void {
+  if (!range) throw new Error(`Missing catalog entry for ${name} in ${path}`)
   if (/^(?:link:|workspace:|file:)/u.test(range)) return
   const version = range.replace(/^[~^]/u, '')
   const key = `${name}\0${version}`
@@ -331,7 +339,13 @@ async function compareGithubRelease(repository: string, expected: string): Promi
       (value) => value.tag_name
     )
     observations.push(`${repository}: \`${latest}\``)
-    if (latest !== expected)
+    const reviewed = /^[a-f0-9]{40}$/u.test(expected)
+      ? await githubValue(
+          `https://api.github.com/repos/${repository}/commits/${latest}`,
+          (value) => value.sha
+        )
+      : latest
+    if (reviewed !== expected)
       drift.push(`${repository} advanced beyond reviewed release \`${expected}\` to \`${latest}\`.`)
   } catch (error) {
     drift.push(`Release metadata is unavailable for ${repository}: ${errorMessage(error)}.`)
@@ -356,8 +370,10 @@ function recordActionVersion(
   repository: string,
   version: string
 ): void {
-  if (!/^v\d+\.\d+\.\d+$/u.test(version))
-    drift.push(`GitHub Action ${repository} must use a release tag; found \`${version}\`.`)
+  if (!/^(?:(?:[\w.-]+-)?v\d+\.\d+\.\d+|[a-f0-9]{40})$/u.test(version))
+    drift.push(
+      `GitHub Action ${repository} must use a release tag or commit pin; found \`${version}\`.`
+    )
   const existing = actions.get(repository)
   if (existing && existing !== version)
     drift.push(

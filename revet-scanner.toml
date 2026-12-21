@@ -1,0 +1,10 @@
+# Betterleaks classifies SHA-256 digests under credential-related names as API keys.
+[[secret_scanning.ignores]]
+rule_id = "generic-api-key"
+path = ".intent/review-state.json"
+reason = "Intent records source fingerprints including the theme tokens.ts digest."
+
+[[secret_scanning.ignores]]
+rule_id = "generic-api-key"
+path = "test/upstream-inventory.test.ts"
+reason = "The authEnterprise and authClientCredentials values are public specification SHA-256 digests."

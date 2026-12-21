@@ -7,6 +7,8 @@ import {
   invokeInterceptor,
   LEGACY_PROTOCOL_VERSION,
   MCP_ACTION_METADATA_ID,
+  MCP_DATA_LABELS_ID,
+  MCP_PRIMITIVE_ANNOTATIONS_ID,
   MCP_INTERCEPTORS_LATEST_REVISION,
   type McpInterceptorInvocation,
   MCP_SERVER_CARD_MIME_TYPE,
@@ -1109,6 +1111,56 @@ describe('experimental server contracts', () => {
           direction === 'sending' ? ['mutation', 'validation'] : ['validation', 'mutation']
         )
       }
+    }
+  })
+
+  test('negotiates separate definition and response schemes without exposing unrequested labels', async () => {
+    const schemes = ['com.example.v1', 'other']
+    const labels = { 'com.example.v1': false, other: 'private' }
+    const app = new Elysia()
+      .use(
+        mcp({
+          allowedRoutes: [],
+          extensions: {
+            primitiveAnnotations: { schemes, tools: { annotated: labels } },
+            dataLabels: { schemes }
+          }
+        })
+      )
+      .mcpTool('annotated', () => ({
+        content: [
+          { type: 'text', text: 'ok', _meta: { [MCP_DATA_LABELS_ID]: { schemes: labels } } }
+        ],
+        _meta: { [MCP_DATA_LABELS_ID]: { schemes: labels }, unrelated: true }
+      }))
+    const discovery = await modernRpc(app, 'server/discover')
+    expect(discovery.body.result.capabilities.extensions).toMatchObject({
+      [MCP_DATA_LABELS_ID]: { schemes },
+      [MCP_PRIMITIVE_ANNOTATIONS_ID]: { schemes }
+    })
+    const extensions = {
+      [MCP_DATA_LABELS_ID]: { schemes: ['com.example.v1', 'unknown'] },
+      [MCP_PRIMITIVE_ANNOTATIONS_ID]: { schemes: ['other'] }
+    }
+    const _meta = { 'io.modelcontextprotocol/clientCapabilities': { extensions } }
+    const listed = await modernRpc(app, 'tools/list', { _meta })
+    expect(listed.body.result.tools[0]._meta[MCP_PRIMITIVE_ANNOTATIONS_ID]).toEqual({
+      schemes: { other: 'private' }
+    })
+    const unnegotiated = await modernRpc(app, 'tools/list')
+    expect(unnegotiated.body.result.tools[0]._meta?.[MCP_PRIMITIVE_ANNOTATIONS_ID]).toBeUndefined()
+    const call = await modernRpc(app, 'tools/call', { name: 'annotated', _meta })
+    const expected = { schemes: { 'com.example.v1': false } }
+    expect(call.body.result._meta[MCP_DATA_LABELS_ID]).toEqual(expected)
+    expect(call.body.result.content[0]._meta[MCP_DATA_LABELS_ID]).toEqual(expected)
+    const omitted = await modernRpc(app, 'tools/call', { name: 'annotated' })
+    expect(omitted.body.result._meta.unrelated).toBeTrue()
+    expect(omitted.body.result._meta[MCP_DATA_LABELS_ID]).toBeUndefined()
+  })
+
+  test('rejects duplicate and malformed annotation schemes', () => {
+    for (const schemes of [['a', 'a'], ['.invalid'], ['a b']]) {
+      expect(() => mcp({ extensions: { dataLabels: { schemes } } })).toThrow('scheme identifiers')
     }
   })
 

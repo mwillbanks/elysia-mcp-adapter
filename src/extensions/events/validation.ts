@@ -15,6 +15,8 @@ export function assertEventDefinition(value: McpEventDefinition): void {
   if (!value || typeof value !== 'object') throw new TypeError('Event definition is invalid')
   if (typeof value.name !== 'string' || value.name.length === 0)
     throw new TypeError('Event name is required')
+  if (value.title !== undefined && typeof value.title !== 'string')
+    throw new TypeError('Event title must be a string')
   if (typeof value.description !== 'string' || value.description.length === 0)
     throw new TypeError('Event description is required')
   if (!validDeliveryModes(value.delivery)) throw new TypeError('Event delivery modes are invalid')
