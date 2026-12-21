@@ -1036,6 +1036,64 @@ copy: *defaults
     expect(read.body.error.code).toBe(-32603)
   })
 
+  test('treats Mcp-Name as optional for skill and directory reads only', async () => {
+    const app = new Elysia()
+      .use(mcp({ allowedRoutes: [], extensions: { skills: { directoryRead: true } } }))
+      .mcpSkill('skill://safe/SKILL.md', skill('safe'), {
+        resources: { 'references/GUIDE.md': '# Guide\n' }
+      })
+    const send = async (method: string, uri: string, mcpName?: string) => {
+      const response = await app.handle(
+        new Request('http://localhost/mcp', {
+          method: 'POST',
+          headers: {
+            'content-type': 'application/json',
+            accept: 'application/json, text/event-stream',
+            'mcp-protocol-version': '2026-07-28',
+            'mcp-method': method,
+            ...(mcpName === undefined ? {} : { 'mcp-name': mcpName })
+          },
+          body: JSON.stringify({
+            jsonrpc: '2.0',
+            id: 1,
+            method,
+            params: {
+              uri,
+              _meta: {
+                'io.modelcontextprotocol/protocolVersion': '2026-07-28',
+                'io.modelcontextprotocol/clientCapabilities': {}
+              }
+            }
+          })
+        })
+      )
+      return { status: response.status, body: (await response.json()) as any }
+    }
+
+    const loaded = await send('skills/get', 'skill://safe/SKILL.md')
+    expect(loaded.status).toBe(200)
+    expect(loaded.body.result.skill.uri).toBe('skill://safe/SKILL.md')
+    const directory = await send('resources/directory/read', 'skill://safe/references')
+    expect(directory.status).toBe(200)
+    expect(directory.body.result.resources.map((entry: { uri: string }) => entry.uri)).toEqual([
+      'skill://safe/references/GUIDE.md'
+    ])
+
+    for (const [method, uri] of [
+      ['skills/get', 'skill://safe/SKILL.md'],
+      ['resources/directory/read', 'skill://safe/references']
+    ] as const) {
+      expect((await send(method, uri, uri)).status).toBe(200)
+      const mismatched = await send(method, uri, 'skill://other/SKILL.md')
+      expect(mismatched.status).toBe(400)
+      expect(mismatched.body.error.code).toBe(-32020)
+    }
+
+    const read = await send('resources/read', 'skill://safe/SKILL.md')
+    expect(read.status).toBe(400)
+    expect(read.body.error.code).toBe(-32020)
+  })
+
   test('rejects malformed target headers and unknown directory/file reads', async () => {
     const app = new Elysia()
       .use(mcp({ allowedRoutes: [], extensions: { skills: { directoryRead: true } } }))
