@@ -1,0 +1,35 @@
+CHANGELOG.md
+  s_7a65a071a34514::t_c3ef822ccf05ec 7-8,12
+website/content/docs/releases/0.7.1.mdx
+  s_7a65a071a34514::t_cc4d81798bf302 1-15
+website/content/docs/releases/index.mdx
+  s_7a65a071a34514::t_9465728ed44f0c 6
+website/content/docs/releases/meta.json
+  s_7a65a071a34514::t_d9bb30de78c351 3
+.intent/review-state.json
+  s_4da6c9fe3c44b6::t_5b22e4dce1b72d 892,894,896-898,902,904,906-908,2084-2093
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b7c92b490ca391454c78cf7af204b64d0269971e",
+  "prompts": {},
+  "sessions": {
+    "s_4da6c9fe3c44b6": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a29ad2-637d-79d2-80e5-f4d3a3d908cb",
+        "model": "unknown"
+      },
+      "human_author": "Mike Willbanks <me@mike.engineer>"
+    },
+    "s_7a65a071a34514": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a29aa6-c976-7e30-9fe4-056b18ca9226",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Mike Willbanks <me@mike.engineer>"
+    }
+  }
+}
