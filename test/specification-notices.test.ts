@@ -84,7 +84,7 @@ describe('MCP specification notices', () => {
     }
     expect(notices.map(({ featureId, severity }) => [featureId, severity])).toEqual([
       [MCP_ACTION_METADATA_ID, 'info'],
-      [MCP_TRUST_ANNOTATIONS_ID, 'info'],
+      [MCP_TRUST_ANNOTATIONS_ID, 'warn'],
       [MCP_SPECIFICATION_LIFECYCLE.roots.featureId, 'warn']
     ])
   })

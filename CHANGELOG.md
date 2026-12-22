@@ -4,6 +4,12 @@ Notable changes to the Elysia MCP Adapter are documented here. Each published ve
 
 ## [Unreleased]
 
+### Changed
+
+- Add negotiated Data Labels and Primitive Annotations for results and definitions. Migrate deprecated Trust Annotations to Data Labels.
+- Support optional event titles on the current Events Beta profile. Earlier approved revisions remain selectable.
+- Update the opt-in File Uploads draft. Clients must now read staged targets from `_meta["io.modelcontextprotocol/files"].uploads` on `input_required` instead of top-level `uploads` on `upload_required`.
+
 ## [0.7.1] - 2026-12-21
 
 ### Added

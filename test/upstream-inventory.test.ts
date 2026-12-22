@@ -55,6 +55,8 @@ const expectedLatestKeys = [
   'ianaIpv4SpecialRegistry',
   'ianaIpv6SpecialRegistry',
   'actionMetadata',
+  'dataLabels',
+  'primitiveAnnotations',
   'trustAnnotations',
   'fileUploads',
   'filesystems'
@@ -62,7 +64,7 @@ const expectedLatestKeys = [
 
 const expectedDigests: Record<string, string> = {
   coreTypeScriptSchema: '862681b71ee6323250ee47741796e6c7503c1649bfdaa303748fb39323028464',
-  coreDraftTypeScriptSchema: '8cf7e2b82126f3c7c59a9bb77aafb9ca733306f9585a6ff66567af3d3286b876',
+  coreDraftTypeScriptSchema: 'f39b6b00de6ab5d9144a8235979caebec761f8baa2ca29f76238a73b1643638f',
   coreSchema: '2e3a8972df2154523045cd33e388f8856b3505cbcd7d38d048f3cd3cf6c5d937',
   coreTools: 'ca28866c854b8551366bfd0a13c28f6c4e12b5ecde7eb08e019f4b6e2a3fb19d',
   coreMrtr: '21f75d07cab088bd283cbca0d815dd4ff09a89f8b417189007b0acbecb8b2721',
@@ -84,12 +86,12 @@ const expectedDigests: Record<string, string> = {
   coreRoots: '016aea34d76ccce86a82509dbf2699833bb8547bde5b3f4a8eb086dfd26a9ba2',
   coreSampling: 'cada5cb7051a368165ccd25f107c11eb64552567327fe631b7991e6e668f24ec',
   coreElicitation: '8d06a9999ecf4df190bae80a69727410008a2ab80c7a4f2694b981ce167cdf32',
-  tasksStable: '5fc22b9b5ff248703927c69855f751a061c2d6170f4dc3923204452f859f91a5',
-  tasksDraft: '5d1dd2d95c287f7defa97b20823990a3908f9ed93d49977ac8d5de559b6ff49b',
+  tasksStable: '6e1814a57d2adc9082f40c5b61a76f07c27de85c98ee30dd1ea9cf3f0bc885e2',
+  tasksDraft: 'a4dbc90dcefdec69481cbbd24c19ad6a9747f482a3e4f41109d243b7a64ff8fa',
   authEnterprise: '4e603853161fa8bf0e49c07497437fc36c5078a2c40c9c87cb7ff244d09349ce',
   authClientCredentials: '5690dfd64fe3fc8bfedb1e0aa86bbfb56a893b90b0386a3df1f4f2f6a541d277',
   appsStable: 'ee452a7d1b9b7fb900acfeb4d6932d3963375b0f3f37d196a4b93eb80312af0e',
-  appsDraft: '00e97500a71cd46f27a0c661a3c9ee4df60cf64ba7b069e41227ddf8d41b4269',
+  appsDraft: '4baa134d22ecb1cfca7bf07db8c35a68c65e69c3e156ef80d22142547b56fa46',
   skillsStable: '6e33a33762783a02dc4c13c889dda5b8d7c525649012cf77da12d80c04ce6851',
   agentSkillsFormat: 'b9079c0c10b7930e8c6a20ff2bc10cda2a3343c55185120e3f1116a1a529b220',
   serverCard: '8d17e2236f975a55d06ec2e6ff38f888fe656d51550e0ee4714ead8c3f610128',
@@ -98,16 +100,18 @@ const expectedDigests: Record<string, string> = {
   interceptors: '0f37696aaa74f269aa5cdb1e1048fa243d9d5c1cf5c400490d92606817af74c2',
   variants: 'acb459c128b2b26af772f878919c40d7a7a0c23d364c594c08cf01e733b95d15',
   variantsRepository: 'dca88077d719d5c8d55fa128234a05d013f9bff3775005bdf2478d2752f57af6',
-  toolAnnotations: '914c302e762a20754ef1bb5a96fd060b01202f8a397815549c92e85ce59406cb',
-  events: '9ede0b8034524b149464d5b69193a053798cc7e2427a4a1eb22d3eb0a993e55d',
+  toolAnnotations: '1592fd481e4ba269f6b7e901e46a85d474f451fab862dec31ec89d068590d483',
+  events: '74017734d41291fefc02a074bae4c345e97e532650bc969a4bf414f02348e608',
   triggersEvents: '4a3f75a1db48d99f7baa38f4a0129ec5876dcf81935f5ab7bf43715016491f59',
   standardWebhooks: '4b48a873bf19e2cc3235321afb88bde51647f6e0c08d367c4f134182cf18fef7',
-  ianaIpv4SpecialRegistry: 'cbc4b7653c8bc640ba1e8e5d4ebbf11e7c7a1d867e7f1593aad001d3f8632aac',
+  ianaIpv4SpecialRegistry: 'eb6a86019369dfaa928ce6122a9ffa64a60478654ea3122efd146892695d955b',
   ianaIpv6SpecialRegistry: 'bf56772aef97fbf9b4a27c98b8511f2bb1ba96da4b9ccc12ab203a2496faba66',
   actionMetadata: '985a052969d9b8f67b98e46bb564b62960de47c1e43fdf8f8b9eb157bf50532f',
-  trustAnnotations: '3cc0123157d3ea4489729d8498489e12787297dcfe1f09a5bb02a4a6b0f55b7d',
-  fileUploads: '36702c5b5c3e2cf5466b3d554a7e3728370f7ed09515b04cddc3102efa1ebb20',
-  filesystems: '45fc2751dff41973f696894c929aa78e6e64005d8d9a3a14b6a5eba8a1ac341c'
+  dataLabels: '86f5c9e0ae15222550288a5287e580757105dea2c8bce8d7496304454d209939',
+  primitiveAnnotations: 'ddc851dd49eb19ae64ba3c5b2542a7afd1f27ff7c7b0998151e21d33a7be8efb',
+  trustAnnotations: 'fd32d02b751aaf8594a551cc75e5f19b8ecb314e2d3c7b9127beee6f27c2859d',
+  fileUploads: '254f2a92a34177622712a593a2565c22914dddbe1c26f4b4143449080c720752',
+  filesystems: 'f8165d12be4d89729711d13d91ae49f8490e4d7e8cc66c61b1722dde68ee0813'
 }
 
 function assertContractIdentity(record: McpLatestExtensionRecord): void {
@@ -258,7 +262,7 @@ describe('upstream extension inventory', () => {
       '1f91d4918d3ac1bcba1ecfa06832c2ef1429994c'
     )
     expect(MCP_EXTENSION_LATEST_REVIEWED.tasksStable.source.revision).toBe(
-      'b3d28aceaa6d49f5f92258e3d06b61ad6f111e84'
+      '09781e83a0ff0367b7df591ceb21ad9562d0e229'
     )
     expect(MCP_EXTENSION_LATEST_REVIEWED.filesystems).toMatchObject({
       maturity: 'undefined',

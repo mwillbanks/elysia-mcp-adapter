@@ -2,7 +2,7 @@
   "name": "elysia-mcp-auth-examples",
   "private": true,
   "type": "module",
-  "packageManager": "bun@1.4.5",
+  "packageManager": "bun@1.5.0",
   "scripts": {
     "typecheck": "bun check",
     "test": "bun test --bail",
@@ -10,10 +10,10 @@
     "build": "bun build oauth/app.ts oauth/flows.ts oauth/smoke.ts enterprise/app.ts enterprise/smoke.ts --outdir dist --target bun"
   },
   "dependencies": {
-    "@better-auth/oauth-provider": "1.7.29",
-    "@better-auth/sso": "1.7.29",
+    "@better-auth/oauth-provider": "1.7.31",
+    "@better-auth/sso": "1.7.31",
     "@mwillbanks/elysia-mcp-adapter": "link:@mwillbanks/elysia-mcp-adapter",
-    "better-auth": "1.7.29",
+    "better-auth": "1.7.31",
     "elysia": "catalog:"
   },
   "devDependencies": {

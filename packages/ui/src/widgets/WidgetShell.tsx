@@ -2,7 +2,6 @@ import {
   createElement,
   useEffect,
   useMemo,
-  useRef,
   useState,
   type ComponentType,
   type ReactNode
@@ -62,23 +61,21 @@ export interface WidgetShellProps {
  */
 export function WidgetShell(props: WidgetShellProps) {
   const { client, manifest, config, surface, tool, component, children } = props
-  const [data, setData] = useState<unknown>(props.data)
-  const dataPropRef = useRef(props.data)
-
-  // A changed injected `data` prop wins; toolresult updates only change state.
-  useEffect(() => {
-    if (dataPropRef.current !== props.data) {
-      dataPropRef.current = props.data
-      setData(props.data)
-    }
-  }, [props.data])
+  const [injectedData, setInjectedData] = useState(props.data)
+  const [result, setResult] = useState<{ data: unknown }>()
+  // Changed injected data wins before rendering children with a stale result.
+  if (!Object.is(injectedData, props.data)) {
+    setInjectedData(props.data)
+    setResult(undefined)
+  }
+  const data = result ? result.data : props.data
 
   const app = props.app ?? null
   useEffect(() => {
     if (!app) return
     const handler = (params: BridgeToolResultParams) => {
       try {
-        setData(normalizeToolResult(params))
+        setResult({ data: normalizeToolResult(params) })
       } catch {
         // Error toolresult: keep the last good data.
       }
@@ -92,7 +89,7 @@ export function WidgetShell(props: WidgetShellProps) {
     const previous = app.ontoolresult
     app.ontoolresult = handler
     return () => {
-      app.ontoolresult = previous === handler ? undefined : previous
+      if (app.ontoolresult === handler) app.ontoolresult = previous
     }
   }, [app])
 

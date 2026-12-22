@@ -4,7 +4,7 @@ import type {
   McpUiUpdateModelContextRequest
 } from '@modelcontextprotocol/ext-apps'
 import { useApp } from '@modelcontextprotocol/ext-apps/react'
-import { useMemo, useRef } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import {
   makeClient,
   McpUiConnectionError,
@@ -132,12 +132,26 @@ export interface UseBridgeClientOptions {
 
 /** React wrapper: connects via ext-apps `useApp` and returns a stable bridge client. */
 export function useBridgeClient(options: UseBridgeClientOptions = {}): McpUiClient {
+  return useBridgeConnection(options).client
+}
+
+/** Internal connection shared by the client hook and bridge surface. */
+export function useBridgeConnection(options: UseBridgeClientOptions) {
   const { app } = useApp({
     appInfo: options.appInfo ?? { name: 'mcp-ui', version: '0.0.0' },
     capabilities: options.capabilities ?? {},
     autoResize: options.autoResize ?? true
   })
   const appRef = useRef(app)
-  appRef.current = app
-  return useMemo(() => createBridgeClient(() => appRef.current, options.host ?? {}), [options.host])
+  // Publish the connection only after stable client getters can read it.
+  const [connectedApp, setConnectedApp] = useState(app)
+  useLayoutEffect(() => {
+    appRef.current = app
+    setConnectedApp(app)
+  }, [app])
+  const client = useMemo(
+    () => createBridgeClient(() => appRef.current, options.host ?? {}),
+    [options.host]
+  )
+  return { app: connectedApp, client }
 }

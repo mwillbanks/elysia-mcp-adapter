@@ -10,13 +10,13 @@
   },
   "dependencies": {
     "@mwillbanks/elysia-mcp-adapter": "link:@mwillbanks/elysia-mcp-adapter",
-    "bullmq": "6.7.10",
+    "bullmq": "6.9.0",
     "elysia": "catalog:",
-    "ioredis": "6.1.0"
+    "ioredis": "6.2.0"
   },
   "devDependencies": {
     "@types/bun": "catalog:",
     "typescript": "catalog:"
   },
-  "packageManager": "bun@1.4.5"
+  "packageManager": "bun@1.5.0"
 }

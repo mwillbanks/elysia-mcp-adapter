@@ -1,0 +1,42 @@
+amends "hk:/Config.pkl"
+
+steps {
+  ["lint"] {
+    check = "bun run lint"
+  }
+}
+
+hooks {
+  ["check"] {
+    steps = steps
+  }
+  ["commit-msg"] {
+    steps {
+      ["commitlint"] {
+        check = "bun run commitlint --edit {{commit_msg_file}}"
+      }
+    }
+  }
+  ["pre-commit"] {
+    steps {
+      ["format"] {
+        check = "bun fmt --no-script --check --staged"
+      }
+      ["secrets"] {
+        check = "bun run bun-revet-scanner scan --kind secrets --staged --download-binaries --no-custom-adapters"
+      }
+    }
+  }
+  ["pre-push"] {
+    steps {
+      ["commitlint-range"] {
+        requires_ref_range = true
+        check = "bun run commitlint --from {{from_ref}} --to {{to_ref}}"
+      }
+      ["code"] {
+        requires_ref_range = true
+        check = "bun run bun-revet-scanner scan --kind code --changed {{from_ref}} --changed-head {{to_ref}} --download-binaries --no-custom-adapters"
+      }
+    }
+  }
+}

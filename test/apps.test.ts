@@ -160,6 +160,38 @@ describe('MCP Apps metadata', () => {
     expect(resolveMcpAppsResourceMeta(listing, undefined)).toBe(listing.ui)
   })
 
+  it('validates display modes and entrypoints for the draft codec', () => {
+    expect(() =>
+      assertMcpAppsResourceMetadata(
+        {
+          ui: {
+            availableDisplayModes: ['inline', 'fullscreen'],
+            preferredDisplayMode: 'fullscreen'
+          }
+        },
+        'draft'
+      )
+    ).not.toThrow()
+    expect(() =>
+      assertMcpAppsResourceMetadata({ ui: { availableDisplayModes: ['window'] } }, 'draft')
+    ).toThrow('availableDisplayModes')
+    expect(() =>
+      assertMcpAppsResourceMetadata(
+        { ui: { availableDisplayModes: ['inline'], preferredDisplayMode: 'pip' } },
+        'draft'
+      )
+    ).toThrow('must appear in availableDisplayModes')
+    expect(() =>
+      assertMcpAppsToolMetadata(
+        { ui: { resourceUri: 'ui://weather/dashboard.html', entrypoints: [{ type: 'global' }] } },
+        'draft'
+      )
+    ).not.toThrow()
+    expect(() => assertMcpAppsToolMetadata({ ui: { entrypoints: ['thread'] } }, 'draft')).toThrow(
+      'entrypoints'
+    )
+  })
+
   it('validates stable and draft metadata codecs', () => {
     expect(() =>
       assertMcpAppsToolMetadata(

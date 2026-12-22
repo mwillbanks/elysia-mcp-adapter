@@ -21,7 +21,11 @@ import {
   webhookWorkers,
   withWebhookLifecycleLock
 } from './runtime-state.js'
-import { MCP_EVENTS_REVISION, MCP_EVENT_SUBSCRIPTION_META_KEY } from './types.js'
+import {
+  MCP_EVENTS_REVISION,
+  MCP_EVENT_SUBSCRIPTION_META_KEY,
+  usesBetaEventHeaders
+} from './types.js'
 import type {
   McpEventDefinition,
   McpEventDescriptor,
@@ -2033,7 +2037,8 @@ function configuredEventDescriptor(
   options: NormalizedMcpEventsOptions
 ): McpEventDescriptor | undefined {
   const descriptor = eventDescriptor(definition)
-  if (options.version === MCP_EVENTS_REVISION) assertValidMirroredHeaderSchema(definition)
+  if (options.version !== MCP_EVENTS_REVISION) delete descriptor.title
+  if (usesBetaEventHeaders(options.version)) assertValidMirroredHeaderSchema(definition)
   descriptor.delivery = descriptor.delivery.filter(
     (mode) => mode !== 'webhook' || options.webhook !== undefined
   )
@@ -2124,7 +2129,7 @@ async function assertUnsubscribeHeaders(
   options: NormalizedMcpPluginOptions,
   context: McpInvocationContext
 ): Promise<void> {
-  if (eventOptions(options).version !== MCP_EVENTS_REVISION) return
+  if (!usesBetaEventHeaders(eventOptions(options).version)) return
   let source: EventSource
   try {
     source = await resolveEventSource(app, tuple.name, context, options)
@@ -2142,7 +2147,7 @@ function assertEventHeaders(
   config: NormalizedMcpEventsOptions,
   context: McpInvocationContext
 ): void {
-  if (config.version !== MCP_EVENTS_REVISION) return
+  if (!usesBetaEventHeaders(config.version)) return
   assertMirroredToolHeaders(context.request, definition, arguments_)
 }
 

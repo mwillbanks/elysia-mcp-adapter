@@ -1,9 +1,54 @@
 ---
-title: Annotation guides
-description: Open the separate Action Metadata and Trust Annotations guides.
+title: Data Labels and Primitive Annotations
+description: Negotiate independent metadata schemes for responses and primitive definitions.
 ---
 
-Action Metadata and Trust Annotations have separate configuration and quick start guides:
+Enable each extension separately. Both use modern MCP and send only the schemes declared by
+both peers. Missing labels do not establish safety. A label never grants access.
 
-- [Action Metadata](/docs/extensions/experimental/action-metadata)
-- [Trust Annotations](/docs/extensions/experimental/trust-annotations)
+```ts
+import { Elysia } from "elysia";
+import { MCP_DATA_LABELS_ID, mcp } from "@mwillbanks/elysia-mcp-adapter";
+
+const app = new Elysia()
+  .use(
+    mcp({
+      extensions: {
+        dataLabels: { schemes: ["basic.v1"] },
+        primitiveAnnotations: {
+          schemes: ["com.example.group.v1"],
+          tools: { lookup: { "com.example.group.v1": "catalog" } },
+        },
+      },
+    }),
+  )
+  .mcpTool("lookup", () => ({
+    content: [{ type: "text", text: "Public catalog" }],
+    _meta: {
+      [MCP_DATA_LABELS_ID]: { schemes: { "basic.v1": { sensitive: false } } },
+    },
+  }));
+```
+
+The client includes `extensions` in `_meta["io.modelcontextprotocol/clientCapabilities"]`:
+
+```json
+{
+  "extensions": {
+    "io.modelcontextprotocol/data-labels": { "schemes": ["basic.v1"] },
+    "io.modelcontextprotocol/primitive-annotations": { "schemes": ["com.example.group.v1"] }
+  }
+}
+```
+
+- **Data Labels** belong in result, content block, or resource content `_meta`, never in text
+  or structured output. Migrate [Trust Annotations](/docs/extensions/experimental/trust-annotations)
+  flags to `basic.v1`. Keep evidence references in an appropriate separate scheme.
+- **Primitive Annotations** appear in each listed definition's
+  `_meta["io.modelcontextprotocol/primitive-annotations"].schemes`, not on the list.
+  Key `tools` and `prompts` by name, `resources` by URI, and `resourceTemplates` by URI template.
+- Scheme identifiers must be unique, start with an ASCII letter or digit, and use only ASCII
+  letters, digits, dots, underscores, hyphens, or slashes. Values must be valid JSON.
+  Validate each scheme's meaning in the application. Do not put secrets in annotations.
+
+[Action Metadata](/docs/extensions/experimental/action-metadata) remains separate from both schemes.

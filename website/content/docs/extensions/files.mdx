@@ -56,8 +56,11 @@ modify. Finalize the batch after the adapter consumes the continuation. Clean up
 finalization if the batch fails. Keep confirmed references available
 for later input round trips, and remove abandoned staging data when the continuation expires.
 
-The client sends file metadata to `tools/call`, transfers bytes to the returned targets, and
-retries with the same arguments and the opaque `requestState`. The tool reads confirmed storage
+The client sends file metadata to `tools/call`. An `input_required` result carries
+targets in `_meta["io.modelcontextprotocol/files"].uploads` and omits `inputRequests`.
+Reject a non-null `inputRequests` value. Transfer the bytes before retrying, and retry only
+after every target returns HTTP 2xx. Send the same arguments and echo the opaque
+`requestState` unchanged. The tool reads confirmed storage
 references from `context.files?.uploads`. A retry with invalid or consumed state fails. When the
 outcome is unknown, ask the host to check the original operation before sending a new call.
 
@@ -78,4 +81,4 @@ the handler's request state in trusted workers and protect it together with the 
 Apply the download setting before
 persisting any task result that contains download metadata.
 
-[Pinned File Uploads and Downloads draft](https://github.com/modelcontextprotocol/experimental-ext-file-uploads/blob/8a859b8f268926fe4beb84d78565e7cc6f9fa617/specification/draft/file-uploads.md)
+[Pinned File Uploads and Downloads draft](https://github.com/modelcontextprotocol/experimental-ext-file-uploads/blob/de5d3fb0e82cbc6ed3c5f2644704f6d81897106b/specification/draft/file-uploads.md)

@@ -242,7 +242,11 @@ describe('Events Beta mirrored subscription headers', () => {
   test('retains the accepted baseline without imposing new Beta header requirements', async () => {
     vi.useFakeTimers()
     const app = application()
-    expect(options(acceptedRevision).extensions.events?.version).toBe(acceptedRevision)
+    const previousBeta = options('c77b84395eff0ae32f53b0516c2214fe276ed050')
+    await expect(pollEvents(app, params, previousBeta, context())).rejects.toMatchObject({
+      code: -32020,
+      status: 400
+    })
     await expect(
       pollEvents(app, params, options(acceptedRevision), context())
     ).resolves.toMatchObject({

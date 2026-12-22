@@ -36,7 +36,7 @@ jobs:
             -f state=open -f base="$GITHUB_REF_NAME" \
             -f head="$GITHUB_REPOSITORY_OWNER:$candidate_branch" -F per_page=1 --jq 'length > 0')"
           printf 'open=%s\n' "$candidate_open" >> "$GITHUB_OUTPUT"
-      - uses: googleapis/release-please-action@v5.0.0
+      - uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc # v5.0.4
         id: release
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
@@ -51,14 +51,14 @@ jobs:
     outputs:
       commit: ${{ steps.notes.outputs.commit }}
     steps:
-      - uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ format('refs/tags/{0}', needs.release.outputs.tag_name) }}
           fetch-depth: 0
           persist-credentials: false
-      - uses: oven-sh/setup-bun@v2.2.0
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
-          bun-version: 1.4.5
+          bun-version: 1.5.0
       - name: Render reviewed release notes from the tag
         env:
           RELEASE_TAG: ${{ needs.release.outputs.tag_name }}
@@ -86,15 +86,15 @@ jobs:
       contents: read
       id-token: write
     steps:
-      - uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event_name == 'workflow_dispatch' && format('refs/tags/{0}', inputs.release_tag) || needs.finalize-notes.outputs.commit }}
           fetch-depth: ${{ github.event_name == 'workflow_dispatch' && '0' || '1' }}
           persist-credentials: false
-      - uses: oven-sh/setup-bun@v2.2.0
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
-          bun-version: 1.4.5
-      - uses: actions/setup-node@v7.1.0
+          bun-version: 1.5.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26.13.1
           registry-url: https://registry.npmjs.org

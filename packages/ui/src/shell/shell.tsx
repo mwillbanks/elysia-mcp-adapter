@@ -4,7 +4,6 @@ import {
   createElement,
   useEffect,
   useMemo,
-  useRef,
   useState,
   type ComponentType,
   type ReactNode
@@ -96,27 +95,24 @@ function useShellResolution(
   )
 
   // URL prefix stripped to reach effectivePath from the initial URL (standalone base).
-  const urlBaseRef = useRef<string | undefined>(undefined)
-  if (urlBaseRef.current === undefined && resolution.base) {
-    urlBaseRef.current = resolution.base
-  }
+  const [urlBase, setUrlBase] = useState(resolution.base)
+  if (!urlBase && resolution.base) setUrlBase(resolution.base)
   return {
     resolvedByKey,
     resolution,
     effectivePath: resolution.path,
-    urlBase: urlBaseRef.current ?? ''
+    urlBase: urlBase || resolution.base || ''
   }
 }
 
 function useShellNavigation(input: {
-  initialPath: string | undefined
+  setInternalPath(path: string): void
   controlledPath: string | undefined
   client: McpUiClient
-  getUrlBase(): string
+  urlBase: string
   onNavigate: AppShellProps['onNavigate']
 }) {
-  const { controlledPath, client, getUrlBase, onNavigate } = input
-  const [internalPath, setInternalPath] = useState(input.initialPath ?? '')
+  const { controlledPath, client, urlBase, onNavigate, setInternalPath } = input
   const [deleteTarget, setDeleteTarget] = useState<DeleteTarget | null>(null)
 
   const navigateTo = (path: string, action?: CrudNavigateAction) => {
@@ -125,18 +121,16 @@ function useShellNavigation(input: {
     setDeleteTarget(null)
     if (controlledPath === undefined) {
       setInternalPath(path)
-      pushHistoryPath(getUrlBase(), path)
+      pushHistoryPath(urlBase, path)
     }
     onNavigate?.(path, action)
   }
 
-  const prevControlledPathRef = useRef(controlledPath)
-  useEffect(() => {
-    if (prevControlledPathRef.current !== controlledPath) {
-      prevControlledPathRef.current = controlledPath
-      setDeleteTarget(null)
-    }
-  }, [controlledPath])
+  const [previousPath, setPreviousPath] = useState(controlledPath)
+  if (previousPath !== controlledPath) {
+    setPreviousPath(controlledPath)
+    setDeleteTarget(null)
+  }
 
   useEffect(() => {
     if (!shouldListenForPopstate(controlledPath, client.mode)) return
@@ -146,9 +140,9 @@ function useShellNavigation(input: {
     }
     window.addEventListener('popstate', onPop)
     return () => window.removeEventListener('popstate', onPop)
-  }, [controlledPath, client.mode])
+  }, [controlledPath, client.mode, setInternalPath])
 
-  return { internalPath, deleteTarget, setDeleteTarget, navigateTo }
+  return { deleteTarget, setDeleteTarget, navigateTo }
 }
 
 function useNavItems(
@@ -183,23 +177,21 @@ function ShellInner({
   children
 }: AppShellProps) {
   const ctx = useMcpUiRegistry()
-  const urlBaseRef = useRef('')
-  const navigation = useShellNavigation({
-    initialPath,
-    controlledPath,
-    client,
-    getUrlBase: () => urlBaseRef.current,
-    onNavigate
-  })
-  const currentPath = controlledPath ?? navigation.internalPath
+  const [internalPath, setInternalPath] = useState(initialPath ?? '')
+  const currentPath = controlledPath ?? internalPath
   const { resolvedByKey, resolution, effectivePath, urlBase } = useShellResolution(
     manifest,
     config,
     client,
     currentPath
   )
-  urlBaseRef.current = urlBase
-  const { deleteTarget, setDeleteTarget, navigateTo } = navigation
+  const { deleteTarget, setDeleteTarget, navigateTo } = useShellNavigation({
+    setInternalPath,
+    controlledPath,
+    client,
+    urlBase,
+    onNavigate
+  })
 
   const navigate = (action: CrudNavigateAction) => {
     // Page-mode delete has no route: the shell renders the delete dialog in
@@ -224,11 +216,7 @@ function ShellInner({
     // No concrete match: the landing entity is the first nav candidate with a list route.
     navEntities(manifest.entities).find((e) => resolvedByKey.get(e.key)?.routes.list)
 
-  const slotProps = useMemo(
-    () => ({ client, navigate }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [client, currentEntity]
-  )
+  const slotProps = { client, navigate }
 
   const renderSlot = (
     slot: 'header' | 'sidebarFooter' | 'pageActions',

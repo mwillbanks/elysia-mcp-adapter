@@ -120,6 +120,7 @@ export function assertMcpAppsToolMetadata(
     )
   }
   if (value.ui.visibility !== undefined) assertVisibility(value.ui.visibility)
+  if (version === 'draft') assertEntrypoints(value.ui.entrypoints)
 }
 
 export function assertMcpAppsResourceMetadata(
@@ -133,6 +134,41 @@ export function assertMcpAppsResourceMetadata(
   assertResourceCsp(value.ui.csp)
   assertResourcePermissions(value.ui.permissions)
   assertOptionalUiFields(value.ui)
+  if (version === 'draft') assertDisplayModes(value.ui)
+}
+
+function assertEntrypoints(value: unknown): void {
+  if (value === undefined) return
+  if (
+    !Array.isArray(value) ||
+    value.some((entry) => !isRecord(entry) || typeof entry.type !== 'string' || !entry.type)
+  ) {
+    throw new TypeError('_meta.ui.entrypoints must be an array of objects with a non-empty type')
+  }
+}
+
+function assertDisplayModes(value: Record<string, unknown>): void {
+  const { availableDisplayModes, preferredDisplayMode } = value
+  if (
+    availableDisplayModes !== undefined &&
+    (!Array.isArray(availableDisplayModes) || !availableDisplayModes.every(isDisplayMode))
+  ) {
+    throw new TypeError('_meta.ui.availableDisplayModes must be an array of display modes')
+  }
+  if (preferredDisplayMode === undefined) return
+  if (!isDisplayMode(preferredDisplayMode)) {
+    throw new TypeError('_meta.ui.preferredDisplayMode must be a display mode')
+  }
+  if (
+    availableDisplayModes !== undefined &&
+    !availableDisplayModes.includes(preferredDisplayMode)
+  ) {
+    throw new TypeError('_meta.ui.preferredDisplayMode must appear in availableDisplayModes')
+  }
+}
+
+function isDisplayMode(value: unknown): boolean {
+  return value === 'inline' || value === 'fullscreen' || value === 'pip'
 }
 
 function assertResourceCsp(value: unknown): void {

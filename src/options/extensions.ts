@@ -1,3 +1,4 @@
+import { normalizeSchemes } from '../extensions/annotations/schemes.js'
 import { normalizeDpopOptions, resolveAuthVersion } from '../extensions/auth/index.js'
 import { normalizeStructuredAuthorizationDenials } from '../extensions/auth/structured-denials.js'
 import { resolveEventRevision } from '../extensions/events/types.js'
@@ -276,6 +277,8 @@ export function normalizeExtensions(
 ): NormalizedMcpPluginOptions['extensions'] {
   const extensions = options.extensions
   return {
+    dataLabels: normalizeSchemes(extensions?.dataLabels),
+    primitiveAnnotations: normalizeSchemes(extensions?.primitiveAnnotations),
     tasks: normalizeTasks(extensions?.tasks),
     auth: normalizeAuth(extensions?.auth),
     apps: normalizeApps(extensions?.apps),

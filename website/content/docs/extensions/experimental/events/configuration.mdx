@@ -5,7 +5,7 @@ description: Configure Beta event discovery, polling, streams, cursors, and webh
 
 ## Configuration and protocol behavior
 
-Events are opt-in and require MCP `2026-07-28`. The adapter implements the published Beta Events extension under Final SEP-3415. [Events specification](https://github.com/modelcontextprotocol/ext-events/blob/c77b84395eff0ae32f53b0516c2214fe276ed050/specification/beta/events/events.mdx).
+Events are opt-in and require MCP `2026-07-28`. The adapter implements the published Beta Events extension under Final SEP-3415. [Events specification](https://github.com/modelcontextprotocol/ext-events/blob/537c03d0815f422ce2b347651185164d53abbd32/specification/beta/events/events.mdx).
 
 ```ts
 mcp({
@@ -52,7 +52,7 @@ See [`examples/events`](https://github.com/mwillbanks/elysia-mcp-adapter/tree/ma
 
 ## Revision compatibility
 
-`current` selects the Beta revision `c77b84395eff0ae32f53b0516c2214fe276ed050`. The approved baseline `f77a5fe31b91c052dbfc2a37add98b9e84662b34` remains supported by exact pin. That baseline retains its original header behavior. To migrate, send mirrored headers for annotated arguments before selecting `current`. Polling, streams, and webhooks use these codes.
+`current` selects the Beta revision `537c03d0815f422ce2b347651185164d53abbd32`. Optional `title` supplies a display name. The earlier Beta revision `c77b84395eff0ae32f53b0516c2214fe276ed050` retains mirrored headers without titles. The approved baseline `f77a5fe31b91c052dbfc2a37add98b9e84662b34` remains supported by exact pin. That baseline retains its original header behavior. To migrate, send mirrored headers for annotated arguments before selecting `current`. Polling, streams, and webhooks use these codes.
 
 | Meaning                 | Code     |
 | ----------------------- | -------- |

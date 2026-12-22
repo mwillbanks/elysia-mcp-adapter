@@ -44,9 +44,9 @@ const eventsAcceptedSource = {
 
 const eventsBetaSource = {
   repository: 'https://github.com/modelcontextprotocol/ext-events',
-  revision: 'c77b84395eff0ae32f53b0516c2214fe276ed050',
+  revision: '537c03d0815f422ce2b347651185164d53abbd32',
   path: 'specification/beta/events/events.mdx',
-  sha256: '9ede0b8034524b149464d5b69193a053798cc7e2427a4a1eb22d3eb0a993e55d'
+  sha256: '74017734d41291fefc02a074bae4c345e97e532650bc969a4bf414f02348e608'
 } as const satisfies McpExtensionSource
 
 const eventsDraftSource = {
@@ -245,9 +245,9 @@ export const MCP_EXTENSION_SUPPORT = {
         includedAt: '2026-07-30',
         source: {
           repository: 'https://github.com/modelcontextprotocol/ext-apps',
-          revision: '19256f52cad5517ba8272581ed2e11d6a81273d5',
+          revision: '28501ce9f6db6f3adf170915ebdbb2dac6915da3',
           path: 'specification/draft/apps.mdx',
-          sha256: '9a38887ea6aaae24c97200ca41620cf5b0404aa69ed55c5bd95e48b32a84dfa1'
+          sha256: '4baa134d22ecb1cfca7bf07db8c35a68c65e69c3e156ef80d22142547b56fa46'
         }
       }
     }
@@ -322,16 +322,16 @@ export const MCP_EXTENSION_SUPPORT = {
   files: {
     identifier: 'io.modelcontextprotocol/files',
     maturity: 'draft',
-    current: '8a859b8f268926fe4beb84d78565e7cc6f9fa617',
+    current: 'de5d3fb0e82cbc6ed3c5f2644704f6d81897106b',
     versions: {
-      '8a859b8f268926fe4beb84d78565e7cc6f9fa617': {
+      de5d3fb0e82cbc6ed3c5f2644704f6d81897106b: {
         status: 'draft',
-        includedAt: '2026-11-30',
+        includedAt: '2026-12-21',
         source: {
           repository: 'https://github.com/modelcontextprotocol/experimental-ext-file-uploads',
-          revision: '8a859b8f268926fe4beb84d78565e7cc6f9fa617',
+          revision: 'de5d3fb0e82cbc6ed3c5f2644704f6d81897106b',
           path: 'specification/draft/file-uploads.md',
-          sha256: '36702c5b5c3e2cf5466b3d554a7e3728370f7ed09515b04cddc3102efa1ebb20'
+          sha256: '254f2a92a34177622712a593a2565c22914dddbe1c26f4b4143449080c720752'
         }
       }
     }
@@ -398,8 +398,17 @@ export const MCP_EXTENSION_SUPPORT = {
     versions: {
       [eventsBetaSource.revision]: {
         status: 'stable',
-        includedAt: '2026-11-30',
+        includedAt: '2026-12-21',
         source: eventsBetaSource
+      },
+      c77b84395eff0ae32f53b0516c2214fe276ed050: {
+        status: 'stable',
+        includedAt: '2026-11-30',
+        source: {
+          ...eventsBetaSource,
+          revision: 'c77b84395eff0ae32f53b0516c2214fe276ed050',
+          sha256: '9ede0b8034524b149464d5b69193a053798cc7e2427a4a1eb22d3eb0a993e55d'
+        }
       },
       [eventsAcceptedSource.revision]: {
         status: 'draft',
@@ -451,6 +460,38 @@ export const MCP_EXTENSION_SUPPORT = {
       }
     }
   },
+  dataLabels: {
+    identifier: 'io.modelcontextprotocol/data-labels',
+    current: '427b71649ba06333fc8e1b09ea70d30aa097f603',
+    versions: {
+      '427b71649ba06333fc8e1b09ea70d30aa097f603': {
+        status: 'experimental',
+        includedAt: '2026-12-21',
+        source: {
+          repository: 'https://github.com/modelcontextprotocol/experimental-ext-tool-annotations',
+          revision: '427b71649ba06333fc8e1b09ea70d30aa097f603',
+          path: 'specification/draft/data-labels.mdx',
+          sha256: '86f5c9e0ae15222550288a5287e580757105dea2c8bce8d7496304454d209939'
+        }
+      }
+    }
+  },
+  primitiveAnnotations: {
+    identifier: 'io.modelcontextprotocol/primitive-annotations',
+    current: '427b71649ba06333fc8e1b09ea70d30aa097f603',
+    versions: {
+      '427b71649ba06333fc8e1b09ea70d30aa097f603': {
+        status: 'experimental',
+        includedAt: '2026-12-21',
+        source: {
+          repository: 'https://github.com/modelcontextprotocol/experimental-ext-tool-annotations',
+          revision: '427b71649ba06333fc8e1b09ea70d30aa097f603',
+          path: 'specification/draft/primitive-annotations.mdx',
+          sha256: 'ddc851dd49eb19ae64ba3c5b2542a7afd1f27ff7c7b0998151e21d33a7be8efb'
+        }
+      }
+    }
+  },
   trustAnnotations: {
     identifier: 'io.modelcontextprotocol/trust-annotations',
     current: 'fecace78a9552f70ba735d750fc3c4b190e20429',
@@ -496,9 +537,9 @@ export const MCP_EXTENSION_LATEST_REVIEWED = {
     availability: 'reviewed',
     source: {
       repository: 'https://github.com/modelcontextprotocol/modelcontextprotocol',
-      revision: '1f91d4918d3ac1bcba1ecfa06832c2ef1429994c',
+      revision: '43e2083f8df5ee10b3d07ead4b63a358d4b84200',
       path: 'schema/draft/schema.ts',
-      sha256: '8cf7e2b82126f3c7c59a9bb77aafb9ca733306f9585a6ff66567af3d3286b876'
+      sha256: 'f39b6b00de6ab5d9144a8235979caebec761f8baa2ca29f76238a73b1643638f'
     }
   },
   coreSchema: {
@@ -760,9 +801,9 @@ export const MCP_EXTENSION_LATEST_REVIEWED = {
     availability: 'reviewed',
     source: {
       repository: 'https://github.com/modelcontextprotocol/ext-tasks',
-      revision: 'b3d28aceaa6d49f5f92258e3d06b61ad6f111e84',
+      revision: '09781e83a0ff0367b7df591ceb21ad9562d0e229',
       path: 'specification/2026-07-28/tasks.md',
-      sha256: '5fc22b9b5ff248703927c69855f751a061c2d6170f4dc3923204452f859f91a5',
+      sha256: '6e1814a57d2adc9082f40c5b61a76f07c27de85c98ee30dd1ea9cf3f0bc885e2',
       packageVersion: '0.2.2',
       packageName: '@modelcontextprotocol/ext-tasks'
     }
@@ -774,9 +815,9 @@ export const MCP_EXTENSION_LATEST_REVIEWED = {
     availability: 'reviewed',
     source: {
       repository: 'https://github.com/modelcontextprotocol/ext-tasks',
-      revision: 'b3d28aceaa6d49f5f92258e3d06b61ad6f111e84',
+      revision: '09781e83a0ff0367b7df591ceb21ad9562d0e229',
       path: 'specification/draft/tasks.md',
-      sha256: '5d1dd2d95c287f7defa97b20823990a3908f9ed93d49977ac8d5de559b6ff49b',
+      sha256: 'a4dbc90dcefdec69481cbbd24c19ad6a9747f482a3e4f41109d243b7a64ff8fa',
       packageVersion: '0.2.2',
       packageName: '@modelcontextprotocol/ext-tasks'
     }
@@ -805,7 +846,7 @@ export const MCP_EXTENSION_LATEST_REVIEWED = {
       revision: '82221c0c8ce7661efa6771c9d461511b1650495f',
       path: 'specification/2026-01-26/apps.mdx',
       sha256: 'ee452a7d1b9b7fb900acfeb4d6932d3963375b0f3f37d196a4b93eb80312af0e',
-      packageVersion: '2.0.3',
+      packageVersion: '2.2.0',
       packageName: '@modelcontextprotocol/ext-apps'
     }
   },
@@ -816,10 +857,10 @@ export const MCP_EXTENSION_LATEST_REVIEWED = {
     availability: 'reviewed',
     source: {
       repository: 'https://github.com/modelcontextprotocol/ext-apps',
-      revision: '82221c0c8ce7661efa6771c9d461511b1650495f',
+      revision: '28501ce9f6db6f3adf170915ebdbb2dac6915da3',
       path: 'specification/draft/apps.mdx',
-      sha256: '00e97500a71cd46f27a0c661a3c9ee4df60cf64ba7b069e41227ddf8d41b4269',
-      packageVersion: '2.0.3',
+      sha256: '4baa134d22ecb1cfca7bf07db8c35a68c65e69c3e156ef80d22142547b56fa46',
+      packageVersion: '2.2.0',
       packageName: '@modelcontextprotocol/ext-apps'
     }
   },
@@ -927,9 +968,9 @@ export const MCP_EXTENSION_LATEST_REVIEWED = {
     availability: 'reviewed',
     source: {
       repository: 'https://github.com/modelcontextprotocol/experimental-ext-tool-annotations',
-      revision: 'fecace78a9552f70ba735d750fc3c4b190e20429',
+      revision: '427b71649ba06333fc8e1b09ea70d30aa097f603',
       path: 'README.md',
-      sha256: '914c302e762a20754ef1bb5a96fd060b01202f8a397815549c92e85ce59406cb'
+      sha256: '1592fd481e4ba269f6b7e901e46a85d474f451fab862dec31ec89d068590d483'
     }
   },
   events: {
@@ -971,7 +1012,7 @@ export const MCP_EXTENSION_LATEST_REVIEWED = {
     source: {
       url: 'https://www.iana.org/assignments/iana-ipv4-special-registry/iana-ipv4-special-registry-1.csv',
       path: 'iana-ipv4-special-registry-1.csv',
-      sha256: 'cbc4b7653c8bc640ba1e8e5d4ebbf11e7c7a1d867e7f1593aad001d3f8632aac',
+      sha256: 'eb6a86019369dfaa928ce6122a9ffa64a60478654ea3122efd146892695d955b',
       trackHead: false
     }
   },
@@ -999,6 +1040,30 @@ export const MCP_EXTENSION_LATEST_REVIEWED = {
       sha256: '985a052969d9b8f67b98e46bb564b62960de47c1e43fdf8f8b9eb157bf50532f'
     }
   },
+  dataLabels: {
+    identifier: 'io.modelcontextprotocol/data-labels',
+    maturity: 'experimental',
+    protocolEra: 'draft',
+    availability: 'reviewed',
+    source: {
+      repository: 'https://github.com/modelcontextprotocol/experimental-ext-tool-annotations',
+      revision: '427b71649ba06333fc8e1b09ea70d30aa097f603',
+      path: 'specification/draft/data-labels.mdx',
+      sha256: '86f5c9e0ae15222550288a5287e580757105dea2c8bce8d7496304454d209939'
+    }
+  },
+  primitiveAnnotations: {
+    identifier: 'io.modelcontextprotocol/primitive-annotations',
+    maturity: 'experimental',
+    protocolEra: 'draft',
+    availability: 'reviewed',
+    source: {
+      repository: 'https://github.com/modelcontextprotocol/experimental-ext-tool-annotations',
+      revision: '427b71649ba06333fc8e1b09ea70d30aa097f603',
+      path: 'specification/draft/primitive-annotations.mdx',
+      sha256: 'ddc851dd49eb19ae64ba3c5b2542a7afd1f27ff7c7b0998151e21d33a7be8efb'
+    }
+  },
   trustAnnotations: {
     identifier: 'io.modelcontextprotocol/trust-annotations',
     maturity: 'experimental',
@@ -1006,9 +1071,9 @@ export const MCP_EXTENSION_LATEST_REVIEWED = {
     availability: 'reviewed',
     source: {
       repository: 'https://github.com/modelcontextprotocol/experimental-ext-tool-annotations',
-      revision: 'fecace78a9552f70ba735d750fc3c4b190e20429',
+      revision: '427b71649ba06333fc8e1b09ea70d30aa097f603',
       path: 'specification/draft/trust-annotations.mdx',
-      sha256: '3cc0123157d3ea4489729d8498489e12787297dcfe1f09a5bb02a4a6b0f55b7d'
+      sha256: 'fd32d02b751aaf8594a551cc75e5f19b8ecb314e2d3c7b9127beee6f27c2859d'
     }
   },
   fileUploads: {
@@ -1018,9 +1083,9 @@ export const MCP_EXTENSION_LATEST_REVIEWED = {
     availability: 'reviewed',
     source: {
       repository: 'https://github.com/modelcontextprotocol/experimental-ext-file-uploads',
-      revision: '8a859b8f268926fe4beb84d78565e7cc6f9fa617',
+      revision: 'de5d3fb0e82cbc6ed3c5f2644704f6d81897106b',
       path: 'specification/draft/file-uploads.md',
-      sha256: '36702c5b5c3e2cf5466b3d554a7e3728370f7ed09515b04cddc3102efa1ebb20'
+      sha256: '254f2a92a34177622712a593a2565c22914dddbe1c26f4b4143449080c720752'
     }
   },
   filesystems: {
@@ -1029,9 +1094,9 @@ export const MCP_EXTENSION_LATEST_REVIEWED = {
     reason: 'The repository declares an experiment but defines no authoritative MCP wire contract.',
     source: {
       repository: 'https://github.com/modelcontextprotocol/experimental-ext-filesystems',
-      revision: '80238acb936513e74cb82359585215fe6299dd59',
+      revision: '386ba00c1dc25e6f94753a237e430b16381ac086',
       path: 'README.md',
-      sha256: '45fc2751dff41973f696894c929aa78e6e64005d8d9a3a14b6a5eba8a1ac341c'
+      sha256: 'f8165d12be4d89729711d13d91ae49f8490e4d7e8cc66c61b1722dde68ee0813'
     }
   }
 } as const satisfies Record<string, McpLatestExtensionRecord>

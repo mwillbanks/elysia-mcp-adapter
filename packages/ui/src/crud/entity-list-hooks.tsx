@@ -116,19 +116,10 @@ function useSettledPageClamp(args: {
   setPagination: (updater: (p: PaginationState) => PaginationState) => void
 }): void {
   const { setPagination } = args
+  const target = clampTarget(args)
   useEffect(() => {
-    const target = clampTarget(args)
     if (target !== undefined) setPagination((p) => ({ ...p, pageIndex: target }))
-  }, [
-    args.isFetching,
-    args.itemsLength,
-    args.pageIndex,
-    args.pageCount,
-    args.total,
-    args.serverPagination,
-    args.effectivePageSize,
-    setPagination
-  ])
+  }, [target, setPagination])
 }
 
 /** Remember the cursor that fetches the next page. Guarded while fetching:
@@ -282,7 +273,7 @@ export function useEntityListTable(input: {
   entities?: readonly ManifestEntity[]
   navigate?: (action: import('./registry-parts.js').CrudNavigateAction) => void
   columnsDeps: readonly unknown[]
-}) {
+}): ReturnType<typeof useTable<typeof entityTableFeatures, Row>> & { listChrome: ListChrome } {
   const { entity, actions, allows } = input
   const options = resolveTableOptions(entity.table)
   const client = useOptionalMcpUiClient()
@@ -481,6 +472,7 @@ function useListArgs(
   search: string
 ): Record<string, unknown> | undefined {
   const { pagination, sorting, columnFilters, cursors } = state
+  const cursor = cursors[pagination.pageIndex]
   const hasServerArgs = support.serverPagination || support.serverSorting || support.serverFiltering
   return useMemo(
     () =>
@@ -492,19 +484,9 @@ function useListArgs(
         sorting,
         columnFilters,
         search,
-        cursor: cursors[pagination.pageIndex]
+        cursor
       }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [
-      entity,
-      hasServerArgs,
-      pagination,
-      sorting,
-      columnFilters,
-      search,
-      cursors[pagination.pageIndex],
-      effectivePageSize
-    ]
+    [entity, hasServerArgs, pagination, sorting, columnFilters, search, cursor, effectivePageSize]
   )
 }
 

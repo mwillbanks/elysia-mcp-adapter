@@ -10,6 +10,10 @@ import { resolveGovernedDraftRevision } from '../revision-policy.js'
 
 export const MCP_EVENTS_REVISION = MCP_EXTENSION_SUPPORT.events.current
 export const MCP_EVENTS_LATEST_REVISION = MCP_EVENTS_REVISION
+
+export function usesBetaEventHeaders(version: McpEventsRevision): boolean {
+  return MCP_EXTENSION_SUPPORT.events.versions[version].status === 'stable'
+}
 export type McpEventsRevision = keyof typeof MCP_EXTENSION_SUPPORT.events.versions
 export const MCP_EVENTS_CAPABILITY = MCP_EXTENSION_SUPPORT.events.identifier
 
@@ -31,6 +35,7 @@ export type McpEventDeliveryMode = 'poll' | 'push' | 'webhook'
 
 export interface McpEventDescriptor {
   name: string
+  title?: string
   description: string
   delivery: McpEventDeliveryMode[]
   inputSchema: JsonSchema

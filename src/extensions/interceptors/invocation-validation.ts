@@ -1,3 +1,4 @@
+import { isJsonValue } from '../../internal.js'
 import type { McpInterceptorInvocationContext } from './types.js'
 
 export function validInterceptorConfig(value: unknown): boolean {
@@ -49,15 +50,4 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return false
   const prototype = Object.getPrototypeOf(value)
   return prototype === Object.prototype || prototype === null
-}
-
-function isJsonValue(value: unknown, seen = new Set<object>()): boolean {
-  if (value === null || typeof value === 'string' || typeof value === 'boolean') return true
-  if (typeof value === 'number') return Number.isFinite(value)
-  if (!Array.isArray(value) && !isRecord(value)) return false
-  if (seen.has(value)) return false
-  seen.add(value)
-  const valid = Object.values(value).every((entry) => isJsonValue(entry, seen))
-  seen.delete(value)
-  return valid
 }

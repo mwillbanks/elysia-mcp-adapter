@@ -1,10 +1,9 @@
-import { useApp } from '@modelcontextprotocol/ext-apps/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { createElement, useMemo, useRef, type ComponentType } from 'react'
+import { createElement, type ComponentType } from 'react'
 import { createRoot } from 'react-dom/client'
 import type { McpAppConfig } from './config.js'
 import type { McpUiManifest } from './manifest/types.js'
-import { createBridgeClient, type BridgeAppLike } from './runtime/bridge.js'
+import { useBridgeConnection, type BridgeAppLike } from './runtime/bridge.js'
 import { createStandaloneClient } from './standalone.js'
 import type { HostContext, McpUiClient } from './runtime/client.js'
 import { AppShell } from './shell/index.js'
@@ -142,19 +141,10 @@ function ResolvedSurface(props: SurfaceProps) {
 
 /** Bridge mount: connects via ext-apps `useApp`; the live app feeds tool-result updates. */
 function BridgeSurface(props: Omit<SurfaceProps, 'client' | 'app'>) {
-  const { app } = useApp({
-    appInfo: {
-      name: props.manifest?.app.name ?? 'mcp-ui',
-      version: '0.0.0'
-    },
-    capabilities: {}
+  const { app, client } = useBridgeConnection({
+    appInfo: { name: props.manifest?.app.name ?? 'mcp-ui', version: '0.0.0' },
+    host: props.options.host
   })
-  const appRef = useRef(app)
-  appRef.current = app
-  const client = useMemo(
-    () => createBridgeClient(() => appRef.current, props.options.host ?? {}),
-    [props.options.host]
-  )
   return createElement(ResolvedSurface, { ...props, client, app })
 }
 

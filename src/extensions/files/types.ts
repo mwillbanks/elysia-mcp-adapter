@@ -54,8 +54,8 @@ export type McpFileDownloadTarget = McpFileTransferTarget & {
 }
 
 export interface McpFileUploadResult {
-  resultType: 'upload_required'
-  uploads: McpFileUploadTarget[]
+  resultType: 'input_required'
+  _meta: { [MCP_FILES_EXTENSION_ID]: { uploads: McpFileUploadTarget[] } }
   requestState: string
 }
 

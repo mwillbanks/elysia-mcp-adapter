@@ -170,6 +170,7 @@ describe('experimental events extension', () => {
       .mcpEvent(
         {
           name,
+          title: 'Independent event',
           description: 'An independent event',
           delivery: ['poll'],
           inputSchema: { type: 'object' },
@@ -182,7 +183,7 @@ describe('experimental events extension', () => {
       )
 
     const list = await eventRpc(app, 'events/list')
-    expect(list.body.result.events).toMatchObject([{ name }])
+    expect(list.body.result.events).toMatchObject([{ name, title: 'Independent event' }])
     const poll = await eventRpc(app, 'events/poll', { name, arguments: {}, cursor: null })
     expect(poll.body.result).toMatchObject({ resultType: 'complete', events: [] })
     expect(polls).toBe(1)

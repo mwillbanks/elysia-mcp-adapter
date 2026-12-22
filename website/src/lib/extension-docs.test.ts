@@ -47,7 +47,12 @@ describe("extension documentation", () => {
     expect(existsSync(resolve(extensionsRoot, "files.mdx"))).toBe(true);
     const experiments = ["interceptors", "server-variants", "action-metadata", "trust-annotations"];
     const experimentalMeta = JSON.parse(read("experimental/meta.json"));
-    expect(experimentalMeta.pages).toEqual(["index", ...experiments]);
+    expect(experimentalMeta.pages).toEqual([
+      "index",
+      ...experiments.slice(0, 3),
+      "annotations",
+      "trust-annotations",
+    ]);
     for (const extension of ["events", ...experiments]) {
       expect(JSON.parse(read(`experimental/${extension}/meta.json`)).pages).toEqual(standard);
       for (const page of standard) {
@@ -80,7 +85,7 @@ describe("extension documentation", () => {
   });
 
   test("documents current revisions and undefined experiments without implementation claims", () => {
-    expect(read("specification-inventory.mdx")).toContain("Reviewed on **2026-11-30**");
+    expect(read("specification-inventory.mdx")).toContain("Reviewed on **2026-12-21**");
     expect(read("specification-inventory.mdx")).toContain(
       "File Uploads is implemented through explicit opt-in. Filesystems remains an undefined experiment.",
     );

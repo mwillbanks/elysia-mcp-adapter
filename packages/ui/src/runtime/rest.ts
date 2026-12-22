@@ -86,8 +86,9 @@ function placeArgs(
   const query = new URLSearchParams()
   const body: Record<string, unknown> = {}
   const anyDefined = hasSlotSchemas(op)
+  const pathKeys = new Set(pathParams)
   for (const [key, value] of Object.entries(input)) {
-    if (pathParams.includes(key) || value === undefined) continue
+    if (pathKeys.has(key) || value === undefined) continue
     if (!anyDefined) {
       if (QUERY_METHODS.has(method)) appendQuery(query, entityKey, verb, key, value)
       else body[key] = value

@@ -1,0 +1,52 @@
+name: Publish UI package
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version of packages/ui/package.json to publish from main
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: publish-ui
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.5.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.13.1
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - name: Verify package and version
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: |
+          bun -e 'const { name, version } = await Bun.file("packages/ui/package.json").json(); if (name !== "@mwillbanks/elysia-mcp-adapter-ui" || version !== process.env.RELEASE_VERSION) throw new Error("UI package or version mismatch");'
+      - run: bun link
+      - run: bun ci
+      - run: bun run build
+      - run: bun run pack:ui-check --published-core
+      - name: Pack and publish with npm trusted publishing
+        run: |
+          set -euo pipefail
+          bun pm pack --cwd packages/ui --destination "$RUNNER_TEMP"
+          archives=("$RUNNER_TEMP"/mwillbanks-elysia-mcp-adapter-ui-*.tgz)
+          test "${#archives[@]}" -eq 1
+          test -f "${archives[0]}"
+          npm publish "${archives[0]}" --access public --ignore-scripts

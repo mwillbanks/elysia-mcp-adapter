@@ -1,5 +1,6 @@
 import './setup-dom.js'
-import { afterEach, describe, expect, it } from 'bun:test'
+import { afterEach, describe, expect, it, spyOn } from 'bun:test'
+import * as appHooks from '@modelcontextprotocol/ext-apps/react'
 import { act, type ReactNode } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import type { McpAppConfig } from '../src/config.js'
@@ -12,7 +13,7 @@ import { entrySource } from '../src/build/index.js'
 import { mountMcpUiSurface, readInjectedUi, type InjectedUi } from '../src/client-app.js'
 import { createMcpApp, widget } from '../src/index.js'
 import { FixtureWidget } from './fixtures/fixture-widget.js'
-import type { BridgeToolResultParams } from '../src/runtime/bridge.js'
+import { useBridgeClient, type BridgeToolResultParams } from '../src/runtime/bridge.js'
 import {
   McpUiForbiddenToolError,
   type HostContext,
@@ -71,6 +72,29 @@ function render(node: ReactNode) {
     r.render(node)
   })
 }
+
+it('renders the connected host context without replacing the bridge client', () => {
+  const connection = spyOn(appHooks, 'useApp')
+  let current: McpUiClient | undefined
+  function HostTheme() {
+    current = useBridgeClient()
+    return <span>{current.host.theme ?? 'fallback'}</span>
+  }
+  try {
+    connection.mockReturnValue({ app: null } as ReturnType<typeof appHooks.useApp>)
+    render(<HostTheme />)
+    expect(document.body.textContent).toBe('fallback')
+    const initial = current
+    connection.mockReturnValue({
+      app: { getHostContext: () => ({ theme: 'dark' }) }
+    } as unknown as ReturnType<typeof appHooks.useApp>)
+    act(() => root?.render(<HostTheme />))
+    expect(document.body.textContent).toBe('dark')
+    expect(current).toBe(initial)
+  } finally {
+    connection.mockRestore()
+  }
+})
 
 function fakeClient(host: HostContext = {}) {
   const calls: { tool: string; args?: Record<string, unknown> }[] = []

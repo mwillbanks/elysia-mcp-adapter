@@ -3,21 +3,19 @@ import { createServerFn } from "@tanstack/react-start";
 import { staticFunctionMiddleware } from "@tanstack/start-static-server-functions";
 import { basePathStaticFunctionMiddleware } from "@/lib/static-function-middleware";
 import { useFumadocsLoader } from "fumadocs-core/source/client";
-import { createClientLoader } from "fumadocs-mdx/runtime/browser";
-import browserCollections from "collections/browser";
 import { DocsLayout } from "fumadocs-ui/layouts/docs";
 import { DocsBody, DocsDescription, DocsPage, DocsTitle } from "fumadocs-ui/layouts/docs/page";
-import { Suspense } from "react";
+import { Suspense, use } from "react";
 import { getMDXComponents } from "@/components/mdx";
 import { baseOptions } from "@/lib/layout.shared";
-import { source } from "@/lib/source";
+import { docsClient, source } from "@/lib/source";
 
 export const Route = createFileRoute("/docs/$")({
   component: Page,
   loader: async ({ params }) => {
     const slugs = params._splat?.split("/") ?? [];
     const data = await loadPage({ data: slugs });
-    await clientLoader.preload(data.path);
+    await docsClient.getPage(data.path)?.preload();
     return data;
   },
 });
@@ -32,34 +30,36 @@ const loadPage = createServerFn({ method: "GET" })
     return {
       pageTree: await source.serializePageTree(source.getPageTree()),
       path: page.path,
+      title: page.data.title,
+      description: page.data.description,
     };
   });
 
-type CompiledDoc = Awaited<ReturnType<(typeof browserCollections.docs.raw)[string]>>;
-// Select the named exports so Fumadocs can omit output fields without widening the page type.
-type BrowserDoc = Pick<CompiledDoc, "default" | "frontmatter" | "structuredData" | "toc">;
+function Content({ path, title, description }: Awaited<ReturnType<typeof loadPage>>) {
+  const page = docsClient.getPage(path);
+  if (!page) throw notFound();
 
-const clientLoader = createClientLoader<BrowserDoc>(browserCollections.docs.raw, {
-  id: "docs",
-  component({ default: MDX, frontmatter, toc }) {
-    return (
-      <DocsPage toc={toc}>
-        <DocsTitle>{frontmatter.title}</DocsTitle>
-        <DocsDescription>{frontmatter.description}</DocsDescription>
-        <DocsBody>
-          <MDX components={getMDXComponents()} />
-        </DocsBody>
-      </DocsPage>
-    );
-  },
-});
+  const { body: MDX, toc } = use(page.load());
+  return (
+    <DocsPage toc={toc}>
+      <DocsTitle>{title}</DocsTitle>
+      <DocsDescription>{description}</DocsDescription>
+      <DocsBody>
+        <MDX components={getMDXComponents()} />
+      </DocsBody>
+    </DocsPage>
+  );
+}
 
 function Page() {
-  const { pageTree, path } = useFumadocsLoader(Route.useLoaderData());
+  const data = Route.useLoaderData();
+  const { pageTree } = useFumadocsLoader(data);
 
   return (
     <DocsLayout {...baseOptions()} tree={pageTree}>
-      <Suspense>{clientLoader.useContent(path)}</Suspense>
+      <Suspense>
+        <Content {...data} />
+      </Suspense>
     </DocsLayout>
   );
 }

@@ -1,4 +1,5 @@
 import { assertTrustResultMetadata } from '../extensions/annotations/index.js'
+import { applyAnnotationSchemes } from '../extensions/annotations/schemes.js'
 import { isManagedFileResult } from '../extensions/files/runtime.js'
 import {
   reportInputRequestNotices,
@@ -68,6 +69,12 @@ function inputRequiredMetadata(
   }
 }
 
+function variesByExtension(method: string, { extensions }: NormalizedMcpPluginOptions): boolean {
+  if (method === 'resources/read') return !!extensions.dataLabels
+  if (method === 'tools/list' && extensions.files) return true
+  return method.endsWith('/list') && !!extensions.primitiveAnnotations
+}
+
 async function addCachePolicy(
   method: string,
   result: Record<string, unknown>,
@@ -76,7 +83,7 @@ async function addCachePolicy(
   options: NormalizedMcpPluginOptions
 ): Promise<Record<string, unknown>> {
   if (!CACHEABLE_METHODS.has(method)) return result
-  if (method === 'tools/list' && options.extensions.files) {
+  if (variesByExtension(method, options)) {
     return { ...result, ttlMs: 0, cacheScope: 'private' }
   }
   if (params.inputResponses !== undefined || params.requestState !== undefined) return result
@@ -123,9 +130,15 @@ export async function serializeProtocolResult(
   const reportNotice = options.diagnostics.reportSpecificationNotice
   reportInputRequestNotices(reportNotice, inputRequests)
   reportToolAnnotationNotices(reportNotice, method, serialized)
-  return localizeLanguageResult(
+  const annotated = applyAnnotationSchemes(
     method,
     serialized,
+    options.extensions,
+    protocol.clientCapabilities.extensions
+  )
+  return localizeLanguageResult(
+    method,
+    annotated,
     protocol.language,
     options.core.language,
     pendingTaskInputs !== undefined

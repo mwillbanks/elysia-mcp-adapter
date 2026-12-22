@@ -1,4 +1,3 @@
-import { highlightToHtml } from '@tanstack/highlight'
 import { Markdown } from '@tanstack/markdown/react'
 import { Input } from '../components/ui/input.js'
 import { decodeOptionValue, encodeOptionValue, NULL_OPTION_VALUE } from '../data/form.js'
@@ -93,10 +92,11 @@ export const defaultFieldWidgets: Record<string, FieldWidgetComponent> = {
       />
     )
   },
-  textarea: function DefaultTextareaFieldWidget({ id, value, onChange, disabled }) {
+  textarea: function DefaultTextareaFieldWidget({ field, id, value, onChange, disabled }) {
     return (
       <textarea
         id={id}
+        aria-label={field.label}
         className="flex min-h-[60px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
         value={value === undefined || value === null ? '' : String(value)}
         disabled={disabled}
@@ -108,9 +108,11 @@ export const defaultFieldWidgets: Record<string, FieldWidgetComponent> = {
     const code = value === undefined || value === null ? '' : String(value)
     return (
       <pre
-        className="overflow-x-auto rounded-md border border-input bg-muted p-3 text-sm"
-        dangerouslySetInnerHTML={{ __html: highlightToHtml(code) }}
-      />
+        className="th-code th-code--plaintext overflow-x-auto rounded-md border border-input bg-muted p-3 text-sm"
+        data-language="plaintext"
+      >
+        <code>{code}</code>
+      </pre>
     )
   },
   markdown: function DefaultMarkdownFieldWidget({ value }: FieldWidgetProps) {

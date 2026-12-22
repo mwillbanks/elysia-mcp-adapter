@@ -4,6 +4,7 @@ import {
   type DetailedTask,
   getMcpTaskContext,
   MCP_APPS_RESOURCE_MIME_TYPE,
+  MCP_DATA_LABELS_ID,
   type McpServerNotification,
   mcp,
   type TaskDurableCreateRequest,
@@ -524,15 +525,41 @@ describe('integrated Tasks', () => {
 
   test('acknowledges subscriptions before complete task snapshots and cleans up', async () => {
     const provider = new IntegrationTaskProvider()
-    const now = new Date().toISOString()
-    provider.tasks.set('observed', {
+    const now = '2026-07-28T00:00:00.000Z'
+    const _meta = { [MCP_DATA_LABELS_ID]: { schemes: { public: true, private: 'secret' } } }
+    const task = {
       taskId: 'observed',
-      status: 'working',
+      status: 'completed' as const,
       createdAt: now,
       lastUpdatedAt: now,
-      ttlMs: 60_000
+      ttlMs: 60_000,
+      result: { _meta, content: [{ type: 'text', text: 'done', _meta }] }
+    }
+    provider.tasks.set(task.taskId, task)
+    const app = new Elysia()
+      .use(
+        mcp({
+          extensions: {
+            tasks: { provider: Object.assign(provider, { create: async () => task }) },
+            dataLabels: { schemes: ['public', 'private'] }
+          }
+        })
+      )
+      .mcpTool('instant', () => 'done', { taskExecution: 'required' })
+    const created = await modernRpc(app, 'tools/call', {
+      name: 'instant',
+      _meta: {
+        'io.modelcontextprotocol/clientCapabilities': {
+          extensions: {
+            ...TASKS_CAPABILITY.extensions,
+            [MCP_DATA_LABELS_ID]: { schemes: ['public'] }
+          }
+        }
+      }
     })
-    const app = new Elysia().use(mcp({ extensions: { tasks: { provider } } }))
+    const expected = { schemes: { public: true } }
+    expect(created.body.result.result._meta[MCP_DATA_LABELS_ID]).toEqual(expected)
+    expect(created.body.result.result.content[0]._meta[MCP_DATA_LABELS_ID]).toEqual(expected)
     const response = await app.handle(
       new Request('http://localhost/mcp', {
         method: 'POST',
@@ -565,7 +592,9 @@ describe('integrated Tasks', () => {
     expect(first).toContain('"notifications/subscriptions/acknowledged"')
     expect(first).toContain('"io.modelcontextprotocol/subscriptionId":7')
     expect(second).toContain('"notifications/tasks"')
-    expect(second).toContain('"status":"working"')
+    expect(second).toContain('"status":"completed"')
+    expect(second).toContain('"text":"done"')
+    expect(second).not.toContain(MCP_DATA_LABELS_ID)
     expect(second).not.toContain('"task":')
     await reader.cancel()
     expect(provider.subscriptionClosed).toBe(true)

@@ -721,7 +721,7 @@ describe('Files draft on modern MCP', () => {
       .mcpTool('read-file', handler, { inputSchema: schema })
     const response = await call(app)
     expect(response.body.result.isError).toBeTrue()
-    expect(response.body.result.uploads).toBeUndefined()
+    expect(response.body.result._meta?.[MCP_FILES_EXTENSION_ID]).toBeUndefined()
     expect(handler).not.toHaveBeenCalled()
   })
 
@@ -748,9 +748,12 @@ describe('Files draft on modern MCP', () => {
       const headers = { authorization: 'Bearer alice' }
       const initial = await call(app, {}, headers)
       expect(initial.body.result).toMatchObject({
-        resultType: 'upload_required',
-        uploads: [{ fileId: 'in' }]
+        resultType: 'input_required',
+        requestState: expect.any(String),
+        _meta: { [MCP_FILES_EXTENSION_ID]: { uploads: [{ fileId: 'in' }] } }
       })
+      expect(initial.body.result).not.toHaveProperty('inputRequests')
+      expect(initial.body.result).not.toHaveProperty('uploads')
       expect(handler).not.toHaveBeenCalled()
       const requestState = initial.body.result.requestState
       const wrong = await call(app, { requestState }, { authorization: 'Bearer bob' })

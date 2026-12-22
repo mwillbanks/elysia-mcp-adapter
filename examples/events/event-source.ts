@@ -53,30 +53,40 @@ export class InMemoryEventHistory {
           nextPollMs
         }
       const project = typeof arguments_.project === 'string' ? arguments_.project : undefined
-      const cutoff = maxAgeMs === undefined ? undefined : this.#now() - maxAgeMs
-      const expired = this.#events.some(
-        (event) =>
-          event.sequence > position.sequence &&
-          (project === undefined || event.project === project) &&
-          cutoff !== undefined &&
-          Date.parse(event.timestamp) < cutoff
-      )
-      const eligible = this.#events.filter(
-        (event) =>
-          event.sequence > position.sequence &&
-          (project === undefined || event.project === project) &&
-          (cutoff === undefined || Date.parse(event.timestamp) >= cutoff)
-      )
+      const { expired, eligible } = this.#window(position.sequence, project, maxAgeMs)
       const events = eligible.slice(0, maxEvents).map((event) => this.#public(event))
-      const last = events.at(-1)?.cursor ?? cursor
+      const last = events.at(-1)?.cursor ?? (expired ? this.#cursor(this.#sequence) : cursor)
       return {
         events,
         cursor: last,
         truncated: expired,
+        ...this.#checkpoint(expired, eligible[0]),
         hasMore: eligible.length > events.length,
         nextPollMs
       }
     }
+  }
+
+  #checkpoint(expired: boolean, first?: { sequence: number }) {
+    return expired && first ? { replayStartCursor: this.#cursor(first.sequence - 1) } : {}
+  }
+
+  #window(sequence: number, project: string | undefined, maxAgeMs: number | undefined) {
+    const cutoff = maxAgeMs === undefined ? undefined : this.#now() - maxAgeMs
+    const expired = this.#events.some(
+      (event) =>
+        event.sequence > sequence &&
+        (project === undefined || event.project === project) &&
+        cutoff !== undefined &&
+        Date.parse(event.timestamp) < cutoff
+    )
+    const eligible = this.#events.filter(
+      (event) =>
+        event.sequence > sequence &&
+        (project === undefined || event.project === project) &&
+        (cutoff === undefined || Date.parse(event.timestamp) >= cutoff)
+    )
+    return { expired, eligible }
   }
 
   #cursor(sequence: number) {

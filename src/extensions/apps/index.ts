@@ -23,6 +23,8 @@ export type {
   McpAppsResourceCsp,
   McpAppsResourceListing,
   McpAppsResourceListingInput,
+  McpAppsDisplayMode,
+  McpAppsEntrypoint,
   McpAppsResourceMeta,
   McpAppsResourceMetadata,
   McpAppsResourceMimeType,

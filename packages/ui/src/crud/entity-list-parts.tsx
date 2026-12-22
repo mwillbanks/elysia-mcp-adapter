@@ -2,11 +2,13 @@ import {
   Fragment,
   createElement,
   useEffect,
+  useLayoutEffect,
+  useRef,
   useState,
   type ComponentType,
   type ReactNode
 } from 'react'
-import { useDebouncedValue, useMcpAllRows } from '../data/hooks.js'
+import { useMcpAllRows } from '../data/hooks.js'
 import { PresentationChrome } from './presentation.js'
 import { EntityDeleteDialog } from './entity-delete-dialog.js'
 import { EntityDetailView } from './entity-detail.js'
@@ -103,21 +105,24 @@ function DebouncedFilterInput({
   onCommit(value: string): void
   onInput(): void
 }) {
-  const [text, setText] = useState(value)
-  useEffect(() => {
-    setText(value)
-  }, [value])
-  const debounced = useDebouncedValue(text)
-  useEffect(() => {
-    if (debounced !== value) onCommit(debounced)
-  }, [debounced, value, onCommit])
+  const [draft, setDraft] = useState({ baseline: value, text: value })
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const commit = useRef(onCommit)
+  useLayoutEffect(() => {
+    commit.current = onCommit
+  }, [onCommit])
+  useLayoutEffect(() => () => clearTimeout(timer.current), [value])
+  if (draft.baseline !== value) setDraft({ baseline: value, text: value })
   return (
     <Input
       aria-label={`Filter ${arg}`}
       placeholder={arg.charAt(0).toUpperCase() + arg.slice(1)}
-      value={text}
+      value={draft.baseline === value ? draft.text : value}
       onInput={(e) => {
-        setText(e.currentTarget.value)
+        const text = e.currentTarget.value
+        setDraft({ baseline: value, text })
+        clearTimeout(timer.current)
+        if (text !== value) timer.current = setTimeout(() => commit.current(text), 250)
         onInput()
       }}
       className="!w-40 shrink-0"
@@ -164,10 +169,12 @@ function RelationListLink({
   )
 }
 
+const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })
+
 function money(value: unknown): string | undefined {
   const amount = typeof value === 'number' ? value : Number(value)
   if (!Number.isFinite(amount)) return undefined
-  return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount)
+  return usd.format(amount)
 }
 
 function statusClass(status: string): string {
