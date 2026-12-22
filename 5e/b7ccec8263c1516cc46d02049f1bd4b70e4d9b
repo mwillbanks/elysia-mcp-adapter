@@ -1,0 +1,29 @@
+package.json
+  s_4da6c9fe3c44b6::t_b763dc2d78af0d 3
+website/content/docs/releases/index.mdx
+  s_4da6c9fe3c44b6::t_b763dc2d78af0d 6
+website/content/docs/releases/0.7.1.mdx
+  s_4da6c9fe3c44b6::t_b763dc2d78af0d 1-15
+.intent/review-state.json
+  s_4da6c9fe3c44b6::t_b763dc2d78af0d 877,879,881-883,887,889,891-893,2169-2178
+website/content/docs/releases/meta.json
+  s_4da6c9fe3c44b6::t_b763dc2d78af0d 3
+.release-please-manifest.json
+  s_4da6c9fe3c44b6::t_b763dc2d78af0d 2
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "5eb7ccec8263c1516cc46d02049f1bd4b70e4d9b",
+  "prompts": {},
+  "sessions": {
+    "s_4da6c9fe3c44b6": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a29ad2-637d-79d2-80e5-f4d3a3d908cb",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Mike Willbanks <me@mike.engineer>"
+    }
+  }
+}
