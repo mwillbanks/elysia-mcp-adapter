@@ -1,0 +1,15 @@
+---
+title: Elysia MCP Adapter 0.7.1
+description: Route metadata, shared schema helpers, and SDK compatibility for skill reads.
+---
+
+Published December 21, 2026.
+
+## Added
+
+- Export `getMcpRouteMetadata(app)`, returning per-slot route schemas (`paramsSchema`, `querySchema`, `bodySchema`, `responseSchema`), the effective `inputMode`, and final post-collision tool names for route-backed tools. Also export the `McpToolDefinition` type from the core package root.
+- Export shared JSON Schema helpers from `@mwillbanks/elysia-mcp-adapter/schema` for UI consumers.
+
+## Fixed
+
+- Accept modern `skills/get` and `resources/directory/read` requests that omit `Mcp-Name`. Clients such as the official TypeScript SDK do not send it for these methods. A header that names another target is still rejected.
