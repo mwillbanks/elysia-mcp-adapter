@@ -874,23 +874,23 @@
       "evidence": ["website/content/docs/releases/0.7.0.mdx", "CHANGELOG.md"]
     },
     "source:website/content/docs/releases/index.mdx": {
-      "fingerprint": "646191f0a1629f9219688208f4ba23ddad567412bfced5d066f7a308b988c725",
+      "fingerprint": "48ffded090b12478e4f479e41fbae7f57b29a06945aa25a777e590841849985e",
       "snapshot": {
-        "website/content/docs/releases/index.mdx": "c80e2d2f5109938c2ae83474cb338082f4f084da54cbafa408b7bb84c8689a86"
+        "website/content/docs/releases/index.mdx": "3c56de058a9074c886ec7a39e88b6f33da539efb45f1497017b68b0087b74340"
       },
-      "head": "7d3b4f3d40f97a458387b61bd94d927bbd2203cd",
-      "outcome": "updated",
-      "reason": "Reviewed release archive navigation and links for every published adapter version.",
+      "head": "5ec01ba68ac9b66cb8497bc2276b53364d909621",
+      "outcome": "no-change",
+      "reason": "Release notes and navigation describe core 0.7.1 without changing skill instructions.",
       "evidence": ["website/content/docs/releases/index.mdx"]
     },
     "source:website/content/docs/releases/meta.json": {
-      "fingerprint": "f250fbb8e83768dabea6d4e19f9ebdca3e80bc7ab753841ff0e2e0aa5e9a441c",
+      "fingerprint": "e50c7e25c7b0f0095789ab1365c88fc46f6d055c27f22a0639148d27f1406dcb",
       "snapshot": {
-        "website/content/docs/releases/meta.json": "fbae99bf08ee0c62013a07aea74440c17d7b625106ed5e32cdac39d43419fe6f"
+        "website/content/docs/releases/meta.json": "921196c103ec0b6e837a2e626aa12ec5dbf64d56b3d933583ad35a92cb8a2629"
       },
-      "head": "7d3b4f3d40f97a458387b61bd94d927bbd2203cd",
-      "outcome": "updated",
-      "reason": "Reviewed release archive navigation and links for every published adapter version.",
+      "head": "5ec01ba68ac9b66cb8497bc2276b53364d909621",
+      "outcome": "no-change",
+      "reason": "Release notes and navigation describe core 0.7.1 without changing skill instructions.",
       "evidence": ["website/content/docs/releases/meta.json"]
     },
     "skill:packages/ui/skills/elysia-mcp-adapter-ui/SKILL.md": {
@@ -2166,6 +2166,16 @@
       "outcome": "no-change",
       "reason": "Scanner policy applies only to repository checks, not adapter usage.",
       "evidence": ["revet-scanner.toml"]
+    },
+    "source:website/content/docs/releases/0.7.1.mdx": {
+      "fingerprint": "848362908be095473f2ff92ba68d1334789d573b31771103314de7b29420c4e0",
+      "snapshot": {
+        "website/content/docs/releases/0.7.1.mdx": "c88400dbf3524d532b8becd6af7d9ebacbecef3390a05a77c9e40ba49bdb5910"
+      },
+      "head": "5ec01ba68ac9b66cb8497bc2276b53364d909621",
+      "outcome": "no-change",
+      "reason": "Release notes and navigation describe core 0.7.1 without changing skill instructions.",
+      "evidence": ["website/content/docs/releases/0.7.1.mdx"]
     }
   }
 }

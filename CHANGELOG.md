@@ -10,10 +10,12 @@ Notable changes to the Elysia MCP Adapter are documented here. Each published ve
 - Support optional event titles on the current Events Beta profile. Earlier approved revisions remain selectable.
 - Update the opt-in File Uploads draft. Clients must now read staged targets from `_meta["io.modelcontextprotocol/files"].uploads` on `input_required` instead of top-level `uploads` on `upload_required`.
 
+## [0.7.1] - 2026-12-21
+
 ### Added
 
 - Export `getMcpRouteMetadata(app)`, returning per-slot route schemas (`paramsSchema`, `querySchema`, `bodySchema`, `responseSchema`), the effective `inputMode`, and final post-collision tool names for route-backed tools. Also export the `McpToolDefinition` type from the core package root.
-- Add `@mwillbanks/elysia-mcp-adapter-ui`, an optional companion package for building MCP Apps, widgets, standalone apps, and schema-generated CRUD surfaces on top of this adapter. It ships runnable examples, website docs, and an Intent skill (`@mwillbanks/elysia-mcp-adapter-ui#elysia-mcp-adapter-ui`), and is wired into Release Please as an independent workspace package (no version bump yet).
+- Export shared JSON Schema helpers from `@mwillbanks/elysia-mcp-adapter/schema` for UI consumers.
 
 ### Fixed
 
