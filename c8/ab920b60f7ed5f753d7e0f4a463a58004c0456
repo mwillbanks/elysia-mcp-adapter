@@ -1,0 +1,162 @@
+website/content/docs/extensions/experimental/interceptors/configuration.mdx
+  s_9b402779d78170::t_f440fdafc41cb3 20-25
+package.json
+  s_9b402779d78170::t_4da45811d5bc92 84
+  s_9b402779d78170::t_dc3b7613024484 121,125,127,129
+  s_9b402779d78170::t_3d1c1446d4edff 85
+  s_9b402779d78170::t_ab82f58cf3aeee 27,34-35,101
+.fallowrc.json
+  s_9b402779d78170::t_534bab2f275ad3 38
+  s_9b402779d78170::t_e0be3104c9dc61 54-56
+  s_9b402779d78170::t_b039b15ab534c3 47-52
+src/extensions/interceptors/result-validation.ts
+  s_9b402779d78170::t_b039b15ab534c3 15
+  s_9b402779d78170::t_f440fdafc41cb3 16-22
+test/specification-governance.test.ts
+  s_9b402779d78170::t_5532fbf45df17d 19-30
+website/content/docs/extensions/specification-inventory.mdx
+  s_9b402779d78170::t_bae2be017b48e9 6,43-48,51-56,65,106,196
+  s_9b402779d78170::t_5532fbf45df17d 112-152
+  s_9b402779d78170::t_736c0fcca1b0ba 34
+  s_9b402779d78170::t_fb52b29722293e 199,203
+  s_9b402779d78170::t_2470352dfaf150 29,36
+website/content/docs/getting-started/quick-start.mdx
+  s_9b402779d78170::t_bae2be017b48e9 13,20
+  s_9b402779d78170::t_4d35b3fca657de 26
+skills/elysia-mcp-adapter/references/extensions.md
+  s_9b402779d78170::t_736c0fcca1b0ba 9-10
+packages/ui/package.json
+  s_9b402779d78170::t_117d3cfe32a243 98
+  s_9b402779d78170::t_137564097b5e6b 125
+src/extensions/interceptors/types.ts
+  s_9b402779d78170::t_b039b15ab534c3 10,79-83,85-89
+website/content/docs/getting-started/migration-elysia-2.mdx
+  s_9b402779d78170::t_8ad8e6f0052235 58,63,67
+  s_9b402779d78170::t_bae2be017b48e9 35,41,48,166,223
+  s_9b402779d78170::t_afbe387fcb98e1 8
+src/extensions/governance.ts
+  s_9b402779d78170::t_b039b15ab534c3 712,731,762,768,851,863,875
+  s_9b402779d78170::t_5532fbf45df17d 717-718
+  s_9b402779d78170::t_fb52b29722293e 68,70,76,78,84,86,92,94,135,137,208,210,372,374
+  s_9b402779d78170::t_bae2be017b48e9 246-247,251-253,255,260-262,264,269-288,711,713,719,721-722,724,728,730,733,737-745,748,847-848,852-854,857,859-860,864-870
+  s_9b402779d78170::t_f440fdafc41cb3 746-747
+  s_9b402779d78170::t_b3b3cb5ec65363 245,248-250,254,256-259,263,265-268,710,714-716,720,723,725-727,729,732,734-736,849-850,855-856,858,861-862
+src/extensions/manifest.ts
+  s_9b402779d78170::t_fb52b29722293e 341,343-354,364,538,540,550,552,562,564,574,576,610,612,622,624,646,648,802,804,944,946,981,983
+website/package.json
+  s_9b402779d78170::t_a4601e09b67123 18-20,22-25,28-29,38-40,43
+scripts/check-packed-ui-consumer.ts
+  s_9b402779d78170::t_117d3cfe32a243 70,72
+  s_9b402779d78170::t_3d1c1446d4edff 71
+  s_9b402779d78170::t_bae2be017b48e9 68-69
+_artifacts/skill_spec.md
+  s_9b402779d78170::t_534bab2f275ad3 14
+website/content/docs/core-concepts/language-preference.mdx
+  s_9b402779d78170::t_f440fdafc41cb3 7,46
+  s_9b402779d78170::t_799d1bb8bf487a 47
+packages/ui/src/server/register.ts
+  s_9b402779d78170::t_8d2837ca40c757 184,209,242,276
+  s_9b402779d78170::t_5532fbf45df17d 130-134
+  s_9b402779d78170::t_6833ab82faf33d 247-248
+test/upstream-inventory.test.ts
+  s_9b402779d78170::t_b039b15ab534c3 262
+  s_9b402779d78170::t_bae2be017b48e9 100
+  s_9b402779d78170::t_22ee99db31d6f2 66-69,72-73,75,88,103
+scripts/check-elysia2-examples.ts
+  s_9b402779d78170::t_6428b314fc83ba 84-87,94-99,113-119
+  s_9b402779d78170::t_bae2be017b48e9 9
+  s_9b402779d78170::t_cfeb5487605545 77-83
+.github/workflows/ci.yml
+  s_9b402779d78170::t_117d3cfe32a243 41
+  s_9b402779d78170::t_d916e808ae1470 32,43
+website/.fallowrc.json
+  s_9b402779d78170::t_f440fdafc41cb3 1
+test/experimental-wp6a.test.ts
+  s_9b402779d78170::t_954f8e40fac52b 838-841
+  s_9b402779d78170::t_f440fdafc41cb3 771-837,842-846
+.intent/review-state.json
+  s_9b402779d78170::t_bd6a5471a13c1b 6,8,29-30,35,71
+  s_9b402779d78170::t_dd98b27e95e42e 9-11,15,23,25,27-28,50,52-54,58,66,68,70,76,78,80-82,86,88,90-92,96,98,100,102,223,225,227-229,243,245,247-249,400,402,404,406,423,425,427,429,604-605,610,612,614-616,620,622,624-626,630,632,634-636,640,642,644-646,650,652,654-656,721,723,725,727,744,746,748-750,891,904,907,909,1393,1395,1397-1399,2173-2181
+  s_9b402779d78170::t_db4d5b23a28271 103,407,430,728,751,910,2182
+  s_9b402779d78170::t_35590db182c5a9 33,37,72-73,600,602,606-607
+src/extensions/interceptors/definition-validation.ts
+  s_9b402779d78170::t_f440fdafc41cb3 8-9
+  s_9b402779d78170::t_b039b15ab534c3 5
+packages/ui/src/server/inspect.ts
+  s_9b402779d78170::t_8d2837ca40c757 21,35
+website/src/lib/extension-docs.test.ts
+  s_9b402779d78170::t_f440fdafc41cb3 88
+website/content/docs/extensions/experimental/interceptors/index.mdx
+  s_9b402779d78170::t_f440fdafc41cb3 6
+src/extensions/interceptors/runtime.ts
+  s_9b402779d78170::t_f440fdafc41cb3 197-198,313-317
+  s_9b402779d78170::t_b039b15ab534c3 195-196,199,310-312
+  s_9b402779d78170::t_59ba2b836311e7 318
+examples/ui-admin/server.ts
+  s_9b402779d78170::t_90e82dee28c824 100
+  s_9b402779d78170::t_8d2837ca40c757 169,181,186,199,220,232,237,250
+website/content/docs/getting-started/installation.mdx
+  s_9b402779d78170::t_bae2be017b48e9 20,27
+  s_9b402779d78170::t_8ad8e6f0052235 74
+skills/elysia-mcp-adapter/references/elysia-migration.md
+  s_9b402779d78170::t_8ad8e6f0052235 6,28,30-31
+  s_9b402779d78170::t_bae2be017b48e9 19,35,39
+scripts/check-packed-consumer.ts
+  s_9b402779d78170::t_bae2be017b48e9 14,34,63,67,71-72,78-79,121-122,124
+website/content/docs/api-reference/route-backed-tools.mdx
+  s_9b402779d78170::t_bae2be017b48e9 67
+.github/workflows/docs.yml
+  s_9b402779d78170::t_76ab8623379872 39
+.github/workflows/publish-ui.yml
+  s_9b402779d78170::t_d20f1cb0a2b4ce 33
+.github/workflows/release.yml
+  s_9b402779d78170::t_9280ca5814ab9a 99
+CHANGELOG.md
+  s_9b402779d78170::t_6ac5fee8f87d86 7-10,13
+README.md
+  s_9b402779d78170::t_d68d23fd90d071 37,44,48,245,326-328
+bun.lock
+  s_9b402779d78170::t_3ddb8876624a04 9,22,24,73-74,76,132,193,204,221-223,237,239,241,243,245,247,249,251,253,255,257,263,299,301,309,311,313,315,317,319,321,323,347,351,353,361,363,365,367,369,371,373,375,377,379,381,383,387,395,397,403,407,411,415,419,423,441,451-452,495-496,501,515,521,523,533,535,537,543,633,641,645,649,653,655,657,681,687,691,697,717,765,769,771,773,775,795,811,813
+examples/apps-react/README.md
+  s_9b402779d78170::t_1ca008f5001706 5,18
+examples/apps-vanilla/README.md
+  s_9b402779d78170::t_b7e8db160fea7a 5,18
+examples/auth/README.md
+  s_9b402779d78170::t_ccd7c23448e2d9 5,18
+examples/auth/package.json
+  s_9b402779d78170::t_69a8b965e9ac60 13-14,16
+examples/core/README.md
+  s_9b402779d78170::t_15a46234148f56 5,18
+examples/elysia-2/README.md
+  s_9b402779d78170::t_bf6759f246ccf0 3-4,17,38-39,46-47
+examples/events/README.md
+  s_9b402779d78170::t_c95ca84306ec2c 5,18
+examples/experimental/README.md
+  s_9b402779d78170::t_584d38503ae280 5,18
+examples/skills/README.md
+  s_9b402779d78170::t_5bcb0e26304dc5 5,18
+examples/tasks/README.md
+  s_9b402779d78170::t_7871eba0cfdb06 5,18
+examples/tasks/package.json
+  s_9b402779d78170::t_fdca175af1f76b 13
+skills/elysia-mcp-adapter/SKILL.md
+  s_9b402779d78170::t_2406f1de03a628 26
+website/bun.lock
+  s_9b402779d78170::t_9b70f82c7b3f08 8-10,12-15,18-19,28-30,33,40,42,44,46,48,50,52,54,56,58,60,62,66,68,70,76,78,80,82,88,104,106,108,110,112,116,118,120,122,124,126,128,130,132,134,136,138,140,142,144,146,148,150,186,188,190,192,194,196,200,202,204,206,208,210,212,214,216,218,222,290,292,294,298,308,312,316,364,368,372,398,408,410,412,414,430,438,450,456,490,492,526,610,612,628,638,668,678,680,692,696,698,728,730,742,750,756,762-767
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c8ab920b60f7ed5f753d7e0f4a463a58004c0456",
+  "prompts": {},
+  "sessions": {
+    "s_9b402779d78170": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2be8f-eb8d-7503-9433-1b36aa48f118",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Mike Willbanks <me@mike.engineer>"
+    }
+  }
+}
