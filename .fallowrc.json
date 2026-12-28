@@ -1,7 +1,6 @@
 {
   "$schema": "https://raw.githubusercontent.com/fallow-rs/fallow/main/schema.json",
   "entry": [
-    "content/docs/**/*.mdx",
     "examples/apps-react/app.tsx",
     "examples/apps-react/build.ts",
     "examples/apps-react/index.html",
@@ -36,6 +35,7 @@
   ],
   "ignorePatterns": ["website/**", "examples/elysia-2/**"],
   "ignoreDependencies": [
+    "@typescript/typescript6",
     "@mwillbanks/bun-revet-scanner",
     "@mwillbanks/elysia-mcp-adapter",
     "bun-plugin-tailwind",
@@ -44,10 +44,16 @@
     "elysia"
   ],
   "ignoreUnresolvedImports": ["./dist/index.html"],
+  "overrides": [
+    {
+      "files": ["src/extensions/server-card/types.ts", "src/extensions/tasks/types.ts"],
+      "rules": { "deprecated-export-in-use": "off" }
+    }
+  ],
   "rules": {
-    "unused-files": "error",
-    "unused-exports": "error",
-    "unused-types": "error",
+    "unused-file": "error",
+    "unused-export": "error",
+    "unused-type": "error",
     "unused-dependency": "error",
     "unlisted-dependency": "error",
     "circular-dependency": "error",

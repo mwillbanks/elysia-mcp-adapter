@@ -5,7 +5,7 @@ icon: ArrowRightLeft
 ---
 
 The adapter supports Elysia `^1.4.0` and `^2.0.0-rc.5` through the same package and import path.
-Use Node.js `>=22.18` with either version. The Elysia 2 Bun examples were qualified with Bun `1.4.4`; use that version or later for those examples.
+Use Node.js `>=22.18` with either version. The Elysia 2 Bun examples were qualified with Bun `1.5.0`; use that version or later for those examples.
 The Node.js requirement applies to both Elysia versions and raises the previous `20.11` minimum.
 
 Choose **Elysia version** in the navigation to save your default.
@@ -32,20 +32,20 @@ Inspect the full application diff before upgrading Elysia.
 
 ## Update dependencies
 
-Pin Elysia `2.0.0-rc.6` after codemod migration so the dependency graph stays reproducible.
+Pin Elysia `2.0.0-rc.13` after codemod migration so the dependency graph stays reproducible.
 
 <ElysiaVersions>
 <ElysiaVersion value="1">
 
 ```bash
-bun add elysia@1.4.32 @mwillbanks/elysia-mcp-adapter
+bun add elysia@1.4.34 @mwillbanks/elysia-mcp-adapter
 ```
 
 </ElysiaVersion>
 <ElysiaVersion value="2">
 
 ```bash
-bun add elysia@2.0.0-rc.6 @mwillbanks/elysia-mcp-adapter
+bun add elysia@2.0.0-rc.13 @mwillbanks/elysia-mcp-adapter
 ```
 
 </ElysiaVersion>
@@ -55,16 +55,16 @@ Use companion plugins from the matching release line.
 
 | Integration   | Elysia 1                         | Elysia 2                           |
 | ------------- | -------------------------------- | ---------------------------------- |
-| OpenAPI       | `@elysiajs/openapi@1.4.17`       | `@elysia/openapi@2.0.0-rc.1`       |
+| OpenAPI       | `@elysiajs/openapi@1.4.17`       | `@elysia/openapi@2.0.0-rc.2`       |
 | Bearer        | `@elysiajs/bearer@1.4.4`         | `@elysia/bearer@2.0.0-rc.0`        |
 | OpenTelemetry | `@elysiajs/opentelemetry@1.4.11` | `@elysia/opentelemetry@2.0.0-rc.0` |
 
 The Elysia 2 OpenAPI RC also requires a visible `typebox` dependency, which its package does not declare.
-Qualification used `typebox@1.4.7` with Bun's hoisted linker in isolated consumers.
+Qualification used `typebox@1.4.13` with Bun's hoisted linker in isolated consumers.
 Install both explicitly when using that RC:
 
 ```bash
-bun add @elysia/openapi@2.0.0-rc.1 typebox@1.4.7
+bun add @elysia/openapi@2.0.0-rc.2 typebox@1.4.13
 bun install --linker hoisted
 ```
 
@@ -163,7 +163,7 @@ Inspect advertised MCP inputs and outputs, including schemas introduced by macro
 Explicit `mcp.inputSchema`, `mcp.outputSchema`, and `mapJsonSchema` remain available.
 
 Early Elysia 1.4 releases without macro introspection, including `1.4.0`, conservatively retain inherited `mcp: false` when a descendant opts in.
-Use `1.4.32` or `2.0.0-rc.6` for local override precedence.
+Use `1.4.34` or `2.0.0-rc.13` for local override precedence.
 
 The qualified Elysia 2 fixture returned plain strings without a `Content-Type` header.
 Set an explicit response MIME type for route-backed text when your runtime omits it.
@@ -220,7 +220,7 @@ Elysia 2's build-time AOT compiler is a separate application build configuration
 Run discovery, schema, and authorization checks against the generated artifact before deploying an AOT build.
 Keep the adapter installed in the app so explicit registrations and extension providers execute at runtime.
 
-The packed Bun AOT fixture checks hidden-route exclusions and protected-route authorization with Elysia `2.0.0-rc.6`.
+The packed Bun AOT fixture checks hidden-route exclusions and protected-route authorization with Elysia `2.0.0-rc.13`.
 This qualifies those discovery and authorization paths; verify your own generated application and enabled extensions.
 
 See [Elysia AOT](https://next.elysiajs.com/patterns/aot/) for the build plugin and runtime targets.

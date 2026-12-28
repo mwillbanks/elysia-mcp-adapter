@@ -16,6 +16,18 @@ describe('MCP specification authority', () => {
     expect(isMcpServerSpecificationEligible(tasks)).toBe(true)
   })
 
+  test('preserves the released wire format across transport and future core proposals', () => {
+    const { transportModel, typedResults, sdkExtensionPoints, cveAuthority } =
+      MCP_SPECIFICATION_INVENTORY
+    expect(transportModel).toMatchObject({ approval: 'accepted', disposition: 'implemented' })
+    expect(typedResults).toMatchObject({ approval: 'unapproved', disposition: 'inventory' })
+    expect(isMcpServerSpecificationEligible(typedResults)).toBe(true)
+    for (const external of [sdkExtensionPoints, cveAuthority]) {
+      expect(external.approval).toBe('accepted')
+      expect(isMcpServerSpecificationEligible(external)).toBe(false)
+    }
+  })
+
   test('distinguishes Beta maturity from an approved wire revision', () => {
     const { tasks, skills, serverCard } = MCP_EXTENSION_SUPPORT
     for (const support of [tasks, skills, serverCard]) expect(support.maturity).toBe('beta')

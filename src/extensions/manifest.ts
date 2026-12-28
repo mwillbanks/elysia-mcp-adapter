@@ -338,8 +338,20 @@ export const MCP_EXTENSION_SUPPORT = {
   },
   interceptors: {
     identifier: 'io.modelcontextprotocol/interceptors',
-    current: '07c89a24879eb2231e2afb72942643ebc8dfe485',
+    current: '5ce90487d0b476b3a5da8c02812ba309bed5add1',
     versions: {
+      '5ce90487d0b476b3a5da8c02812ba309bed5add1': {
+        status: 'experimental',
+        includedAt: '2026-12-28',
+        source: {
+          repository: 'https://github.com/modelcontextprotocol/experimental-ext-interceptors',
+          revision: '5ce90487d0b476b3a5da8c02812ba309bed5add1',
+          path: 'docs/sep.md',
+          sha256: '935f21220c39d811f984eac592969e25f264d0397bff82f00c6225d71e283d0c'
+        }
+      }
+    },
+    historicalDrafts: {
       '07c89a24879eb2231e2afb72942643ebc8dfe485': {
         status: 'experimental',
         includedAt: '2026-11-05',
@@ -349,9 +361,7 @@ export const MCP_EXTENSION_SUPPORT = {
           path: 'docs/sep.md',
           sha256: '0f37696aaa74f269aa5cdb1e1048fa243d9d5c1cf5c400490d92606817af74c2'
         }
-      }
-    },
-    historicalDrafts: {
+      },
       faf1583a9c1b3d059043b191bd21fd44d65049a7: {
         status: 'experimental',
         includedAt: '2026-10-22',
@@ -525,9 +535,9 @@ export const MCP_EXTENSION_LATEST_REVIEWED = {
     availability: 'reviewed',
     source: {
       repository: 'https://github.com/modelcontextprotocol/modelcontextprotocol',
-      revision: '1f91d4918d3ac1bcba1ecfa06832c2ef1429994c',
+      revision: 'dcf4f11c25ada31a703bfc43021cf1b7ea087745',
       path: 'schema/2026-07-28/schema.ts',
-      sha256: '862681b71ee6323250ee47741796e6c7503c1649bfdaa303748fb39323028464'
+      sha256: '9e562041dfefccfaa0aefc409238880f9fbb0ccf469b61d8a663fb419c14455e'
     }
   },
   coreDraftTypeScriptSchema: {
@@ -537,9 +547,9 @@ export const MCP_EXTENSION_LATEST_REVIEWED = {
     availability: 'reviewed',
     source: {
       repository: 'https://github.com/modelcontextprotocol/modelcontextprotocol',
-      revision: '43e2083f8df5ee10b3d07ead4b63a358d4b84200',
+      revision: 'dcf4f11c25ada31a703bfc43021cf1b7ea087745',
       path: 'schema/draft/schema.ts',
-      sha256: 'f39b6b00de6ab5d9144a8235979caebec761f8baa2ca29f76238a73b1643638f'
+      sha256: '8233618adbe9856d2bdef5f3132cae87017642f9d17b2a5b6367349cdb6b041f'
     }
   },
   coreSchema: {
@@ -549,9 +559,9 @@ export const MCP_EXTENSION_LATEST_REVIEWED = {
     availability: 'reviewed',
     source: {
       repository: 'https://github.com/modelcontextprotocol/modelcontextprotocol',
-      revision: '1f91d4918d3ac1bcba1ecfa06832c2ef1429994c',
+      revision: 'dcf4f11c25ada31a703bfc43021cf1b7ea087745',
       path: 'schema/2026-07-28/schema.json',
-      sha256: '2e3a8972df2154523045cd33e388f8856b3505cbcd7d38d048f3cd3cf6c5d937'
+      sha256: '5f1f428cc8902fd3c3ecacf35dba3c1befe968a37767cc5e25d035764981f039'
     }
   },
   coreTools: {
@@ -561,9 +571,9 @@ export const MCP_EXTENSION_LATEST_REVIEWED = {
     availability: 'reviewed',
     source: {
       repository: 'https://github.com/modelcontextprotocol/modelcontextprotocol',
-      revision: '1f91d4918d3ac1bcba1ecfa06832c2ef1429994c',
+      revision: 'dcf4f11c25ada31a703bfc43021cf1b7ea087745',
       path: 'docs/specification/2026-07-28/server/tools.mdx',
-      sha256: 'ca28866c854b8551366bfd0a13c28f6c4e12b5ecde7eb08e019f4b6e2a3fb19d'
+      sha256: 'f3921454c94c62268706ad0cd753c90c89ef1e3d29987e206ca43e0e4fe4852d'
     }
   },
   coreMrtr: {
@@ -597,9 +607,9 @@ export const MCP_EXTENSION_LATEST_REVIEWED = {
     availability: 'reviewed',
     source: {
       repository: 'https://github.com/modelcontextprotocol/modelcontextprotocol',
-      revision: '1f91d4918d3ac1bcba1ecfa06832c2ef1429994c',
+      revision: 'dcf4f11c25ada31a703bfc43021cf1b7ea087745',
       path: 'schema/draft/schema.json',
-      sha256: 'e6c5d79d018b40b14750ec9936fc20b6f3ce6305d4ee9be4e53b30d33f0d1e72'
+      sha256: '1a6f9a8b5f21b83a9d076b10101c4d2bf8e1e052ad9b086e2f8631dcfe1df451'
     }
   },
   coreBasic: {
@@ -609,9 +619,9 @@ export const MCP_EXTENSION_LATEST_REVIEWED = {
     availability: 'reviewed',
     source: {
       repository: 'https://github.com/modelcontextprotocol/modelcontextprotocol',
-      revision: '1f91d4918d3ac1bcba1ecfa06832c2ef1429994c',
+      revision: 'dcf4f11c25ada31a703bfc43021cf1b7ea087745',
       path: 'docs/specification/2026-07-28/basic/index.mdx',
-      sha256: 'e1f3123004ee075a4fc835277ea1ba24442eb953ee89977ff6e4273c517ba0c2'
+      sha256: '274e405d220d3a9a93e81fc787f7518ae942d0499390cd31b0e23a9206771c4a'
     }
   },
   coreVersioning: {
@@ -633,9 +643,9 @@ export const MCP_EXTENSION_LATEST_REVIEWED = {
     availability: 'reviewed',
     source: {
       repository: 'https://github.com/modelcontextprotocol/modelcontextprotocol',
-      revision: '1f91d4918d3ac1bcba1ecfa06832c2ef1429994c',
+      revision: 'dcf4f11c25ada31a703bfc43021cf1b7ea087745',
       path: 'docs/specification/2026-07-28/basic/transports/streamable-http.mdx',
-      sha256: '7e3219370e5921c0ad4e4ccc4c1d2f3648ad6820516491a5bd4f0471940824c9'
+      sha256: 'c51ecfeb62b154f300c19598b14a1949c88ea97358368da56a57cc54cfdc0562'
     }
   },
   coreCancellation: {
@@ -789,9 +799,9 @@ export const MCP_EXTENSION_LATEST_REVIEWED = {
     availability: 'reviewed',
     source: {
       repository: 'https://github.com/modelcontextprotocol/modelcontextprotocol',
-      revision: '1f91d4918d3ac1bcba1ecfa06832c2ef1429994c',
+      revision: 'dcf4f11c25ada31a703bfc43021cf1b7ea087745',
       path: 'docs/specification/2026-07-28/client/elicitation.mdx',
-      sha256: '8d06a9999ecf4df190bae80a69727410008a2ab80c7a4f2694b981ce167cdf32'
+      sha256: 'a57c657df84629da0d9729f14f0efe4b1851421c60b9518c4174f9abce8c5469'
     }
   },
   tasksStable: {
@@ -931,9 +941,9 @@ export const MCP_EXTENSION_LATEST_REVIEWED = {
     availability: 'reviewed',
     source: {
       repository: 'https://github.com/modelcontextprotocol/experimental-ext-interceptors',
-      revision: '07c89a24879eb2231e2afb72942643ebc8dfe485',
+      revision: '5ce90487d0b476b3a5da8c02812ba309bed5add1',
       path: 'docs/sep.md',
-      sha256: '0f37696aaa74f269aa5cdb1e1048fa243d9d5c1cf5c400490d92606817af74c2'
+      sha256: '935f21220c39d811f984eac592969e25f264d0397bff82f00c6225d71e283d0c'
     }
   },
   variants: {
@@ -968,9 +978,9 @@ export const MCP_EXTENSION_LATEST_REVIEWED = {
     availability: 'reviewed',
     source: {
       repository: 'https://github.com/modelcontextprotocol/experimental-ext-tool-annotations',
-      revision: '427b71649ba06333fc8e1b09ea70d30aa097f603',
+      revision: 'eb074fab4a0014e56cc3eaa091fe6626937e73ea',
       path: 'README.md',
-      sha256: '1592fd481e4ba269f6b7e901e46a85d474f451fab862dec31ec89d068590d483'
+      sha256: '91f878aa49863a9666e0b24024d53509bf548ba605f1f0a57946fd0fe84c71f5'
     }
   },
   events: {

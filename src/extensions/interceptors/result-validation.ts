@@ -12,7 +12,14 @@ export function normalizeInterceptorResult(
   assertResultEnvelope(candidate, definition, phase)
   assertResultMetadata(candidate)
   if (definition.type === 'validation') assertValidationResult(candidate)
-  else assertMutationResult(candidate)
+  else if (definition.type === 'mutation') assertMutationResult(candidate)
+  else if (
+    typeof candidate.recorded !== 'boolean' ||
+    ['payload', 'modified', 'valid', 'suggestions', 'severity', 'messages'].some(
+      (key) => key in candidate
+    )
+  )
+    throw new TypeError('Sink result is invalid')
   return structuredClone({
     ...candidate,
     interceptor: definition.name,

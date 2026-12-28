@@ -17,7 +17,12 @@ The adapter does not discover or contact external interceptor services. Keep sec
 
 ## Current invocation contract
 
-`current` selects `07c89a24879eb2231e2afb72942643ebc8dfe485`. Replace the superseded
+Use `type: "sink"` to receive an isolated copy of the final payload after successful validation and mutation. The chain dispatches sinks in parallel without waiting. A blocked operation dispatches none. Sink failures and timeouts never block delivery, even with `failOpen: false`. Do not use audit mode or return payload changes.
+
+Return `{ recorded: true }` to acknowledge acceptance, not downstream completion. Return `{ recorded: false }` if the sink did not record the event. Direct `interceptor/invoke` calls return this acknowledgment with the interceptor name, type, and phase.
+
+`current` selects `5ce90487d0b476b3a5da8c02812ba309bed5add1`. Replace the superseded
+`07c89a24879eb2231e2afb72942643ebc8dfe485`,
 `faf1583a9c1b3d059043b191bd21fd44d65049a7` and `b60459844cc95f2170297ebe1c84b7de8b752953`
 selectors with `current`. The current draft keeps the same list and invocation messages and
 leaves chain orchestration with the invoker.

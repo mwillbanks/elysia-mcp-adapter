@@ -11,7 +11,7 @@ frontmatter and tree when a mapped page moves or when another page replaces it.
 When the existing guidance still applies, record the evidence and the reason
 through Intent's maintainer review.
 
-Use the installed Intent 0.5.6 CLI from the package root. Run
+Use the installed Intent 0.5.7 CLI from the package root. Keep `@typescript/typescript6` available for Intent to check skill code blocks. The project compiler remains TypeScript 7. Run
 `node node_modules/@tanstack/intent/dist/cli.mjs maintainer review --json`
 and inspect the pending items. Keep the resolved outcomes in
 `.intent/review-state.json` with the reviewed changes. CI runs

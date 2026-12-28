@@ -127,7 +127,11 @@ function injectHtml(surface: Surface, manifest: McpUiManifest): string {
     .replaceAll(MCP_UI_SURFACE_PLACEHOLDER, () => jsonScript('data-mcp-ui-surface', surface.id))
 }
 
-function registryHas(app: Elysia, kind: 'tools' | 'resources', key: string): boolean {
+function registryHas(
+  app: typeof Elysia.prototype,
+  kind: 'tools' | 'resources',
+  key: string
+): boolean {
   try {
     return getMcpRegistry(app as never)[kind].has(key)
   } catch {
@@ -177,7 +181,7 @@ function planStandalone(
 }
 
 function registerOpener(
-  app: Elysia,
+  app: typeof Elysia.prototype,
   config: McpAppConfig,
   openerTool: string,
   openerSurface: Surface
@@ -202,7 +206,7 @@ function registerOpener(
 }
 
 function registerSurface(
-  app: Elysia,
+  app: typeof Elysia.prototype,
   config: McpAppConfig,
   surface: Surface,
   resolvePrincipal: RegisterMcpAppOptions['resolvePrincipal']
@@ -235,12 +239,13 @@ function registerSurface(
 }
 
 function registerStandaloneRoutes(
-  app: Elysia,
+  app: typeof Elysia.prototype,
   plan: StandalonePlan,
   resolvePrincipal: RegisterMcpAppOptions['resolvePrincipal']
 ): void {
   const { basePath, indexSurface, standaloneConfig } = plan
-  const serveStandalone = async ({ request }: { request: Request }) => {
+  const serveStandalone = async ({ request }: { request?: Request }) => {
+    if (!request) throw new TypeError('Standalone UI requires an HTTP request')
     const context = {
       request,
       uri: indexSurface.uri,
@@ -268,7 +273,7 @@ function registerStandaloneRoutes(
  * untouched instead of being silently overwritten.
  */
 export function registerMcpApp(
-  app: Elysia,
+  app: typeof Elysia.prototype,
   def: McpAppDefinition,
   options: RegisterMcpAppOptions
 ): RegisterMcpAppResult {

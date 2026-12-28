@@ -63,16 +63,16 @@ const expectedLatestKeys = [
 ] as const
 
 const expectedDigests: Record<string, string> = {
-  coreTypeScriptSchema: '862681b71ee6323250ee47741796e6c7503c1649bfdaa303748fb39323028464',
-  coreDraftTypeScriptSchema: 'f39b6b00de6ab5d9144a8235979caebec761f8baa2ca29f76238a73b1643638f',
-  coreSchema: '2e3a8972df2154523045cd33e388f8856b3505cbcd7d38d048f3cd3cf6c5d937',
-  coreTools: 'ca28866c854b8551366bfd0a13c28f6c4e12b5ecde7eb08e019f4b6e2a3fb19d',
+  coreTypeScriptSchema: '9e562041dfefccfaa0aefc409238880f9fbb0ccf469b61d8a663fb419c14455e',
+  coreDraftTypeScriptSchema: '8233618adbe9856d2bdef5f3132cae87017642f9d17b2a5b6367349cdb6b041f',
+  coreSchema: '5f1f428cc8902fd3c3ecacf35dba3c1befe968a37767cc5e25d035764981f039',
+  coreTools: 'f3921454c94c62268706ad0cd753c90c89ef1e3d29987e206ca43e0e4fe4852d',
   coreMrtr: '21f75d07cab088bd283cbca0d815dd4ff09a89f8b417189007b0acbecb8b2721',
   coreAuthorization: '65ebc52e39d22886327e69fe3a4c2d3e310e61c5b57627bcaf443353f50f026e',
-  coreDraftSchema: 'e6c5d79d018b40b14750ec9936fc20b6f3ce6305d4ee9be4e53b30d33f0d1e72',
-  coreBasic: 'e1f3123004ee075a4fc835277ea1ba24442eb953ee89977ff6e4273c517ba0c2',
+  coreDraftSchema: '1a6f9a8b5f21b83a9d076b10101c4d2bf8e1e052ad9b086e2f8631dcfe1df451',
+  coreBasic: '274e405d220d3a9a93e81fc787f7518ae942d0499390cd31b0e23a9206771c4a',
   coreVersioning: 'c243faf00ae732e5ebd1506262bc228d9d39921302d5ee353104ce3c7bce2c7b',
-  coreStreamableHttp: '7e3219370e5921c0ad4e4ccc4c1d2f3648ad6820516491a5bd4f0471940824c9',
+  coreStreamableHttp: 'c51ecfeb62b154f300c19598b14a1949c88ea97358368da56a57cc54cfdc0562',
   coreCancellation: '396030784a4af9b734a1c8d4faed13b31077e4a3a1f03c9c1f2048ec52794ba4',
   coreProgress: '3279f42c61caf3f7716cea9266cbb1ece6b69f3ece2e065038494704745a76e4',
   coreSubscriptions: '8333cbc3280cad293e96b4a20c3200face8e185ebf58f1c4a51c35bb96654abd',
@@ -85,7 +85,7 @@ const expectedDigests: Record<string, string> = {
   coreLogging: '4e77ec3257e07ad69bfd6ed902771f14d6498b60fe6c9c325b8ff4bfc35647a6',
   coreRoots: '016aea34d76ccce86a82509dbf2699833bb8547bde5b3f4a8eb086dfd26a9ba2',
   coreSampling: 'cada5cb7051a368165ccd25f107c11eb64552567327fe631b7991e6e668f24ec',
-  coreElicitation: '8d06a9999ecf4df190bae80a69727410008a2ab80c7a4f2694b981ce167cdf32',
+  coreElicitation: 'a57c657df84629da0d9729f14f0efe4b1851421c60b9518c4174f9abce8c5469',
   tasksStable: '6e1814a57d2adc9082f40c5b61a76f07c27de85c98ee30dd1ea9cf3f0bc885e2',
   tasksDraft: 'a4dbc90dcefdec69481cbbd24c19ad6a9747f482a3e4f41109d243b7a64ff8fa',
   authEnterprise: '4e603853161fa8bf0e49c07497437fc36c5078a2c40c9c87cb7ff244d09349ce',
@@ -97,10 +97,10 @@ const expectedDigests: Record<string, string> = {
   serverCard: '8d17e2236f975a55d06ec2e6ff38f888fe656d51550e0ee4714ead8c3f610128',
   serverCardFinalSep: 'b7691eee6daa21f0b556e48f83b73f9cc8e61e9ea2da17c1aaf3aa169b348461',
   serverCardDiscovery: 'e402dc9cf1247766fbc6988418ba5fdd558dbda9c84e9e007277cbb78b159f18',
-  interceptors: '0f37696aaa74f269aa5cdb1e1048fa243d9d5c1cf5c400490d92606817af74c2',
+  interceptors: '935f21220c39d811f984eac592969e25f264d0397bff82f00c6225d71e283d0c',
   variants: 'acb459c128b2b26af772f878919c40d7a7a0c23d364c594c08cf01e733b95d15',
   variantsRepository: 'dca88077d719d5c8d55fa128234a05d013f9bff3775005bdf2478d2752f57af6',
-  toolAnnotations: '1592fd481e4ba269f6b7e901e46a85d474f451fab862dec31ec89d068590d483',
+  toolAnnotations: '91f878aa49863a9666e0b24024d53509bf548ba605f1f0a57946fd0fe84c71f5',
   events: '74017734d41291fefc02a074bae4c345e97e532650bc969a4bf414f02348e608',
   triggersEvents: '4a3f75a1db48d99f7baa38f4a0129ec5876dcf81935f5ab7bf43715016491f59',
   standardWebhooks: '4b48a873bf19e2cc3235321afb88bde51647f6e0c08d367c4f134182cf18fef7',
@@ -259,7 +259,7 @@ describe('upstream extension inventory', () => {
 
   test('records current upstream review state without inventing extension contracts', () => {
     expect(MCP_EXTENSION_LATEST_REVIEWED.coreSchema.source.revision).toBe(
-      '1f91d4918d3ac1bcba1ecfa06832c2ef1429994c'
+      'dcf4f11c25ada31a703bfc43021cf1b7ea087745'
     )
     expect(MCP_EXTENSION_LATEST_REVIEWED.tasksStable.source.revision).toBe(
       '09781e83a0ff0367b7df591ceb21ad9562d0e229'

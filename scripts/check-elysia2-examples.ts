@@ -6,7 +6,7 @@ import { exampleGates, exampleProjects, repository } from './example-workspaces'
 import { runBun as run } from './run-bun'
 
 const adapter = '@mwillbanks/elysia-mcp-adapter'
-const elysiaVersion = '2.0.0-rc.6'
+const elysiaVersion = '2.0.0-rc.13'
 
 interface Manifest {
   dependencies?: Record<string, string>
@@ -74,14 +74,29 @@ async function stageWorkspace(
   archive: string
 ): Promise<void> {
   await Promise.all(selected.map((project) => stageProject(project, directory, archive)))
+  const { workspaces } = await Bun.file(join(repository, 'package.json')).json()
+  const packages = selected.map((project) => `examples/${project}`)
+  if (selected.some((project) => project === 'ui-admin' || project === 'ui-widget')) {
+    const ui = join(directory, 'packages/ui')
+    cpSync(join(repository, 'packages/ui/src'), join(ui, 'src'), { recursive: true })
+    const manifest = await Bun.file(join(repository, 'packages/ui/package.json')).json()
+    manifest.devDependencies[adapter] = archive
+    manifest.devDependencies.elysia = elysiaVersion
+    await Bun.write(join(ui, 'package.json'), JSON.stringify(manifest))
+    packages.push('packages/ui')
+  }
   await Bun.write(
     join(directory, 'package.json'),
     JSON.stringify(
       {
         private: true,
         type: 'module',
-        workspaces: selected.map((project) => `examples/${project}`),
-        devDependencies: { '@types/bun': '1.4.5', typescript: '7.0.2' }
+        workspaces: { packages, catalog: workspaces.catalog },
+        devDependencies: {
+          '@types/bun': 'catalog:',
+          typescript: 'catalog:',
+          ...(selected.includes('ui-admin') ? { '@elysia/codemod': '2.0.0-rc.0' } : {})
+        }
       },
       null,
       2
@@ -95,6 +110,13 @@ async function stageWorkspace(
     join(scriptDirectory, 'verify-app-build.ts')
   )
   await run(['install', '--ignore-scripts'], directory)
+  if (selected.includes('ui-admin')) {
+    // Only the isolated copy needs the Elysia 2 route argument order.
+    await run(
+      ['run', 'elysia-codemod', '--yes', '--force', '--to', '2', 'examples/ui-admin/server.ts'],
+      directory
+    )
+  }
 }
 
 async function verifyProject(project: string, directory: string): Promise<void> {

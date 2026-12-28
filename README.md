@@ -34,18 +34,18 @@ Elysia peer versions are `^1.4.0 || ^2.0.0-rc.5`.
 The Node.js floor increases from 20.11 for both Elysia versions.
 One package and import preserve all existing MCP APIs and extension options.
 
-Pin `elysia@1.4.32` for Elysia 1, or `elysia@2.0.0-rc.6` for the qualified Elysia 2 RC.
+Pin `elysia@1.4.34` for Elysia 1, or `elysia@2.0.0-rc.13` for the qualified Elysia 2 RC.
 Elysia 2 routes use `.get(path, options, handler)`; Elysia 1 uses `.get(path, handler, options)`.
 See the [migration guide](https://mwillbanks.github.io/elysia-mcp-adapter/docs/getting-started/migration-elysia-2/) for versioned examples, companion plugin pins, and verification.
 
 ## Agent guidance
 
 The npm package includes an Agent Skill for integrating the adapter. Install TanStack Intent as
-a local development dependency in the consuming project. Intent 0.5.6 requires Node.js 20.12
+a local development dependency in the consuming project. Intent 0.5.7 requires Node.js 20.12
 or later.
 
 ```bash
-bun add --dev --exact @tanstack/intent@0.5.6
+bun add --dev --exact @tanstack/intent@0.5.7
 ```
 
 Set an explicit allowlist in the consuming project's `package.json`:
@@ -242,7 +242,7 @@ The exported `MCP_EXTENSION_LATEST_REVIEWED` manifest records reviewed upstream 
 
 Run the existing projects for Elysia 1. Run `bun run examples:elysia2` for every Elysia 2 project,
 or `bun run examples:elysia2 -- core` for one project. The runner stages an isolated workspace,
-applies [version-specific sources](./examples/elysia-2/), and uses the packed adapter with Elysia `2.0.0-rc.6`.
+applies [version-specific sources](./examples/elysia-2/), and uses the packed adapter with Elysia `2.0.0-rc.13`.
 Clients, providers, UI assets, and tests remain shared. The Tasks subprocess worker is version-specific and uses the Elysia 2 overlay.
 
 The repository includes tested, package-root examples for every extension:
@@ -323,7 +323,9 @@ uses `bun check`. Fallow remains the static analysis gate. No standalone lint pa
 
 Skills preserves optional JSON `_meta` on registrations and provider sources. Extension-owned keys
 use `io.modelcontextprotocol.skills/`. Resource digests still cover exact published bytes.
-Interceptors use the current `07c89a24` proposal, including timestamped invocation context,
+Use `type: 'sink'` for non-blocking handlers. Sinks receive isolated final payloads after enforcement and return `{ recorded: boolean }`. Sink failures never block delivery. Audit mode is invalid for sinks.
+
+Replace the superseded `07c89a24` pin with `current`. Interceptors use the `5ce90487` proposal, including timestamped invocation context,
 optional span/session identifiers, and per-call configuration validation. See the separate HTTP
 service in `examples/experimental`; local chain helpers remain local utilities.
 Events retains accepted SEP-3415 revision `f77a5fe` and implements the published Beta contract at `537c03d`. The `current` selector uses the Beta pin, which includes errors `-32023` through `-32027`. Migrate older Events pins to `current` and discover Events on `server/discover`. Server Variants still uses legacy transport.

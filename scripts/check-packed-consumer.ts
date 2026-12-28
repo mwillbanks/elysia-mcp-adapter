@@ -11,7 +11,7 @@ import {
 import { runBun as run } from './run-bun.js'
 
 const workspace = resolve(import.meta.dir, '..')
-const qualifiedPeers = ['1.4.0', '1.4.32', '2.0.0-rc.6'] as const
+const qualifiedPeers = ['1.4.0', '1.4.34', '2.0.0-rc.13'] as const
 type QualifiedPeer = (typeof qualifiedPeers)[number]
 const temporary = mkdtempSync(join(tmpdir(), 'elysia-mcp-packed-'))
 
@@ -31,7 +31,7 @@ async function main(): Promise<void> {
 }
 
 function selectedPeer(requested: string[]): QualifiedPeer {
-  if (requested.length === 0) return '1.4.32'
+  if (requested.length === 0) return '1.4.34'
   const peer = qualifiedPeers.find((version) => version === requested[0])
   if (!peer || requested.length !== 1)
     throw new Error(`Choose one Elysia version from ${qualifiedPeers.join(', ')}`)
@@ -60,23 +60,23 @@ const v1Companions = {
   '@elysiajs/bearer': '1.4.4',
   '@elysiajs/opentelemetry': '1.4.11',
   '@elysiajs/node': '1.4.5',
-  '@opentelemetry/sdk-trace-node': '2.12.1'
+  '@opentelemetry/sdk-trace-node': '2.12.2'
 }
 
 const v2Companions = {
-  '@elysia/openapi': '2.0.0-rc.1',
+  '@elysia/openapi': '2.0.0-rc.2',
   '@elysia/bearer': '2.0.0-rc.0',
   '@elysia/opentelemetry': '2.0.0-rc.0',
   '@elysia/node': '2.0.0-rc.2',
-  '@opentelemetry/sdk-trace-node': '2.12.1',
-  typebox: '1.4.7',
+  '@opentelemetry/sdk-trace-node': '2.12.2',
+  typebox: '1.4.13',
   zod: '4.6.7'
 }
 
 const compatibilityPeers = {
   '1.4.0': { companions: {}, scope: '@elysiajs', version: '1' },
-  '1.4.32': { companions: v1Companions, scope: '@elysiajs', version: '1' },
-  '2.0.0-rc.6': { companions: v2Companions, scope: '@elysia', version: '2' }
+  '1.4.34': { companions: v1Companions, scope: '@elysiajs', version: '1' },
+  '2.0.0-rc.13': { companions: v2Companions, scope: '@elysia', version: '2' }
 } as const
 
 async function verifyConsumer(archive: string, elysia: QualifiedPeer): Promise<void> {
@@ -118,10 +118,10 @@ async function stageConsumer(
           ...companions
         },
         devDependencies: {
-          '@types/bun': '1.4.5',
-          '@types/node': '26.6.11',
+          '@types/bun': '1.5.0',
+          '@types/node': '26.6.12',
           '@sinclair/typebox': '0.34.52',
-          typescript: '7.0.2'
+          typescript: '7.1.2'
         }
       },
       null,

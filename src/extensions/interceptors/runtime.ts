@@ -192,6 +192,11 @@ export async function executeInterceptorChain(
     .map((entry, ordinal) => ({ entry, ordinal }))
     .filter(({ entry }) => {
       assertNarrowedHooks(entry)
+      if (entry.registration.definition.type === 'sink') {
+        assertInterceptorDefinition(entry.registration.definition)
+        if (entry.overrides?.mode === 'audit')
+          throw new TypeError('Sink interceptors cannot use audit mode')
+      }
       const definition = {
         ...entry.registration.definition,
         hooks: entry.overrides?.hooks ?? entry.registration.definition.hooks
@@ -301,6 +306,15 @@ export async function executeInterceptorChain(
   } else {
     validations = await runValidations()
     await runMutations()
+  }
+  for (const { entry } of applicable) {
+    if (entry.registration.definition.type !== 'sink') continue
+    // Start with an isolated snapshot after enforcement. Delivery never gates the operation.
+    void invokeInterceptor(
+      entry.registration,
+      invocationFor(entry, event, phase, current),
+      context
+    ).catch(() => undefined)
   }
   return { payload: current, validations, audit }
 }

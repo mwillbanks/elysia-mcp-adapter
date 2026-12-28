@@ -768,6 +768,82 @@ describe('experimental server contracts', () => {
     expect(timeout.body.error).toMatchObject({ code: -32000, data: { interceptor: 'slow' } })
   })
 
+  test('dispatches isolated sinks only after enforcement without awaiting delivery', async () => {
+    const context = { request: new Request('http://localhost') }
+    const hooks = [{ events: ['tools/call'], phase: 'request' as const }]
+    const gate = Promise.withResolvers<void>()
+    const seen: unknown[] = []
+    const sink: McpInterceptorRegistration = {
+      definition: { name: 'record', type: 'sink', hooks },
+      handler: async ({ payload }) => {
+        seen.push(structuredClone(payload))
+        ;(payload as string[]).push('private')
+        await gate.promise
+        return { recorded: true }
+      }
+    }
+    const run = (registrations: McpInterceptorRegistration[]) =>
+      executeInterceptorChain(
+        registrations.map((registration) => ({ registration })),
+        'tools/call',
+        'request',
+        [],
+        context
+      )
+    const failed: McpInterceptorRegistration = {
+      ...sink,
+      handler: () => {
+        throw new Error('offline')
+      }
+    }
+    await expect(
+      run([
+        sink,
+        {
+          definition: { name: 'deny', type: 'validation', hooks },
+          handler: () => ({ valid: false, severity: 'error' })
+        }
+      ])
+    ).rejects.toThrow('validation failed')
+    expect(seen).toEqual([])
+    const result = await run([
+      sink,
+      failed,
+      {
+        definition: { name: 'clean', type: 'mutation', hooks },
+        handler: () => ({ modified: true, payload: ['safe'] })
+      }
+    ])
+    gate.resolve()
+    expect(seen).toEqual([['safe']])
+    expect(result.payload).toEqual(['safe'])
+    const invocation = {
+      name: 'record',
+      event: 'tools/call',
+      phase: 'request' as const,
+      payload: []
+    }
+    expect(await invokeInterceptor(sink, invocation, context)).toEqual({
+      interceptor: 'record',
+      phase: 'request',
+      type: 'sink',
+      recorded: true
+    })
+    await expect(
+      invokeInterceptor(
+        { ...sink, handler: () => ({ recorded: true, payload: 'unsafe' }) },
+        invocation,
+        context
+      )
+    ).rejects.toMatchObject({
+      reason: 'Result invalid',
+      cause: new TypeError('Sink result is invalid')
+    })
+    await expect(
+      run([{ ...sink, definition: { ...sink.definition, mode: 'audit' } }])
+    ).rejects.toThrow('audit mode')
+  })
+
   test('runs mutators sequentially, validators in parallel, audit shadowed, and failures closed', async () => {
     const registration = (
       name: string,

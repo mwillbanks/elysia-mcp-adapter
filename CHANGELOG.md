@@ -4,8 +4,13 @@ Notable changes to the Elysia MCP Adapter are documented here. Each published ve
 
 ## [Unreleased]
 
+### Added
+
+- Register non-blocking interceptor sinks for successful operations. Replace the superseded `07c89a24` interceptor pin with `current` (`5ce90487`).
+
 ### Changed
 
+- Qualify the adapter and UI examples against Elysia 1.4.34 and 2.0.0-rc.13.
 - Add negotiated Data Labels and Primitive Annotations for results and definitions. Migrate deprecated Trust Annotations to Data Labels.
 - Support optional event titles on the current Events Beta profile. Earlier approved revisions remain selectable.
 - Update the opt-in File Uploads draft. Clients must now read staged targets from `_meta["io.modelcontextprotocol/files"].uploads` on `input_required` instead of top-level `uploads` on `upload_required`.

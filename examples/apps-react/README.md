@@ -2,7 +2,7 @@
 
 ## Elysia versions
 
-The existing project runs with Elysia `1.4.32`. Both versions use the shared [server](./server.ts).
+The existing project runs with Elysia `1.4.34`. Both versions use the shared [server](./server.ts).
 
 Run the Elysia 1 project from the repository root:
 
@@ -15,7 +15,7 @@ bun run --cwd examples/apps-react test
 bun run --cwd examples/apps-react smoke
 ```
 
-Run the same project with Elysia `2.0.0-rc.6`:
+Run the same project with Elysia `2.0.0-rc.13`:
 
 ```sh
 bun run examples:elysia2 -- apps-react

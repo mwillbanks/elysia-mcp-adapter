@@ -2,7 +2,7 @@
 
 ## Elysia versions
 
-The existing project runs with Elysia `1.4.32`. [Elysia 1 servers and worker](./subprocess/) and [Elysia 2 worker](../elysia-2/tasks/subprocess/worker.ts) show each route syntax.
+The existing project runs with Elysia `1.4.34`. [Elysia 1 servers and worker](./subprocess/) and [Elysia 2 worker](../elysia-2/tasks/subprocess/worker.ts) show each route syntax.
 
 Run the Elysia 1 project from the repository root:
 
@@ -15,7 +15,7 @@ bun run --cwd examples/tasks test
 bun run --cwd examples/tasks smoke
 ```
 
-Run the same project with Elysia `2.0.0-rc.6`:
+Run the same project with Elysia `2.0.0-rc.13`:
 
 ```sh
 bun run examples:elysia2 -- tasks

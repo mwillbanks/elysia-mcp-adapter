@@ -97,7 +97,7 @@ let orders = Array.from({ length: 24 }, (_, index) => {
         ]
       : lineItems(index)
   const total = Math.round(items.reduce((sum, item) => sum + item.qty * item.price, 0) * 100) / 100
-  const status = index === 0 ? 'pending' : statuses[index % statuses.length]!
+  const status: string = index === 0 ? 'pending' : statuses[index % statuses.length]!
   const name = userNames[index % userNames.length]!
   return {
     id: index === 0 ? '9' : String(10 + index - 1),
@@ -166,7 +166,7 @@ export const app = new Elysia()
   })
   .get('/users/:id', ({ params }) => users.find((u) => u.id === params.id) ?? null, {
     params: t.Object({ id: t.String() }),
-    response: t.Optional(userSchema),
+    response: t.Nullable(userSchema),
     mcp: { name: 'users.get' }
   })
   .post('/users', ({ body }) => ((users = [...users, body]), body), {
@@ -178,12 +178,12 @@ export const app = new Elysia()
     '/users/:id',
     ({ params, body }) => {
       users = users.map((u) => (u.id === params.id ? { ...body, id: params.id } : u))
-      return users.find((u) => u.id === params.id)
+      return users.find((u) => u.id === params.id) ?? null
     },
     {
       params: t.Object({ id: t.String() }),
       body: userSchema,
-      response: t.Optional(userSchema),
+      response: t.Nullable(userSchema),
       mcp: { name: 'users.update' }
     }
   )
@@ -196,7 +196,7 @@ export const app = new Elysia()
     },
     {
       params: t.Object({ id: t.String() }),
-      response: t.Optional(userSchema),
+      response: t.Nullable(userSchema),
       mcp: { name: 'users.delete' }
     }
   )
@@ -217,7 +217,7 @@ export const app = new Elysia()
   )
   .get('/orders/:id', ({ params }) => orders.find((o) => o.id === params.id) ?? null, {
     params: t.Object({ id: t.String() }),
-    response: t.Optional(orderSchema),
+    response: t.Nullable(orderSchema),
     mcp: { name: 'orders.get' }
   })
   .post('/orders', ({ body }) => ((orders = [...orders, body]), body), {
@@ -229,12 +229,12 @@ export const app = new Elysia()
     '/orders/:id',
     ({ params, body }) => {
       orders = orders.map((o) => (o.id === params.id ? { ...body, id: params.id } : o))
-      return orders.find((o) => o.id === params.id)
+      return orders.find((o) => o.id === params.id) ?? null
     },
     {
       params: t.Object({ id: t.String() }),
       body: orderSchema,
-      response: t.Optional(orderSchema),
+      response: t.Nullable(orderSchema),
       mcp: { name: 'orders.update' }
     }
   )
@@ -247,7 +247,7 @@ export const app = new Elysia()
     },
     {
       params: t.Object({ id: t.String() }),
-      response: t.Optional(orderSchema),
+      response: t.Nullable(orderSchema),
       mcp: { name: 'orders.delete' }
     }
   )

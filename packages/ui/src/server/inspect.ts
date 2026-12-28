@@ -18,7 +18,7 @@ export interface InspectMcpUiManifestResult {
 }
 
 export async function resolveUiManifest(
-  app: Elysia,
+  app: typeof Elysia.prototype,
   config: McpAppConfig,
   principal?: McpPrincipalLike
 ): Promise<{ manifest: McpUiManifest; stripped: StrippedEntry[] }> {
@@ -32,7 +32,7 @@ export async function resolveUiManifest(
 
 /** Dev-tooling view of one principal's manifest: what ships, plus what `can` hid. */
 export async function inspectMcpUiManifest(
-  app: Elysia,
+  app: typeof Elysia.prototype,
   def: McpAppDefinition,
   principal?: McpPrincipalLike
 ): Promise<InspectMcpUiManifestResult> {
