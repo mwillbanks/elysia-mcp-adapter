@@ -405,14 +405,16 @@
       "evidence": ["website/src/lib/extension-docs.test.ts", "website/scripts/verify-build.ts"]
     },
     "source:website/content/docs/extensions/experimental/interceptors/configuration.mdx": {
-      "fingerprint": "374132928599c01ce95e98ffab2edfe824bb279a813e31dfae7c1e805fcccfb0",
+      "fingerprint": "ef2ad45144e3d789143cb5ea460d0227f9a335da4077eb180c79d4a504ef7d93",
       "snapshot": {
-        "website/content/docs/extensions/experimental/interceptors/configuration.mdx": "359814ca660f7a12560b42a6814893c096b1d6665bbabbe24e13cffa810e4048"
+        "website/content/docs/extensions/experimental/interceptors/configuration.mdx": "9109db342f69ed3a6cd90e8e53667d1fa0fc96c95c1f7cc02b6366f6a8f96156"
       },
-      "head": "b1101b2be039814a7a4fb5acdbb9fd14192aaeaf",
+      "head": "78b046511e4d18cbee904e30cec3a5dba0e5c6e8",
       "outcome": "updated",
-      "reason": "Separated audit and enforcement semantics from isolated sink dispatch and direct invocation.",
-      "evidence": ["website/content/docs/extensions/experimental/interceptors/configuration.mdx"]
+      "reason": "Documented the shared snapshot boundary for all interceptor invocations and results, including rejection of opaque native objects.",
+      "evidence": [
+        "Changed: website/content/docs/extensions/experimental/interceptors/configuration.mdx at 78b046511e4d18cbee904e30cec3a5dba0e5c6e8"
+      ]
     },
     "source:website/content/docs/extensions/experimental/interceptors/examples.mdx": {
       "fingerprint": "72bd7ca4db402819dabdbe074a51247e6052827277e1df96ecc322b58adf3556",

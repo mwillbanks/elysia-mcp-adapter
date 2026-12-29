@@ -1,3 +1,4 @@
+import { cloneInterceptorSnapshot } from './snapshot.js'
 import type { McpInterceptorDefinition, McpInterceptorResult } from './types.js'
 
 const SEVERITIES = new Set(['info', 'warn', 'error'])
@@ -17,7 +18,7 @@ export function normalizeInterceptorResult(
   result: unknown
 ): McpInterceptorResult {
   if (!result || typeof result !== 'object') throw new TypeError('Interceptor result is invalid')
-  const candidate = structuredClone({ ...result }) as Record<string, unknown>
+  const candidate = cloneInterceptorSnapshot({ ...result }) as Record<string, unknown>
   assertResultEnvelope(candidate, definition, phase)
   assertResultMetadata(candidate)
   if (definition.type === 'validation') assertValidationResult(candidate)

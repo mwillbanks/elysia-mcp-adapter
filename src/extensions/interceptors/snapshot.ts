@@ -1,5 +1,3 @@
-import type { McpInterceptorInvocation } from './types.js'
-
 // Native clone flattens user-defined classes, but can preserve opaque platform objects.
 // Admit built-ins with known isolation semantics, not arbitrary cloneable prototypes.
 const DATA_PROTOTYPES = new Set([
@@ -26,16 +24,14 @@ const DATA_PROTOTYPES = new Set([
   DOMException.prototype
 ])
 
-export function cloneSinkInvocation(
-  invocation: McpInterceptorInvocation
-): McpInterceptorInvocation {
-  const snapshot = structuredClone(invocation)
+export function cloneInterceptorSnapshot<T>(value: T): T {
+  const snapshot = structuredClone(value)
   assertIsolatedGraph(snapshot)
   return snapshot
 }
 
 // Inspect the cloned graph without reading the original getters again.
-function assertIsolatedGraph(snapshot: McpInterceptorInvocation): void {
+function assertIsolatedGraph(snapshot: unknown): void {
   const pending: unknown[] = [snapshot]
   const visited = new WeakSet<object>()
   while (pending.length > 0) {
@@ -48,7 +44,7 @@ function assertIsolatedGraph(snapshot: McpInterceptorInvocation): void {
 
 function* snapshotChildren(value: object): Iterable<unknown> {
   if (value instanceof SharedArrayBuffer || value instanceof WebAssembly.Memory) {
-    throw new TypeError('Sink snapshot cannot contain shared memory')
+    throw new TypeError('Interceptor snapshot cannot contain shared memory')
   }
   if (ArrayBuffer.isView(value)) {
     yield value.buffer
@@ -56,7 +52,7 @@ function* snapshotChildren(value: object): Iterable<unknown> {
   }
   const prototype = Object.getPrototypeOf(value)
   if (!DATA_PROTOTYPES.has(prototype)) {
-    throw new TypeError('Sink snapshot contains an unsupported object')
+    throw new TypeError('Interceptor snapshot contains an unsupported object')
   }
   if (prototype === Map.prototype) yield* Map.prototype.entries.call(value)
   if (prototype === Set.prototype) yield* Set.prototype.values.call(value)

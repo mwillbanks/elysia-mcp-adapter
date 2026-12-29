@@ -182,3 +182,114 @@ describe('sink boundaries', () => {
     expect((chain.payload as typeof payload).bytes[0]).toBe(0)
   })
 })
+
+describe('interceptor snapshots', () => {
+  const validator: McpInterceptorRegistration = {
+    definition: { name: 'validator', type: 'validation', hooks: [{ events: [event], phase }] },
+    handler: () => ({ valid: true })
+  }
+  const mutator: McpInterceptorRegistration = {
+    definition: { name: 'mutator', type: 'mutation', hooks: [{ events: [event], phase }] },
+    handler: ({ payload }) => ({ modified: true, payload })
+  }
+
+  test.each(['validator', 'mutator'])('isolates chain storage from an audit %s', async (kind) => {
+    const registration = kind === 'validator' ? validator : mutator
+    const payload = new Uint8Array(new SharedArrayBuffer(4))
+    const writer: McpInterceptorRegistration = {
+      ...registration,
+      handler: ({ payload }) => {
+        ;(payload as Uint8Array)[0] = 7
+        return { valid: true, modified: true, payload }
+      }
+    }
+    const chain = await executeInterceptorChain(
+      [{ registration: writer, overrides: { mode: 'audit' } }],
+      event,
+      phase,
+      payload,
+      context
+    )
+    expect(payload[0]).toBe(0)
+    expect((chain.payload as Uint8Array)[0]).toBe(0)
+    expect(chain.audit).toMatchObject([{ status: 'failed' }])
+  })
+
+  test('delivers the payload snapshot that satisfied the schema', async () => {
+    let reads = 0
+    let delivered: unknown
+    await invokeInterceptor(
+      {
+        ...validator,
+        definition: { ...validator.definition, payloadSchema: { type: 'string' } },
+        handler: ({ payload }) => {
+          delivered = payload
+          return { valid: true }
+        }
+      },
+      {
+        name: 'validator',
+        event,
+        phase,
+        get payload() {
+          return ++reads === 1 ? 'ok' : 0
+        }
+      },
+      context
+    )
+    expect(delivered).toBe('ok')
+    expect(reads).toBe(1)
+  })
+
+  test('keeps the validated phase when the handler changes the snapshot', async () => {
+    const invocation = { name: 'validator', event, phase, payload: null } as const
+    const result = await invokeInterceptor(
+      {
+        ...validator,
+        handler: (snapshot) => {
+          snapshot.phase = 'response'
+          return { valid: true }
+        }
+      },
+      invocation,
+      context
+    )
+    expect(result.phase).toBe('request')
+  })
+
+  test('rejects raw metadata prototypes before native cloning flattens them', async () => {
+    class Metadata {
+      [key: string]: unknown
+      timestamp = '2026-12-28T00:00:00Z'
+    }
+    for (const metadata of [{ config: new Metadata() }, { context: new Metadata() }]) {
+      await expect(
+        invokeInterceptor(
+          validator,
+          { name: 'validator', event, phase, payload: null, ...metadata },
+          context
+        )
+      ).rejects.toThrow('metadata is invalid')
+    }
+  })
+
+  test('rejects shared storage in results before installing a mutation', async () => {
+    const payload = new Uint8Array(new SharedArrayBuffer(4))
+    const registration: McpInterceptorRegistration = {
+      ...mutator,
+      handler: () => ({ modified: true, payload })
+    }
+    await expect(
+      invokeInterceptor(registration, { name: 'mutator', event, phase, payload: null }, context)
+    ).rejects.toMatchObject({ reason: 'Result invalid' })
+    const chain = await executeInterceptorChain(
+      [{ registration, overrides: { failOpen: true } }],
+      event,
+      phase,
+      'original',
+      context
+    )
+    expect(chain.payload).toBe('original')
+    expect(chain.audit).toMatchObject([{ status: 'failed' }])
+  })
+})
