@@ -1,6 +1,13 @@
 import type { McpInterceptorDefinition, McpInterceptorResult } from './types.js'
 
 const SEVERITIES = new Set(['info', 'warn', 'error'])
+const VALIDATION_FIELDS = ['valid', 'suggestions', 'severity', 'messages', 'signature']
+const MUTATION_FIELDS = ['payload', 'modified']
+const WRONG_KIND_FIELDS = {
+  sink: [...VALIDATION_FIELDS, ...MUTATION_FIELDS],
+  validation: [...MUTATION_FIELDS, 'recorded'],
+  mutation: [...VALIDATION_FIELDS, 'recorded']
+}
 
 export function normalizeInterceptorResult(
   definition: McpInterceptorDefinition,
@@ -8,24 +15,29 @@ export function normalizeInterceptorResult(
   result: unknown
 ): McpInterceptorResult {
   if (!result || typeof result !== 'object') throw new TypeError('Interceptor result is invalid')
-  const candidate = result as Record<string, unknown>
+  const candidate = structuredClone({ ...result }) as Record<string, unknown>
   assertResultEnvelope(candidate, definition, phase)
   assertResultMetadata(candidate)
+  if (WRONG_KIND_FIELDS[definition.type].some((key) => Object.hasOwn(candidate, key))) {
+    throw new TypeError(
+      definition.type === 'sink' ? 'Sink result is invalid' : 'Interceptor result is invalid'
+    )
+  }
   if (definition.type === 'validation') assertValidationResult(candidate)
   else if (definition.type === 'mutation') assertMutationResult(candidate)
-  else if (
-    typeof candidate.recorded !== 'boolean' ||
-    ['payload', 'modified', 'valid', 'suggestions', 'severity', 'messages'].some(
-      (key) => key in candidate
-    )
-  )
-    throw new TypeError('Sink result is invalid')
-  return structuredClone({
+  else assertSinkResult(candidate)
+  return {
     ...candidate,
     interceptor: definition.name,
     type: definition.type,
     phase
-  }) as McpInterceptorResult
+  } as McpInterceptorResult
+}
+
+function assertSinkResult(candidate: Record<string, unknown>): void {
+  if (!Object.hasOwn(candidate, 'recorded') || typeof candidate.recorded !== 'boolean') {
+    throw new TypeError('Sink result is invalid')
+  }
 }
 
 function assertResultEnvelope(
@@ -121,7 +133,7 @@ function validSignature(value: unknown): boolean {
 }
 
 function assertMutationResult(candidate: Record<string, unknown>): void {
-  if (typeof candidate.modified !== 'boolean' || !('payload' in candidate)) {
+  if (typeof candidate.modified !== 'boolean' || !Object.hasOwn(candidate, 'payload')) {
     throw new TypeError('Mutator result is invalid')
   }
 }

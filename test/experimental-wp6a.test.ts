@@ -790,9 +790,11 @@ describe('experimental server contracts', () => {
         [],
         context
       )
+    let failedDeliveries = 0
     const failed: McpInterceptorRegistration = {
       ...sink,
       handler: () => {
+        failedDeliveries++
         throw new Error('offline')
       }
     }
@@ -806,9 +808,16 @@ describe('experimental server contracts', () => {
       ])
     ).rejects.toThrow('validation failed')
     expect(seen).toEqual([])
+    expect(failedDeliveries).toBe(0)
     const result = await run([
       sink,
       failed,
+      {
+        definition: { name: 'optional', type: 'validation', hooks, failOpen: true },
+        handler: () => {
+          throw new Error('offline')
+        }
+      },
       {
         definition: { name: 'clean', type: 'mutation', hooks },
         handler: () => ({ modified: true, payload: ['safe'] })
@@ -816,6 +825,8 @@ describe('experimental server contracts', () => {
     ])
     gate.resolve()
     expect(seen).toEqual([['safe']])
+    expect(failedDeliveries).toBe(1)
+    expect(result.audit).toMatchObject([{ interceptor: 'optional', status: 'failed' }])
     expect(result.payload).toEqual(['safe'])
     const invocation = {
       name: 'record',

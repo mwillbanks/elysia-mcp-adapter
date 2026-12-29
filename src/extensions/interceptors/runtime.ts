@@ -3,6 +3,7 @@ import type { McpInvocationContext } from '../../types.js'
 import { assertInterceptorDefinition } from './definition-validation.js'
 import { validInterceptorConfig, validInterceptorContext } from './invocation-validation.js'
 import { normalizeInterceptorResult } from './result-validation.js'
+import { cloneSinkInvocation } from './sink-snapshot.js'
 import type {
   McpInterceptorAuditOutcome,
   McpInterceptorChainEntry,
@@ -35,7 +36,10 @@ export async function invokeInterceptor(
   context: McpInvocationContext
 ): Promise<McpInterceptorResult> {
   validateInterceptorInvocation(registration, invocation)
-  const isolatedInvocation = structuredClone(invocation)
+  const isolatedInvocation =
+    registration.definition.type === 'sink'
+      ? cloneSinkInvocation(invocation)
+      : structuredClone(invocation)
   const controller = new AbortController()
   const relay = () => controller.abort(context.signal?.reason)
   if (context.signal?.aborted) {
@@ -225,7 +229,7 @@ export async function executeInterceptorChain(
           invocationFor(entry, event, phase, current),
           context
         )) as McpMutationResult
-        if ((entry.overrides?.mode ?? entry.registration.definition.mode) === 'audit')
+        if (isAudit(entry))
           audit.push({
             interceptor: entry.registration.definition.name,
             status: 'completed',
@@ -253,7 +257,7 @@ export async function executeInterceptorChain(
             invocationFor(entry, event, phase, current),
             context
           )) as McpValidationResult
-          if ((entry.overrides?.mode ?? entry.registration.definition.mode) === 'audit')
+          if (isAudit(entry))
             audit.push({
               interceptor: entry.registration.definition.name,
               status: 'completed',
@@ -273,29 +277,9 @@ export async function executeInterceptorChain(
     const failedExecution = outcomes.find((outcome) => !outcome.ok)
     if (failedExecution) throw failedExecution.error
     const results = outcomes.filter((outcome) => outcome.ok).map((outcome) => outcome.result)
-    const validationErrors = validators.flatMap(({ entry }, index) => {
-      const result = results[index]
-      if (
-        (entry.overrides?.mode ?? entry.registration.definition.mode) === 'audit' ||
-        result?.valid !== false ||
-        result.severity !== 'error'
-      )
-        return []
-      const messages = result.messages?.filter(({ severity }) => severity === 'error') ?? []
-      return messages.length > 0
-        ? messages.map(({ message }) => ({
-            interceptor: entry.registration.definition.name,
-            severity: 'error' as const,
-            message
-          }))
-        : [
-            {
-              interceptor: entry.registration.definition.name,
-              severity: 'error' as const,
-              message: 'Validation rejected payload'
-            }
-          ]
-    })
+    const validationErrors = validators.flatMap(({ entry }, index) =>
+      formatValidationErrors(entry, results[index])
+    )
     if (validationErrors.length > 0) throw new McpInterceptorValidationError(validationErrors)
     return results
   }
@@ -319,6 +303,18 @@ export async function executeInterceptorChain(
   return { payload: current, validations, audit }
 }
 
+function formatValidationErrors(
+  entry: McpInterceptorChainEntry,
+  result: McpValidationResult | undefined
+): McpInterceptorValidationFailure[] {
+  if (isAudit(entry) || result?.valid !== false || result.severity !== 'error') return []
+  const interceptor = entry.registration.definition.name
+  const errors = result.messages?.filter(({ severity }) => severity === 'error') ?? []
+  return errors.length > 0
+    ? errors.map(({ message }) => ({ interceptor, severity: 'error', message }))
+    : [{ interceptor, severity: 'error', message: 'Validation rejected payload' }]
+}
+
 function invocationFor(
   entry: McpInterceptorChainEntry,
   event: string,
@@ -335,10 +331,13 @@ function invocationFor(
   }
 }
 
+function isAudit(entry: McpInterceptorChainEntry): boolean {
+  return (entry.overrides?.mode ?? entry.registration.definition.mode) === 'audit'
+}
+
 function nonBlocking(entry: McpInterceptorChainEntry): boolean {
   return (
-    (entry.overrides?.mode ?? entry.registration.definition.mode) === 'audit' ||
-    (entry.overrides?.failOpen ?? entry.registration.definition.failOpen ?? false)
+    isAudit(entry) || (entry.overrides?.failOpen ?? entry.registration.definition.failOpen ?? false)
   )
 }
 

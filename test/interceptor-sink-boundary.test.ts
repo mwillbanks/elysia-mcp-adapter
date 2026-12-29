@@ -1,0 +1,138 @@
+import { describe, expect, test } from 'bun:test'
+import {
+  executeInterceptorChain,
+  invokeInterceptor,
+  type McpInterceptorRegistration
+} from '../src/index.js'
+
+const context = { request: new Request('http://localhost') }
+const event = 'tools/call'
+const phase = 'request'
+const sink: McpInterceptorRegistration = {
+  definition: { name: 'sink', type: 'sink', hooks: [{ events: [event], phase }] },
+  handler: () => ({ recorded: true })
+}
+
+describe('sink boundaries', () => {
+  test.each([
+    ['missing', {}],
+    ['inherited', Object.create({ recorded: true })],
+    ['non-enumerable', Object.defineProperty({}, 'recorded', { value: true })],
+    ['validation signature', { recorded: true, signature: undefined }]
+  ])('rejects a %s result field', async (_label, result) => {
+    await expect(
+      invokeInterceptor(
+        { ...sink, handler: () => result as { recorded: boolean } },
+        { name: 'sink', event, phase, payload: null },
+        context
+      )
+    ).rejects.toMatchObject({ reason: 'Result invalid' })
+  })
+
+  test('emits the value used for validation without reading a result getter again', async () => {
+    let reads = 0
+    const result = await invokeInterceptor(
+      {
+        ...sink,
+        handler: () => ({
+          get recorded() {
+            return ++reads === 1
+          }
+        })
+      },
+      { name: 'sink', event, phase, payload: null },
+      context
+    )
+    expect(result).toMatchObject({ recorded: true })
+    expect(reads).toBe(1)
+  })
+
+  test.each([
+    ['raw buffer', () => ({ buffer: new SharedArrayBuffer(4) })],
+    ['map key', () => new Map([[new SharedArrayBuffer(4), 0]])],
+    ['map value in a set', () => new Map([[0, new Set([new DataView(new SharedArrayBuffer(4))])]])],
+    ['WebAssembly memory', () => new WebAssembly.Memory({ initial: 1, maximum: 1, shared: true })]
+  ])('rejects shared memory in a %s before invoking the handler', async (_label, payload) => {
+    await expect(
+      invokeInterceptor(sink, { name: 'sink', event, phase, payload: payload() }, context)
+    ).rejects.toThrow('shared memory')
+  })
+
+  test('cannot expose shared bytes through an error cause', async () => {
+    const payload = new Error('outer', { cause: new SharedArrayBuffer(4) })
+    const registration: McpInterceptorRegistration = {
+      ...sink,
+      handler: ({ payload }) => ({ recorded: (payload as Error).cause === undefined })
+    }
+    const delivery = invokeInterceptor(
+      registration,
+      { name: 'sink', event, phase, payload },
+      context
+    )
+    // Bun omits Error causes from its native clone. Engines that retain the cause must reject it.
+    if (structuredClone(payload).cause === undefined) {
+      expect(await delivery).toMatchObject({ recorded: true })
+    } else {
+      await expect(delivery).rejects.toThrow('shared memory')
+    }
+  })
+
+  test('does not deliver shared storage to chained sinks', async () => {
+    const storage = new SharedArrayBuffer(4)
+    const bytes = new Uint8Array(storage)
+    const data = new Map<unknown, unknown>()
+    data.set(new Set([new DataView(storage)]), data)
+    const payload = { bytes, data }
+    let deliveries = 0
+    const writer: McpInterceptorRegistration = {
+      ...sink,
+      handler: (invocation) => {
+        deliveries++
+        ;(invocation.payload as typeof payload).bytes[0] = 7
+        return { recorded: true }
+      }
+    }
+    const chain = await executeInterceptorChain(
+      [{ registration: writer }, { registration: writer }],
+      event,
+      phase,
+      payload,
+      context
+    )
+    expect(deliveries).toBe(0)
+    expect(bytes[0]).toBe(0)
+    expect((chain.payload as typeof payload).bytes[0]).toBe(0)
+  })
+
+  test('preserves cyclic aliases and isolates ordinary bytes from sibling sinks', async () => {
+    const buffer = new ArrayBuffer(4)
+    const payload = { buffer, bytes: new Uint8Array(buffer), cycle: new Set<unknown>() }
+    payload.cycle.add(payload)
+    const observed: Array<{ aliases: boolean; byte: number | undefined }> = []
+    const writer: McpInterceptorRegistration = {
+      ...sink,
+      handler: (invocation) => {
+        const copy = invocation.payload as typeof payload
+        observed.push({
+          aliases: copy.buffer === copy.bytes.buffer && copy.cycle.has(copy),
+          byte: copy.bytes[0]
+        })
+        copy.bytes[0] = 7
+        return { recorded: true }
+      }
+    }
+    const chain = await executeInterceptorChain(
+      [{ registration: writer }, { registration: writer }],
+      event,
+      phase,
+      payload,
+      context
+    )
+    expect(observed).toEqual([
+      { aliases: true, byte: 0 },
+      { aliases: true, byte: 0 }
+    ])
+    expect(payload.bytes[0]).toBe(0)
+    expect((chain.payload as typeof payload).bytes[0]).toBe(0)
+  })
+})
