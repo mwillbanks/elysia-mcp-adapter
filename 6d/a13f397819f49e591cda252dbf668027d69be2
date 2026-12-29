@@ -1,0 +1,32 @@
+website/content/docs/extensions/experimental/interceptors/configuration.mdx
+  s_9b402779d78170::t_f69df034982dbd 10,22
+.intent/review-state.json
+  s_9b402779d78170::t_21c179c48fef1d 408,410,412,414-417
+src/extensions/interceptors/result-validation.ts
+  s_9b402779d78170::t_f69df034982dbd 1,21
+src/extensions/interceptors/snapshot.ts
+  s_9b402779d78170::t_f69df034982dbd 1-61
+test/interceptor-sink-boundary.test.ts
+  s_9b402779d78170::t_65e90ca1073129 244-261,263-275
+  s_9b402779d78170::t_5561767c331a2f 185-243,276-295
+  s_9b402779d78170::t_cb5dc4f67307e7 262
+src/extensions/interceptors/runtime.ts
+  s_9b402779d78170::t_f69df034982dbd 6,38-41,61,69,71,75,87,90-102,246
+  s_9b402779d78170::t_65e90ca1073129 88-89
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "6da13f397819f49e591cda252dbf668027d69be2",
+  "prompts": {},
+  "sessions": {
+    "s_9b402779d78170": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2be8f-eb8d-7503-9433-1b36aa48f118",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Mike Willbanks <me@mike.engineer>"
+    }
+  }
+}
