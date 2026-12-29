@@ -2,6 +2,14 @@
 
 Notable changes to the Elysia MCP Adapter are documented here. Each published version has [release notes](https://mwillbanks.github.io/elysia-mcp-adapter/docs/releases) with upgrade guidance where applicable.
 
+## [0.8.0] - 2026-12-29
+
+### Minor Changes
+
+- [#30](https://github.com/mwillbanks/elysia-mcp-adapter/pull/30) [`a2d9af6`](https://github.com/mwillbanks/elysia-mcp-adapter/commit/a2d9af6dd43ad6219e1d96670ca5f71316cb7791) Thanks [@mwillbanks](https://github.com/mwillbanks)! - Try the adapter and UI together with matching `canary` builds. Stable releases now version each package independently and publish concise changelogs with expanded release notes.
+
+Notable changes to the Elysia MCP Adapter are documented here. Each published version has [release notes](https://mwillbanks.github.io/elysia-mcp-adapter/docs/releases) with upgrade guidance where applicable.
+
 ## [0.7.1] - 2026-12-21
 
 ### Added
