@@ -125,6 +125,12 @@ function verifyHistory(actual: string, index: string, entry: Candidate, date: st
   return entry
 }
 
+function matchesOverview(notes: string, overview: string) {
+  const matches = (text: string) => notes === text || notes.startsWith(text + '\n\n')
+  // Avoid starting the formatter for pages that already match the changelog.
+  return matches(overview) || matches(formatNotes(overview))
+}
+
 function verifyPage(folder: string, index: string, entry: Candidate, date: string) {
   const { package: pkg, version: release } = entry
   const key = slug(entry)
@@ -137,7 +143,7 @@ function verifyPage(folder: string, index: string, entry: Candidate, date: strin
   const expanded = { ...entry, notes: content.slice(prefix.length).trimEnd() }
   const overview = renderMarkdown(entry.notes)
   if (
-    !(expanded.notes === overview || expanded.notes.startsWith(overview + '\n\n')) ||
+    !matchesOverview(expanded.notes, overview) ||
     actual !== page(expanded, date) ||
     !index.split('\n').includes(link(entry))
   )

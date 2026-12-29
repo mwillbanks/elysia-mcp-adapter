@@ -1,8 +1,14 @@
 import gfm from 'remark-gfm'
+import inlineLinks from 'remark-inline-links'
 import markdown from 'remark-parse'
+import stringify from 'remark-stringify'
 import { unified } from 'unified'
 
-const parser = unified().use(markdown).use(gfm)
+const parser = unified()
+  .use(markdown)
+  .use(gfm)
+  .use(inlineLinks)
+  .use(stringify, { resourceLink: true })
 type Node = {
   type: string
   value?: unknown
@@ -57,17 +63,35 @@ function portableDetails(source: string) {
   return result
 }
 
+function hasDefinition(node: Node): boolean {
+  return node.type === 'definition' || !!node.children?.some(hasDefinition)
+}
+
+// Resolve references inside their own changeset before separating or combining notes.
+function resolveReferences(root: ReturnType<typeof parser.parse>) {
+  const resolved = parser.runSync(root) as typeof root
+  const [first, ...rest] = resolved.children
+  if (first?.type !== 'paragraph') throw new Error('Expected one release summary paragraph')
+  const summary = parser
+    .stringify({ type: 'root', children: [first] })
+    .trim()
+    .replace(/\s*\n\s*/g, ' ')
+  const details = parser.stringify({ type: 'root', children: rest.slice(1) }).trimEnd()
+  return { summary, details }
+}
+
 export function parseReleaseSummary(input: string) {
   const source = trimBlankLines(input.replaceAll('\r\n', '\n'))
   const root = parser.parse(source)
   renderMarkdown(source)
-  const [first, marker, ...body] = root.children
+  const [first, marker, ...body] = root.children.filter((node) => node.type !== 'definition')
   if (first?.type !== 'paragraph') throw new Error('Expected one release summary paragraph')
   const summary = source.slice(0, offsets(first)[1]).replace(/\s*\n\s*/g, ' ')
-  if (!marker) return { summary, details: '' }
-  if (!isDetails(marker) || !body.length)
+  if (marker && (!isDetails(marker) || root.children.at(-1) === marker))
     throw new Error('Expected a single ## Details section after the summary')
   if (body.some(isDetails)) throw new Error('Duplicate ## Details section')
+  if (hasDefinition(root)) return resolveReferences(root)
+  if (!marker) return { summary, details: '' }
   return { summary, details: portableDetails(trimBlankLines(source.slice(offsets(marker)[1]))) }
 }
 

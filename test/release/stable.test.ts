@@ -205,6 +205,52 @@ test('preserves quoted text and code while escaping MDX prose', async () => {
   )
 })
 
+test('checks formatted summaries with and without expanded notes', async () => {
+  const { dir } = await fixture(minor)
+  for (const [name, bump, extra] of [
+    ['note', minor, ''],
+    ['ui', ui, '\n\n## Details\n\nMore information.']
+  ]) {
+    await Bun.write(
+      join(dir, '.changeset', name + '.md'),
+      '---\n' + bump + '\n---\n\nFix *rendering* in __widgets__.' + extra + '\n'
+    )
+  }
+  const candidates = await prepareStable(dir, async () => {})
+  expect(candidates).toHaveLength(2)
+  for (const candidate of candidates) {
+    expect(candidate.notes).toContain('Fix _rendering_ in **widgets**.')
+    expect(checkNotes(dir)).toContainEqual(candidate)
+  }
+  const page = join(dir, docs, 'ui-0.2.0.mdx')
+  await Bun.write(page, (await Bun.file(page).text()).replace('widgets', 'unrelated'))
+  expect(() => checkNotes(dir)).toThrow('page mismatch')
+})
+
+test('resolves references per changeset before separating summaries from details', async () => {
+  const { dir } = await fixture(patch)
+  for (const name of ['note', 'second']) {
+    await Bun.write(
+      join(dir, '.changeset', name + '.md'),
+      '---\n' +
+        patch +
+        '\n---\n\n[API][api] is supported.\n\n## Details\n\n' +
+        'Read [API][].\n\n[api]: https://example.com/' +
+        name +
+        '\n'
+    )
+  }
+  const [candidate] = await prepareStable(dir, async () => {})
+  const changelog = await Bun.file(join(dir, 'CHANGELOG.md')).text()
+  for (const name of ['note', 'second']) {
+    const link = '[API](https://example.com/' + name + ')'
+    expect(changelog).toContain(link + ' is supported.')
+    expect(candidate!.notes).toContain('Read ' + link + '.')
+  }
+  expect(changelog).not.toContain('Read ')
+  expect(checkNotes(dir)).toContainEqual(candidate!)
+})
+
 test('keeps changelogs concise and expands only the affected package notes', async () => {
   const { dir } = await fixture(minor + '\n' + ui)
   const note = join(dir, '.changeset/note.md')

@@ -90,7 +90,7 @@ Do not bypass those layers by invoking the route handler directly.
 - Automation consumes pending changesets and generates the version PR. Never add a changeset for that release PR or edit generated files by hand.
 - Review the generated version PR against current main. Confirm independent package bumps, the Bun lockfile, attribution, changelogs, release pages and navigation. Review its required checks before merging.
 - Review UI peer compatibility before expanding its core range. Preserve existing supported ranges and require packed tests against the proposed core. Include at least a UI patch when the new core is outside the current range. If compatibility fails, do not merge the version PR.
-- Keep the exact Intent review gate. Keep version preparation and candidate qualification on trusted main separate from npm publication.
+- Validate Agent Skills and their code examples with `bun run intent:validate`. Keep version preparation and candidate qualification on trusted main separate from npm publication.
 
 - Update `README.md` when changing public APIs.
 - Keep package name as `@mwillbanks/elysia-mcp-adapter`.

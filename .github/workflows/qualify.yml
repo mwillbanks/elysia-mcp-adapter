@@ -88,8 +88,8 @@ jobs:
       - run: bun test --bail --coverage --coverage-reporter=lcov --coverage-dir=coverage
       - run: bun --bun run --filter @mwillbanks/elysia-mcp-adapter-ui test
       - run: bun --bun run fallow
-      - name: Check Agent Skill and source reviews
-        run: bun run intent:check --github-summary
+      - name: Validate Agent Skills and code examples
+        run: bun run intent:validate --github-summary
       - run: bun run --cwd packages/ui prepack
       - name: Qualify packed consumers
         env:

@@ -66,7 +66,9 @@ test('PR and release workflows use the same read-only qualification job', async 
   expect(
     steps.findIndex(({ run }) => run === 'bun scripts/release-notes.ts check')
   ).toBeGreaterThan(install)
-  expect(steps.some(({ run }) => run?.includes('bun run intent:check --github-summary'))).toBe(true)
+  expect(steps.some(({ run }) => run?.includes('bun run intent:validate --github-summary'))).toBe(
+    true
+  )
   expect(steps.some(({ run }) => run?.includes('bun scripts/release/snapshot.ts'))).toBe(true)
   expect(steps.find(({ uses }) => uses?.startsWith('actions/upload-artifact@'))?.if).toContain(
     "github.event_name != 'pull_request' && inputs.channel != 'validate'"

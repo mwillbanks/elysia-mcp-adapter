@@ -7,6 +7,16 @@ import {
 import { releaseTitle } from '../../scripts/release/title.js'
 
 const tick = String.fromCharCode(96)
+
+test('keeps reference destinations and titles without leaking definitions into the overview', () => {
+  const note = parseReleaseSummary(
+    '[Guide] and ![Logo][guide].\n\n## Details\n\n[guide]: https://example.com/docs "Help"'
+  )
+  expect(note.summary).toBe(
+    '[Guide](https://example.com/docs "Help") and ![Logo](https://example.com/docs "Help").'
+  )
+  expect(note.details).toBe('')
+})
 test('escaped backticks do not protect MDX prose', () => {
   const source = 'Print \\' + tick + '<Widget>' + '\\' + tick + ' and {value}.'
   expect(renderMarkdown(source)).toBe(

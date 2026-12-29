@@ -91,7 +91,7 @@
     "examples:test": "bun --bun run examples:build && bun scripts/example-workspaces.ts test",
     "examples:smoke": "bun scripts/example-workspaces.ts smoke",
     "extensions:check-drift": "bun scripts/check-extension-drift.ts",
-    "intent:check": "intent maintainer check",
+    "intent:validate": "intent maintainer validate --check",
     "release:add": "bun scripts/release/add.ts",
     "prepack": "bun --bun run build",
     "pack:check": "bun scripts/check-packed-consumer.ts",
@@ -130,7 +130,9 @@
     "elysia": "catalog:",
     "fallow": "^4.1.0",
     "remark-gfm": "^4.0.1",
+    "remark-inline-links": "7.0.0",
     "remark-parse": "^11.0.0",
+    "remark-stringify": "11.0.0",
     "typescript": "catalog:",
     "unified": "^11.0.5",
     "zod": "^4.6.7"
