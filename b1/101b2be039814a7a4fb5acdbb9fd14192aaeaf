@@ -1,0 +1,35 @@
+packages/ui/src/registry-resolve.tsx
+  s_9b402779d78170::t_02955c45747fbb 119-126,135-136
+packages/ui/test/manifest-merge.test.ts
+  s_9b402779d78170::t_02955c45747fbb 103-106,108-109,111-113,115,117-118,120,123
+src/extensions/files/runtime.ts
+  s_9b402779d78170::t_02955c45747fbb 11-15,203,206-218,223
+package.json
+  s_9b402779d78170::t_02955c45747fbb 84
+src/transport/skill-requests.ts
+  s_9b402779d78170::t_02955c45747fbb 590-595
+test/extensions-integration.test.ts
+  s_9b402779d78170::t_bf84035ece68c0 698,703,711
+  s_9b402779d78170::t_02955c45747fbb 694,696,699,704,713,718,720
+  s_9b402779d78170::t_7110b6afccd056 735-764
+  s_9b402779d78170::t_86b00f8200ce9a 734
+src/transport/subscriptions.ts
+  s_9b402779d78170::t_86b00f8200ce9a 974
+  s_9b402779d78170::t_4c1a99e53dfc65 983-984
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b1101b2be039814a7a4fb5acdbb9fd14192aaeaf",
+  "prompts": {},
+  "sessions": {
+    "s_9b402779d78170": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2be8f-eb8d-7503-9433-1b36aa48f118",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Mike Willbanks <me@mike.engineer>"
+    }
+  }
+}
