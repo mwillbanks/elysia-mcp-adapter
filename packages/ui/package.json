@@ -1,6 +1,6 @@
 {
   "name": "@mwillbanks/elysia-mcp-adapter-ui",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "React UI surfaces for Elysia MCP servers: schema-generated CRUD apps, MCP App widgets, standalone admin dashboards, builder, manifest, and transport APIs.",
   "type": "module",
   "license": "MIT",
