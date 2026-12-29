@@ -1,0 +1,41 @@
+.intent/review-state.json
+  s_b45e81493d141f::t_a833dbd9a42978 6,8,27,29,33,35,70,72,2195,2197,2199,2201
+scripts/release-notes.ts
+  s_b45e81493d141f::t_32ae98c620dbb1 37-49,63-66,167
+scripts/release/markdown.ts
+  s_b45e81493d141f::t_a3cf01743178e0 43-59,61,71,100
+scripts/release/stable.ts
+  s_b45e81493d141f::t_b7bd2bddb3ee07 77
+test/release/markdown.test.ts
+  s_b45e81493d141f::t_5f11d0d9f63658 66-106
+test/release/stable.test.ts
+  s_b45e81493d141f::t_ddef6a3253a24b 239-309
+.changeset/paired-canaries.md
+  s_44183742d7f101::t_6d95d6b291cacc 10,15
+README.md
+  s_b45e81493d141f::t_96d0d585b38dd9 32,36-38,40-42
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "bdd0ea9b62cae03af8bc6fd809c22c6c3cf9637f",
+  "prompts": {},
+  "sessions": {
+    "s_44183742d7f101": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2c311-d5cb-77b0-8135-76614f3e1cf4",
+        "model": "unknown"
+      },
+      "human_author": "Mike Willbanks <me@mike.engineer>"
+    },
+    "s_b45e81493d141f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2c297-7e82-74d0-9378-6ebe5a364f02",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Mike Willbanks <me@mike.engineer>"
+    }
+  }
+}
