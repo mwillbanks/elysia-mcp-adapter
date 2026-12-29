@@ -1,0 +1,26 @@
+src/extensions/interceptors/sink-snapshot.ts
+  s_9b402779d78170::t_d32c01e85cec66 3-8,11-25,27-28,33,37-38,57,59
+  s_9b402779d78170::t_51a9f6495008b9 9-10,26,49,53-56,58,60-64
+src/extensions/interceptors/result-validation.ts
+  s_9b402779d78170::t_d32c01e85cec66 4-12,35-39
+test/interceptor-sink-boundary.test.ts
+  s_9b402779d78170::t_80f9c8b27a3284 2,108-132
+  s_9b402779d78170::t_51a9f6495008b9 133,135-152
+  s_9b402779d78170::t_d009efa7017e47 134
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d682bb39b8fdb225a502098e828ec49b4263cb92",
+  "prompts": {},
+  "sessions": {
+    "s_9b402779d78170": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2be8f-eb8d-7503-9433-1b36aa48f118",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Mike Willbanks <me@mike.engineer>"
+    }
+  }
+}
