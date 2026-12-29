@@ -10,7 +10,7 @@
   },
   "dependencies": {
     "@mwillbanks/elysia-mcp-adapter": "link:@mwillbanks/elysia-mcp-adapter",
-    "bullmq": "6.9.3",
+    "bullmq": "6.9.7",
     "elysia": "catalog:",
     "ioredis": "6.2.0"
   },
