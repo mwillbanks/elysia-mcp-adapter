@@ -7,7 +7,7 @@ import {
   validInterceptorContext
 } from './invocation-validation.js'
 import { normalizeInterceptorResult } from './result-validation.js'
-import { assertSnapshotFields, cloneInterceptorSnapshot } from './snapshot.js'
+import { requireSnapshotFields, cloneInterceptorSnapshot } from './snapshot.js'
 import type {
   McpInterceptorAuditOutcome,
   McpInterceptorChainEntry,
@@ -89,7 +89,7 @@ export async function invokeInterceptor(
 }
 
 function snapshotInvocation(invocation: McpInterceptorInvocation): McpInterceptorInvocation {
-  assertSnapshotFields(invocation, [
+  const requireFields = requireSnapshotFields(invocation, [
     'name',
     'event',
     'phase',
@@ -98,13 +98,16 @@ function snapshotInvocation(invocation: McpInterceptorInvocation): McpIntercepto
     'context',
     'timeoutMs'
   ])
-  const { config, context, ...fields } = invocation
+  const raw = { ...invocation }
+  requireFields(raw)
+  const { config, context, ...fields } = raw
   const metadata = captureInterceptorContext(context)
   // Native cloning can flatten invalid metadata prototypes into plain objects.
   if (!validInterceptorConfig(config) || !validInterceptorContext(metadata)) {
     throw new TypeError('Interceptor invocation metadata is invalid')
   }
   const snapshot = cloneInterceptorSnapshot({ ...fields, config, context: metadata })
+  requireFields(snapshot)
   if (!validInterceptorConfig(snapshot.config) || !validInterceptorContext(snapshot.context)) {
     throw new TypeError('Interceptor invocation metadata is invalid')
   }
@@ -312,13 +315,19 @@ export async function executeInterceptorChain(
   for (const { entry } of applicable) {
     if (entry.registration.definition.type !== 'sink') continue
     // Start with an isolated snapshot after enforcement. Delivery never gates the operation.
-    void invokeInterceptor(
-      entry.registration,
-      invocationFor(entry, event, phase, current),
-      context
-    ).catch(() => undefined)
+    void deliverSink(entry, event, phase, current, context).catch(() => undefined)
   }
   return { payload: current, validations, audit }
+}
+
+async function deliverSink(
+  entry: McpInterceptorChainEntry,
+  event: string,
+  phase: 'request' | 'response',
+  payload: unknown,
+  context: McpInvocationContext
+): Promise<void> {
+  await invokeInterceptor(entry.registration, invocationFor(entry, event, phase, payload), context)
 }
 
 function formatValidationErrors(

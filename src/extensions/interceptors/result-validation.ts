@@ -1,4 +1,4 @@
-import { assertSnapshotFields, cloneInterceptorSnapshot } from './snapshot.js'
+import { requireSnapshotFields, cloneInterceptorSnapshot } from './snapshot.js'
 import type { McpInterceptorDefinition, McpInterceptorResult } from './types.js'
 
 const SEVERITIES = new Set(['info', 'warn', 'error'])
@@ -14,13 +14,19 @@ export function normalizeInterceptorResult(
 ): McpInterceptorResult {
   if (!result || typeof result !== 'object') throw new TypeError('Interceptor result is invalid')
   const fields = { validation: VALIDATION_FIELDS, mutation: MUTATION_FIELDS, sink: ['recorded'] }
-  assertSnapshotFields(result, [...RESULT_FIELDS, ...fields[definition.type]])
+  const requireFields = requireSnapshotFields(result, [
+    ...RESULT_FIELDS,
+    ...fields[definition.type]
+  ])
   if (definition.type === 'sink' && NON_SINK_FIELDS.some((field) => field in result)) {
     throw new TypeError('Sink result is invalid')
   }
   const raw = { ...result } as Record<string, unknown>
-  if (definition.type === 'validation') assertValidationSnapshotFields(raw)
+  const requireValidationFields =
+    definition.type === 'validation' ? captureValidationFields(raw) : undefined
   const candidate = cloneInterceptorSnapshot(raw)
+  requireFields(candidate)
+  requireValidationFields?.(candidate)
   assertResultEnvelope(candidate, definition, phase)
   assertResultMetadata(candidate)
   if (definition.type === 'validation') assertValidationResult(candidate)
@@ -77,21 +83,32 @@ function isPlainObject(value: unknown): boolean {
   return Boolean(value) && typeof value === 'object' && !Array.isArray(value)
 }
 
-function assertValidationSnapshotFields(candidate: Record<string, unknown>): void {
-  if (Array.isArray(candidate.messages)) {
-    candidate.messages = snapshotResultEntries(candidate.messages, ['message', 'severity', 'path'])
+function captureValidationFields(candidate: Record<string, unknown>) {
+  const messages = captureResultEntries(candidate, 'messages', ['message', 'severity', 'path'])
+  const suggestions = captureResultEntries(candidate, 'suggestions', ['path', 'value'])
+  const signature = requireSnapshotFields(candidate.signature, ['algorithm', 'publicKey', 'value'])
+  return (snapshot: Record<string, unknown>) => {
+    messages?.(snapshot.messages)
+    suggestions?.(snapshot.suggestions)
+    signature(snapshot.signature)
   }
-  if (Array.isArray(candidate.suggestions)) {
-    candidate.suggestions = snapshotResultEntries(candidate.suggestions, ['path', 'value'])
-  }
-  assertSnapshotFields(candidate.signature, ['algorithm', 'publicKey', 'value'])
 }
 
-function snapshotResultEntries(entries: unknown[], fields: readonly string[]): unknown[] {
-  return Array.prototype.map.call(entries, (entry: unknown) => {
-    assertSnapshotFields(entry, fields)
+function captureResultEntries(
+  candidate: Record<string, unknown>,
+  field: string,
+  fields: readonly string[]
+) {
+  const entries = candidate[field]
+  if (!Array.isArray(entries)) return undefined
+  const checks: Array<(snapshot: unknown) => void> = []
+  candidate[field] = Array.prototype.map.call(entries, (entry: unknown, index: number) => {
+    checks[index] = requireSnapshotFields(entry, fields)
     return entry
-  }) as unknown[]
+  })
+  return (snapshot: unknown) => {
+    if (Array.isArray(snapshot)) checks.forEach((check, index) => check(snapshot[index]))
+  }
 }
 
 function assertValidationResult(candidate: Record<string, unknown>): void {

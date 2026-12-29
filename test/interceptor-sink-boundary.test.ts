@@ -181,6 +181,35 @@ describe('sink boundaries', () => {
     }
   })
 
+  test.each(['config', 'timeoutMs'])(
+    'contains a failing sink %s getter and still delivers to its sibling',
+    async (field) => {
+      let failedCalls = 0
+      let siblingCalls = 0
+      const overrides = Object.defineProperty({}, field, {
+        get() {
+          throw new Error('Sink setup failed')
+        }
+      })
+      const result = await executeInterceptorChain(
+        [
+          {
+            registration: { ...sink, handler: () => ({ recorded: ++failedCalls > 0 }) },
+            overrides
+          },
+          { registration: { ...sink, handler: () => ({ recorded: ++siblingCalls > 0 }) } }
+        ],
+        event,
+        phase,
+        'enforced',
+        context
+      )
+      expect(result.payload).toBe('enforced')
+      expect(failedCalls).toBe(0)
+      expect(siblingCalls).toBe(1)
+    }
+  )
+
   test('preserves cyclic aliases and isolates ordinary bytes from sibling sinks', async () => {
     const buffer = new ArrayBuffer(4)
     const payload = { buffer, bytes: new Uint8Array(buffer), cycle: new Set<unknown>() }
@@ -295,6 +324,48 @@ describe('interceptor snapshots', () => {
       )
     ).rejects.toMatchObject({ reason: 'Result invalid' })
     expect(deliveries).toBe(0)
+  })
+
+  test('rejects a validator that hides severity during snapshot capture', async () => {
+    let deliveries = 0
+    const result = {
+      get valid() {
+        Object.defineProperty(this, 'severity', { enumerable: false })
+        return false
+      },
+      severity: 'error' as const
+    }
+    await expect(
+      executeInterceptorChain(
+        [
+          { registration: { ...validator, handler: () => result } },
+          { registration: { ...sink, handler: () => ({ recorded: ++deliveries > 0 }) } }
+        ],
+        event,
+        phase,
+        null,
+        context
+      )
+    ).rejects.toMatchObject({ reason: 'Result invalid' })
+    expect(deliveries).toBe(0)
+  })
+
+  test('rejects a message that deletes its path during snapshot capture', async () => {
+    const message = {
+      get message() {
+        Reflect.deleteProperty(this, 'path')
+        return 'invalid'
+      },
+      severity: 'warn' as const,
+      path: '/item'
+    }
+    await expect(
+      invokeInterceptor(
+        { ...validator, handler: () => ({ valid: false, messages: [message] }) },
+        { name: 'validator', event, phase, payload: null },
+        context
+      )
+    ).rejects.toMatchObject({ reason: 'Result invalid' })
   })
 
   test('rejects message paths that would disappear from the snapshot', async () => {

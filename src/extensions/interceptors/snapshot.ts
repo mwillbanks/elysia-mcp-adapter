@@ -1,10 +1,23 @@
-// Native snapshots discard inherited and non-enumerable contract fields.
-export function assertSnapshotFields(value: unknown, fields: readonly string[]): void {
-  if (!value || typeof value !== 'object') return
-  const hidden = fields.find(
-    (field) => field in value && !Object.prototype.propertyIsEnumerable.call(value, field)
-  )
-  if (hidden !== undefined) throw new TypeError(`Interceptor snapshot cannot omit ${hidden}`)
+// Capture presence before any getters run. Reject contract fields lost during cloning.
+export function requireSnapshotFields(
+  value: unknown,
+  fields: readonly string[]
+): (snapshot: unknown) => void {
+  const present = value && typeof value === 'object' ? fields.filter((field) => field in value) : []
+  for (const field of present) {
+    if (!Object.prototype.propertyIsEnumerable.call(value, field)) throw omittedField(field)
+  }
+  return (snapshot) => {
+    for (const field of present) {
+      if (!snapshot || typeof snapshot !== 'object' || !Object.hasOwn(snapshot, field)) {
+        throw omittedField(field)
+      }
+    }
+  }
+}
+
+function omittedField(field: string): TypeError {
+  return new TypeError(`Interceptor snapshot cannot omit ${field}`)
 }
 
 // Native clone flattens user-defined classes, but can preserve opaque platform objects.
