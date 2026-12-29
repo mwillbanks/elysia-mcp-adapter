@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test'
+import { createHistogram } from 'node:perf_hooks'
 import {
   executeInterceptorChain,
   invokeInterceptor,
@@ -102,6 +103,51 @@ describe('sink boundaries', () => {
     expect(deliveries).toBe(0)
     expect(bytes[0]).toBe(0)
     expect((chain.payload as typeof payload).bytes[0]).toBe(0)
+  })
+
+  test('does not deliver a native histogram with shared state', async () => {
+    const histogram = createHistogram()
+    const payload = { nested: new Set([histogram]) }
+    let deliveries = 0
+    const writer: McpInterceptorRegistration = {
+      ...sink,
+      handler: ({ payload }) => {
+        deliveries++
+        for (const target of (payload as { nested: Set<typeof histogram> }).nested) target.record(1)
+        return { recorded: true }
+      }
+    }
+    await expect(
+      invokeInterceptor(writer, { name: 'sink', event, phase, payload }, context)
+    ).rejects.toThrow('unsupported object')
+    const chain = await executeInterceptorChain(
+      [{ registration: writer }, { registration: writer }],
+      event,
+      phase,
+      payload,
+      context
+    )
+    expect(deliveries).toBe(0)
+    expect(histogram.count).toBe(0)
+    expect([...(chain.payload as { nested: Set<typeof histogram> }).nested][0]?.count).toBe(0)
+  })
+
+  test('inspects native properties retained on cloned collections', async () => {
+    const payload = Object.assign(new Map(), { histogram: createHistogram() })
+    const registration: McpInterceptorRegistration = {
+      ...sink,
+      handler: ({ payload }) => ({ recorded: !Object.hasOwn(payload as object, 'histogram') })
+    }
+    const delivery = invokeInterceptor(
+      registration,
+      { name: 'sink', event, phase, payload },
+      context
+    )
+    if (Object.hasOwn(structuredClone(payload), 'histogram')) {
+      await expect(delivery).rejects.toThrow('unsupported object')
+    } else {
+      expect(await delivery).toMatchObject({ recorded: true })
+    }
   })
 
   test('preserves cyclic aliases and isolates ordinary bytes from sibling sinks', async () => {

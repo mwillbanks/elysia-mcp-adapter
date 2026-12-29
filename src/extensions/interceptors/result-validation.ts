@@ -1,13 +1,15 @@
 import type { McpInterceptorDefinition, McpInterceptorResult } from './types.js'
 
 const SEVERITIES = new Set(['info', 'warn', 'error'])
-const VALIDATION_FIELDS = ['valid', 'suggestions', 'severity', 'messages', 'signature']
-const MUTATION_FIELDS = ['payload', 'modified']
-const WRONG_KIND_FIELDS = {
-  sink: [...VALIDATION_FIELDS, ...MUTATION_FIELDS],
-  validation: [...MUTATION_FIELDS, 'recorded'],
-  mutation: [...VALIDATION_FIELDS, 'recorded']
-}
+const NON_SINK_FIELDS = [
+  'valid',
+  'suggestions',
+  'severity',
+  'messages',
+  'signature',
+  'payload',
+  'modified'
+]
 
 export function normalizeInterceptorResult(
   definition: McpInterceptorDefinition,
@@ -18,11 +20,6 @@ export function normalizeInterceptorResult(
   const candidate = structuredClone({ ...result }) as Record<string, unknown>
   assertResultEnvelope(candidate, definition, phase)
   assertResultMetadata(candidate)
-  if (WRONG_KIND_FIELDS[definition.type].some((key) => Object.hasOwn(candidate, key))) {
-    throw new TypeError(
-      definition.type === 'sink' ? 'Sink result is invalid' : 'Interceptor result is invalid'
-    )
-  }
   if (definition.type === 'validation') assertValidationResult(candidate)
   else if (definition.type === 'mutation') assertMutationResult(candidate)
   else assertSinkResult(candidate)
@@ -35,7 +32,11 @@ export function normalizeInterceptorResult(
 }
 
 function assertSinkResult(candidate: Record<string, unknown>): void {
-  if (!Object.hasOwn(candidate, 'recorded') || typeof candidate.recorded !== 'boolean') {
+  if (
+    !Object.hasOwn(candidate, 'recorded') ||
+    typeof candidate.recorded !== 'boolean' ||
+    NON_SINK_FIELDS.some((key) => Object.hasOwn(candidate, key))
+  ) {
     throw new TypeError('Sink result is invalid')
   }
 }

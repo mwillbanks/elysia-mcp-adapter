@@ -1,16 +1,41 @@
 import type { McpInterceptorInvocation } from './types.js'
 
+// Native clone flattens user-defined classes, but can preserve opaque platform objects.
+// Admit built-ins with known isolation semantics, not arbitrary cloneable prototypes.
+const DATA_PROTOTYPES = new Set([
+  null,
+  Object.prototype,
+  Array.prototype,
+  Map.prototype,
+  Set.prototype,
+  ArrayBuffer.prototype,
+  Boolean.prototype,
+  Number.prototype,
+  String.prototype,
+  BigInt.prototype,
+  Date.prototype,
+  RegExp.prototype,
+  Error.prototype,
+  AggregateError.prototype,
+  EvalError.prototype,
+  RangeError.prototype,
+  ReferenceError.prototype,
+  SyntaxError.prototype,
+  TypeError.prototype,
+  URIError.prototype,
+  DOMException.prototype
+])
+
 export function cloneSinkInvocation(
   invocation: McpInterceptorInvocation
 ): McpInterceptorInvocation {
   const snapshot = structuredClone(invocation)
-  assertNoSharedMemory(snapshot)
+  assertIsolatedGraph(snapshot)
   return snapshot
 }
 
-// Native cloning preserves graph identity but retains shared memory. Inspect the clone so
-// getters on the original are not read again and native clone behavior stays intact.
-function assertNoSharedMemory(snapshot: McpInterceptorInvocation): void {
+// Inspect the cloned graph without reading the original getters again.
+function assertIsolatedGraph(snapshot: McpInterceptorInvocation): void {
   const pending: unknown[] = [snapshot]
   const visited = new WeakSet<object>()
   while (pending.length > 0) {
@@ -21,14 +46,20 @@ function assertNoSharedMemory(snapshot: McpInterceptorInvocation): void {
   }
 }
 
-function snapshotChildren(value: object): Iterable<unknown> {
+function* snapshotChildren(value: object): Iterable<unknown> {
   if (value instanceof SharedArrayBuffer || value instanceof WebAssembly.Memory) {
     throw new TypeError('Sink snapshot cannot contain shared memory')
   }
-  if (ArrayBuffer.isView(value)) return [value.buffer]
-  if (value instanceof Map) return value.entries()
-  if (value instanceof Set) return value.values()
-  return Object.getOwnPropertyNames(value).map(
-    (key) => Object.getOwnPropertyDescriptor(value, key)?.value
-  )
+  if (ArrayBuffer.isView(value)) {
+    yield value.buffer
+    return
+  }
+  const prototype = Object.getPrototypeOf(value)
+  if (!DATA_PROTOTYPES.has(prototype)) {
+    throw new TypeError('Sink snapshot contains an unsupported object')
+  }
+  if (prototype === Map.prototype) yield* Map.prototype.entries.call(value)
+  if (prototype === Set.prototype) yield* Set.prototype.values.call(value)
+  // Some runtimes preserve own properties on Maps and Sets in addition to their entries.
+  for (const key of Reflect.ownKeys(value)) yield Object.getOwnPropertyDescriptor(value, key)?.value
 }
