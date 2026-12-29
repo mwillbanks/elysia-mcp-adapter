@@ -100,27 +100,27 @@ describe('buildManifest declared merge', () => {
     const manifest = buildManifest({ config, tools, routeMeta })
     const users = manifest.entities.find((e) => e.key === 'users')
 
-    expect(users).toBeDefined()
-    expect(users?.title).toBe('People')
-    expect(users?.idField).toBe('uuid')
-    expect(users?.collectionKey).toBe('people')
+    if (!users) throw new Error('Missing users entity')
+    expect(users.title).toBe('People')
+    expect(users.idField).toBe('uuid')
+    expect(users.collectionKey).toBe('people')
     // declared tool wins for list; unmentioned verbs keep inferred
-    expect(users?.tools.list).toBe('custom.users')
-    expect(users?.tools.get).toBe('users.get')
+    expect(users.tools.list).toBe('custom.users')
+    expect(users.tools.get).toBe('users.get')
     // custom tool keys are addressable in tools/transports
-    expect(users?.tools.exportCsv).toBe('custom.users')
-    expect(users?.transports.exportCsv).toBe('mcp')
-    expect(users?.transports.get).toBe('rest')
+    expect(users.tools.exportCsv).toBe('custom.users')
+    expect(users.transports.exportCsv).toBe('mcp')
+    expect(users.transports.get).toBe('rest')
     // unmentioned verbs default to mcp; the overridden list tool is explicit-only
-    expect(users?.transports.list).toBe('mcp')
+    expect(users.transports.list).toBe('mcp')
     // declared view false removes the action even though the delete tool exists
-    expect(users?.views.delete).toBe(false)
-    expect(users?.views.create).toBe('page')
+    expect(users.views.delete).toBe(false)
+    expect(users.views.create).toBe('page')
 
-    const email = users?.fields.find((f) => f.name === 'email')
+    const email = users.fields.find((f) => f.name === 'email')
     expect(email).toMatchObject({ label: 'E-mail', widget: 'email' })
     // inferred name field untouched
-    expect(users?.fields.find((f) => f.name === 'name')).toMatchObject({ type: 'string' })
+    expect(users.fields.find((f) => f.name === 'name')).toMatchObject({ type: 'string' })
   })
 
   it('declared-only entity with explicit tools needs no route', () => {

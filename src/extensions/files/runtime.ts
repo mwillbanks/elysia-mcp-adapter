@@ -8,7 +8,11 @@ import {
 } from '../../transport/core.js'
 import { McpProtocolError } from '../../transport/protocol-error.js'
 import { requestBinding } from '../../transport/signed-envelope-codec.js'
-import type { McpInvocationContext, McpToolDefinition } from '../../types.js'
+import type {
+  McpInputRequiredResult,
+  McpInvocationContext,
+  McpToolDefinition
+} from '../../types.js'
 import type { NormalizedMcpFilesOptions } from './options.js'
 import { acceptedType, decodeInline, hasFileSchema, readFileArguments } from './schema.js'
 import { fileCapabilities, sanitizeFileDownloads, validUploadTarget } from './targets.js'
@@ -196,16 +200,27 @@ async function runStagedFileCall(
   invocation.files = { inline, uploads: new Map(Object.entries(references)) }
   const result = await invoke()
   if (!isInputRequiredResult(result)) return result
-  assertInputRequiredPayload(result, invocation.clientCapabilities)
-  const token = await saveState(upload, {
+  return persistFileInputRequest(upload, result, invocation, {
     binding: requestBinding,
     expiresAt,
-    references,
+    references
+  })
+}
+
+async function persistFileInputRequest(
+  upload: UploadOptions,
+  result: McpInputRequiredResult,
+  invocation: McpInvocationContext,
+  continuation: Pick<McpFileContinuation, 'binding' | 'expiresAt' | 'references'>
+) {
+  assertInputRequiredPayload(result, invocation.clientCapabilities)
+  const token = await saveState(upload, {
+    ...continuation,
     phase: 'input',
     handlerState: result.requestState,
     inputResponses: invocation.inputResponses
   })
-  if (expiresAt <= Date.now()) return fileFailure('The file continuation expired')
+  if (continuation.expiresAt <= Date.now()) return fileFailure('The file continuation expired')
   const output = { ...result, requestState: token }
   managedResults.set(output, 'input')
   return output

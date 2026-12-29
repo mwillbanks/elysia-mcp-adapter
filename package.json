@@ -81,7 +81,7 @@
     "test": "bun test --bail && bun run --filter @mwillbanks/elysia-mcp-adapter-ui test",
     "lint": "bun fmt --check src test scripts examples \"*.json\" bunfig.toml && bun lint --no-script --quiet src test scripts examples packages/ui",
     "format": "bun fmt src test scripts examples \"*.json\" bunfig.toml && bun run --cwd website format",
-    "fallow": "bun --bun ./node_modules/fallow/bin/fallow --skip-analyses health --no-cache --fail-on-findings && bun --bun ./node_modules/fallow/bin/fallow --root website --skip-analyses health --no-cache --fail-on-findings",
+    "fallow": "bun --bun ./node_modules/fallow/bin/fallow --no-cache --fail-on-findings && bun --bun ./node_modules/fallow/bin/fallow --root website --no-cache --fail-on-findings",
     "fallow:health": "bun --bun ./node_modules/fallow/bin/fallow health --no-cache --fail-on-findings",
     "examples:setup": "bun link && bun install",
     "examples:elysia2": "bun scripts/check-elysia2-examples.ts",
