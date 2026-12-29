@@ -1,0 +1,150 @@
+package.json
+  s_b45e81493d141f::t_6bf7a14cba585d 118-120
+  s_d0b47ab94ef5ce::t_2aa068e9def5d3 95
+.changeset/data-labels.md
+  s_64c936c83a88fe::t_92984ebae7917d 1-5
+.changeset/elysia-examples.md
+  s_64c936c83a88fe::t_4ffb3ba26ba70e 1-5
+.changeset/event-titles.md
+  s_64c936c83a88fe::t_ffb6282328ec9f 1-5
+.changeset/file-uploads.md
+  s_64c936c83a88fe::t_8505a1ff19b884 1-5
+.changeset/interceptor-sinks.md
+  s_64c936c83a88fe::t_40675d2e96cd88 1-5
+.changeset/sink-acknowledgments.md
+  s_64c936c83a88fe::t_660acd3e5206db 1-5
+.changeset/sink-snapshots.md
+  s_64c936c83a88fe::t_a54d0981f5b7c4 1-5
+.changeset/task-disconnect.md
+  s_64c936c83a88fe::t_c7da07197f42b7 1-5
+.changeset/ui-host-context.md
+  s_64c936c83a88fe::t_c0e9bcaebbe4e2 1-5
+.changeset/variant-subscriptions.md
+  s_64c936c83a88fe::t_8da70aff4be170 1-5
+.intent/review-state.json
+  s_b45e81493d141f::t_3d588d22e6c92e 6,8,27-30,33,35,38,70,72-73,662,664,666,668,2095,2097,2099,2101,2183-2302
+README.md
+  s_64c936c83a88fe::t_d4fded2804809e 319-387
+_artifacts/skill_tree.yaml
+  s_b45e81493d141f::t_fd36d04b7d1d0d 62,64-68
+bun.lock
+  s_b45e81493d141f::t_60227f5d7035cf 14-16,268-305,368-373,432-433,578-579,650-651,704-707,710-711,716-717,728-729,734-735,752-753,764-765,768-769,790-791,802-803,832-835,850-851
+scripts/release/stable.ts
+  s_b45e81493d141f::t_0fbaa9bf49bbea 1-151
+test/release/stable.test.ts
+  s_b45e81493d141f::t_132c0e74dacd88 1-320
+test/release/workflows.test.ts
+  s_64c936c83a88fe::t_39c6ae0f98ab33 1-106
+.changeset/config.json
+  s_d0b47ab94ef5ce::t_fe925b452fff44 2-14
+.github/workflows/ci.yml
+  s_6cf943150e7fb3::t_941a04ebe9af74 5-10,16-17,19-23,27,29,33-34,36-38,40-53
+.github/workflows/qualify.yml
+  s_3d92a03c78561c::t_6dda24969060e2 1,4-7,9,12-25,27-28,31-33,35-46,50-51,57-60,63-76,78-125
+.github/workflows/release.yml
+  s_3d92a03c78561c::t_4d347af0c30641 8-18,20,26-27,30-32,34-40,42-50,53-59,61-79,83-84,88,94-95,97-99,104-128,130-132,136-142,144-145,147-148,150-157,160-161,165-166,168,171-188,190-228,230-252
+AGENTS.md
+  s_e8f882874c3a2a::t_c081925fe33643 34,87-91
+hk.pkl
+  s_d0b47ab94ef5ce::t_31abf051f3bb24 32-35
+packages/ui/CHANGELOG.md
+  s_50d4c7a3e5dc0e::t_d22f2f33c5a355 1
+scripts/check-packed-consumer.ts
+  s_9d40c3ad6ce9b5::t_99fb5823e053e5 1,4,21-27
+scripts/check-packed-ui-consumer.ts
+  s_9d40c3ad6ce9b5::t_aab4ad29b141a9 1,5,21-22,35-65,81-114,116-119,121-123,125-149,151-186
+scripts/release-notes.ts
+  s_50d4c7a3e5dc0e::t_2ec4d974d3dc2c 2-4,7-16,18-23,26-51,54-68,70-88,91,94-100,103-104,106-119,122-134,136-160,163-171
+scripts/release/add.ts
+  s_d0b47ab94ef5ce::t_9abf4953107de1 1-29
+scripts/release/changes.ts
+  s_d0b47ab94ef5ce::t_3ee67429172952 1-80
+scripts/release/publish.ts
+  s_3d92a03c78561c::t_25afbeff7205bd 1-340
+scripts/release/route.ts
+  s_6cf943150e7fb3::t_4ecfd907a09bc8 1-242
+scripts/release/snapshot.ts
+  s_3d92a03c78561c::t_325c4ede000981 1-186
+scripts/release/workspace.ts
+  s_d0b47ab94ef5ce::t_4da8708ad2588d 1-66
+test/release/changes.test.ts
+  s_d0b47ab94ef5ce::t_663d40a1d4d493 1-171
+test/release/publish.test.ts
+  s_3d92a03c78561c::t_197124b40ca67c 1-244
+test/release/route.test.ts
+  s_6cf943150e7fb3::t_4fe66414ff68d5 1-71
+test/release/snapshot.test.ts
+  s_9d40c3ad6ce9b5::t_f67e90c0b263c8 1-116
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "f771aa644876a05656e908e6218a1dbd6755eec3",
+  "prompts": {},
+  "sessions": {
+    "s_3d92a03c78561c": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2c2cb-d475-73e0-a5db-25149e6ca58c",
+        "model": "unknown"
+      },
+      "human_author": "Mike Willbanks <me@mike.engineer>"
+    },
+    "s_50d4c7a3e5dc0e": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2c2b8-4e6c-74c3-8640-565eaccf9867",
+        "model": "unknown"
+      },
+      "human_author": "Mike Willbanks <me@mike.engineer>"
+    },
+    "s_64c936c83a88fe": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2c2a3-1319-7060-ae1d-d5a4b4926fa0",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Mike Willbanks <me@mike.engineer>"
+    },
+    "s_6cf943150e7fb3": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2c2c5-65d2-7470-82d2-1e6993d70416",
+        "model": "unknown"
+      },
+      "human_author": "Mike Willbanks <me@mike.engineer>"
+    },
+    "s_9d40c3ad6ce9b5": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2c2bf-bc2a-7a62-a949-fcf152ca4262",
+        "model": "unknown"
+      },
+      "human_author": "Mike Willbanks <me@mike.engineer>"
+    },
+    "s_b45e81493d141f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2c297-7e82-74d0-9378-6ebe5a364f02",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Mike Willbanks <me@mike.engineer>"
+    },
+    "s_d0b47ab94ef5ce": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2c2b1-0c04-7921-b706-6e9eccd00a04",
+        "model": "unknown"
+      },
+      "human_author": "Mike Willbanks <me@mike.engineer>"
+    },
+    "s_e8f882874c3a2a": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2c2d3-d2bc-78b1-b378-daca101ecf3c",
+        "model": "unknown"
+      },
+      "human_author": "Mike Willbanks <me@mike.engineer>"
+    }
+  }
+}
