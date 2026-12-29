@@ -1,0 +1,25 @@
+examples/tasks/package.json
+  s_9b402779d78170::t_67553aeac5822f 13
+website/package.json
+  s_9b402779d78170::t_67553aeac5822f 28
+bun.lock
+  s_9b402779d78170::t_daba48a93b34fc 132,521
+website/bun.lock
+  s_9b402779d78170::t_ad33f83c7d1053 18,678
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "78b046511e4d18cbee904e30cec3a5dba0e5c6e8",
+  "prompts": {},
+  "sessions": {
+    "s_9b402779d78170": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2be8f-eb8d-7503-9433-1b36aa48f118",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Mike Willbanks <me@mike.engineer>"
+    }
+  }
+}
