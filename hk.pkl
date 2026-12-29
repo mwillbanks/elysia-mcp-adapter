@@ -29,6 +29,10 @@ hooks {
   }
   ["pre-push"] {
     steps {
+      ["changeset"] {
+        requires_ref_range = true
+        check = "bun scripts/release/changes.ts refs/remotes/origin/main {{to_ref}}"
+      }
       ["commitlint-range"] {
         requires_ref_range = true
         check = "bun run commitlint --from {{from_ref}} --to {{to_ref}}"

@@ -31,7 +31,7 @@ peer checks on demand. The process timeout regression is local-only
 (`bun scripts/check-run-bun-timeout.ts`).
 
 Install hooks with `hk install`. hk validates commits: `commit-msg` runs commitlint (Conventional Commits) and
-`pre-commit` checks staged formatting and scans for secrets. Release Please proposes releases from Conventional Commit history. Follow the release checklist below.
+`pre-commit` checks staged formatting and scans for secrets. `pre-push` checks that ordinary branches add a new changeset against the target merge base.
 
 ## Source map
 
@@ -84,11 +84,11 @@ Do not bypass those layers by invoking the route handler directly.
 
 ## Release checklist
 
-- Record user-facing changes in `CHANGELOG.md` under `[Unreleased]` as part of the change.
-- On the release PR, curate those entries under the proposed version and date. Release Please leaves the candidate branch in place while the PR is open. Merge `main` into the candidate when it needs newer changes.
-- Add a versioned page under `website/content/docs/releases/`. After the frontmatter, start with `Published <Month D, YYYY>.` Copy the version's changelog body, changing `###` headings to `##`. Link the page in `index.mdx` and list it in `meta.json` in changelog order.
-- Run `bun scripts/release-notes.ts check` on the release candidate. Keep the exact Intent review gate and do not configure Release Please to rewrite reviewed sources.
-- Release Please opens the version PR and creates the tag and draft GitHub release. CI publishes the reviewed notes from the tag before publishing the npm package.
+- Run `bun run release:add` to author a Changesets file. Choose each affected package and its release type. Use `bun run release:add --empty` for non-release work. Commit the new file with the change.
+- Write user-facing notes in the changeset. Do not update generated changelogs, release pages, or package versions on ordinary PRs.
+- Review the generated version PR against current main. Confirm independent package bumps, the Bun lockfile, attribution, changelogs, release pages and navigation. Review its required checks before merging.
+- Review UI peer compatibility before expanding its core range. Preserve existing supported ranges and require packed tests against the proposed core. Include at least a UI patch when the new core is outside the current range. If compatibility fails, do not merge the version PR.
+- Keep the exact Intent review gate. Keep version preparation and candidate qualification on trusted main separate from npm publication. See [release operations](README.md#release-operations) for dispatch and recovery.
 
 - Update `README.md` when changing public APIs.
 - Keep package name as `@mwillbanks/elysia-mcp-adapter`.

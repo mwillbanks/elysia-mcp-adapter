@@ -92,6 +92,7 @@
     "examples:smoke": "bun scripts/example-workspaces.ts smoke",
     "extensions:check-drift": "bun scripts/check-extension-drift.ts",
     "intent:check": "intent maintainer check",
+    "release:add": "bun scripts/release/add.ts",
     "prepack": "bun --bun run build",
     "pack:check": "bun scripts/check-packed-consumer.ts",
     "pack:ui-check": "bun scripts/check-packed-ui-consumer.ts"
@@ -114,6 +115,9 @@
     }
   },
   "devDependencies": {
+    "@changesets/changelog-github": "2.0.1",
+    "@changesets/cli": "3.2.0",
+    "@changesets/parse": "1.1.0",
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
     "@modelcontextprotocol/client": "catalog:",

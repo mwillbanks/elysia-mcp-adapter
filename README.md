@@ -316,6 +316,75 @@ Every finding fails the gate under the default thresholds. CI records measured B
 from Fallow's estimated coverage. Installation, builds, tests, and packed-consumer checks use Bun;
 the declared Node.js compatibility floor is checked statically.
 
+## Release operations
+
+### Author and review
+
+Each ordinary PR adds a new file under `.changeset/`. Run `bun run release:add` and select
+the affected packages and release types. Write notes for users, not commit summaries.
+Use `bun run release:add --empty` when no package needs a release. A pending changeset
+already on main does not satisfy the check.
+
+Changesets generates a version PR from main. Review versions, package changelogs,
+the lockfile, release pages and navigation together. Check UI peer compatibility before
+expanding its supported adapter range. Preserve the existing ranges and qualify the
+proposed core and UI packages together. If compatibility fails, resolve it before merging.
+
+### Try a canary
+
+An ordinary main push builds both packages. Qualifying and publishing canaries leaves
+`latest` unchanged. The UI canary peers on the exact adapter canary from the same run.
+After its verification job succeeds, install both together:
+
+```bash
+bun add @mwillbanks/elysia-mcp-adapter@canary @mwillbanks/elysia-mcp-adapter-ui@canary
+```
+
+If the tags change between lookups, use the exact versions from one submission receipt
+instead. A verified version PR merge publishes only its planned packages to `latest`
+and creates the corresponding GitHub releases after npm verification. Stable tags use
+`vX.Y.Z` for the adapter and `ui-vX.Y.Z` for UI.
+
+### Recover a release
+
+Run the **Release** workflow on **main**. Use inputs from the original workflow run;
+never substitute the current main SHA for the original release SHA.
+
+| Purpose                            | `channel`            | `source_sha`                              | `run_id`                                       | `release_tag`                                      |
+| ---------------------------------- | -------------------- | ----------------------------------------- | ---------------------------------------------- | -------------------------------------------------- |
+| Validate only                      | `validate` (default) | Leave blank                               | Leave blank                                    | Leave blank                                        |
+| Recover a canary                   | `canary`             | Full SHA of the original main push        | Original release workflow run ID               | Leave blank                                        |
+| Recover stable                     | `stable`             | Full SHA of the verified version PR merge | Original release workflow run ID, if available | Leave blank                                        |
+| Recover historical adapter release | Leave at `validate`  | Leave blank                               | Leave blank                                    | Existing published `elysia-mcp-adapter-vX.Y.Z` tag |
+
+For delayed npm registry visibility, retry the failed verification job after propagation.
+For an interrupted upload, recover the same candidate; the workflow skips matching
+accepted archives and rejects conflicts. Consult the submission receipt for versions,
+digests and tags. A superseded candidate must not move `canary` or `latest` backward.
+Do not delete tags or republish immutable versions to recover a release.
+
+### Changesets cutover prerequisites
+
+Complete these steps before merging the migration:
+
+1. Close the superseded [Release Please candidate #28](https://github.com/mwillbanks/elysia-mcp-adapter/pull/28)
+   without merging it. Both package minor intents are in pending changesets.
+   Verify npm baselines against `0.7.1` for the adapter and `0.1.0` for UI.
+2. Confirm that each npm package trusts `.github/workflows/release.yml` in
+   `mwillbanks/elysia-mcp-adapter`, with no npm environment restriction.
+   Update the UI publisher from `publish-ui.yml` if necessary. An unauthenticated
+   trust query cannot confirm these mappings.
+3. Configure the GitHub `npm-registry-visibility` deployment environment with a
+   two-minute wait timer and a main-only branch policy. It gates verification,
+   not the OIDC publishing job.
+4. Confirm GitHub Actions can create and update the generated version PR and
+   dispatch its read-only CI checks. Keep the prior main workflow available until
+   these prerequisites are confirmed.
+
+After cutover, verify paired canary installation, npm provenance, unchanged `latest`
+tags and version PR checks. On the next authorized stable release, verify npm
+artifacts, GitHub tags and releases, and the deployed release pages.
+
 ## Extension revisions and toolchain
 
 Use Bun 1.5.0. `bun run lint` checks formatting with `bun fmt`; `bun run typecheck`

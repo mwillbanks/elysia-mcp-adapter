@@ -59,9 +59,13 @@ skills:
       - references/widgets-build.md
 review:
   ignore:
-    # Release Please generates these files from commit history.
-    - .release-please-manifest.json
+    # Stable preparation generates these files from reviewed changesets.
     - CHANGELOG.md
+    - packages/ui/CHANGELOG.md
+    - website/content/docs/releases/[0-9]*.[0-9]*.[0-9]*.mdx
+    - website/content/docs/releases/ui-[0-9]*.[0-9]*.[0-9]*.mdx
+    - website/content/docs/releases/index.mdx
+    - website/content/docs/releases/meta.json
     - .github/**
     - examples/**/*.ts
     - examples/**/*.tsx

@@ -1,6 +1,7 @@
-import { mkdirSync, mkdtempSync, readdirSync, rmSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
+import { parseArgs } from 'node:util'
 import { verifyPackedIntent } from './check-packed-intent.js'
 import {
   aotBuildSource,
@@ -17,12 +18,14 @@ const temporary = mkdtempSync(join(tmpdir(), 'elysia-mcp-packed-'))
 
 async function main(): Promise<void> {
   try {
-    const elysia = selectedPeer(process.argv.slice(2).filter((entry) => entry !== '--'))
-    await run(['pm', 'pack', '--destination', temporary], workspace)
+    const { values, positionals } = parseArgs({
+      allowPositionals: true,
+      options: { core: { type: 'string' } }
+    })
+    const elysia = selectedPeer(positionals)
+    const packageArchive = values.core ? resolve(values.core) : join(temporary, 'core.tgz')
+    if (!values.core) await run(['pm', 'pack', '--filename', packageArchive], workspace)
     await verifyStaticNodeCompatibility()
-    const archive = readdirSync(temporary).find((name) => name.endsWith('.tgz'))
-    if (!archive) throw new Error('Bun pack did not create an archive')
-    const packageArchive = join(temporary, archive)
     await verifyPackedIntent(packageArchive)
     await verifyConsumer(packageArchive, elysia)
   } finally {
