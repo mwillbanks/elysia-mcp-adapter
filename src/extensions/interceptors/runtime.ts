@@ -1,9 +1,13 @@
 import { validateJsonSchema } from '../../schema/validate.js'
 import type { McpInvocationContext } from '../../types.js'
 import { assertInterceptorDefinition } from './definition-validation.js'
-import { validInterceptorConfig, validInterceptorContext } from './invocation-validation.js'
+import {
+  captureInterceptorContext,
+  validInterceptorConfig,
+  validInterceptorContext
+} from './invocation-validation.js'
 import { normalizeInterceptorResult } from './result-validation.js'
-import { cloneInterceptorSnapshot } from './snapshot.js'
+import { assertSnapshotFields, cloneInterceptorSnapshot } from './snapshot.js'
 import type {
   McpInterceptorAuditOutcome,
   McpInterceptorChainEntry,
@@ -85,19 +89,26 @@ export async function invokeInterceptor(
 }
 
 function snapshotInvocation(invocation: McpInterceptorInvocation): McpInterceptorInvocation {
+  assertSnapshotFields(invocation, [
+    'name',
+    'event',
+    'phase',
+    'payload',
+    'config',
+    'context',
+    'timeoutMs'
+  ])
   const { config, context, ...fields } = invocation
-  const candidate = { ...fields, config, context }
+  const metadata = captureInterceptorContext(context)
   // Native cloning can flatten invalid metadata prototypes into plain objects.
-  assertInvocationMetadata(candidate)
-  const snapshot = cloneInterceptorSnapshot(candidate)
-  assertInvocationMetadata(snapshot)
-  return snapshot
-}
-
-function assertInvocationMetadata(invocation: McpInterceptorInvocation): void {
-  if (!validInterceptorConfig(invocation.config) || !validInterceptorContext(invocation.context)) {
+  if (!validInterceptorConfig(config) || !validInterceptorContext(metadata)) {
     throw new TypeError('Interceptor invocation metadata is invalid')
   }
+  const snapshot = cloneInterceptorSnapshot({ ...fields, config, context: metadata })
+  if (!validInterceptorConfig(snapshot.config) || !validInterceptorContext(snapshot.context)) {
+    throw new TypeError('Interceptor invocation metadata is invalid')
+  }
+  return snapshot
 }
 
 function validateInterceptorInvocation(

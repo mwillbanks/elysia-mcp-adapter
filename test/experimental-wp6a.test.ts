@@ -801,6 +801,7 @@ describe('experimental server contracts', () => {
     await expect(
       run([
         sink,
+        failed,
         {
           definition: { name: 'deny', type: 'validation', hooks },
           handler: () => ({ valid: false, severity: 'error' })

@@ -1,3 +1,12 @@
+// Native snapshots discard inherited and non-enumerable contract fields.
+export function assertSnapshotFields(value: unknown, fields: readonly string[]): void {
+  if (!value || typeof value !== 'object') return
+  const hidden = fields.find(
+    (field) => field in value && !Object.prototype.propertyIsEnumerable.call(value, field)
+  )
+  if (hidden !== undefined) throw new TypeError(`Interceptor snapshot cannot omit ${hidden}`)
+}
+
 // Native clone flattens user-defined classes, but can preserve opaque platform objects.
 // Admit built-ins with known isolation semantics, not arbitrary cloneable prototypes.
 const DATA_PROTOTYPES = new Set([

@@ -30,6 +30,28 @@ describe('sink boundaries', () => {
     ).rejects.toMatchObject({ reason: 'Result invalid' })
   })
 
+  test.each(['payload', 'type', 'phase', 'interceptor'])(
+    'rejects hidden and inherited sink %s without reading it',
+    async (field) => {
+      let reads = 0
+      const property = { get: () => ++reads }
+      const hidden = Object.defineProperty({ recorded: true }, field, property)
+      const inherited = Object.assign(Object.create(Object.defineProperty({}, field, property)), {
+        recorded: true
+      })
+      for (const result of [hidden, inherited]) {
+        await expect(
+          invokeInterceptor(
+            { ...sink, handler: () => result },
+            { name: 'sink', event, phase, payload: null },
+            context
+          )
+        ).rejects.toMatchObject({ reason: 'Result invalid' })
+      }
+      expect(reads).toBe(0)
+    }
+  )
+
   test('emits the value used for validation without reading a result getter again', async () => {
     let reads = 0
     const result = await invokeInterceptor(
@@ -54,9 +76,18 @@ describe('sink boundaries', () => {
     ['map value in a set', () => new Map([[0, new Set([new DataView(new SharedArrayBuffer(4))])]])],
     ['WebAssembly memory', () => new WebAssembly.Memory({ initial: 1, maximum: 1, shared: true })]
   ])('rejects shared memory in a %s before invoking the handler', async (_label, payload) => {
+    let deliveries = 0
+    const registration: McpInterceptorRegistration = {
+      ...sink,
+      handler: () => {
+        deliveries++
+        return { recorded: true }
+      }
+    }
     await expect(
-      invokeInterceptor(sink, { name: 'sink', event, phase, payload: payload() }, context)
+      invokeInterceptor(registration, { name: 'sink', event, phase, payload: payload() }, context)
     ).rejects.toThrow('shared memory')
+    expect(deliveries).toBe(0)
   })
 
   test('cannot expose shared bytes through an error cause', async () => {
@@ -238,6 +269,132 @@ describe('interceptor snapshots', () => {
       context
     )
     expect(delivered).toBe('ok')
+    expect(reads).toBe(1)
+  })
+
+  test('rejects a hidden validator error before downstream execution', async () => {
+    let deliveries = 0
+    const denied: McpInterceptorRegistration = {
+      ...validator,
+      handler: () => Object.defineProperty({ valid: false }, 'severity', { value: 'error' })
+    }
+    const downstream: McpInterceptorRegistration = {
+      ...sink,
+      handler: () => {
+        deliveries++
+        return { recorded: true }
+      }
+    }
+    await expect(
+      executeInterceptorChain(
+        [{ registration: denied }, { registration: downstream }, { registration: downstream }],
+        event,
+        phase,
+        null,
+        context
+      )
+    ).rejects.toMatchObject({ reason: 'Result invalid' })
+    expect(deliveries).toBe(0)
+  })
+
+  test('rejects message paths that would disappear from the snapshot', async () => {
+    const message = Object.create({ path: 1 })
+    Object.assign(message, { message: 'invalid', severity: 'warn' })
+    await expect(
+      invokeInterceptor(
+        { ...validator, handler: () => ({ valid: false, messages: [message] }) },
+        { name: 'validator', event, phase, payload: null },
+        context
+      )
+    ).rejects.toMatchObject({ reason: 'Result invalid' })
+  })
+
+  test.each(['timeoutMs', 'payload'])(
+    'rejects an invocation with hidden %s before calling its handler',
+    async (field) => {
+      const invocation = Object.defineProperty(
+        { name: 'validator', event, phase, payload: null } as const,
+        field,
+        { value: 0, enumerable: false }
+      )
+      let calls = 0
+      await expect(
+        invokeInterceptor(
+          { ...validator, handler: () => ({ valid: ++calls > 0 }) },
+          invocation,
+          context
+        )
+      ).rejects.toThrow(field)
+      expect(calls).toBe(0)
+    }
+  )
+
+  test('rejects hidden result metadata', async () => {
+    const result = Object.defineProperty({ valid: true }, 'durationMs', { value: -1 })
+    await expect(
+      invokeInterceptor(
+        { ...validator, handler: () => result },
+        { name: 'validator', event, phase, payload: null },
+        context
+      )
+    ).rejects.toMatchObject({ reason: 'Result invalid' })
+  })
+
+  test('emits the read-once message path that passed validation', async () => {
+    let reads = 0
+    const messages = [
+      {
+        message: 'invalid',
+        severity: 'warn' as const,
+        get path() {
+          return ++reads === 1 ? '/item' : 0
+        }
+      }
+    ]
+    const result = await invokeInterceptor(
+      {
+        ...validator,
+        handler: () => ({
+          valid: false,
+          messages: messages as Array<{
+            message: string
+            severity: 'warn'
+            path: string
+          }>
+        })
+      },
+      { name: 'validator', event, phase, payload: null },
+      context
+    )
+    expect(result).toMatchObject({ messages: [{ path: '/item' }] })
+    expect(reads).toBe(1)
+  })
+
+  test('validates and delivers the same read-once metadata', async () => {
+    let reads = 0
+    const delivered: unknown[] = []
+    await invokeInterceptor(
+      {
+        ...validator,
+        handler: ({ context }) => {
+          delivered.push(context?.timestamp)
+          return { valid: true }
+        }
+      },
+      {
+        name: 'validator',
+        event,
+        phase,
+        payload: null,
+        context: {
+          get timestamp() {
+            return ++reads === 1 ? '2026-12-28T00:00:00Z' : 'invalid'
+          }
+        }
+      },
+      context
+    )
+    expect(delivered).toEqual(['2026-12-28T00:00:00Z'])
     expect(reads).toBe(1)
   })
 

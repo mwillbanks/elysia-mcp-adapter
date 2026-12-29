@@ -1,5 +1,25 @@
 import { isJsonValue } from '../../internal.js'
+import { assertSnapshotFields } from './snapshot.js'
 import type { McpInterceptorInvocationContext } from './types.js'
+
+export function captureInterceptorContext(value: unknown): unknown {
+  if (!isRecord(value)) return value
+  assertSnapshotFields(value, [
+    'principal',
+    'traceId',
+    'spanId',
+    'timestamp',
+    'sessionId',
+    'interceptorState'
+  ])
+  const candidate = { ...value }
+  const { principal } = candidate
+  if (isRecord(principal)) {
+    assertSnapshotFields(principal, ['type', 'id', 'claims'])
+    candidate.principal = { ...principal }
+  }
+  return candidate
+}
 
 export function validInterceptorConfig(value: unknown): boolean {
   return value === undefined || (isRecord(value) && isJsonValue(value))
