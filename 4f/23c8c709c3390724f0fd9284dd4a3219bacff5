@@ -1,0 +1,41 @@
+test/release/markdown.test.ts
+  s_b45e81493d141f::t_678440310edf54 10-19
+scripts/release/markdown.ts
+  s_b45e81493d141f::t_d5a7d3ba2aaee4 72-73
+  s_b45e81493d141f::t_fdeb4ff8c8ca6b 2,4,7-11,66-71,74,79-82,87,90,93-94
+  s_b45e81493d141f::t_2fcb4852df9f8a 75-78
+package.json
+  s_b45e81493d141f::t_6769b0b4249375 94
+  s_b45e81493d141f::t_0dfce18ba2c4c2 133,135
+scripts/release-notes.ts
+  s_b45e81493d141f::t_fdeb4ff8c8ca6b 128-133,146
+.github/workflows/qualify.yml
+  s_b45e81493d141f::t_6769b0b4249375 91-92
+test/release/stable.test.ts
+  s_b45e81493d141f::t_678440310edf54 208-234,241-253
+  s_b45e81493d141f::t_2fcb4852df9f8a 235-240
+test/release/workflows.test.ts
+  s_b45e81493d141f::t_2fcb4852df9f8a 69-71
+_artifacts/skill_spec.md
+  s_b45e81493d141f::t_6769b0b4249375 11-12,14,21
+AGENTS.md
+  s_b45e81493d141f::t_4914e9be7a819f 93
+bun.lock
+  s_b45e81493d141f::t_e19c0fd8b58a2a 29,31,807-808,929-930
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "4f23c8c709c3390724f0fd9284dd4a3219bacff5",
+  "prompts": {},
+  "sessions": {
+    "s_b45e81493d141f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2c297-7e82-74d0-9378-6ebe5a364f02",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Mike Willbanks <me@mike.engineer>"
+    }
+  }
+}
