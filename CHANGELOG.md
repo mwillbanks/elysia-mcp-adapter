@@ -17,6 +17,7 @@ Notable changes to the Elysia MCP Adapter are documented here. Each published ve
 
 ### Fixed
 
+- Reject variant resource subscriptions for deleted sessions and close late provider iterators.
 - Isolate interceptor sink snapshots from shared storage. Skip sink delivery when a snapshot cannot be isolated.
 - Require sink acknowledgments to include an own boolean `recorded` field and reject validation-only signatures.
 - Close a task subscription exactly once if the HTTP client disconnects while the provider is opening it.

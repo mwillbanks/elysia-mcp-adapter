@@ -1808,6 +1808,113 @@ describe('experimental server contracts', () => {
     await reader?.cancel()
   })
 
+  test('rejects variant subscriptions while the session is being deleted', async () => {
+    const opening = Promise.withResolvers<void>()
+    const cleanupStarted = Promise.withResolvers<void>()
+    const finishCleanup = Promise.withResolvers<void>()
+    const lateIterator = Promise.withResolvers<AsyncIterable<McpServerNotification>>()
+    const stopped = Promise.withResolvers<IteratorResult<McpServerNotification>>()
+    let openCalls = 0
+    let lateReads = 0
+    let lateReturns = 0
+    const app = new Elysia()
+      .use(
+        mcp({
+          allowedRoutes: [],
+          transport: {
+            protocolVersion: LEGACY_PROTOCOL_VERSION,
+            protocolVersions: [LEGACY_PROTOCOL_VERSION],
+            enableDeleteSession: true
+          },
+          core: {
+            subscriptions: {
+              resources: true,
+              provider: {
+                subscribe: () => {
+                  openCalls++
+                  if (openCalls > 1) {
+                    opening.resolve()
+                    return lateIterator.promise
+                  }
+                  const active: AsyncIterableIterator<McpServerNotification> = {
+                    [Symbol.asyncIterator]() {
+                      return this
+                    },
+                    next: () => stopped.promise,
+                    return: async () => {
+                      cleanupStarted.resolve()
+                      await finishCleanup.promise
+                      stopped.resolve({ done: true, value: undefined })
+                      return { done: true, value: undefined }
+                    }
+                  }
+                  return active
+                }
+              }
+            }
+          },
+          extensions: {
+            variants: {
+              variants: [
+                {
+                  id: 'stable',
+                  description: 'Stable',
+                  status: 'stable',
+                  resources: ['file:///item']
+                }
+              ]
+            }
+          }
+        })
+      )
+      .mcpResource('file:///item', () => 'item')
+    const initialized = await legacyRequest(app, 'initialize', {
+      protocolVersion: LEGACY_PROTOCOL_VERSION,
+      clientInfo: { name: 'test', version: '1' },
+      capabilities: { extensions: { [MCP_SERVER_VARIANTS_ID]: {} } }
+    })
+    const headers = {
+      'mcp-session-id': initialized.response.headers.get('mcp-session-id') as string
+    }
+    const subscribe = () =>
+      legacyRequest(app, 'resources/subscribe', { uri: 'file:///item' }, headers)
+    const existing = await subscribe()
+    expect(existing.body.result.subscriptionId).toBeString()
+    const late = subscribe()
+    await opening.promise
+    const deleted = app.handle(
+      new Request('http://localhost/mcp', {
+        method: 'DELETE',
+        headers: { ...headers, 'mcp-protocol-version': LEGACY_PROTOCOL_VERSION }
+      })
+    )
+    await cleanupStarted.promise
+    const duringCleanup = subscribe()
+    const iterator: AsyncIterableIterator<McpServerNotification> = {
+      [Symbol.asyncIterator]() {
+        return this
+      },
+      next: () => {
+        lateReads++
+        return stopped.promise
+      },
+      return: async () => {
+        lateReturns++
+        return { done: true, value: undefined }
+      }
+    }
+    lateIterator.resolve(iterator)
+    const [lateResponse, duringCleanupResponse] = await Promise.all([late, duringCleanup])
+    finishCleanup.resolve()
+    expect((await deleted).status).toBe(202)
+    const unknownSession = { code: -32602, message: 'Unknown MCP session' }
+    expect(lateResponse.body.error).toMatchObject(unknownSession)
+    expect(duringCleanupResponse.body.error).toMatchObject(unknownSession)
+    expect(openCalls).toBe(2)
+    expect(lateReads).toBe(0)
+    expect(lateReturns).toBe(1)
+  })
+
   test('contains variant subscription setup, iterator, cleanup, and SSE abort failures', async () => {
     let setupFails = true
     let iteratorFails = true

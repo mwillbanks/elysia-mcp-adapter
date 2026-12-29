@@ -119,13 +119,13 @@ async function closeVariantSession(
   const session = variantSessionForRequest(app, request, options, authorization, runtime)
   if (session instanceof Response) return session
   if (!session || !sessionId) return unknownSession(runtime)
+  variantSessions(app, options).delete(sessionId)
   for (const [controller, heartbeat] of session.streams) {
     clearInterval(heartbeat)
     controller.close()
   }
   session.streams.clear()
   await Promise.allSettled([...session.subscriptions.values()].map(({ close }) => close?.()))
-  variantSessions(app, options).delete(sessionId)
   return undefined
 }
 
