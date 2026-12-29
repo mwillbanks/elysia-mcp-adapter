@@ -29,14 +29,17 @@
 bun add @mwillbanks/elysia-mcp-adapter elysia
 ```
 
-To try unreleased changes, install the `canary` version instead. If you use the UI package, install both canaries together.
+To try unreleased changes without the UI package, install the adapter canary:
 
 ```bash
-# Adapter only
 bun add @mwillbanks/elysia-mcp-adapter@canary elysia
+```
 
-# Adapter with UI
-bun add @mwillbanks/elysia-mcp-adapter@canary @mwillbanks/elysia-mcp-adapter-ui@canary elysia
+The UI canary requires the adapter from the same build. The two `canary` tags can move at different times, so resolve the UI version once and pin both packages to it:
+
+```bash
+version=$(npm view @mwillbanks/elysia-mcp-adapter-ui@canary version) &&
+  bun add --exact "@mwillbanks/elysia-mcp-adapter@$version" "@mwillbanks/elysia-mcp-adapter-ui@$version" elysia
 ```
 
 Node.js `>=22.18` is required for both versions. The package declares Bun `>=1.1`; Bun `1.5.0` is the development baseline for the Elysia 2 examples. TypeScript `>=5.8` is supported.

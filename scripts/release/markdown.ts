@@ -40,8 +40,25 @@ function isDetails(node: Node) {
   )
 }
 
+function trimBlankLines(source: string) {
+  return source.replace(/^(?:[ \t]*\n)+|(?:\n[ \t]*)+$/g, '')
+}
+
+function portableDetails(source: string) {
+  let result = source
+  for (const node of [...parser.parse(source).children].reverse()) {
+    if (node.type !== 'code') continue
+    const [start, end] = offsets(node)
+    if (/^ {0,3}(`{3,}|~{3,})/.test(source.slice(start, end))) continue
+    const longest = Math.max(2, ...[...node.value.matchAll(/`+/g)].map(([run]) => run.length))
+    const fence = '`'.repeat(longest + 1)
+    result = result.slice(0, start) + fence + '\n' + node.value + '\n' + fence + result.slice(end)
+  }
+  return result
+}
+
 export function parseReleaseSummary(input: string) {
-  const source = input.trim().replaceAll('\r\n', '\n')
+  const source = trimBlankLines(input.replaceAll('\r\n', '\n'))
   const root = parser.parse(source)
   renderMarkdown(source)
   const [first, marker, ...body] = root.children
@@ -51,7 +68,7 @@ export function parseReleaseSummary(input: string) {
   if (!isDetails(marker) || !body.length)
     throw new Error('Expected a single ## Details section after the summary')
   if (body.some(isDetails)) throw new Error('Duplicate ## Details section')
-  return { summary, details: source.slice(offsets(marker)[1]).trim() }
+  return { summary, details: portableDetails(trimBlankLines(source.slice(offsets(marker)[1]))) }
 }
 
 export function stampRelease(input: string, version: string) {
@@ -80,7 +97,7 @@ export function renderMarkdown(source: string) {
     '}': '&#125;'
   }
   return source.replace(
-    /^#{1,3} |^([ \t]*(?:> *)+)|^(?:import|export)(?=\s)|[<>{}]/gm,
+    /^#{1,3} |^([ \t]*(?:(?:[-+*]|\d{1,9}[.)])[ \t]+|>[ \t]*)*>[ \t]*)|^(?:import|export)(?=\s)|[<>{}]/gm,
     (token, quote, offset) => {
       if (code.some(([start, end]) => start <= offset && offset < end)) return token
       if (token === 'import' || token === 'export')

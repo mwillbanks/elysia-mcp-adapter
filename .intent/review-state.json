@@ -3,9 +3,9 @@
   "baseline": "32721f89f69c642946a6ec0e37f57f95dd8e8351",
   "items": {
     "skill:skills/elysia-mcp-adapter/SKILL.md": {
-      "fingerprint": "ddb96001d60ac7c52b68b9f1a7dde726197e5f5a5afc8d95958ebaa7329d232a",
+      "fingerprint": "cc33359186400c5fe1d48166e00a1e893d45610a48c27e8d9251dc1005e8836c",
       "snapshot": {
-        "README.md": "e2f35d1b9e1c4c0296daeaf81413fa97c98069c099f75ea03fde7e4c638116ca",
+        "README.md": "e840fb8bd9179eab1eb0b6af8bb441e32eab05650ce002c1ad31f80755423bd2",
         "skills/elysia-mcp-adapter/SKILL.md": "f3d589b151431c1221b35f794c9f26b6b432857ff61a397f950b62929d39b3e3",
         "skills/elysia-mcp-adapter/references/elysia-migration.md": "b302786ea79b698747ea253cf8e1f43016c0601a1e88ad19cc86feff7d212075",
         "skills/elysia-mcp-adapter/references/extensions.md": "06d0a51b318636cdd495c0ef04440ab6213b87b6b07cfa8881b4f14dbb64a131",
@@ -24,15 +24,15 @@
         "website/content/docs/extensions/versioning.mdx": "875bbc6b3d951a273429db7ab5f6104a1d093ee54aa554868e7f82c68a05ec5d",
         "website/content/docs/getting-started/migration-elysia-2.mdx": "471bc6abc14b050db46a643e027d644d77ee95dea1e15c008e0f47361da14ce9"
       },
-      "head": "f771aa644876a05656e908e6218a1dbd6755eec3",
+      "head": "d74dec85041eda9434124abc853cd01875af8d83",
       "outcome": "no-change",
-      "reason": "The README adds optional canary installation commands. Stable imports, setup and adapter guidance remain unchanged.",
+      "reason": "The installation example pins matching canaries. Stable setup and application APIs remain unchanged.",
       "evidence": ["README.md"]
     },
     "planning:_artifacts": {
-      "fingerprint": "32443bc7c9ace42dc4e4628d9d5da628759ab4938887b9f3c3ad14389ec393b0",
+      "fingerprint": "6b878dc5587877a6858fb8efdec25e75ccf4573d2c5fe1b014132f317943f049",
       "snapshot": {
-        "README.md": "e2f35d1b9e1c4c0296daeaf81413fa97c98069c099f75ea03fde7e4c638116ca",
+        "README.md": "e840fb8bd9179eab1eb0b6af8bb441e32eab05650ce002c1ad31f80755423bd2",
         "_artifacts/domain_map.yaml": "1394b796ee05b31a80cc059cb0cd2e01781ed43218760eb41fd19481f7b59b7b",
         "_artifacts/skill_spec.md": "fd9f35393a5e08c051c7dbd5b2f96f6d963814076bd665895c60999bc1f22328",
         "_artifacts/skill_tree.yaml": "a59191637b09440ae7bdffeff1c1f2e98ed222227d9fa64783f4b094e1629a8c",
@@ -67,9 +67,9 @@
         "website/content/docs/extensions/versioning.mdx": "875bbc6b3d951a273429db7ab5f6104a1d093ee54aa554868e7f82c68a05ec5d",
         "website/content/docs/getting-started/migration-elysia-2.mdx": "471bc6abc14b050db46a643e027d644d77ee95dea1e15c008e0f47361da14ce9"
       },
-      "head": "f771aa644876a05656e908e6218a1dbd6755eec3",
+      "head": "d74dec85041eda9434124abc853cd01875af8d83",
       "outcome": "no-change",
-      "reason": "The README adds optional canary installation commands. Stable imports, setup and adapter guidance remain unchanged.",
+      "reason": "The installation example pins matching canaries. Stable setup and application APIs remain unchanged.",
       "evidence": ["README.md"]
     },
     "source:examples/events/README.md": {
@@ -2192,13 +2192,13 @@
       "evidence": [".changeset/config.json"]
     },
     "source:.changeset/paired-canaries.md": {
-      "fingerprint": "de8ef2b79cc095111cecf21bff8248fc689b3960cbf73fb6b65dcf5019de70cc",
+      "fingerprint": "2a639b09b34e018c184a7a2085813cf4d82c4c0896733d6ac8c6834cfb3f2d6d",
       "snapshot": {
-        ".changeset/paired-canaries.md": "784e2756f150ef55c5ec08b65ae7c89efe53e04ea8c6124160b09e2952ee6752"
+        ".changeset/paired-canaries.md": "3de6add331a2e5c5f8d01ac11e53fff11a1e186738eda19ce1aeab215b7fc9b7"
       },
-      "head": "f771aa644876a05656e908e6218a1dbd6755eec3",
+      "head": "d74dec85041eda9434124abc853cd01875af8d83",
       "outcome": "no-change",
-      "reason": "The paired release summary documents existing package behavior and introduces no adapter API changes.",
+      "reason": "The release notes distinguish Data Labels from Primitive Annotations and describe matching UI snapshots. Existing integration guidance remains accurate.",
       "evidence": [".changeset/paired-canaries.md"]
     },
     "source:.release-please-manifest.json": {

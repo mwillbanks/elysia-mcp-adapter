@@ -47,7 +47,6 @@ function summarySource(source: string, summary: string) {
 
 async function releaseDetails(work: string) {
   const details = new Map<string, string[]>()
-  const summaries = new Set<string>()
   const directory = join(work, '.changeset')
   for (const name of (await readdir(directory)).sort()) {
     if (!isChangeset('.changeset/' + name)) continue
@@ -56,8 +55,6 @@ async function releaseDetails(work: string) {
     const change = parseChangeset(source)
     if (!change.releases.length) continue
     const note = parseReleaseSummary(change.summary)
-    if (summaries.has(note.summary)) throw new Error('Duplicate release summary')
-    summaries.add(note.summary)
     for (const { name } of change.releases) {
       if (note.details) details.set(name, [...(details.get(name) ?? []), note.details])
     }
@@ -77,7 +74,7 @@ function generatedNotes(generated: string, version: string) {
         const [title, ...entries] = group.split(/\n+- /)
         return [title, ...entries.map((entry) => entry.trimEnd()).sort()].join('\n\n- ')
       })
-      .join('\n### '),
+      .join('\n\n### '),
     version
   )
 }

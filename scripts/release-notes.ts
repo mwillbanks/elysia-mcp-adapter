@@ -34,6 +34,19 @@ function page(entry: Candidate, date: string) {
   )
 }
 
+function navigation(index: string, pages: unknown): string[] {
+  const links = [...index.matchAll(/^- \[.+?\]\(\/docs\/releases\/([^)]+)\)/gm)].map(
+    (match) => match[1]!
+  )
+  if (
+    !Array.isArray(pages) ||
+    new Set(pages).size !== pages.length ||
+    !Bun.deepEquals(pages, ['index', ...links], true)
+  )
+    throw new Error('Release index and navigation differ or contain duplicate entries')
+  return links
+}
+
 export async function addPages(
   dir: string,
   entries: Candidate[],
@@ -47,8 +60,10 @@ export async function addPages(
   const index = read(folder, 'index.mdx')
   const originalMeta = read(folder, 'meta.json')
   const meta = JSON.parse(originalMeta)
-  if (!Array.isArray(meta.pages) || !/^- \[/m.test(index))
-    throw new Error('Invalid release navigation')
+  const links = navigation(index, meta.pages)
+  if (!links.length) throw new Error('Invalid release navigation')
+  if (entries.some((entry) => links.includes(slug(entry))))
+    throw new Error('Release navigation already exists')
   const files = entries.map((entry) => ({
     path: join(folder, slug(entry) + '.mdx'),
     content: page({ ...entry, notes: formatNotes(renderMarkdown(entry.notes)) }, date)
@@ -149,9 +164,7 @@ export function checkNotes(dir: string): Candidate[] {
   const folder = join(dir, docs)
   const index = read(folder, 'index.mdx')
   const { pages } = JSON.parse(read(folder, 'meta.json')) as { pages: string[] }
-  const links = [...index.matchAll(/^- \[.+?\]\(\/docs\/releases\/([^)]+)\)/gm)].map((m) => m[1])
-  if (pages.join('\n') !== ['index', ...links].join('\n'))
-    throw new Error('Release index and navigation differ')
+  const links = navigation(index, pages)
   const notes: Candidate[] = []
   for (const pkg of ['core', 'ui'] as const) {
     const path = pkg === 'core' ? dir : join(dir, 'packages/ui')

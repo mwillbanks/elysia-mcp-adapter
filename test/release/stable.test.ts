@@ -236,6 +236,77 @@ test('keeps changelogs concise and expands only the affected package notes', asy
   expect(checkNotes(dir)).toContainEqual(candidates.find((entry) => entry.package === 'ui')!)
 })
 
+test('accumulated identical summaries retain each package and changeset details', async () => {
+  const { dir } = await fixture(minor)
+  const summary = 'Improve compatibility.'
+  for (const [name, releases, details] of [
+    ['note', minor, 'First adapter change.'],
+    ['adapter', patch, 'Second adapter change.'],
+    ['ui', ui, 'Independent UI change.']
+  ]) {
+    await Bun.write(
+      join(dir, '.changeset', name + '.md'),
+      '---\n' + releases + '\n---\n\n' + summary + '\n\n## Details\n\n' + details + '\n'
+    )
+  }
+  const candidates = await prepareStable(dir, async () => {})
+  const adapter = candidates.find((entry) => entry.package === 'core')!
+  const interfaceNotes = candidates.find((entry) => entry.package === 'ui')!
+  expect(adapter.notes).toContain(summary)
+  expect(adapter.notes).toContain('First adapter change.')
+  expect(adapter.notes).toContain('Second adapter change.')
+  expect(adapter.notes).not.toContain('Independent UI change.')
+  expect(interfaceNotes.notes).toContain(summary)
+  expect(interfaceNotes.notes).toContain('Independent UI change.')
+  expect(interfaceNotes.notes).not.toContain('First adapter change.')
+  expect(interfaceNotes.notes).not.toContain('Second adapter change.')
+  expect(checkNotes(dir)).toContainEqual(adapter)
+  expect(checkNotes(dir)).toContainEqual(interfaceNotes)
+})
+
+test.each(['index-only', 'meta-only', 'both', 'duplicate-history'])(
+  'rejects %s navigation before writing either paired page',
+  async (mode) => {
+    const { dir } = await fixture('')
+    const indexPath = join(dir, docs, 'index.mdx')
+    const metaPath = join(dir, docs, 'meta.json')
+    const index = await Bun.file(indexPath).text()
+    const meta = await Bun.file(metaPath).json()
+    const key = mode === 'duplicate-history' ? '0.7.1' : 'ui-0.2.0'
+    if (mode !== 'meta-only')
+      await Bun.write(
+        indexPath,
+        index + '- [Another label](/docs/releases/' + key + ') — Preserved description.\n'
+      )
+    if (mode !== 'index-only') {
+      meta.pages.push(key)
+      await Bun.write(metaPath, JSON.stringify(meta))
+    }
+    const original = await Promise.all([indexPath, metaPath].map((path) => Bun.file(path).text()))
+    const historyPath = join(dir, docs, '0.7.1.mdx')
+    const history = await Bun.file(historyPath).text()
+    let formatted = false
+    const entries = [
+      { package: 'core' as const, version: '0.8.0', tag: 'v0.8.0', notes: '- Core.' },
+      { package: 'ui' as const, version: '0.2.0', tag: 'ui-v0.2.0', notes: '- UI.' }
+    ]
+    await expect(
+      addPages(dir, entries, '2026-12-29', async () => {
+        formatted = true
+        return ''
+      })
+    ).rejects.toThrow('navigation')
+    expect(formatted).toBe(false)
+    expect(await Promise.all([indexPath, metaPath].map((path) => Bun.file(path).text()))).toEqual(
+      original
+    )
+    expect(await Bun.file(historyPath).text()).toBe(history)
+    expect(await Bun.file(join(dir, docs, '0.8.0.mdx')).exists()).toBe(false)
+    expect(await Bun.file(join(dir, docs, 'ui-0.2.0.mdx')).exists()).toBe(false)
+    expect(() => checkNotes(dir)).toThrow()
+  }
+)
+
 test('paired pages preflight duplicates and roll back late failures before retry', async () => {
   const { dir } = await fixture('')
   const entries = [

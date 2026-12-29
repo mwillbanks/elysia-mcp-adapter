@@ -63,6 +63,47 @@ test.each([
   expect(() => parseReleaseSummary(source)).toThrow()
 })
 
+test.each([
+  '    <Widget>{value}',
+  '    ~~~ts\n    <Widget>{value}',
+  '    ' + tick.repeat(3) + 'ts\n    <Widget>{value}'
+])('preserves four-space code when details follow the release summary list %s', (details) => {
+  const note = parseReleaseSummary('Summary.\n\n## Details\n\n' + details + '\n\n')
+  const value = details
+    .split('\n')
+    .map((line) => line.slice(4))
+    .join('\n')
+  const fence = tick.repeat(value.includes(tick.repeat(3)) ? 4 : 3)
+  expect(note.details).toBe(fence + '\n' + value + '\n' + fence)
+  const expanded = '- Summary.\n\n' + note.details
+  expect(renderMarkdown(expanded)).toBe(expanded)
+})
+
+const fenceContexts = [
+  ['top-level', '', ''],
+  ['indented', '   ', '   '],
+  ['list', '- ', '  '],
+  ['blockquote', '> ', '> '],
+  ['quoted list', '> - ', '>   '],
+  ['list quote', '- > ', '  > '],
+  ['ordered list quote', '1. > ', '   > '],
+  ['nested quote', '> - > ', '>   > ']
+] as const
+
+for (const marker of [tick.repeat(3), '~~~']) {
+  test.each(fenceContexts)(
+    'requires closed %s release fences with ' + marker,
+    (_, opening, continuation) => {
+      const details = opening + marker + 'ts\n' + continuation + '<Widget>{value}'
+      const note = 'Summary.\n\n## Details\n\n' + details
+      expect(() => parseReleaseSummary(note)).toThrow('Unclosed release code fence')
+      const closed = details + '\n' + continuation + marker
+      expect(parseReleaseSummary(note + '\n' + continuation + marker).details).toBe(closed)
+      expect(renderMarkdown(closed)).toBe(closed)
+    }
+  )
+}
+
 test('release titles match core and UI navigation slugs', () => {
   expect(releaseTitle('0.8.0')).toBe('Elysia MCP Adapter 0.8.0')
   expect(releaseTitle('ui-0.2.0')).toBe('Elysia MCP Adapter UI 0.2.0')
