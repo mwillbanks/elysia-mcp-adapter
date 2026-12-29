@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { MCP_EXTENSION_SUPPORT } from "../../src/extensions/manifest";
 import releaseNavigation from "../content/docs/releases/meta.json";
+import { releaseTitle } from "../../scripts/release/title";
 
 const publicRoot = resolve(import.meta.dirname, "../.output/public");
 const configuredBase = process.env.VITE_BASE_PATH ?? "/";
@@ -61,7 +62,7 @@ const overviewMarkdown = required("docs/extensions.md");
 const llms = required("llms.txt");
 const llmsFull = required("llms-full.txt");
 for (const version of releaseNavigation.pages.slice(1)) {
-  const title = `Elysia MCP Adapter ${version}`;
+  const title = releaseTitle(version);
   if (!llms.includes(`${base}/docs/releases/${version}`) || !llmsFull.includes(title)) {
     throw new Error(`Generated LLM documentation is missing release notes for ${version}`);
   }
