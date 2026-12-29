@@ -25,9 +25,16 @@ async function matching(item: Item, registry: Registry) {
   return true
 }
 
+async function submissionTag(item: Item, registry: Registry, alternate: string) {
+  const alternateVersion = await registry.tagged(item, alternate)
+  if (alternateVersion && alternateVersion !== item.version)
+    throw new Error('Conflicting superseded registry tag: ' + item.name)
+  return alternateVersion === item.version ? alternate : item.tag
+}
+
 async function submission(item: Item, registry: Registry, alternate: string) {
   const existing = await matching(item, registry)
-  const submitted = (await registry.tagged(item, alternate)) === item.version ? alternate : item.tag
+  const submitted = await submissionTag(item, registry, alternate)
   const tagged = (await registry.tagged(item, submitted)) === item.version
   if (!existing && tagged) throw new Error('Tagged version not yet visible: ' + item.name)
   const advanced = await registry.newer(item)

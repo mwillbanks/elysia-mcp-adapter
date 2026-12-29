@@ -3,9 +3,9 @@
   "baseline": "32721f89f69c642946a6ec0e37f57f95dd8e8351",
   "items": {
     "skill:skills/elysia-mcp-adapter/SKILL.md": {
-      "fingerprint": "49d03a6d4deee1bae5d13aa08208b4dd24c6bdcf566257f04da4cb5e644813d1",
+      "fingerprint": "ddb96001d60ac7c52b68b9f1a7dde726197e5f5a5afc8d95958ebaa7329d232a",
       "snapshot": {
-        "README.md": "ade96ceb312ce94360d2b59f5972818829a5841e2e703fba5752745ebbea4004",
+        "README.md": "e2f35d1b9e1c4c0296daeaf81413fa97c98069c099f75ea03fde7e4c638116ca",
         "skills/elysia-mcp-adapter/SKILL.md": "f3d589b151431c1221b35f794c9f26b6b432857ff61a397f950b62929d39b3e3",
         "skills/elysia-mcp-adapter/references/elysia-migration.md": "b302786ea79b698747ea253cf8e1f43016c0601a1e88ad19cc86feff7d212075",
         "skills/elysia-mcp-adapter/references/extensions.md": "06d0a51b318636cdd495c0ef04440ab6213b87b6b07cfa8881b4f14dbb64a131",
@@ -24,15 +24,15 @@
         "website/content/docs/extensions/versioning.mdx": "875bbc6b3d951a273429db7ab5f6104a1d093ee54aa554868e7f82c68a05ec5d",
         "website/content/docs/getting-started/migration-elysia-2.mdx": "471bc6abc14b050db46a643e027d644d77ee95dea1e15c008e0f47361da14ce9"
       },
-      "head": "b7a443a11cd8a9a23d21d11aacd6fea931509a42",
+      "head": "f771aa644876a05656e908e6218a1dbd6755eec3",
       "outcome": "no-change",
-      "reason": "Maintainer release operations and generated release metadata do not change adapter integration or application guidance.",
+      "reason": "The README adds optional canary installation commands. Stable imports, setup and adapter guidance remain unchanged.",
       "evidence": ["README.md"]
     },
     "planning:_artifacts": {
-      "fingerprint": "f675b7a8e251e0d2c8e9933850db275bd4ac32cbb445f4b47fc369f2552c38cb",
+      "fingerprint": "32443bc7c9ace42dc4e4628d9d5da628759ab4938887b9f3c3ad14389ec393b0",
       "snapshot": {
-        "README.md": "ade96ceb312ce94360d2b59f5972818829a5841e2e703fba5752745ebbea4004",
+        "README.md": "e2f35d1b9e1c4c0296daeaf81413fa97c98069c099f75ea03fde7e4c638116ca",
         "_artifacts/domain_map.yaml": "1394b796ee05b31a80cc059cb0cd2e01781ed43218760eb41fd19481f7b59b7b",
         "_artifacts/skill_spec.md": "fd9f35393a5e08c051c7dbd5b2f96f6d963814076bd665895c60999bc1f22328",
         "_artifacts/skill_tree.yaml": "a59191637b09440ae7bdffeff1c1f2e98ed222227d9fa64783f4b094e1629a8c",
@@ -67,10 +67,10 @@
         "website/content/docs/extensions/versioning.mdx": "875bbc6b3d951a273429db7ab5f6104a1d093ee54aa554868e7f82c68a05ec5d",
         "website/content/docs/getting-started/migration-elysia-2.mdx": "471bc6abc14b050db46a643e027d644d77ee95dea1e15c008e0f47361da14ce9"
       },
-      "head": "b7a443a11cd8a9a23d21d11aacd6fea931509a42",
+      "head": "f771aa644876a05656e908e6218a1dbd6755eec3",
       "outcome": "no-change",
-      "reason": "Maintainer release operations and generated release metadata do not change adapter integration or application guidance.",
-      "evidence": ["README.md", "_artifacts/skill_tree.yaml"]
+      "reason": "The README adds optional canary installation commands. Stable imports, setup and adapter guidance remain unchanged.",
+      "evidence": ["README.md"]
     },
     "source:examples/events/README.md": {
       "fingerprint": "efa547b1589c768708a3cde0384aef3075e50765c1ff0c86f5d02c15266b82b5",
@@ -575,13 +575,13 @@
       "evidence": ["website/content/docs/index.mdx"]
     },
     "source:website/scripts/verify-build.ts": {
-      "fingerprint": "1248f233095205e2e9a53173a4f894fe3ee3d985ec4fcc7e90423352eb0eaf70",
+      "fingerprint": "796fc12e2905401fd24fce883d21c5843a651da96825b4c94466d814466d19a0",
       "snapshot": {
-        "website/scripts/verify-build.ts": "4572c7a54b0f2e18350f66524f791cd9ee310f65a60e9896c3142e0aabdea99d"
+        "website/scripts/verify-build.ts": "0b0e8ba0290e4a6e3b0ddd28096ca60f3ae126add629d82caa37fdf9387a5dc5"
       },
-      "head": "7d3b4f3d40f97a458387b61bd94d927bbd2203cd",
-      "outcome": "updated",
-      "reason": "Reviewed generated release notes coverage across HTML, Markdown, and agent documentation at both deployment paths.",
+      "head": "f771aa644876a05656e908e6218a1dbd6755eec3",
+      "outcome": "no-change",
+      "reason": "The website verifier checks UI release titles against generated navigation. No integration guidance changes.",
       "evidence": ["website/scripts/verify-build.ts"]
     },
     "source:website/vite.config.ts": {
@@ -2191,105 +2191,15 @@
       "reason": "Changesets records release metadata for existing changes; it introduces no new runtime or consumer behavior.",
       "evidence": [".changeset/config.json"]
     },
-    "source:.changeset/data-labels.md": {
-      "fingerprint": "300184133db4cb4922139ae72b4bf38f59f523138905de778929cb476b97deeb",
+    "source:.changeset/paired-canaries.md": {
+      "fingerprint": "de8ef2b79cc095111cecf21bff8248fc689b3960cbf73fb6b65dcf5019de70cc",
       "snapshot": {
-        ".changeset/data-labels.md": "72c5a0f43e13fe89eb7ac8f94e14cabed474f3e22e74028300268a41a0d4fb74"
+        ".changeset/paired-canaries.md": "784e2756f150ef55c5ec08b65ae7c89efe53e04ea8c6124160b09e2952ee6752"
       },
-      "head": "b7a443a11cd8a9a23d21d11aacd6fea931509a42",
+      "head": "f771aa644876a05656e908e6218a1dbd6755eec3",
       "outcome": "no-change",
-      "reason": "Changesets records release metadata for existing changes; it introduces no new runtime or consumer behavior.",
-      "evidence": [".changeset/data-labels.md"]
-    },
-    "source:.changeset/elysia-examples.md": {
-      "fingerprint": "32c302ba1d8496052a9cf0cd548484c4624ea1ba9e589aae4ecafc26fe657889",
-      "snapshot": {
-        ".changeset/elysia-examples.md": "16038bbc5e1fc181bec509a7fa42c67cf8c6f66d92bff16e9a426e83b1335b8f"
-      },
-      "head": "b7a443a11cd8a9a23d21d11aacd6fea931509a42",
-      "outcome": "no-change",
-      "reason": "Changesets records release metadata for existing changes; it introduces no new runtime or consumer behavior.",
-      "evidence": [".changeset/elysia-examples.md"]
-    },
-    "source:.changeset/event-titles.md": {
-      "fingerprint": "38e655ce3311be2ddd101133c39e12856f3d223ed64c11f8951c7f96906c6a5b",
-      "snapshot": {
-        ".changeset/event-titles.md": "f3d01ce9a8341bdbab7b13c1befe843baea87be0e5cece4964d48e1a44fccf1e"
-      },
-      "head": "b7a443a11cd8a9a23d21d11aacd6fea931509a42",
-      "outcome": "no-change",
-      "reason": "Changesets records release metadata for existing changes; it introduces no new runtime or consumer behavior.",
-      "evidence": [".changeset/event-titles.md"]
-    },
-    "source:.changeset/file-uploads.md": {
-      "fingerprint": "4171e37fab84d961cedef15125c184fa198635a7a83cce91b2922c1f7b467ae7",
-      "snapshot": {
-        ".changeset/file-uploads.md": "b18d1a767f30cf2f47bf2af3bbb8166ed3262ebd54f45e09ec87c44563fc11d6"
-      },
-      "head": "b7a443a11cd8a9a23d21d11aacd6fea931509a42",
-      "outcome": "no-change",
-      "reason": "Changesets records release metadata for existing changes; it introduces no new runtime or consumer behavior.",
-      "evidence": [".changeset/file-uploads.md"]
-    },
-    "source:.changeset/interceptor-sinks.md": {
-      "fingerprint": "10cf79fe62e9b0b4a9a7a5a56f86861dc8bfcb0b3d82d96bc4167276e28c7358",
-      "snapshot": {
-        ".changeset/interceptor-sinks.md": "78240df1ac51a318a86f8317aa0403481a322f0ff91afee49e97e763163f72c6"
-      },
-      "head": "b7a443a11cd8a9a23d21d11aacd6fea931509a42",
-      "outcome": "no-change",
-      "reason": "Changesets records release metadata for existing changes; it introduces no new runtime or consumer behavior.",
-      "evidence": [".changeset/interceptor-sinks.md"]
-    },
-    "source:.changeset/sink-acknowledgments.md": {
-      "fingerprint": "7443c5b8873317aa96c8f1ea2c1855ebc478415af354e40b61a930fc4113cf7e",
-      "snapshot": {
-        ".changeset/sink-acknowledgments.md": "94a015a68a48a2ee8bb30d690852d9de500d7a678b38c5ea9b450db62e845f60"
-      },
-      "head": "b7a443a11cd8a9a23d21d11aacd6fea931509a42",
-      "outcome": "no-change",
-      "reason": "Changesets records release metadata for existing changes; it introduces no new runtime or consumer behavior.",
-      "evidence": [".changeset/sink-acknowledgments.md"]
-    },
-    "source:.changeset/sink-snapshots.md": {
-      "fingerprint": "673cba6450ff16e78a8068be9458dc942532f1b30a41ac92d28d91c57aaddb3d",
-      "snapshot": {
-        ".changeset/sink-snapshots.md": "486ca0d9a4c1163ec0ebdba6913ff5048dc67dbebea3c0369fddcfd1be748e3b"
-      },
-      "head": "b7a443a11cd8a9a23d21d11aacd6fea931509a42",
-      "outcome": "no-change",
-      "reason": "Changesets records release metadata for existing changes; it introduces no new runtime or consumer behavior.",
-      "evidence": [".changeset/sink-snapshots.md"]
-    },
-    "source:.changeset/task-disconnect.md": {
-      "fingerprint": "c4be4bc9bf2a03048f485428788a805e44e26aa03cd95c05880b15e6bb7b23aa",
-      "snapshot": {
-        ".changeset/task-disconnect.md": "0373c77256338f767f5321e0e86f2bd9c99fe2537df0c210478f9a3f53b9babe"
-      },
-      "head": "b7a443a11cd8a9a23d21d11aacd6fea931509a42",
-      "outcome": "no-change",
-      "reason": "Changesets records release metadata for existing changes; it introduces no new runtime or consumer behavior.",
-      "evidence": [".changeset/task-disconnect.md"]
-    },
-    "source:.changeset/ui-host-context.md": {
-      "fingerprint": "1cf8c35a33de2dda449f0a7c370c244153bda8ad9812ab44bf8aa8bc58a09081",
-      "snapshot": {
-        ".changeset/ui-host-context.md": "a619840f1d3e20cb474c2a4ced6885906dbca348efac233b2783e17d309ff591"
-      },
-      "head": "b7a443a11cd8a9a23d21d11aacd6fea931509a42",
-      "outcome": "no-change",
-      "reason": "Changesets records release metadata for existing changes; it introduces no new runtime or consumer behavior.",
-      "evidence": [".changeset/ui-host-context.md"]
-    },
-    "source:.changeset/variant-subscriptions.md": {
-      "fingerprint": "07169476d85095691478ed4493ad38b63fe74c974454ca22bd7f674ce2f9f452",
-      "snapshot": {
-        ".changeset/variant-subscriptions.md": "3d326e282f291ec27051c105e7a78cda8fa9f1daafff35090accfbc97e448f00"
-      },
-      "head": "b7a443a11cd8a9a23d21d11aacd6fea931509a42",
-      "outcome": "no-change",
-      "reason": "Changesets records release metadata for existing changes; it introduces no new runtime or consumer behavior.",
-      "evidence": [".changeset/variant-subscriptions.md"]
+      "reason": "The paired release summary documents existing package behavior and introduces no adapter API changes.",
+      "evidence": [".changeset/paired-canaries.md"]
     },
     "source:.release-please-manifest.json": {
       "fingerprint": "f447988bde9c74a82e90f2c767925ae9e447f349f32e2a4cd436744a018d24fc",

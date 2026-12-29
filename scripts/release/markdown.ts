@@ -1,0 +1,91 @@
+import gfm from 'remark-gfm'
+import markdown from 'remark-parse'
+import { unified } from 'unified'
+
+const parser = unified().use(markdown).use(gfm)
+type Node = {
+  type: string
+  value?: unknown
+  depth?: number
+  children?: readonly Node[]
+  position?: { start: { offset?: number }; end: { offset?: number } }
+}
+const offsets = (node: Node) => [node.position!.start.offset!, node.position!.end.offset!] as const
+
+function assertClosedFence(node: Node, source: string) {
+  const [start, end] = offsets(node)
+  const raw = source.slice(start, end)
+  const opening = /^(`{3,}|~{3,})/.exec(raw)?.[1]
+  if (!opening) return
+  const closing = /\n[ \t>]*(`{3,}|~{3,})[ \t]*$/.exec(raw)?.[1]
+  const value = typeof node.value === 'string' ? node.value : ''
+  const lines = value ? value.split('\n').length : 0
+  if (!closing?.startsWith(opening) || raw.split('\n').length < lines + 2)
+    throw new Error('Unclosed release code fence')
+}
+
+function visit(node: Node, source: string, code: [number, number][]) {
+  if (node.type === 'code' || node.type === 'inlineCode') {
+    code.push([...offsets(node)])
+    if (node.type === 'code') assertClosedFence(node, source)
+  } else node.children?.forEach((child) => visit(child, source, code))
+}
+
+function isDetails(node: Node) {
+  if (node.type !== 'heading' || node.depth !== 2) return false
+  return (
+    node.children?.length === 1 &&
+    node.children[0]?.type === 'text' &&
+    node.children[0].value === 'Details'
+  )
+}
+
+export function parseReleaseSummary(input: string) {
+  const source = input.trim().replaceAll('\r\n', '\n')
+  const root = parser.parse(source)
+  renderMarkdown(source)
+  const [first, marker, ...body] = root.children
+  if (first?.type !== 'paragraph') throw new Error('Expected one release summary paragraph')
+  const summary = source.slice(0, offsets(first)[1]).replace(/\s*\n\s*/g, ' ')
+  if (!marker) return { summary, details: '' }
+  if (!isDetails(marker) || !body.length)
+    throw new Error('Expected a single ## Details section after the summary')
+  if (body.some(isDetails)) throw new Error('Duplicate ## Details section')
+  return { summary, details: source.slice(offsets(marker)[1]).trim() }
+}
+
+export function stampRelease(input: string, version: string) {
+  return input.replace(/\bNEXT_RELEASE\b/g, version)
+}
+
+export function formatNotes(source: string) {
+  const result = Bun.spawnSync([process.execPath, 'fmt', '--stdin-filepath=release.mdx'], {
+    stdin: Buffer.from(source),
+    stdout: 'pipe',
+    stderr: 'pipe'
+  })
+  if (result.exitCode) throw new Error('Cannot format release notes: ' + result.stderr.toString())
+  return result.stdout.toString().trimEnd()
+}
+
+/** Preserve parsed Markdown code ranges; encode MDX syntax only in prose. */
+export function renderMarkdown(source: string) {
+  const root = parser.parse(source)
+  const code: [number, number][] = []
+  visit(root, source, code)
+  const entities: Record<string, string> = {
+    '<': '&lt;',
+    '>': '&gt;',
+    '{': '&#123;',
+    '}': '&#125;'
+  }
+  return source.replace(
+    /^#{1,3} |^([ \t]*(?:> *)+)|^(?:import|export)(?=\s)|[<>{}]/gm,
+    (token, quote, offset) => {
+      if (code.some(([start, end]) => start <= offset && offset < end)) return token
+      if (token === 'import' || token === 'export')
+        throw new Error('Release content must not contain executable MDX')
+      return quote ?? (token.startsWith('#') ? '## ' : entities[token])
+    }
+  )
+}

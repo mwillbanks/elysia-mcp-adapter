@@ -79,13 +79,35 @@ describe('changeset branch diff', () => {
     ['malformed', 'not a changeset', 'frontmatter'],
     ['invalid release type', change(core, 'breaking'), 'Could not parse'],
     ['unknown package', change('private-example'), 'Unknown release package'],
-    ['missing notes', change(core).replace('Release note.', ''), 'release notes summary']
+    ['missing notes', change(core).replace('Release note.', ''), 'release notes summary'],
+    ['nonblank empty note', '---\n---\n\nRelease note.\n', 'empty changeset bodies blank']
   ])('rejects %s', async (_, content, diagnostic) => {
     const cwd = await repo()
     const base = commit(cwd)
     await writeFile(join(cwd, added), content)
     await expect(readChanges(base, commit(cwd), cwd)).rejects.toThrow(diagnostic)
   })
+
+  test('rejects multiple new changesets for a single PR', async () => {
+    const cwd = await repo()
+    const base = commit(cwd)
+    await writeFile(join(cwd, pending), change(core))
+    await writeFile(join(cwd, added), change(ui))
+    await expect(readChanges(base, commit(cwd), cwd)).rejects.toThrow('one changeset')
+  })
+
+  test.each(['modify', 'delete'])(
+    'rejects a new entry that also changes pending notes through %s',
+    async (operation) => {
+      const cwd = await repo()
+      await writeFile(join(cwd, pending), change(core))
+      const base = commit(cwd)
+      if (operation === 'delete') await rm(join(cwd, pending))
+      else await writeFile(join(cwd, pending), change(core, 'minor'))
+      await writeFile(join(cwd, added), change(ui))
+      await expect(readChanges(base, commit(cwd), cwd)).rejects.toThrow('without replacing')
+    }
+  )
 
   test.each(['agents.md', 'claude.md', 'gemini.md'])(
     'validates lowercase %s as a changeset',
@@ -98,14 +120,39 @@ describe('changeset branch diff', () => {
     }
   )
 
-  test('rejects prerelease entries even when the branch adds a valid changeset', async () => {
-    const cwd = await repo()
-    const base = commit(cwd)
-    await mkdir(join(cwd, '.changeset/pre'))
-    await writeFile(join(cwd, '.changeset/pre/pending.md'), change(core))
-    await writeFile(join(cwd, added), change(ui))
-    await expect(readChanges(base, commit(cwd), cwd)).rejects.toThrow('Unsupported .changeset/pre')
-  })
+  test.each(['pre', 'pre.json'])(
+    'rejects %s even when the branch adds a valid changeset',
+    async (path) => {
+      const cwd = await repo()
+      const base = commit(cwd)
+      if (path === 'pre') {
+        await mkdir(join(cwd, '.changeset/pre'))
+        await writeFile(join(cwd, '.changeset/pre/pending.md'), change(core))
+      } else {
+        await writeFile(join(cwd, '.changeset/pre.json'), '{"mode":"pre","tag":"beta"}')
+      }
+      await writeFile(join(cwd, added), change(ui))
+      await expect(readChanges(base, commit(cwd), cwd)).rejects.toThrow(
+        'Unsupported .changeset/pre'
+      )
+    }
+  )
+
+  test.each(['pre', 'pre.json'])(
+    'rejects on-disk %s before direct release workspace preparation',
+    async (path) => {
+      const cwd = await repo()
+      if (path === 'pre') await mkdir(join(cwd, '.changeset/pre'))
+      else await writeFile(join(cwd, '.changeset/pre.json'), '{"mode":"pre","tag":"beta"}')
+      let entered = false
+      await expect(
+        withReleaseWorkspace(cwd, async () => {
+          entered = true
+        })
+      ).rejects.toThrow('Unsupported .changeset/pre')
+      expect(entered).toBeFalse()
+    }
+  )
 
   test('does not count edits to pending files or changeset documentation', async () => {
     const cwd = await repo()

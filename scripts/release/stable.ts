@@ -1,9 +1,12 @@
+import parseChangeset from '@changesets/parse'
+import { isChangeset } from './changes.js'
 import { readdir, unlink } from 'node:fs/promises'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { addPages, checkNotes } from '../release-notes.js'
 import { runBun } from '../run-bun.js'
 import { withReleaseWorkspace } from './workspace.js'
+import { parseReleaseSummary, renderMarkdown, stampRelease } from './markdown.js'
 
 export type Candidate = { package: 'core' | 'ui'; version: string; tag: string; notes: string }
 const cli = fileURLToPath(import.meta.resolve('@changesets/cli/bin.js'))
@@ -36,7 +39,56 @@ async function qualify(dir: string, versions: string[]) {
   await runBun(['scripts/check-packed-ui-consumer.ts', ...args], dir)
 }
 
-async function candidateFiles(dir: string, work: string, peer: string, date: string) {
+function summarySource(source: string, summary: string) {
+  const header = /^---[ \t]*\r?\n[\s\S]*?\r?\n---/.exec(source)?.[0]
+  if (!header) throw new Error('Missing changeset frontmatter')
+  return header + '\n\n' + summary + '\n'
+}
+
+async function releaseDetails(work: string) {
+  const details = new Map<string, string[]>()
+  const summaries = new Set<string>()
+  const directory = join(work, '.changeset')
+  for (const name of (await readdir(directory)).sort()) {
+    if (!isChangeset('.changeset/' + name)) continue
+    const path = join(directory, name)
+    const source = await Bun.file(path).text()
+    const change = parseChangeset(source)
+    if (!change.releases.length) continue
+    const note = parseReleaseSummary(change.summary)
+    if (summaries.has(note.summary)) throw new Error('Duplicate release summary')
+    summaries.add(note.summary)
+    for (const { name } of change.releases) {
+      if (note.details) details.set(name, [...(details.get(name) ?? []), note.details])
+    }
+    await Bun.write(path, summarySource(source, note.summary))
+  }
+  return details
+}
+
+function generatedNotes(generated: string, version: string) {
+  const heading = '## ' + version + '\n'
+  if (!generated.includes(heading)) throw new Error('Missing Changesets notes for ' + version)
+  const notes = generated.split(heading)[1]!.split(/^## /m)[0]!.trim()
+  return stampRelease(
+    notes
+      .split('\n### ')
+      .map((group) => {
+        const [title, ...entries] = group.split(/\n+- /)
+        return [title, ...entries.map((entry) => entry.trimEnd()).sort()].join('\n\n- ')
+      })
+      .join('\n### '),
+    version
+  )
+}
+
+async function candidateFiles(
+  dir: string,
+  work: string,
+  peer: string,
+  date: string,
+  details: Map<string, string[]>
+) {
   const candidates: Candidate[] = []
   const files = new Map<string, string>()
   for (const pkg of ['core', 'ui'] as const) {
@@ -48,9 +100,7 @@ async function candidateFiles(dir: string, work: string, peer: string, date: str
     if (pkg === 'ui') original.peerDependencies[core] = peer
     files.set(join(target, 'package.json'), json({ ...original, version }))
     const generated = await Bun.file(join(source, 'CHANGELOG.md')).text()
-    const heading = '## ' + version + '\n'
-    if (!generated.includes(heading)) throw new Error('Missing Changesets notes for ' + version)
-    const notes = generated.split(heading)[1]!.split(/^## /m)[0]!.trim()
+    const notes = generatedNotes(generated, version)
     const previous = await Bun.file(join(target, 'CHANGELOG.md')).text()
     const offset = previous.search(/^## /m)
     const intro = offset < 0 ? previous : previous.slice(0, offset)
@@ -63,7 +113,9 @@ async function candidateFiles(dir: string, work: string, peer: string, date: str
       package: pkg,
       version,
       tag: (pkg === 'core' ? 'v' : 'ui-v') + version,
-      notes
+      notes: renderMarkdown(
+        stampRelease([notes, ...(details.get(original.name) ?? [])].join('\n\n').trim(), version)
+      )
     })
   }
 
@@ -129,8 +181,9 @@ export async function prepareStable(dir: string, checkPeers = qualify): Promise<
     if (extend && !uiChanged) {
       await addPeerPatch(work, proposed.core, range)
     }
+    const details = await releaseDetails(work)
     await runBun([cli, 'version'], work)
-    const { candidates, files } = await candidateFiles(dir, work, peer, date)
+    const { candidates, files } = await candidateFiles(dir, work, peer, date, details)
     const saved = await stageManifests(files)
     try {
       if (extend) await checkPeers(dir, [proposed.core, current.version])
@@ -142,9 +195,9 @@ export async function prepareStable(dir: string, checkPeers = qualify): Promise<
     }
     for (const [path, content] of files) if (!saved.has(path)) await Bun.write(path, content)
     await addPages(dir, candidates, date)
-    checkNotes(dir)
+    const verified = checkNotes(dir)
     await consumeChangesets(dir, work)
-    return candidates
+    return candidates.map((candidate) => verified.find((entry) => entry.tag === candidate.tag)!)
   })
 }
 

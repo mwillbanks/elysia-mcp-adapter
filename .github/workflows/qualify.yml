@@ -57,9 +57,9 @@ jobs:
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version: 1.5.0
-      - run: bun scripts/release-notes.ts check
       - run: bun link
       - run: bun ci
+      - run: bun scripts/release-notes.ts check
       - name: Validate new changesets
         if: github.event_name == 'pull_request' && !inputs.version-pr
         env:

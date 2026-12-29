@@ -24,13 +24,17 @@ const manifest: Manifest = {
   }))
 }
 
+const identity = (item: Manifest['packages'][number]) => item.name + '@' + item.version
+const coreIdentity = identity(manifest.packages[0]!)
+const uiIdentity = identity(manifest.packages[1]!)
+
 function fixture() {
   const uploaded: string[] = []
   const evidence = new Map<string, { integrity: string; provenance: boolean }>()
   const tags = new Map<string, string>()
   let stale = false
   const registry: Registry = {
-    read: async (item) => evidence.get(item.name),
+    read: async (item) => evidence.get(identity(item)),
     newer: async () => stale,
     tagged: async (item, tag) => tags.get(item.name + ':' + tag),
     record: async (receipt) => {
@@ -38,7 +42,7 @@ function fixture() {
     },
     upload: async (item, tag) => {
       uploaded.push(item.name + ':' + tag)
-      evidence.set(item.name, { integrity: item.integrity, provenance: true })
+      evidence.set(identity(item), { integrity: item.integrity, provenance: true })
       tags.set(item.name + ':' + tag, item.version)
     }
   }
@@ -77,11 +81,11 @@ test('record before core and resume partial acceptance without job outputs', asy
 test('delayed registry visibility and wrong tags cannot finalize', async () => {
   const { registry, evidence, tags } = fixture()
   await publish(manifest, registry)
-  const core = evidence.get('core')!
-  evidence.delete('core')
+  const core = evidence.get(coreIdentity)!
+  evidence.delete(coreIdentity)
   await expect(verify(manifest, registry)).rejects.toThrow('visible')
   await expect(publish(manifest, registry)).rejects.toThrow('visible')
-  evidence.set('core', core)
+  evidence.set(coreIdentity, core)
   await verify(manifest, registry)
   tags.clear()
   await expect(verify(manifest, registry)).rejects.toThrow('tag')
@@ -89,9 +93,9 @@ test('delayed registry visibility and wrong tags cannot finalize', async () => {
 
 test('reject any immutable mismatch or failed provenance before uploading', async () => {
   const { registry, uploaded, evidence } = fixture()
-  evidence.set('ui', { integrity: 'other', provenance: true })
+  evidence.set(uiIdentity, { integrity: 'other', provenance: true })
   await expect(publish(manifest, registry)).rejects.toThrow('integrity')
-  evidence.set('ui', { integrity: 'ui-digest', provenance: false })
+  evidence.set(uiIdentity, { integrity: 'ui-digest', provenance: false })
   await expect(publish(manifest, registry)).rejects.toThrow('provenance')
   expect(uploaded).toEqual([])
 })
@@ -176,7 +180,7 @@ test('compare main ancestry instead of lexical snapshot versions and fail closed
 
 test('matching bytes without a corresponding tag cannot release the missing UI', async () => {
   const { registry, evidence, uploaded } = fixture()
-  evidence.set('core', { integrity: 'core-digest', provenance: true })
+  evidence.set(coreIdentity, { integrity: 'core-digest', provenance: true })
   await expect(publish(manifest, registry)).rejects.toThrow('existing registry tag')
   expect(uploaded).toEqual([])
 })
@@ -194,7 +198,7 @@ test('stable merges do not supersede the last ordinary revision or split a resum
   registry.behindMain = () => newerCanary(['A', 'B', 'C'], read)
   await publish(manifest, registry)
   expect(uploaded).toEqual(['receipt:canary,canary', 'core:canary', 'ui:canary'])
-  evidence.delete('ui')
+  evidence.delete(uiIdentity)
   tags.delete('ui:canary')
   await publish(manifest, registry)
   expect(uploaded.slice(-2)).toEqual(['receipt:canary,canary', 'ui:canary'])
@@ -240,5 +244,64 @@ test('displaced core has no new submission and only missing UI uploads without p
     await verify(plan, registry, saved)
     tags.delete('core:' + primary)
     await expect(verify(plan, registry, saved)).rejects.toThrow('tag')
+  }
+})
+
+test('registry evidence for another version cannot verify or suppress an upload', async () => {
+  const { registry, evidence, uploaded, tags } = fixture()
+  for (const item of manifest.packages) {
+    evidence.set(identity({ ...item, version: 'other' }), {
+      integrity: item.integrity,
+      provenance: true
+    })
+  }
+  await expect(verify(manifest, registry)).rejects.toThrow('visible')
+  await publish(manifest, registry)
+  expect(uploaded).toEqual(['receipt:canary,canary', 'core:canary', 'ui:canary'])
+  tags.clear()
+  await expect(verify(manifest, registry)).rejects.toThrow('tag')
+})
+
+test('reject conflicting superseded tags before recording or uploading either package', async () => {
+  for (const channel of ['canary', 'stable'] as const) {
+    for (const collision of ['core', 'ui']) {
+      const { registry, uploaded, tags } = fixture()
+      const plan = {
+        ...manifest,
+        channel,
+        packages: manifest.packages.map((item) => ({
+          ...item,
+          tag: channel === 'stable' ? 'latest' : 'canary'
+        }))
+      }
+      registry.newer = async (item) => item.package === 'core'
+      const alternate = 'superseded-' + sha + (channel === 'canary' ? '-42' : '')
+      tags.set(collision + ':' + alternate, 'other-version')
+      await expect(publish(plan, registry)).rejects.toThrow('Conflicting superseded registry tag')
+      expect(uploaded).toEqual([])
+      expect(tags.get(collision + ':' + alternate)).toBe('other-version')
+    }
+  }
+})
+
+test('matching superseded submissions resume idempotently while delayed evidence fails closed', async () => {
+  for (const channel of ['canary', 'stable'] as const) {
+    const { registry, uploaded, evidence, supersede } = fixture()
+    supersede()
+    const plan = {
+      ...manifest,
+      channel,
+      packages: manifest.packages.map((item) => ({
+        ...item,
+        tag: channel === 'stable' ? 'latest' : 'canary'
+      }))
+    }
+    await publish(plan, registry)
+    const accepted = uploaded.slice()
+    await publish(plan, registry)
+    expect(uploaded.slice(0, -1)).toEqual(accepted)
+    evidence.delete(coreIdentity)
+    await expect(publish(plan, registry)).rejects.toThrow('not yet visible')
+    expect(uploaded.slice(0, -1)).toEqual(accepted)
   }
 })

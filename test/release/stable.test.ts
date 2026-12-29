@@ -197,10 +197,68 @@ test('preserves quoted text and code while escaping MDX prose', async () => {
   expect(content).toContain(
     notes
       .replace('### Patch', '## Patch')
+      .replaceAll('~~~', '```')
+      .replace('{"x":true}', '{ "x": true }')
       .replace('and <Widget>', 'and &lt;Widget&gt;')
       .replace('{quoted}', '&#123;quoted&#125;')
       .replace('Render {value}', 'Render &#123;value&#125;')
   )
+})
+
+test('keeps changelogs concise and expands only the affected package notes', async () => {
+  const { dir } = await fixture(minor + '\n' + ui)
+  const note = join(dir, '.changeset/note.md')
+  await Bun.write(
+    note,
+    '---\n' +
+      minor +
+      '\n---\n\nShip a feature in NEXT_RELEASE.\n\n## Details\n\n' +
+      '## Migration\n\nKeep NEXT_RELEASE_TAG unchanged. Available since NEXT_RELEASE.\n\n' +
+      '| Option | Value |\n| --- | --- |\n| mode | safe |\n\n' +
+      '`'.repeat(3) +
+      'ts\n## not a release boundary\nconst value = { safe: true }\n' +
+      '`'.repeat(3) +
+      '\n'
+  )
+  await Bun.write(join(dir, '.changeset/ui.md'), '---\n' + ui + '\n---\n\nShip UI support.\n')
+  const candidates = await prepareStable(dir, async () => {})
+  const coreNotes = candidates.find((entry) => entry.package === 'core')!.notes
+  const uiNotes = candidates.find((entry) => entry.package === 'ui')!.notes
+  const changelog = await Bun.file(join(dir, 'CHANGELOG.md')).text()
+  expect(changelog).toContain('Ship a feature in 0.8.0.')
+  expect(changelog).not.toContain('## Migration')
+  expect(coreNotes).toContain('## Migration')
+  expect(coreNotes).toContain('Available since 0.8.0.')
+  expect(coreNotes).toContain('NEXT_RELEASE_TAG')
+  expect(coreNotes).toContain('## not a release boundary')
+  expect(uiNotes).not.toContain('## Migration')
+  expect(checkNotes(dir)).toContainEqual(candidates.find((entry) => entry.package === 'core')!)
+  expect(checkNotes(dir)).toContainEqual(candidates.find((entry) => entry.package === 'ui')!)
+})
+
+test('paired pages preflight duplicates and roll back late failures before retry', async () => {
+  const { dir } = await fixture('')
+  const entries = [
+    { package: 'core' as const, version: '0.8.0', tag: 'v0.8.0', notes: '- Core.' },
+    { package: 'ui' as const, version: '0.2.0', tag: 'ui-v0.2.0', notes: '- UI.' }
+  ]
+  const paths = ['index.mdx', 'meta.json'].map((name) => join(dir, docs, name))
+  const original = await Promise.all(paths.map((path) => Bun.file(path).text()))
+  const uiPage = join(dir, docs, 'ui-0.2.0.mdx')
+  await Bun.write(uiPage, 'Existing page.')
+  await expect(addPages(dir, entries, '2026-12-29')).rejects.toThrow('already exists')
+  expect(await Bun.file(join(dir, docs, '0.8.0.mdx')).exists()).toBe(false)
+  await rm(uiPage)
+  await expect(
+    addPages(dir, entries, '2026-12-29', async () => {
+      throw new Error('formatter failed')
+    })
+  ).rejects.toThrow('formatter failed')
+  expect(await Promise.all(paths.map((path) => Bun.file(path).text()))).toEqual(original)
+  expect(await Bun.file(join(dir, docs, '0.8.0.mdx')).exists()).toBe(false)
+  expect(await Bun.file(uiPage).exists()).toBe(false)
+  await addPages(dir, entries, '2026-12-29')
+  expect(await Bun.file(uiPage).text()).toContain('title: Elysia MCP Adapter UI 0.2.0')
 })
 
 // Exercise the real route CLI, Git trees and Changesets generation. Stub only GitHub's API.

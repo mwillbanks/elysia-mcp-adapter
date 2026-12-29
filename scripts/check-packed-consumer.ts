@@ -14,7 +14,7 @@ import { runBun as run } from './run-bun.js'
 const workspace = resolve(import.meta.dir, '..')
 const qualifiedPeers = ['1.4.0', '1.4.34', '2.0.0-rc.13'] as const
 type QualifiedPeer = (typeof qualifiedPeers)[number]
-const temporary = mkdtempSync(join(tmpdir(), 'elysia-mcp-packed-'))
+const temporary = import.meta.main ? mkdtempSync(join(tmpdir(), 'elysia-mcp-packed-')) : ''
 
 async function main(): Promise<void> {
   try {
@@ -25,7 +25,7 @@ async function main(): Promise<void> {
     const elysia = selectedPeer(positionals)
     const packageArchive = values.core ? resolve(values.core) : join(temporary, 'core.tgz')
     if (!values.core) await run(['pm', 'pack', '--filename', packageArchive], workspace)
-    await verifyStaticNodeCompatibility()
+    await verifyStaticNodeCompatibility(packageArchive)
     await verifyPackedIntent(packageArchive)
     await verifyConsumer(packageArchive, elysia)
   } finally {
@@ -41,16 +41,27 @@ function selectedPeer(requested: string[]): QualifiedPeer {
   return peer
 }
 
-async function verifyStaticNodeCompatibility(): Promise<void> {
-  const manifest = (await Bun.file(join(workspace, 'package.json')).json()) as {
-    engines?: { node?: string }
-  }
+export async function verifyStaticNodeCompatibility(
+  packageArchive: string | Uint8Array
+): Promise<void> {
+  const bytes =
+    typeof packageArchive === 'string'
+      ? await Bun.file(packageArchive).arrayBuffer()
+      : packageArchive
+  const files = await new Bun.Archive(bytes).files()
+  const packedManifest = files.get('package/package.json')
+  if (!packedManifest) throw new Error('Missing packed manifest')
+  const manifest = (await packedManifest.json()) as { engines?: { node?: string } }
   if (manifest.engines?.node !== '>=22.18')
     throw new Error('The published Node.js compatibility floor must be >=22.18')
-  for (const path of new Bun.Glob('dist/**/*.js').scanSync(workspace)) {
-    const source = await Bun.file(join(workspace, path)).text()
+  let runtimeBytes = 0
+  for (const [path, file] of files) {
+    if (!path.startsWith('package/dist/') || !path.endsWith('.js')) continue
+    const source = await file.text()
+    runtimeBytes += source.trim().length
     assertCompatibleRuntime(source, path)
   }
+  if (!runtimeBytes) throw new Error('Packed runtime JavaScript is missing or empty')
 }
 
 function assertCompatibleRuntime(source: string, path: string): void {
@@ -366,4 +377,4 @@ if (!skill || !Array.isArray(skill.resources) || skill.resources[0]?.digest !== 
 }
 `
 
-await main()
+if (import.meta.main) await main()

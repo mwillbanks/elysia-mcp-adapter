@@ -129,7 +129,10 @@
     "@typescript/typescript6": "6.0.2",
     "elysia": "catalog:",
     "fallow": "^4.1.0",
+    "remark-gfm": "^4.0.1",
+    "remark-parse": "^11.0.0",
     "typescript": "catalog:",
+    "unified": "^11.0.5",
     "zod": "^4.6.7"
   },
   "engines": {

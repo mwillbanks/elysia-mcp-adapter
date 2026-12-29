@@ -84,11 +84,13 @@ Do not bypass those layers by invoking the route handler directly.
 
 ## Release checklist
 
-- Run `bun run release:add` to author a Changesets file. Choose each affected package and its release type. Use `bun run release:add --empty` for non-release work. Commit the new file with the change.
-- Write user-facing notes in the changeset. Do not update generated changelogs, release pages, or package versions on ordinary PRs.
+- Include one changeset per ordinary PR. Summarize the net user-facing change against the target branch. Update that same file during review, not one entry per commit or fix.
+- List each affected package and its bump in the same frontmatter. Use an empty changeset for non-release work.
+- Write one concise paragraph for the changelog. Add an optional `## Details` section for expanded release notes.
+- Automation consumes pending changesets and generates the version PR. Never add a changeset for that release PR or edit generated files by hand.
 - Review the generated version PR against current main. Confirm independent package bumps, the Bun lockfile, attribution, changelogs, release pages and navigation. Review its required checks before merging.
 - Review UI peer compatibility before expanding its core range. Preserve existing supported ranges and require packed tests against the proposed core. Include at least a UI patch when the new core is outside the current range. If compatibility fails, do not merge the version PR.
-- Keep the exact Intent review gate. Keep version preparation and candidate qualification on trusted main separate from npm publication. See [release operations](README.md#release-operations) for dispatch and recovery.
+- Keep the exact Intent review gate. Keep version preparation and candidate qualification on trusted main separate from npm publication.
 
 - Update `README.md` when changing public APIs.
 - Keep package name as `@mwillbanks/elysia-mcp-adapter`.

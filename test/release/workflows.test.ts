@@ -38,6 +38,8 @@ test('dispatch validates by default and release pushes come only from main', asy
   expect(release.jobs.publish.if).toContain('["canary","stable"]')
   expect(release.jobs.publish.if).toContain("needs.qualify.result == 'success'")
   expect(release.jobs.verify.if).toContain("needs.publish.result == 'success'")
+  expect(release.jobs.publish.needs).toEqual(['route', 'qualify', 'legacy'])
+  expect(release.jobs.verify.needs).toEqual(['route', 'qualify', 'legacy', 'publish'])
 })
 
 test('PR and release workflows use the same read-only qualification job', async () => {
@@ -59,6 +61,11 @@ test('PR and release workflows use the same read-only qualification job', async 
   expect(qualify.jobs.verify['runs-on']).toBe('ubuntu-latest')
   expect(qualify.jobs.verify.permissions).toBeUndefined()
   const steps = qualify.jobs.verify.steps as { run?: string; if?: string; uses?: string }[]
+  const install = steps.findIndex(({ run }) => run === 'bun ci')
+  expect(install).toBeGreaterThanOrEqual(0)
+  expect(
+    steps.findIndex(({ run }) => run === 'bun scripts/release-notes.ts check')
+  ).toBeGreaterThan(install)
   expect(steps.some(({ run }) => run?.includes('bun run intent:check --github-summary'))).toBe(true)
   expect(steps.some(({ run }) => run?.includes('bun scripts/release/snapshot.ts'))).toBe(true)
   expect(steps.find(({ uses }) => uses?.startsWith('actions/upload-artifact@'))?.if).toContain(

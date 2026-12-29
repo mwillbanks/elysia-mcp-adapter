@@ -1,4 +1,7 @@
 import { readFileSync } from 'node:fs'
+import { unlink, writeFile } from 'node:fs/promises'
+import { formatNotes, renderMarkdown } from './release/markdown.js'
+import { releaseTitle } from './release/title.js'
 import { join } from 'node:path'
 import type { Candidate } from './release/stable.js'
 import { runBun } from './run-bun.js'
@@ -15,44 +18,8 @@ const link = (entry: Candidate) =>
   slug(entry) +
   ')'
 
-const entities: Record<string, string> = {
-  '### ': '## ',
-  '<': '&lt;',
-  '>': '&gt;',
-  '{': '&#123;',
-  '}': '&#125;'
-}
-
-function renderMarkdown(notes: string) {
-  let fence = ''
-  return notes
-    .split('\n')
-    .map((line) => {
-      const text = line.replace(/^[ \t]*(?:> *)*/, '')
-      if (fence) {
-        if (
-          text.startsWith(fence) &&
-          text
-            .trimEnd()
-            .split('')
-            .every((char) => char === fence[0])
-        )
-          fence = ''
-        return line
-      }
-      fence = /^(`{3,}|~{3,})/.exec(text)?.[0] ?? ''
-      if (fence) return line
-      // Match paired backtick runs before escaping prose. Leave Markdown quote prefixes intact.
-      return line.replace(
-        /^([ \t]*(?:> *)+)|(`+)(?!`)[^\n]*?(?<!`)\2(?!`)|^### |[<>{}]/g,
-        (token, quote) => quote ?? entities[token] ?? token
-      )
-    })
-    .join('\n')
-}
-
 function page(entry: Candidate, date: string) {
-  const title = 'Elysia MCP Adapter ' + (entry.package === 'ui' ? 'UI ' : '') + entry.version
+  const title = releaseTitle(slug(entry))
   const published = 'Published ' + dateFormat.format(new Date(date)) + '.\n\n'
   const safe = renderMarkdown(entry.notes)
   return (
@@ -67,22 +34,48 @@ function page(entry: Candidate, date: string) {
   )
 }
 
-export async function addPages(dir: string, entries: Candidate[], date: string) {
+export async function addPages(
+  dir: string,
+  entries: Candidate[],
+  date: string,
+  formatMeta = (folder: string) => runBun(['fmt', 'meta.json'], folder)
+) {
+  if (!entries.length) return
   const folder = join(dir, docs)
+  const indexPath = join(folder, 'index.mdx')
+  const metaPath = join(folder, 'meta.json')
   const index = read(folder, 'index.mdx')
-  const meta = JSON.parse(read(folder, 'meta.json'))
-  for (const entry of entries) {
-    const path = join(folder, slug(entry) + '.mdx')
+  const originalMeta = read(folder, 'meta.json')
+  const meta = JSON.parse(originalMeta)
+  if (!Array.isArray(meta.pages) || !/^- \[/m.test(index))
+    throw new Error('Invalid release navigation')
+  const files = entries.map((entry) => ({
+    path: join(folder, slug(entry) + '.mdx'),
+    content: page({ ...entry, notes: formatNotes(renderMarkdown(entry.notes)) }, date)
+  }))
+  if (new Set(files.map(({ path }) => path)).size !== files.length)
+    throw new Error('Duplicate release page')
+  for (const { path } of files) {
     if (await Bun.file(path).exists()) throw new Error('Release page already exists: ' + path)
-    await Bun.write(path, page(entry, date))
   }
-  await Bun.write(
-    join(folder, 'index.mdx'),
-    index.replace(/^- \[/m, entries.map(link).join('\n') + '\n- [')
-  )
-  meta.pages.splice(1, 0, ...entries.map(slug))
-  await Bun.write(join(folder, 'meta.json'), JSON.stringify(meta))
-  await runBun(['fmt', 'meta.json'], folder)
+  const created: string[] = []
+  try {
+    for (const { path, content } of files) {
+      await writeFile(path, content, { flag: 'wx' })
+      created.push(path)
+    }
+    await writeFile(indexPath, index.replace(/^- \[/m, entries.map(link).join('\n') + '\n- ['))
+    meta.pages.splice(1, 0, ...entries.map(slug))
+    await writeFile(metaPath, JSON.stringify(meta))
+    await formatMeta(folder)
+  } catch (error) {
+    await Promise.all([
+      writeFile(indexPath, index),
+      writeFile(metaPath, originalMeta),
+      ...created.map((path) => unlink(path))
+    ])
+    throw error
+  }
 }
 
 function sectionNotes(pkg: Candidate['package'], section: string) {
@@ -103,20 +96,38 @@ function sectionNotes(pkg: Candidate['package'], section: string) {
   return { entry, date }
 }
 
+function verifyHistory(actual: string, index: string, entry: Candidate, date: string) {
+  const historic =
+    'Published ' +
+    dateFormat.format(new Date(date)) +
+    '.\n\n' +
+    entry.notes.replace(/^### /gm, '## ')
+  if (
+    !index.includes(link(entry)) ||
+    actual.replace(/^---\n[\s\S]*?\n---\n/, '').trim() !== historic
+  )
+    throw new Error('Historical release page mismatch: ' + slug(entry))
+  return entry
+}
+
 function verifyPage(folder: string, index: string, entry: Candidate, date: string) {
-  const { package: pkg, version: release, notes: body } = entry
+  const { package: pkg, version: release } = entry
   const key = slug(entry)
   const actual = read(folder, key + '.mdx')
-  if (pkg === 'core' && Bun.semver.order(release, '0.7.1') <= 0) {
-    const historic =
-      'Published ' + dateFormat.format(new Date(date)) + '.\n\n' + body.replace(/^### /gm, '## ')
-    if (
-      !index.includes(link(entry)) ||
-      actual.replace(/^---\n[\s\S]*?\n---\n/, '').trim() !== historic
-    )
-      throw new Error('Historical release page mismatch: ' + key)
-  } else if (actual !== page(entry, date) || !index.split('\n').includes(link(entry)))
+  if (pkg === 'core' && Bun.semver.order(release, '0.7.1') <= 0)
+    return verifyHistory(actual, index, entry, date)
+  const prefix = 'Published ' + dateFormat.format(new Date(date)) + '.\n\n'
+  const content = actual.replace(/^---\n[\s\S]*?\n---\n\n/, '')
+  if (!content.startsWith(prefix)) throw new Error('Generated release page mismatch: ' + key)
+  const expanded = { ...entry, notes: content.slice(prefix.length).trimEnd() }
+  const overview = renderMarkdown(entry.notes)
+  if (
+    !(expanded.notes === overview || expanded.notes.startsWith(overview + '\n\n')) ||
+    actual !== page(expanded, date) ||
+    !index.split('\n').includes(link(entry))
+  )
     throw new Error('Generated release page mismatch: ' + key)
+  return expanded
 }
 
 function verifyOrder(
@@ -151,9 +162,9 @@ export function checkNotes(dir: string): Candidate[] {
       const { entry, date } = sectionNotes(pkg, section)
       const key = slug(entry)
       if (keys.includes(key)) throw new Error('Duplicate release ' + key)
-      verifyPage(folder, index, entry, date)
+      const expanded = verifyPage(folder, index, entry, date)
       keys.push(key)
-      notes.push(entry)
+      notes.push(expanded)
     }
     verifyOrder(pkg, version, keys, links)
   }

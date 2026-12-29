@@ -7,7 +7,7 @@ import { runBun as run } from './run-bun.js'
 
 const workspace = resolve(import.meta.dir, '..')
 const uiWorkspace = join(workspace, 'packages', 'ui')
-const temporary = mkdtempSync(join(tmpdir(), 'elysia-mcp-ui-packed-'))
+const temporary = import.meta.main ? mkdtempSync(join(tmpdir(), 'elysia-mcp-ui-packed-')) : ''
 
 async function pack(cwd: string, label: string): Promise<string> {
   const destination = join(temporary, label)
@@ -168,6 +168,10 @@ async function defaultCore(published?: boolean) {
   return published ? publishedCore() : pack(workspace, 'core')
 }
 
+export function normalizePackageSource(source: string, cwd = process.cwd()): string {
+  return source.endsWith('.tgz') ? resolve(cwd, source) : source
+}
+
 async function main(): Promise<void> {
   try {
     const { values } = parseArgs({
@@ -179,8 +183,10 @@ async function main(): Promise<void> {
       }
     })
     const first = values.core ?? (await defaultCore(values['published-core']))
-    const archive = values.ui ?? (await pack(uiWorkspace, 'ui'))
-    const cores = [first, values['also-core']].filter((source) => source !== undefined)
+    const archive = normalizePackageSource(values.ui ?? (await pack(uiWorkspace, 'ui')))
+    const cores = [first, values['also-core']]
+      .filter((source) => source !== undefined)
+      .map((source) => normalizePackageSource(source))
     for (const [i, source] of cores.entries()) {
       await verify(join(temporary, 'consumer-' + i), source, archive)
     }
@@ -189,4 +195,4 @@ async function main(): Promise<void> {
   }
 }
 
-await main()
+if (import.meta.main) await main()

@@ -12,6 +12,12 @@ export async function withReleaseWorkspace<T>(
   root: string,
   run: (workspace: string) => Promise<T>
 ): Promise<T> {
+  const entries = await readdir(join(root, '.changeset'), { withFileTypes: true })
+  if (entries.some((entry) => entry.name === 'pre' || entry.name === 'pre.json')) {
+    throw new Error(
+      'Unsupported .changeset/pre or .changeset/pre.json; use stable top-level changesets.'
+    )
+  }
   const workspace = await mkdtemp(join(tmpdir(), 'elysia-release-'))
   try {
     const paths = Object.values(releaseWorkspacePaths)
@@ -49,7 +55,7 @@ export async function withReleaseWorkspace<T>(
 
     const changesets = join(workspace, '.changeset')
     await mkdir(changesets)
-    for (const entry of await readdir(join(root, '.changeset'), { withFileTypes: true })) {
+    for (const entry of entries) {
       if (entry.isFile()) {
         await Bun.write(
           join(changesets, entry.name),
