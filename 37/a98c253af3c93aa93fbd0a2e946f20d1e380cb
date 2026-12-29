@@ -1,0 +1,35 @@
+src/extensions/interceptors/invocation-validation.ts
+  s_9b402779d78170::t_58a5954db58319 2,5-22
+  s_9b402779d78170::t_e7088bc38504ae 23
+src/extensions/interceptors/runtime.ts
+  s_9b402779d78170::t_58a5954db58319 4-8,10,92-100,102,104,107-111
+test/experimental-wp6a.test.ts
+  s_9b402779d78170::t_b993235e97cd88 804
+test/interceptor-sink-boundary.test.ts
+  s_9b402779d78170::t_58a5954db58319 39-41
+  s_9b402779d78170::t_b993235e97cd88 33-38,42-54,79-86,88,90,275-315,317-330,372-397
+  s_9b402779d78170::t_1cb7a089a1de58 316,331-371,398-399
+  s_9b402779d78170::t_8d9c515efadeea 400
+src/extensions/interceptors/result-validation.ts
+  s_9b402779d78170::t_58a5954db58319 1,5-8,16-23,80-95
+  s_9b402779d78170::t_1cb7a089a1de58 41
+  s_9b402779d78170::t_85a7c213203bf7 96
+src/extensions/interceptors/snapshot.ts
+  s_9b402779d78170::t_58a5954db58319 1-9
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "37a98c253af3c93aa93fbd0a2e946f20d1e380cb",
+  "prompts": {},
+  "sessions": {
+    "s_9b402779d78170": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2be8f-eb8d-7503-9433-1b36aa48f118",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Mike Willbanks <me@mike.engineer>"
+    }
+  }
+}
