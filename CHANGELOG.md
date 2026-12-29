@@ -6,7 +6,7 @@ Notable changes to the Elysia MCP Adapter are documented here. Each published ve
 
 ### Added
 
-- Register non-blocking interceptor sinks for successful operations. Replace the superseded `07c89a24` interceptor pin with `current` (`5ce90487`).
+- Register non-blocking interceptor sinks that invokers dispatch after enforcement permits the operation to proceed. Replace the superseded `07c89a24` interceptor pin with `current` (`5ce90487`).
 
 ### Changed
 
@@ -14,6 +14,12 @@ Notable changes to the Elysia MCP Adapter are documented here. Each published ve
 - Add negotiated Data Labels and Primitive Annotations for results and definitions. Migrate deprecated Trust Annotations to Data Labels.
 - Support optional event titles on the current Events Beta profile. Earlier approved revisions remain selectable.
 - Update the opt-in File Uploads draft. Clients must now read staged targets from `_meta["io.modelcontextprotocol/files"].uploads` on `input_required` instead of top-level `uploads` on `upload_required`.
+
+### Fixed
+
+- Isolate interceptor sink snapshots from shared storage. Skip sink delivery when a snapshot cannot be isolated.
+- Require sink acknowledgments to include an own boolean `recorded` field and reject validation-only signatures.
+- Close a task subscription exactly once if the HTTP client disconnects while the provider is opening it.
 
 ## [0.7.1] - 2026-12-21
 

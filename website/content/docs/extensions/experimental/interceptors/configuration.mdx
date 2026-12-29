@@ -5,7 +5,7 @@ description: Configure interceptor discovery, execution, validation, and failure
 
 Enable `extensions.interceptors`, then register handlers with `.mcpInterceptor(definition, handler)`. Clients discover them with `interceptors/list` and invoke one with singular `interceptor/invoke`. The experimental source has used both plural and singular invocation names; this adapter implements the canonical singular method only.
 
-`executeInterceptorChain()` provides local execution without an external interceptor service. Pass the explicit `sending` direction to mutate before validation. Pass `receiving` to validate before mutation. The request or response phase selects a phase-specific `priorityHint`. Mutators run sequentially and atomically by ascending priority, with name order breaking ties.
+Registration alone does not attach interceptors to MCP operations. The invoker calls `executeInterceptorChain()` to run the local chain. Pass the explicit `sending` direction to mutate before validation. Pass `receiving` to validate before mutation. The request or response phase selects a phase-specific `priorityHint`. Mutators run sequentially and atomically by ascending priority, with name order breaking ties.
 
 Validators run in parallel against separate structured clones, so one validator cannot change another validator's payload. Mutator output is also cloned before it becomes the next chain input. A validation result blocks only when `valid` is `false` and `severity` is `error`; `info`, `warn`, and omitted severity remain observable without blocking.
 
@@ -17,9 +17,11 @@ The adapter does not discover or contact external interceptor services. Keep sec
 
 ## Current invocation contract
 
-Use `type: "sink"` to receive an isolated copy of the final payload after successful validation and mutation. The chain dispatches sinks in parallel without waiting. A blocked operation dispatches none. Sink failures and timeouts never block delivery, even with `failOpen: false`. Do not use audit mode or return payload changes.
+Use `type: "sink"` to observe the final payload after the chain completes enforcement. A blocked chain dispatches no sinks. A handler failure covered by `failOpen` does not suppress sinks. Request-phase dispatch does not mean the underlying operation succeeded.
 
-Return `{ recorded: true }` to acknowledge acceptance, not downstream completion. Return `{ recorded: false }` if the sink did not record the event. Direct `interceptor/invoke` calls return this acknowledgment with the interceptor name, type, and phase.
+The chain dispatches sinks in parallel without waiting. Each sink receives its own snapshot. Unsupported shared storage or opaque native objects, such as histograms, cause the adapter to skip that sink delivery. Snapshot failures, handler failures, and timeouts do not block the chain, even with `failOpen: false`. Do not use audit mode or return payload changes.
+
+Return `{ recorded: true }` to acknowledge acceptance, not downstream completion. Return `{ recorded: false }` if the sink did not record the event. A direct `interceptor/invoke` call waits for the selected sink and returns its acknowledgment with the interceptor name, type, and phase. It does not run the chain. If the adapter cannot isolate the input, the direct call returns a protocol error.
 
 `current` selects `5ce90487d0b476b3a5da8c02812ba309bed5add1`. Replace the superseded
 `07c89a24879eb2231e2afb72942643ebc8dfe485`,

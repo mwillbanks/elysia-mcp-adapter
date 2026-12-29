@@ -3,7 +3,7 @@ title: Interceptors
 description: Add experimental request and response interceptors to MCP operations.
 ---
 
-Interceptors let a server expose validators, mutators, and non-blocking sinks for selected MCP operations. The adapter registers and runs handlers locally. It does not discover external interceptor services.
+Interceptors let a server expose validators, mutators, and non-blocking sinks for selected MCP operations. Validators and mutators can also run in audit mode. The adapter registers and runs handlers locally. It does not discover external interceptor services.
 
 Enable `extensions.interceptors` and register each handler with `.mcpInterceptor()`. The experimental source defines the wire contract and can change. The adapter exposes interceptor methods over classic and modern MCP.
 

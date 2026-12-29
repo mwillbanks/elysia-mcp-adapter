@@ -28,7 +28,7 @@ Use `@elysiajs/openapi@1.4.17`, `@elysiajs/bearer@1.4.4`, and `@elysiajs/opentel
 Use `@elysia/openapi@2.0.0-rc.2`, `@elysia/bearer@2.0.0-rc.0`, and `@elysia/opentelemetry@2.0.0-rc.0` with Elysia 2.
 The Elysia 2 OpenAPI RC requires a visible `typebox` dependency although its package does not declare it.
 Qualification used `typebox@1.4.13` with `bun install --linker hoisted` in isolated consumers.
-Live-socket packed consumers run on Node.js `>=22.18` with `@elysiajs/node@1.4.5` for Elysia 1 and `@elysia/node@2.0.0-rc.2` for Elysia 2.
+Packed consumer fixtures under Bun install `@elysiajs/node@1.4.5` for Elysia 1 and `@elysia/node@2.0.0-rc.2` for Elysia 2. They do not qualify live sockets on Node.js.
 Use the matching Node adapter and check its actual published peer range before choosing another release.
 
 Early Elysia 1.4 releases without macro introspection, including `1.4.0`, conservatively retain inherited `mcp: false` when a descendant opts in.

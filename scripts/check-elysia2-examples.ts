@@ -111,10 +111,17 @@ async function stageWorkspace(
   )
   await run(['install', '--ignore-scripts'], directory)
   if (selected.includes('ui-admin')) {
-    // Only the isolated copy needs the Elysia 2 route argument order.
+    // Run the installed CLI from a directory without a manifest to preserve the workspace pins.
     await run(
-      ['run', 'elysia-codemod', '--yes', '--force', '--to', '2', 'examples/ui-admin/server.ts'],
-      directory
+      [
+        join(directory, 'node_modules/@elysia/codemod/bin/index.js'),
+        '--yes',
+        '--force',
+        '--to',
+        '2',
+        join(directory, 'examples/ui-admin/server.ts')
+      ],
+      scriptDirectory
     )
   }
 }

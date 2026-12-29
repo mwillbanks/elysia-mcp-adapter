@@ -43,7 +43,7 @@ or generated files in the original projects.
 | Events                  | [Events](../events/README.md)             | [Shared server](../events/server.ts)                                   |
 | Experimental extensions | [Experimental](../experimental/README.md) | [Shared server](../experimental/server.ts)                             |
 
-The runner shares the workspace catalog and stages UI package sources for UI examples. It runs the pinned Elysia codemod only on the temporary admin server.
+The runner shares the workspace catalog and stages UI package sources for UI examples. It runs the pinned Elysia codemod from a temporary directory without a package manifest. The codemod rewrites only the staged admin server and cannot change the workspace dependency pins.
 
 The overlays change routes with explicit options to the Elysia 2 hooks-first argument order:
 
