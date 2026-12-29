@@ -1,0 +1,46 @@
+website/content/docs/extensions/experimental/interceptors/configuration.mdx
+  s_9b402779d78170::t_255c40bfbb0549 8,20,22-23
+  s_9b402779d78170::t_35e9da21fd6d62 24
+website/content/docs/extensions/experimental/interceptors/index.mdx
+  s_9b402779d78170::t_255c40bfbb0549 6
+test/fixtures/core-2026-07-28.schema.json
+  s_9b402779d78170::t_3db98a5fd5240c 1386
+scripts/check-elysia2-examples.ts
+  s_9b402779d78170::t_255c40bfbb0549 114,116-124
+test/core-modern.test.ts
+  s_9b402779d78170::t_fa85949c702f9d 6,912
+website/content/docs/extensions/specification-inventory.mdx
+  s_9b402779d78170::t_255c40bfbb0549 34,81
+.github/workflows/docs.yml
+  s_9b402779d78170::t_255c40bfbb0549 8-9,12-15,20-21,24-27,55-60
+website/content/docs/extensions/authorization/examples.mdx
+  s_9b402779d78170::t_255c40bfbb0549 7
+skills/elysia-mcp-adapter/references/elysia-migration.md
+  s_9b402779d78170::t_255c40bfbb0549 31
+.intent/review-state.json
+  s_9b402779d78170::t_7baae2395d9497 6,8,10,23,27,29-34,37,39,57,70,74-81,231,233,235,237,408,410,412,414,431,433,435,437,638,640,642,644,704,706,708,710-711,1299,1301,1303,1305,1629,1631,1633-1635
+CHANGELOG.md
+  s_9b402779d78170::t_e4e5f7d4565026 9,18-23
+README.md
+  s_9b402779d78170::t_53d2ddc65aa310 268,301-302,312,326
+examples/auth/README.md
+  s_9b402779d78170::t_98de2d16c43cf2 33,46
+examples/elysia-2/README.md
+  s_9b402779d78170::t_5aec21a616c102 46
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "1a867738a746a4ae8444e7f25278f7a21ef78279",
+  "prompts": {},
+  "sessions": {
+    "s_9b402779d78170": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2be8f-eb8d-7503-9433-1b36aa48f118",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Mike Willbanks <me@mike.engineer>"
+    }
+  }
+}
