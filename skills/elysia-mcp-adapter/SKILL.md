@@ -23,7 +23,7 @@ sources:
 
 # Elysia MCP Adapter
 
-Resolve the consuming application's installed Elysia version from its package manifest, lockfile, and resolved package before choosing route syntax or companion dependencies. Use the same adapter import and MCP API on Elysia 1.4 and 2.0.0 RC. Use Elysia `2.0.0-rc.6` for the latest qualified prerelease. Require Node.js >=22.18 when using Node.
+Resolve the consuming application's installed Elysia version from its package manifest, lockfile, and resolved package before choosing route syntax or companion dependencies. Use the same adapter import and MCP API on Elysia 1.4 and 2.0.0 RC. Use Elysia `2.0.0-rc.13` for the latest qualified prerelease. Require Node.js >=22.18 when using Node.
 
 Check the installed adapter version and the client's negotiated protocol revision before choosing options or extension pins. Use the installed package's types and extension support manifest to verify the available configuration.
 

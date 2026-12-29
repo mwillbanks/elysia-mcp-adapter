@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto'
 import Ajv2020Import from 'ajv/dist/2020.js'
 import addFormatsImport from 'ajv-formats'
 import { Elysia } from 'elysia'
+import { MCP_EXTENSION_LATEST_REVIEWED } from '../src/extensions/manifest.js'
 import {
   DEFAULT_PROTOCOL_VERSION,
   getMcpInvocationContext,
@@ -908,7 +909,7 @@ describe('modern core utilities', () => {
       new URL('./fixtures/core-2026-07-28.schema.json', import.meta.url)
     ).arrayBuffer()
     expect(createHash('sha256').update(Buffer.from(fixtureBytes)).digest('hex')).toBe(
-      '2e3a8972df2154523045cd33e388f8856b3505cbcd7d38d048f3cd3cf6c5d937'
+      MCP_EXTENSION_LATEST_REVIEWED.coreSchema.source.sha256
     )
     const app = new Elysia().use(mcp())
     const complete = await modernRpc(app, 'tools/list')

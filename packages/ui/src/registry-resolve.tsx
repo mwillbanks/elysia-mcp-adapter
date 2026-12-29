@@ -116,6 +116,14 @@ function entityOverridesForEntity(
   }
 }
 
+function registryFieldWidget(
+  overrides: RegistryOverrides,
+  entityKey: string,
+  fieldName: string
+): FieldWidgetComponent | undefined {
+  return overrides.fields?.[entityKey]?.[fieldName]
+}
+
 function perFieldWidget(
   app: RegistryOverrides,
   entityOverrides: RegistryOverrides,
@@ -124,8 +132,8 @@ function perFieldWidget(
   fieldName: string
 ): FieldWidgetComponent | undefined {
   return (
-    app.fields?.[entityKey]?.[fieldName] ??
-    entityOverrides.fields?.[entityKey]?.[fieldName] ??
+    registryFieldWidget(app, entityKey, fieldName) ??
+    registryFieldWidget(entityOverrides, entityKey, fieldName) ??
     configEntities.get(entityKey)?.fields?.[fieldName]?.component
   )
 }

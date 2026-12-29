@@ -5,18 +5,26 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/docs.yml'
+      - 'bun.lock'
+      - 'bunfig.toml'
       - 'examples/**'
       - 'logo.svg'
-      - 'src/extensions/governance.ts'
-      - 'src/extensions/manifest.ts'
+      - 'package.json'
+      - 'packages/**'
+      - 'src/**'
+      - 'tsconfig.json'
       - 'website/**'
   pull_request:
     paths:
       - '.github/workflows/docs.yml'
+      - 'bun.lock'
+      - 'bunfig.toml'
       - 'examples/**'
       - 'logo.svg'
-      - 'src/extensions/governance.ts'
-      - 'src/extensions/manifest.ts'
+      - 'package.json'
+      - 'packages/**'
+      - 'src/**'
+      - 'tsconfig.json'
       - 'website/**'
   workflow_dispatch:
 
@@ -36,7 +44,7 @@ jobs:
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 26.13.1
+          node-version: 26.15.1
           package-manager-cache: false
 
       - name: Set up Bun
@@ -44,7 +52,12 @@ jobs:
         with:
           bun-version: 1.5.0
 
-      - name: Install dependencies
+      - name: Install workspace dependencies
+        run: |
+          bun link
+          bun ci
+
+      - name: Install documentation dependencies
         run: bun ci --cwd website
 
       - name: Lint documentation

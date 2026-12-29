@@ -1,8 +1,13 @@
 import { validateJsonSchema } from '../../schema/validate.js'
 import type { McpInvocationContext } from '../../types.js'
 import { assertInterceptorDefinition } from './definition-validation.js'
-import { validInterceptorConfig, validInterceptorContext } from './invocation-validation.js'
+import {
+  captureInterceptorContext,
+  validInterceptorConfig,
+  validInterceptorContext
+} from './invocation-validation.js'
 import { normalizeInterceptorResult } from './result-validation.js'
+import { requireSnapshotFields, cloneInterceptorSnapshot } from './snapshot.js'
 import type {
   McpInterceptorAuditOutcome,
   McpInterceptorChainEntry,
@@ -34,8 +39,10 @@ export async function invokeInterceptor(
   invocation: McpInterceptorInvocation,
   context: McpInvocationContext
 ): Promise<McpInterceptorResult> {
-  validateInterceptorInvocation(registration, invocation)
-  const isolatedInvocation = structuredClone(invocation)
+  assertInterceptorDefinition(registration.definition)
+  const isolatedInvocation = snapshotInvocation(invocation)
+  validateInterceptorInvocation(registration, isolatedInvocation)
+  const { phase, timeoutMs } = isolatedInvocation
   const controller = new AbortController()
   const relay = () => controller.abort(context.signal?.reason)
   if (context.signal?.aborted) {
@@ -55,7 +62,7 @@ export async function invokeInterceptor(
         })
       })
     const result =
-      invocation.timeoutMs === undefined
+      timeoutMs === undefined
         ? await execution
         : await Promise.race([
             execution,
@@ -63,17 +70,13 @@ export async function invokeInterceptor(
               timer = setTimeout(() => {
                 controller.abort('Interceptor execution timeout')
                 reject(
-                  new McpInterceptorTimeoutError(
-                    registration.definition.name,
-                    invocation.timeoutMs as number,
-                    invocation.phase
-                  )
+                  new McpInterceptorTimeoutError(registration.definition.name, timeoutMs, phase)
                 )
-              }, invocation.timeoutMs)
+              }, timeoutMs)
             })
           ])
     try {
-      return normalizeInterceptorResult(registration.definition, invocation.phase, result)
+      return normalizeInterceptorResult(registration.definition, phase, result)
     } catch (cause) {
       throw new McpInterceptorExecutionError(registration.definition.name, 'Result invalid', {
         cause
@@ -85,20 +88,42 @@ export async function invokeInterceptor(
   }
 }
 
+function snapshotInvocation(invocation: McpInterceptorInvocation): McpInterceptorInvocation {
+  const requireFields = requireSnapshotFields(invocation, [
+    'name',
+    'event',
+    'phase',
+    'payload',
+    'config',
+    'context',
+    'timeoutMs'
+  ])
+  const raw = { ...invocation }
+  requireFields(raw)
+  const { config, context, ...fields } = raw
+  const metadata = captureInterceptorContext(context)
+  // Native cloning can flatten invalid metadata prototypes into plain objects.
+  if (!validInterceptorConfig(config) || !validInterceptorContext(metadata)) {
+    throw new TypeError('Interceptor invocation metadata is invalid')
+  }
+  const snapshot = cloneInterceptorSnapshot({ ...fields, config, context: metadata })
+  requireFields(snapshot)
+  if (!validInterceptorConfig(snapshot.config) || !validInterceptorContext(snapshot.context)) {
+    throw new TypeError('Interceptor invocation metadata is invalid')
+  }
+  return snapshot
+}
+
 function validateInterceptorInvocation(
   registration: McpInterceptorRegistration,
   invocation: McpInterceptorInvocation
 ): void {
-  assertInterceptorDefinition(registration.definition)
   if (invocation.event.length === 0) throw new TypeError('Interceptor event is required')
   if (!interceptorMatches(registration.definition, invocation.event, invocation.phase)) {
     throw new TypeError('Interceptor does not declare this event and phase')
   }
   if (invocation.timeoutMs !== undefined && !validTimeout(invocation.timeoutMs)) {
     throw new TypeError('Interceptor timeoutMs must be positive')
-  }
-  if (!validInterceptorConfig(invocation.config) || !validInterceptorContext(invocation.context)) {
-    throw new TypeError('Interceptor invocation metadata is invalid')
   }
   if (invocation.config !== undefined) {
     validateInvocationSchema(registration, 'configSchema', invocation.config)
@@ -192,6 +217,11 @@ export async function executeInterceptorChain(
     .map((entry, ordinal) => ({ entry, ordinal }))
     .filter(({ entry }) => {
       assertNarrowedHooks(entry)
+      if (entry.registration.definition.type === 'sink') {
+        assertInterceptorDefinition(entry.registration.definition)
+        if (entry.overrides?.mode === 'audit')
+          throw new TypeError('Sink interceptors cannot use audit mode')
+      }
       const definition = {
         ...entry.registration.definition,
         hooks: entry.overrides?.hooks ?? entry.registration.definition.hooks
@@ -220,14 +250,14 @@ export async function executeInterceptorChain(
           invocationFor(entry, event, phase, current),
           context
         )) as McpMutationResult
-        if ((entry.overrides?.mode ?? entry.registration.definition.mode) === 'audit')
+        if (isAudit(entry))
           audit.push({
             interceptor: entry.registration.definition.name,
             status: 'completed',
             severity: 'warn',
             result
           })
-        else if (result.modified) current = structuredClone(result.payload)
+        else if (result.modified) current = result.payload
       } catch (error) {
         if (nonBlocking(entry)) {
           audit.push(failedAudit(entry, error))
@@ -248,7 +278,7 @@ export async function executeInterceptorChain(
             invocationFor(entry, event, phase, current),
             context
           )) as McpValidationResult
-          if ((entry.overrides?.mode ?? entry.registration.definition.mode) === 'audit')
+          if (isAudit(entry))
             audit.push({
               interceptor: entry.registration.definition.name,
               status: 'completed',
@@ -268,29 +298,9 @@ export async function executeInterceptorChain(
     const failedExecution = outcomes.find((outcome) => !outcome.ok)
     if (failedExecution) throw failedExecution.error
     const results = outcomes.filter((outcome) => outcome.ok).map((outcome) => outcome.result)
-    const validationErrors = validators.flatMap(({ entry }, index) => {
-      const result = results[index]
-      if (
-        (entry.overrides?.mode ?? entry.registration.definition.mode) === 'audit' ||
-        result?.valid !== false ||
-        result.severity !== 'error'
-      )
-        return []
-      const messages = result.messages?.filter(({ severity }) => severity === 'error') ?? []
-      return messages.length > 0
-        ? messages.map(({ message }) => ({
-            interceptor: entry.registration.definition.name,
-            severity: 'error' as const,
-            message
-          }))
-        : [
-            {
-              interceptor: entry.registration.definition.name,
-              severity: 'error' as const,
-              message: 'Validation rejected payload'
-            }
-          ]
-    })
+    const validationErrors = validators.flatMap(({ entry }, index) =>
+      formatValidationErrors(entry, results[index])
+    )
     if (validationErrors.length > 0) throw new McpInterceptorValidationError(validationErrors)
     return results
   }
@@ -302,7 +312,34 @@ export async function executeInterceptorChain(
     validations = await runValidations()
     await runMutations()
   }
+  for (const { entry } of applicable) {
+    if (entry.registration.definition.type !== 'sink') continue
+    // Start with an isolated snapshot after enforcement. Delivery never gates the operation.
+    void deliverSink(entry, event, phase, current, context).catch(() => undefined)
+  }
   return { payload: current, validations, audit }
+}
+
+async function deliverSink(
+  entry: McpInterceptorChainEntry,
+  event: string,
+  phase: 'request' | 'response',
+  payload: unknown,
+  context: McpInvocationContext
+): Promise<void> {
+  await invokeInterceptor(entry.registration, invocationFor(entry, event, phase, payload), context)
+}
+
+function formatValidationErrors(
+  entry: McpInterceptorChainEntry,
+  result: McpValidationResult | undefined
+): McpInterceptorValidationFailure[] {
+  if (isAudit(entry) || result?.valid !== false || result.severity !== 'error') return []
+  const interceptor = entry.registration.definition.name
+  const errors = result.messages?.filter(({ severity }) => severity === 'error') ?? []
+  return errors.length > 0
+    ? errors.map(({ message }) => ({ interceptor, severity: 'error', message }))
+    : [{ interceptor, severity: 'error', message: 'Validation rejected payload' }]
 }
 
 function invocationFor(
@@ -321,10 +358,13 @@ function invocationFor(
   }
 }
 
+function isAudit(entry: McpInterceptorChainEntry): boolean {
+  return (entry.overrides?.mode ?? entry.registration.definition.mode) === 'audit'
+}
+
 function nonBlocking(entry: McpInterceptorChainEntry): boolean {
   return (
-    (entry.overrides?.mode ?? entry.registration.definition.mode) === 'audit' ||
-    (entry.overrides?.failOpen ?? entry.registration.definition.failOpen ?? false)
+    isAudit(entry) || (entry.overrides?.failOpen ?? entry.registration.definition.failOpen ?? false)
   )
 }
 

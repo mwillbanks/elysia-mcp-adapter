@@ -7,7 +7,7 @@ export const MCP_INTERCEPTORS_LATEST_REVISION = MCP_INTERCEPTORS_REVISION
 
 export type McpInterceptorPhase = 'request' | 'response'
 export type McpInterceptorMode = 'active' | 'audit'
-export type McpInterceptorType = 'validation' | 'mutation'
+export type McpInterceptorType = 'validation' | 'mutation' | 'sink'
 export type McpInterceptorPriority = number | { request?: number; response?: number }
 export type McpInterceptorDirection = 'sending' | 'receiving'
 
@@ -76,8 +76,17 @@ export interface McpMutationResult extends McpInterceptorResultBase {
   modified: boolean
   payload: unknown
 }
-export type McpInterceptorResult = McpValidationResult | McpMutationResult
+export interface McpSinkResult extends McpInterceptorResultBase {
+  type: 'sink'
+  recorded: boolean
+}
+export type McpInterceptorResult = McpValidationResult | McpMutationResult | McpSinkResult
 export type McpInterceptorHandlerResult =
+  | (Omit<McpSinkResult, 'interceptor' | 'type' | 'phase'> & {
+      interceptor?: string
+      type?: 'sink'
+      phase?: McpInterceptorPhase
+    })
   | (Omit<McpValidationResult, 'interceptor' | 'type' | 'phase'> & {
       interceptor?: string
       type?: 'validation'

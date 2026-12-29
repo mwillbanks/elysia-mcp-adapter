@@ -5,9 +5,9 @@ description: Configure interceptor discovery, execution, validation, and failure
 
 Enable `extensions.interceptors`, then register handlers with `.mcpInterceptor(definition, handler)`. Clients discover them with `interceptors/list` and invoke one with singular `interceptor/invoke`. The experimental source has used both plural and singular invocation names; this adapter implements the canonical singular method only.
 
-`executeInterceptorChain()` provides local execution without an external interceptor service. Pass the explicit `sending` direction to mutate before validation. Pass `receiving` to validate before mutation. The request or response phase selects a phase-specific `priorityHint`. Mutators run sequentially and atomically by ascending priority, with name order breaking ties.
+Registration alone does not attach interceptors to MCP operations. The invoker calls `executeInterceptorChain()` to run the local chain. Pass the explicit `sending` direction to mutate before validation. Pass `receiving` to validate before mutation. The request or response phase selects a phase-specific `priorityHint`. Mutators run sequentially and atomically by ascending priority, with name order breaking ties.
 
-Validators run in parallel against separate structured clones, so one validator cannot change another validator's payload. Mutator output is also cloned before it becomes the next chain input. A validation result blocks only when `valid` is `false` and `severity` is `error`; `info`, `warn`, and omitted severity remain observable without blocking.
+Validators run in parallel against separate snapshots. The adapter snapshots and validates invocation data before delivery and snapshots handler results before returning or applying them. Snapshots reject shared memory and unsupported opaque native objects, such as histograms. A validation result blocks only when `valid` is `false` and `severity` is `error`; `info`, `warn`, and omitted severity remain observable without blocking.
 
 Audit handlers shadow their result and never block. The returned audit outcomes report the interceptor, completed or failed status, severity, result, or error. Active failures close by default. Set `failOpen` only for a deliberate availability policy; its failure also appears as a warning audit outcome. `timeoutMs` aborts the handler signal and returns a protocol error. Hook overrides can narrow a registration but cannot broaden it.
 
@@ -17,7 +17,14 @@ The adapter does not discover or contact external interceptor services. Keep sec
 
 ## Current invocation contract
 
-`current` selects `07c89a24879eb2231e2afb72942643ebc8dfe485`. Replace the superseded
+Use `type: "sink"` to observe the final payload after the chain completes enforcement. A blocked chain dispatches no sinks. A handler failure covered by `failOpen` does not suppress sinks. Request-phase dispatch does not mean the underlying operation succeeded.
+
+The chain dispatches sinks in parallel without waiting. Each sink receives its own snapshot. Snapshot failures, handler failures, and timeouts do not block the chain, even with `failOpen: false`. Do not use audit mode or return payload changes.
+
+Return `{ recorded: true }` to acknowledge acceptance, not downstream completion. Return `{ recorded: false }` if the sink did not record the event. A direct `interceptor/invoke` call waits for the selected sink and returns its acknowledgment with the interceptor name, type, and phase. It does not run the chain. If the adapter cannot isolate the input, the direct call returns a protocol error.
+
+`current` selects `5ce90487d0b476b3a5da8c02812ba309bed5add1`. Replace the superseded
+`07c89a24879eb2231e2afb72942643ebc8dfe485`,
 `faf1583a9c1b3d059043b191bd21fd44d65049a7` and `b60459844cc95f2170297ebe1c84b7de8b752953`
 selectors with `current`. The current draft keeps the same list and invocation messages and
 leaves chain orchestration with the invoker.
@@ -28,7 +35,6 @@ object still undergoes schema validation.
 An optional invocation `context` requires an ISO timestamp. It can include `traceId`, `spanId`,
 `sessionId`, and an untrusted `principal` claim with type `user`, `service`, or `anonymous`.
 `interceptorState` is reserved. Claimed identity never replaces authenticated request identity.
-Payload, configuration, and context are isolated before the handler runs.
 
 ```ts
 const params = {

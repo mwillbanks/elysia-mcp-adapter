@@ -85,7 +85,7 @@ describe("extension documentation", () => {
   });
 
   test("documents current revisions and undefined experiments without implementation claims", () => {
-    expect(read("specification-inventory.mdx")).toContain("Reviewed on **2026-12-21**");
+    expect(read("specification-inventory.mdx")).toContain("Reviewed on **2026-12-28**");
     expect(read("specification-inventory.mdx")).toContain(
       "File Uploads is implemented through explicit opt-in. Filesystems remains an undefined experiment.",
     );

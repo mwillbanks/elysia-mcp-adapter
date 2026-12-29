@@ -10,10 +10,10 @@
     "build": "bun build oauth/app.ts oauth/flows.ts oauth/smoke.ts enterprise/app.ts enterprise/smoke.ts --outdir dist --target bun"
   },
   "dependencies": {
-    "@better-auth/oauth-provider": "1.7.31",
-    "@better-auth/sso": "1.7.31",
+    "@better-auth/oauth-provider": "1.7.32",
+    "@better-auth/sso": "1.7.32",
     "@mwillbanks/elysia-mcp-adapter": "link:@mwillbanks/elysia-mcp-adapter",
-    "better-auth": "1.7.31",
+    "better-auth": "1.7.32",
     "elysia": "catalog:"
   },
   "devDependencies": {

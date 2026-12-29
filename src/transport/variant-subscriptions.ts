@@ -107,7 +107,7 @@ class VariantResourceSubscription {
     this.unlinkRequestAbort = linkAbortSignal(request.signal, this.abort)
   }
 
-  async initialize(params: Record<string, unknown>): Promise<void> {
+  async initialize(params: Record<string, unknown>, sessionId: string): Promise<void> {
     const provider = this.options.core.subscriptions?.provider
     if (!provider) throw this.runtime.error(-32601, 'Resource subscriptions are not configured')
     try {
@@ -126,6 +126,10 @@ class VariantResourceSubscription {
       this.unlinkRequestAbort()
       this.abort.abort('Resource subscription setup failed')
       throw error
+    }
+    if (variantSessions(this.app, this.options).get(sessionId) !== this.session) {
+      await this.close('Resource subscription session deleted')
+      throw this.runtime.error(-32602, 'Unknown MCP session')
     }
     this.registration = {
       uri: this.uri,
@@ -244,7 +248,7 @@ export async function subscribeVariantResource(
     uri,
     runtime
   )
-  await subscription.initialize(params)
+  await subscription.initialize(params, context.sessionId)
   return { subscriptionId: subscription.id, activeVariant: context.activeVariant.id }
 }
 

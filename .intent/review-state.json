@@ -3,16 +3,16 @@
   "baseline": "32721f89f69c642946a6ec0e37f57f95dd8e8351",
   "items": {
     "skill:skills/elysia-mcp-adapter/SKILL.md": {
-      "fingerprint": "8ddb82a3bdcceaf44b399b03ae95a004eed17323c5413832cca839c5f4e9f463",
+      "fingerprint": "de8d34951519de79ba9e4f3ace4ff9435a0dc0399338026a2469b6ae6c3ed046",
       "snapshot": {
-        "README.md": "13a4938d1759aae9f32cdaf3ea683ad9a026836d9c4e11e1562e88d6c6a34246",
-        "skills/elysia-mcp-adapter/SKILL.md": "ffd5a9d414b53662e7a8a472e9e08441cba2fd48f4a586ad354682c94c01e720",
-        "skills/elysia-mcp-adapter/references/elysia-migration.md": "77a819efbae0d2b01b3e5fc682e83ffec1a34bae6fae3ad98c88d7f575464d66",
-        "skills/elysia-mcp-adapter/references/extensions.md": "1dfbb682ec58c1e2f77b833db498271fb1c853013b6a5b7aa75638d63c3322ed",
+        "README.md": "995b124095359af1ca7394e31915f77a095e2bb4eef0315b95657d6e78c257fc",
+        "skills/elysia-mcp-adapter/SKILL.md": "f3d589b151431c1221b35f794c9f26b6b432857ff61a397f950b62929d39b3e3",
+        "skills/elysia-mcp-adapter/references/elysia-migration.md": "b302786ea79b698747ea253cf8e1f43016c0601a1e88ad19cc86feff7d212075",
+        "skills/elysia-mcp-adapter/references/extensions.md": "06d0a51b318636cdd495c0ef04440ab6213b87b6b07cfa8881b4f14dbb64a131",
         "skills/elysia-mcp-adapter/references/route-exposure.md": "78187ac7dfe8eda0ca799b2bc910f129c58a4124e287c74277e2db4103d57a3f",
         "skills/elysia-mcp-adapter/references/standalone-primitives.md": "34e459510623a98fa6c259acd71c22672aced9962bb025cd2bc9c39d450ff785",
         "skills/elysia-mcp-adapter/references/transport-authorization.md": "591bb2d1a79487ce9b625db530cb6eba0a7b325c7e3627246c1fd3f1938f03d5",
-        "website/content/docs/api-reference/route-backed-tools.mdx": "698aa0be1aaeeb2d045b5fc23883e33937f051c6674c44fa42472edfc1630929",
+        "website/content/docs/api-reference/route-backed-tools.mdx": "4559dd896103b95e5326c4c7b430227cab5a7fcfec0872e08368befa3ff658fe",
         "website/content/docs/api-reference/standalone-primitives.mdx": "386ee8839e0bf9adc4ba7e2c7b3e6dfaf143469a95854a4fa5b60e9f41f11d27",
         "website/content/docs/core-concepts/security.mdx": "c5bbbf9c939cf6b11fb26171429da36b3dbd5b84648e725374d1e586cc4e26f7",
         "website/content/docs/core-concepts/specification-notices.mdx": "9785f3aa962888429ea2c508de6d8dca29e66225ee72a813846ecfdcaf2b146c",
@@ -20,21 +20,25 @@
         "website/content/docs/extensions/authorization/configuration.mdx": "03b0a31096b2f2240f5029c03765c9fb6132dfca4a3de23b46e4b42e9ffdab36",
         "website/content/docs/extensions/files.mdx": "4d1c76ab472d0d882d97ea1ca9e730928fafe4d0265cc682dfe83795f48db3bd",
         "website/content/docs/extensions/index.mdx": "4f0dd3c83d60f81ba55e1d7a18d0e7515cf72e1e2f64f7743ad65f9e49ab3b9e",
-        "website/content/docs/extensions/specification-inventory.mdx": "2629e33ec1a7a9b492cc6d1b5eccf1f105efdcc075cff6a5fa29733320a69afe",
+        "website/content/docs/extensions/specification-inventory.mdx": "8a645a697c83e1df5c4ae90aba8c71dd0a27bef085406fa1770ab013baef2610",
         "website/content/docs/extensions/versioning.mdx": "875bbc6b3d951a273429db7ab5f6104a1d093ee54aa554868e7f82c68a05ec5d",
-        "website/content/docs/getting-started/migration-elysia-2.mdx": "8a6146dc4fb438b731d89f2231edca7aded1af70818ad2c23c511b56f383360d"
+        "website/content/docs/getting-started/migration-elysia-2.mdx": "471bc6abc14b050db46a643e027d644d77ee95dea1e15c008e0f47361da14ce9"
       },
-      "head": "6ef44329be5649789a0f7a9c376e8d4f9ea4fc23",
-      "outcome": "no-change",
-      "reason": "Updated extension profiles and client versions do not change the documented skill invocation or setup flow.",
-      "evidence": ["skills/elysia-mcp-adapter/SKILL.md"]
+      "head": "b1101b2be039814a7a4fb5acdbb9fd14192aaeaf",
+      "outcome": "updated",
+      "reason": "Clarified the Bun packed-consumer scope and qualified what the Node adapter fixtures demonstrate.",
+      "evidence": [
+        "README.md",
+        "skills/elysia-mcp-adapter/references/elysia-migration.md",
+        "website/content/docs/extensions/specification-inventory.mdx"
+      ]
     },
     "planning:_artifacts": {
-      "fingerprint": "cb50386233da5a95fe54447f62749955929e2e6ba8c2ced7b7c28416e830e92f",
+      "fingerprint": "4ec6ff0099cd8014b17811e133e1768c54666537d79171b32feef979027cf771",
       "snapshot": {
-        "README.md": "13a4938d1759aae9f32cdaf3ea683ad9a026836d9c4e11e1562e88d6c6a34246",
+        "README.md": "995b124095359af1ca7394e31915f77a095e2bb4eef0315b95657d6e78c257fc",
         "_artifacts/domain_map.yaml": "1394b796ee05b31a80cc059cb0cd2e01781ed43218760eb41fd19481f7b59b7b",
-        "_artifacts/skill_spec.md": "d0610d3f4062001590028f27c1a766f8e1de27be92389ad9ed419554a33d0cf7",
+        "_artifacts/skill_spec.md": "fd9f35393a5e08c051c7dbd5b2f96f6d963814076bd665895c60999bc1f22328",
         "_artifacts/skill_tree.yaml": "1b91837b5f09ac76d43bbd3b4c2b0fcd15bf92bd0527e7114dc928286400d02e",
         "packages/ui/README.md": "901d102a8fd2d6af7449cb62bfe43658b2902056214f0c44149ed126425021ca",
         "packages/ui/skills/elysia-mcp-adapter-ui/SKILL.md": "c033cae489715eef0738cdc5c5e5504a341376f15dffd01e30758f243392a957",
@@ -47,15 +51,15 @@
         "packages/ui/src/builder.ts": "205aa49f15438ef2b2bcf1a0d5c5731bddc4762ce538fd817e686f9b82f180f2",
         "packages/ui/src/config.ts": "f5c7eb4cd6f7556bbf810211ea0920ab8144b54ca9f0aa6b484cf043492b0931",
         "packages/ui/src/crud/client-can.ts": "63f0e35db0347e32cf0690f73c10a7945aa35bd190bd6e17ba873a81b69f2f13",
-        "packages/ui/src/server/register.ts": "a3c565cc54fba580e7e88e05b6db853205ad54d8a0d382e9a1010a7ac60648c3",
+        "packages/ui/src/server/register.ts": "c93388b117d5ba84e9bc5ef693bb78c499bde6e721afb4b84c8d21e47e2febac",
         "packages/ui/src/widgets/WidgetShell.tsx": "0658797858f5facbcb952fa47c12642da7627a0372b049feda433d7861e96c28",
-        "skills/elysia-mcp-adapter/SKILL.md": "ffd5a9d414b53662e7a8a472e9e08441cba2fd48f4a586ad354682c94c01e720",
-        "skills/elysia-mcp-adapter/references/elysia-migration.md": "77a819efbae0d2b01b3e5fc682e83ffec1a34bae6fae3ad98c88d7f575464d66",
-        "skills/elysia-mcp-adapter/references/extensions.md": "1dfbb682ec58c1e2f77b833db498271fb1c853013b6a5b7aa75638d63c3322ed",
+        "skills/elysia-mcp-adapter/SKILL.md": "f3d589b151431c1221b35f794c9f26b6b432857ff61a397f950b62929d39b3e3",
+        "skills/elysia-mcp-adapter/references/elysia-migration.md": "b302786ea79b698747ea253cf8e1f43016c0601a1e88ad19cc86feff7d212075",
+        "skills/elysia-mcp-adapter/references/extensions.md": "06d0a51b318636cdd495c0ef04440ab6213b87b6b07cfa8881b4f14dbb64a131",
         "skills/elysia-mcp-adapter/references/route-exposure.md": "78187ac7dfe8eda0ca799b2bc910f129c58a4124e287c74277e2db4103d57a3f",
         "skills/elysia-mcp-adapter/references/standalone-primitives.md": "34e459510623a98fa6c259acd71c22672aced9962bb025cd2bc9c39d450ff785",
         "skills/elysia-mcp-adapter/references/transport-authorization.md": "591bb2d1a79487ce9b625db530cb6eba0a7b325c7e3627246c1fd3f1938f03d5",
-        "website/content/docs/api-reference/route-backed-tools.mdx": "698aa0be1aaeeb2d045b5fc23883e33937f051c6674c44fa42472edfc1630929",
+        "website/content/docs/api-reference/route-backed-tools.mdx": "4559dd896103b95e5326c4c7b430227cab5a7fcfec0872e08368befa3ff658fe",
         "website/content/docs/api-reference/standalone-primitives.mdx": "386ee8839e0bf9adc4ba7e2c7b3e6dfaf143469a95854a4fa5b60e9f41f11d27",
         "website/content/docs/core-concepts/security.mdx": "c5bbbf9c939cf6b11fb26171429da36b3dbd5b84648e725374d1e586cc4e26f7",
         "website/content/docs/core-concepts/specification-notices.mdx": "9785f3aa962888429ea2c508de6d8dca29e66225ee72a813846ecfdcaf2b146c",
@@ -63,44 +67,48 @@
         "website/content/docs/extensions/authorization/configuration.mdx": "03b0a31096b2f2240f5029c03765c9fb6132dfca4a3de23b46e4b42e9ffdab36",
         "website/content/docs/extensions/files.mdx": "4d1c76ab472d0d882d97ea1ca9e730928fafe4d0265cc682dfe83795f48db3bd",
         "website/content/docs/extensions/index.mdx": "4f0dd3c83d60f81ba55e1d7a18d0e7515cf72e1e2f64f7743ad65f9e49ab3b9e",
-        "website/content/docs/extensions/specification-inventory.mdx": "2629e33ec1a7a9b492cc6d1b5eccf1f105efdcc075cff6a5fa29733320a69afe",
+        "website/content/docs/extensions/specification-inventory.mdx": "8a645a697c83e1df5c4ae90aba8c71dd0a27bef085406fa1770ab013baef2610",
         "website/content/docs/extensions/versioning.mdx": "875bbc6b3d951a273429db7ab5f6104a1d093ee54aa554868e7f82c68a05ec5d",
-        "website/content/docs/getting-started/migration-elysia-2.mdx": "8a6146dc4fb438b731d89f2231edca7aded1af70818ad2c23c511b56f383360d"
+        "website/content/docs/getting-started/migration-elysia-2.mdx": "471bc6abc14b050db46a643e027d644d77ee95dea1e15c008e0f47361da14ce9"
       },
-      "head": "6ef44329be5649789a0f7a9c376e8d4f9ea4fc23",
+      "head": "b1101b2be039814a7a4fb5acdbb9fd14192aaeaf",
       "outcome": "no-change",
-      "reason": "Updated extension profiles and client versions do not change the documented skill invocation or setup flow.",
-      "evidence": ["_artifacts"]
+      "reason": "The existing migration and extension references remain the right scope for these corrections.",
+      "evidence": [
+        "README.md",
+        "skills/elysia-mcp-adapter/references/elysia-migration.md",
+        "website/content/docs/extensions/specification-inventory.mdx"
+      ]
     },
     "source:examples/events/README.md": {
-      "fingerprint": "32503e4b1315083a5da843490aa0f4e072ff8f03c4c300dc323805150e3da637",
+      "fingerprint": "efa547b1589c768708a3cde0384aef3075e50765c1ff0c86f5d02c15266b82b5",
       "snapshot": {
-        "examples/events/README.md": "c053307ca29d26545279893a04b7fc8be0d9856a9092dbce4611cfb1d98189f6"
+        "examples/events/README.md": "3fef3c8e1730bf971a6d2ea4cfb7f8a050fc91b74440d2210c613fd418526ece"
       },
-      "head": "6ef44329be5649789a0f7a9c376e8d4f9ea4fc23",
-      "outcome": "no-change",
-      "reason": "Updated extension profiles and client versions do not change the documented skill invocation or setup flow.",
+      "head": "d1f625d522f67e3bf68812866d5af82321463ef4",
+      "outcome": "updated",
+      "reason": "Aligned Elysia installation and example guidance with the qualified stable and release candidate versions.",
       "evidence": ["examples/events/README.md"]
     },
     "source:examples/tasks/README.md": {
-      "fingerprint": "0c3acdb196c5fc7f151d577d2eeb1d7e50294fed1474d15943eb5958fdbf3729",
+      "fingerprint": "21f1361523dd1e64dbe0d39574994f66c70b2e779e0a6b2cd00a7d10cfa3d198",
       "snapshot": {
-        "examples/tasks/README.md": "4cd5c00bf0f0fdc2e52211b7f63a070bf5a54820c30dce4b41036b5716bba594"
+        "examples/tasks/README.md": "306c83bd29d81505257159c128c7790d9b7fd1f44e89deb645442edbcef8c1f9"
       },
-      "head": "6ef44329be5649789a0f7a9c376e8d4f9ea4fc23",
-      "outcome": "no-change",
-      "reason": "Updated extension profiles and client versions do not change the documented skill invocation or setup flow.",
+      "head": "d1f625d522f67e3bf68812866d5af82321463ef4",
+      "outcome": "updated",
+      "reason": "Aligned Elysia installation and example guidance with the qualified stable and release candidate versions.",
       "evidence": ["examples/tasks/README.md"]
     },
     "source:website/content/docs/core-concepts/language-preference.mdx": {
-      "fingerprint": "436a2dde15941394af4fb18dce0e667d167001b4e849533b004d36d7ab2cb734",
+      "fingerprint": "63c21a0613201e1f2247b74f200783064b2c8779a218d9324d00a3ba0f4651e7",
       "snapshot": {
-        "website/content/docs/core-concepts/language-preference.mdx": "665e505f3ee7ba3233557ad255b349efcc3504e05cb2e8adc8ba923de9c64bd4"
+        "website/content/docs/core-concepts/language-preference.mdx": "3b869bb9d5026b9459d7fef4dbc30d38563f0606cd051b8ea2d9ca0528530cc0"
       },
-      "head": "4c79ea79239cec064b7bb22be82cb746f1e0cbdc",
+      "head": "d1f625d522f67e3bf68812866d5af82321463ef4",
       "outcome": "updated",
-      "reason": "Reviewed language mirroring and cache behavior against the accepted proposal.",
-      "evidence": ["test/language-http.test.ts", "src/extensions/governance.ts"]
+      "reason": "Aligned HTTP mirror and language-neutral result guidance with the accepted revision.",
+      "evidence": ["website/content/docs/core-concepts/language-preference.mdx"]
     },
     "source:website/content/docs/core-concepts/meta.json": {
       "fingerprint": "436a7890253923805939641b903008db648b5b3a0c8e3f0ee98fb2a260f5b9b6",
@@ -220,13 +228,13 @@
       ]
     },
     "source:examples/auth/README.md": {
-      "fingerprint": "6519c85e1ed111be35ee097bfcd867bfbfbdb0c92ca4c430dae81a6699985dde",
+      "fingerprint": "44242e5d774be15b54ea11df3ce122ed966433d72c5587a18b4fc965beefe036",
       "snapshot": {
-        "examples/auth/README.md": "8d6d59ed6b346e12948fd5a36d03ef04d392b7dcc9982771a917383a470af0cf"
+        "examples/auth/README.md": "4d23fd01b0730ae30cca7ef8819d35a49eae8f953a0d4b7038698966ab3c817e"
       },
-      "head": "6ef44329be5649789a0f7a9c376e8d4f9ea4fc23",
-      "outcome": "no-change",
-      "reason": "Updated extension profiles and client versions do not change the documented skill invocation or setup flow.",
+      "head": "b1101b2be039814a7a4fb5acdbb9fd14192aaeaf",
+      "outcome": "updated",
+      "reason": "Aligned both OAuth and enterprise setup guidance with the installed Better Auth release.",
       "evidence": ["examples/auth/README.md"]
     },
     "source:website/content/docs/extensions/experimental/server-card.mdx": {
@@ -240,13 +248,13 @@
       "evidence": ["website/src/lib/extension-docs.test.ts", "website/scripts/verify-build.ts"]
     },
     "source:examples/core/README.md": {
-      "fingerprint": "6346c3fefe613f96e34e0e6c2c1407df7d6cdfd8e2279b6dd116740dafa285ae",
+      "fingerprint": "d511bfc479cddb062c5e76c2ddcff77bb919c4590f24828ead53dd94d6c9e747",
       "snapshot": {
-        "examples/core/README.md": "1a458d583ae060132f1b18e75cf3b52d141a86d9fe62020d03f9c84f1fca3c32"
+        "examples/core/README.md": "ebe757d7d206ae4f703b808358de36aac755db18d154f84beee1fd69cba2eeda"
       },
-      "head": "6ef44329be5649789a0f7a9c376e8d4f9ea4fc23",
-      "outcome": "no-change",
-      "reason": "Updated extension profiles and client versions do not change the documented skill invocation or setup flow.",
+      "head": "d1f625d522f67e3bf68812866d5af82321463ef4",
+      "outcome": "updated",
+      "reason": "Aligned Elysia installation and example guidance with the qualified stable and release candidate versions.",
       "evidence": ["examples/core/README.md"]
     },
     "source:website/content/docs/core-concepts/modern-core.mdx": {
@@ -397,14 +405,16 @@
       "evidence": ["website/src/lib/extension-docs.test.ts", "website/scripts/verify-build.ts"]
     },
     "source:website/content/docs/extensions/experimental/interceptors/configuration.mdx": {
-      "fingerprint": "7e0b83770f28e125d4b5230a58f39c6a11f16530dd9c6bd20c5c9b164dd49509",
+      "fingerprint": "ef2ad45144e3d789143cb5ea460d0227f9a335da4077eb180c79d4a504ef7d93",
       "snapshot": {
-        "website/content/docs/extensions/experimental/interceptors/configuration.mdx": "2e6865dd98f8334bebda5eb62f39b34ec18803f1b83cbf3de7a8f6ceffb82464"
+        "website/content/docs/extensions/experimental/interceptors/configuration.mdx": "9109db342f69ed3a6cd90e8e53667d1fa0fc96c95c1f7cc02b6366f6a8f96156"
       },
-      "head": "4c79ea79239cec064b7bb22be82cb746f1e0cbdc",
+      "head": "78b046511e4d18cbee904e30cec3a5dba0e5c6e8",
       "outcome": "updated",
-      "reason": "Reviewed the extension guides for opt-in behavior, protocol era, preserved routes, and consistency with the shipped contracts.",
-      "evidence": ["website/src/lib/extension-docs.test.ts", "website/scripts/verify-build.ts"]
+      "reason": "Documented the shared snapshot boundary for all interceptor invocations and results, including rejection of opaque native objects.",
+      "evidence": [
+        "Changed: website/content/docs/extensions/experimental/interceptors/configuration.mdx at 78b046511e4d18cbee904e30cec3a5dba0e5c6e8"
+      ]
     },
     "source:website/content/docs/extensions/experimental/interceptors/examples.mdx": {
       "fingerprint": "72bd7ca4db402819dabdbe074a51247e6052827277e1df96ecc322b58adf3556",
@@ -420,14 +430,14 @@
       ]
     },
     "source:website/content/docs/extensions/experimental/interceptors/index.mdx": {
-      "fingerprint": "bf43956d6a6e3c3413364c5675dbd0a311e6ff4b9158accaec9663b6bc989581",
+      "fingerprint": "ab30ffb14e3033b8f5097ff26784be29fa2cd95a727a5f338192291d91284dac",
       "snapshot": {
-        "website/content/docs/extensions/experimental/interceptors/index.mdx": "2519722dbac3b41872ef59f7a7939f56127f6ea797120c2237dfffbc170b153b"
+        "website/content/docs/extensions/experimental/interceptors/index.mdx": "5ded8d5ea06bfed73439dc0e083ce7c0ceaacf6ebf5b0530249aaf510d93277c"
       },
-      "head": "4c79ea79239cec064b7bb22be82cb746f1e0cbdc",
+      "head": "b1101b2be039814a7a4fb5acdbb9fd14192aaeaf",
       "outcome": "updated",
-      "reason": "Reviewed the extension guides for opt-in behavior, protocol era, preserved routes, and consistency with the shipped contracts.",
-      "evidence": ["website/src/lib/extension-docs.test.ts", "website/scripts/verify-build.ts"]
+      "reason": "Separated audit and enforcement semantics from isolated sink dispatch and direct invocation.",
+      "evidence": ["website/content/docs/extensions/experimental/interceptors/index.mdx"]
     },
     "source:website/content/docs/extensions/experimental/interceptors/meta.json": {
       "fingerprint": "e10c0b814c1649f1d399aaf1d20852c12e591d01769265d7740f4f7a8a1cc116",
@@ -597,63 +607,63 @@
       ]
     },
     "source:.fallowrc.json": {
-      "fingerprint": "ef9af140dac0a7992dfb41953cc4d0f8f014e9c8207052e8735a468d42be3b35",
+      "fingerprint": "0c2c4c059c300aa6a659a2de2b4ee3715dadc89bce13099886ff62c8be6ef75f",
       "snapshot": {
-        ".fallowrc.json": "8858740d30338ce55e132ce829426e1388b35ecca7f17d35846beea2f5e88cd6"
+        ".fallowrc.json": "3d7e03732723eecce6a0395a58984c160fed2f6a64c4b726b5d74f8b4a435960"
       },
-      "head": "6ef44329be5649789a0f7a9c376e8d4f9ea4fc23",
-      "outcome": "no-change",
-      "reason": "Build, test and hook configuration does not alter consumer guidance.",
-      "evidence": [".fallowrc.json"]
+      "head": "d1f625d522f67e3bf68812866d5af82321463ef4",
+      "outcome": "updated",
+      "reason": "Documented Intent compiler API compatibility and accounted for its dynamic TypeScript 6 import in Fallow.",
+      "evidence": ["Changed: .fallowrc.json at d1f625d522f67e3bf68812866d5af82321463ef4"]
     },
     "source:examples/apps-react/README.md": {
-      "fingerprint": "d58adf400c93b77aa97b7f330dd1e850bc47a4642d30c546214d7ab38bcff3b5",
+      "fingerprint": "8a19f0b056f9fa1003e7fa81f8ae163cd3d34f06a439e56ebdaa32a948e48f01",
       "snapshot": {
-        "examples/apps-react/README.md": "e4c087496a7a9aa8a987a908a766cf4a6493fb4378a5fb7951f3802d214769f5"
+        "examples/apps-react/README.md": "4d8d389607129aad27d62771ff48e3a7e5a0fde09272ecb59a7c4c71d7965aae"
       },
-      "head": "6ef44329be5649789a0f7a9c376e8d4f9ea4fc23",
-      "outcome": "no-change",
-      "reason": "Updated extension profiles and client versions do not change the documented skill invocation or setup flow.",
+      "head": "d1f625d522f67e3bf68812866d5af82321463ef4",
+      "outcome": "updated",
+      "reason": "Aligned Elysia installation and example guidance with the qualified stable and release candidate versions.",
       "evidence": ["examples/apps-react/README.md"]
     },
     "source:examples/apps-vanilla/README.md": {
-      "fingerprint": "82789555f1c56e2d70075ced4760ad147c1c93607b89b441391a9f81fb42b7d2",
+      "fingerprint": "137f9eda151d481326a5c298bd8edc93642df17511ab9e905b2355a8016a0e52",
       "snapshot": {
-        "examples/apps-vanilla/README.md": "8f49c610521043667c14eb015f49c7c82443511e1fd863b91edac14ef1228206"
+        "examples/apps-vanilla/README.md": "e59619c2f7fc14895019c6517c77e1c209e1fd5f3c380676397859d4f9853d58"
       },
-      "head": "6ef44329be5649789a0f7a9c376e8d4f9ea4fc23",
-      "outcome": "no-change",
-      "reason": "Updated extension profiles and client versions do not change the documented skill invocation or setup flow.",
+      "head": "d1f625d522f67e3bf68812866d5af82321463ef4",
+      "outcome": "updated",
+      "reason": "Aligned Elysia installation and example guidance with the qualified stable and release candidate versions.",
       "evidence": ["examples/apps-vanilla/README.md"]
     },
     "source:examples/elysia-2/README.md": {
-      "fingerprint": "c9bde210e952f39a659ab3ff66623df5e9c6c4ecf516ee6ac4d550003e8dc3fb",
+      "fingerprint": "9835d3b459b23c0188f995add4c79b8ef2bdc743073154a1ed2f6673985a42a7",
       "snapshot": {
-        "examples/elysia-2/README.md": "80b1cc1ff523247d50f65b31c9a7804aa4eaeb1f52d77f7d63864bc94937d62b"
+        "examples/elysia-2/README.md": "744ecda8e8d4c7447483f726755c52a6dc1511775c62a31a69e3cffbe60b3663"
       },
-      "head": "6ef44329be5649789a0f7a9c376e8d4f9ea4fc23",
-      "outcome": "no-change",
-      "reason": "Updated extension profiles and client versions do not change the documented skill invocation or setup flow.",
+      "head": "b1101b2be039814a7a4fb5acdbb9fd14192aaeaf",
+      "outcome": "updated",
+      "reason": "The isolated migration runs from a manifest-free directory so the staged dependency pins remain intact.",
       "evidence": ["examples/elysia-2/README.md"]
     },
     "source:examples/experimental/README.md": {
-      "fingerprint": "81abf8722a7f84268ced13d32f1430c561251822ab0b2b2b0e9f2026d6e35e61",
+      "fingerprint": "69fb4e1c01167a31dc3c0d8669722b0926932684acaee42625e822bf8c99b92a",
       "snapshot": {
-        "examples/experimental/README.md": "a30adb70e918b6fb03b511234641e00c02778fcc5b58d542aaa94b347ef5e291"
+        "examples/experimental/README.md": "994eceedddef73f0e898c764469e8d4e287ed0a742ea2bfa703bccdc891466d4"
       },
-      "head": "6ef44329be5649789a0f7a9c376e8d4f9ea4fc23",
-      "outcome": "no-change",
-      "reason": "Updated extension profiles and client versions do not change the documented skill invocation or setup flow.",
+      "head": "d1f625d522f67e3bf68812866d5af82321463ef4",
+      "outcome": "updated",
+      "reason": "Aligned Elysia installation and example guidance with the qualified stable and release candidate versions.",
       "evidence": ["examples/experimental/README.md"]
     },
     "source:examples/skills/README.md": {
-      "fingerprint": "71eae929d81dd7743372af3cfb79061660ec6b58755a390da26c9b9343739844",
+      "fingerprint": "168caf4b58f2044a3df57b46683cda05a93c510f3c686121453e0803b4a94760",
       "snapshot": {
-        "examples/skills/README.md": "a343b7a5e747f1f9cb4e6359b3cf293dd764476a949ce993d2e8447d10eba634"
+        "examples/skills/README.md": "78c56738c73f4bf66c1fb8a2b1de961ba61c9e64ec0bd46df8cf4b69238f4f2b"
       },
-      "head": "6ef44329be5649789a0f7a9c376e8d4f9ea4fc23",
-      "outcome": "no-change",
-      "reason": "Updated extension profiles and client versions do not change the documented skill invocation or setup flow.",
+      "head": "d1f625d522f67e3bf68812866d5af82321463ef4",
+      "outcome": "updated",
+      "reason": "Aligned Elysia installation and example guidance with the qualified stable and release candidate versions.",
       "evidence": ["examples/skills/README.md"]
     },
     "source:release-please-config.json": {
@@ -693,16 +703,14 @@
       ]
     },
     "source:website/content/docs/extensions/authorization/examples.mdx": {
-      "fingerprint": "ceec256f6cb19f8db9e64aeec53f9fa5dae00b4128c9b25d90394b4ee3e433eb",
+      "fingerprint": "e411385c16e445180aad73823acd7d736d5f86c67fe8602facf001063603167d",
       "snapshot": {
-        "website/content/docs/extensions/authorization/examples.mdx": "82f42fbd32f04fe0ac6e8320d78f15e0aa6010135cfe0abcadc82fc7711059b8"
+        "website/content/docs/extensions/authorization/examples.mdx": "f3bd5d4421294f8ef278c5f494c6d77c10b5ceb7cb7ed8e373ee640e457a82ab"
       },
-      "head": "5880a4021a778f77cf3d133a245fdc1435693f81",
+      "head": "b1101b2be039814a7a4fb5acdbb9fd14192aaeaf",
       "outcome": "updated",
-      "reason": "Reviewed the authorization fixture and corrected the documented Better Auth pin to match the examples. Issuer, audience, token verification, MCP behavior, and the Intent integration guidance are unchanged.",
-      "evidence": [
-        "Changed: website/content/docs/extensions/authorization/examples.mdx at 01b8181413c3aa27e3ce2b389b3cbd73d2f1e998"
-      ]
+      "reason": "Aligned both OAuth and enterprise setup guidance with the installed Better Auth release.",
+      "evidence": ["website/content/docs/extensions/authorization/examples.mdx"]
     },
     "source:website/content/docs/extensions/skills/quick-start.mdx": {
       "fingerprint": "fc5d53a9946581737118637f35cc73491fa6e06f1542eed09422aac48eb842dc",
@@ -718,17 +726,14 @@
       ]
     },
     "source:website/content/docs/getting-started/installation.mdx": {
-      "fingerprint": "6ad217d49afced0698a47e46976beab7aa82a24c7e81c6dd7fb77f9ee4217bda",
+      "fingerprint": "9d7ece1bc597c1fe285ee3941019280247d7d9ff149c4c712c0a39d26339ffa0",
       "snapshot": {
-        "website/content/docs/getting-started/installation.mdx": "3a66ceb0deaa8e8b51ef61d9c000e528d3869a9ccf54962346099c1010e41365"
+        "website/content/docs/getting-started/installation.mdx": "82c183951c2ec361715ac2982edaa4f194c1b246570eccdba535b6494a980896"
       },
-      "head": "5da0f316dd5d6340b4e46e4f146cea6dd4d037ef",
+      "head": "d1f625d522f67e3bf68812866d5af82321463ef4",
       "outcome": "updated",
-      "reason": "Updated the Elysia 2 installation command to the qualified rc.6 peer.",
-      "evidence": [
-        "website/content/docs/getting-started/installation.mdx",
-        "skills/elysia-mcp-adapter/references/elysia-migration.md"
-      ]
+      "reason": "Aligned Elysia installation and example guidance with the qualified stable and release candidate versions.",
+      "evidence": ["website/content/docs/getting-started/installation.mdx"]
     },
     "source:website/content/docs/getting-started/meta.json": {
       "fingerprint": "0d7d3966d5d9275c0734e689eaf3b29aebc7b42ff65b762326338c67d091efa6",
@@ -744,17 +749,14 @@
       ]
     },
     "source:website/content/docs/getting-started/quick-start.mdx": {
-      "fingerprint": "fad255e940e1d5f4111b7cf5b2ef23cb8ec26ebee23bb857816b046a91dde31b",
+      "fingerprint": "52f361ea1e90e4d2f3251eb4c7b7a1b2388ae50572ba482bf0f64832e3bafcac",
       "snapshot": {
-        "website/content/docs/getting-started/quick-start.mdx": "276a5ec70c89870eff590bf6b6c0e1a9e66ee3fa4c299b3363b45606776f7f5d"
+        "website/content/docs/getting-started/quick-start.mdx": "545ed3f6212475aa1972a1b9ce98bc456667f166ce2012f8e94c7a6a7a4a4045"
       },
-      "head": "c4c55392af08d6adf300a25479e7fa502be74abf",
-      "outcome": "no-change",
-      "reason": "Reviewed runtime and prerelease compatibility against the bundled migration guidance.",
-      "evidence": [
-        "website/content/docs/getting-started/quick-start.mdx",
-        "skills/elysia-mcp-adapter/references/elysia-migration.md"
-      ]
+      "head": "d1f625d522f67e3bf68812866d5af82321463ef4",
+      "outcome": "updated",
+      "reason": "Aligned Elysia installation and example guidance with the qualified stable and release candidate versions.",
+      "evidence": ["website/content/docs/getting-started/quick-start.mdx"]
     },
     "source:website/content/docs/api-reference/plugin.mdx": {
       "fingerprint": "11161c7dfbbc3ca28a5b9d14ec5cbb8eab9ec99785ee3ab8da4ea7229622928d",
@@ -894,7 +896,7 @@
       "evidence": ["website/content/docs/releases/meta.json"]
     },
     "skill:packages/ui/skills/elysia-mcp-adapter-ui/SKILL.md": {
-      "fingerprint": "03c29bb1c1b6924f7357df70915ae0b93040453f568b6038211aa20f05519a65",
+      "fingerprint": "2999e494605db6bbfcdef15c8e1340f7e7d3de13908480fef7ffb648fb3b12e0",
       "snapshot": {
         "packages/ui/README.md": "901d102a8fd2d6af7449cb62bfe43658b2902056214f0c44149ed126425021ca",
         "packages/ui/skills/elysia-mcp-adapter-ui/SKILL.md": "c033cae489715eef0738cdc5c5e5504a341376f15dffd01e30758f243392a957",
@@ -907,13 +909,13 @@
         "packages/ui/src/builder.ts": "205aa49f15438ef2b2bcf1a0d5c5731bddc4762ce538fd817e686f9b82f180f2",
         "packages/ui/src/config.ts": "f5c7eb4cd6f7556bbf810211ea0920ab8144b54ca9f0aa6b484cf043492b0931",
         "packages/ui/src/crud/client-can.ts": "63f0e35db0347e32cf0690f73c10a7945aa35bd190bd6e17ba873a81b69f2f13",
-        "packages/ui/src/server/register.ts": "a3c565cc54fba580e7e88e05b6db853205ad54d8a0d382e9a1010a7ac60648c3",
+        "packages/ui/src/server/register.ts": "c93388b117d5ba84e9bc5ef693bb78c499bde6e721afb4b84c8d21e47e2febac",
         "packages/ui/src/widgets/WidgetShell.tsx": "0658797858f5facbcb952fa47c12642da7627a0372b049feda433d7861e96c28"
       },
-      "head": "6ef44329be5649789a0f7a9c376e8d4f9ea4fc23",
+      "head": "d1f625d522f67e3bf68812866d5af82321463ef4",
       "outcome": "no-change",
-      "reason": "Bridge lifecycle and widget rendering changes preserve documented consumer APIs.",
-      "evidence": ["packages/ui/skills/elysia-mcp-adapter-ui/SKILL.md"]
+      "reason": "Broader Elysia app typing retains the existing manifest inspection and registration calls.",
+      "evidence": ["packages/ui/src/server/register.ts"]
     },
     "source:docs/superpowers/plans/2026-12-15-elysia-mcp-adapter-ui.md": {
       "fingerprint": "48261211b37d5521c77bc83e6ce89e52bb5ea44ad9e3b9fc44402ef7eb48b24b",
@@ -1296,13 +1298,13 @@
       "evidence": ["packages/ui/src/registry-context.ts"]
     },
     "source:packages/ui/src/registry-resolve.tsx": {
-      "fingerprint": "cab6cde65fda04771fb7e65de4d2fee56b32ab7281c0fd512c46f80e260821f7",
+      "fingerprint": "b947b13687fbacbc5203aa2899553d79b5375558bf5504f09e10bc287478784c",
       "snapshot": {
-        "packages/ui/src/registry-resolve.tsx": "a61b21c3b98de6c244844f70a9458ce92c3e04f729c8940bd06c81f02dc2d62f"
+        "packages/ui/src/registry-resolve.tsx": "5eb9bf3dee6b00e0e87ac1c5913779d1434d24ee2c1dc7b1ecaa27fd715e8365"
       },
-      "head": "43dfd6055ac6f9c9e6536d8df2e1fbcb0ef124df",
+      "head": "b1101b2be039814a7a4fb5acdbb9fd14192aaeaf",
       "outcome": "no-change",
-      "reason": "registry: internal decomposition for complexity thresholds only; public behavior and contracts unchanged, suites green.",
+      "reason": "The same app, entity and config field precedence and assertions remain in force; no integration API changed.",
       "evidence": ["packages/ui/src/registry-resolve.tsx"]
     },
     "source:packages/ui/src/registry.tsx": {
@@ -1396,13 +1398,13 @@
       "evidence": ["packages/ui/src/server/index.ts"]
     },
     "source:packages/ui/src/server/inspect.ts": {
-      "fingerprint": "3b4e6f731114cd85dc64e75195a5f250e3e0e14b0e62c53721d1bdf8a4834eeb",
+      "fingerprint": "93f554cc28c361b81feccd6959cd3bbadf649e7bb02487e357c3eb7f7f883215",
       "snapshot": {
-        "packages/ui/src/server/inspect.ts": "b986840a9443cc7de2b58717f1bed5654e70c13c85984f1318edecaa63917cc3"
+        "packages/ui/src/server/inspect.ts": "ff4e50f9464070cc71f7f416b37034826efa014bb81d46b58980a87ac2ee967f"
       },
-      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
-      "outcome": "updated",
-      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "head": "d1f625d522f67e3bf68812866d5af82321463ef4",
+      "outcome": "no-change",
+      "reason": "Broader Elysia app typing retains the existing manifest inspection and registration calls.",
       "evidence": ["packages/ui/src/server/inspect.ts"]
     },
     "source:packages/ui/src/shared.ts": {
@@ -1626,13 +1628,13 @@
       "evidence": ["packages/ui/test/manifest-infer.test.ts"]
     },
     "source:packages/ui/test/manifest-merge.test.ts": {
-      "fingerprint": "9f31f96bf7c0d3d94338b3469369635acfbb933a589d03df8ece0e07aa78c6b5",
+      "fingerprint": "96a321500e028e048669adbdc329440bd5007db36fa638c20adf1cadea548a32",
       "snapshot": {
-        "packages/ui/test/manifest-merge.test.ts": "bedc5e7d0b2c0e32deb91d554bb8a1adb9dc93d61a41049cbfa3a7528e4a3233"
+        "packages/ui/test/manifest-merge.test.ts": "e7c787307f3c3772c8016e285f8c188fe56dfa19e53e435d033ec125ad8ae2ec"
       },
-      "head": "3c2eedacb3d0cd8e713174f60974447757b12f02",
-      "outcome": "updated",
-      "reason": "Reviewed: the new elysia-mcp-adapter-ui skill and its references were authored in this change to cover this surface.",
+      "head": "b1101b2be039814a7a4fb5acdbb9fd14192aaeaf",
+      "outcome": "no-change",
+      "reason": "The same app, entity and config field precedence and assertions remain in force; no integration API changed.",
       "evidence": ["packages/ui/test/manifest-merge.test.ts"]
     },
     "source:packages/ui/test/registry.test.tsx": {
@@ -2176,6 +2178,16 @@
       "outcome": "no-change",
       "reason": "Release notes and navigation describe core 0.7.1 without changing skill instructions.",
       "evidence": ["website/content/docs/releases/0.7.1.mdx"]
+    },
+    "source:website/.fallowrc.json": {
+      "fingerprint": "4d32e5d0775b2fbbb970f475253ceaf6569712e01252b180eec25af0f32fab9e",
+      "snapshot": {
+        "website/.fallowrc.json": "db9ede61743182f740b552f0775642957dfbb16b7bd2c72d2b7051fdd1a5f6c4"
+      },
+      "head": "d1f625d522f67e3bf68812866d5af82321463ef4",
+      "outcome": "no-change",
+      "reason": "Fallow configuration controls repository validation only, not application integration.",
+      "evidence": ["website/.fallowrc.json"]
     }
   }
 }

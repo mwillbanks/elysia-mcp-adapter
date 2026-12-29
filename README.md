@@ -34,18 +34,18 @@ Elysia peer versions are `^1.4.0 || ^2.0.0-rc.5`.
 The Node.js floor increases from 20.11 for both Elysia versions.
 One package and import preserve all existing MCP APIs and extension options.
 
-Pin `elysia@1.4.32` for Elysia 1, or `elysia@2.0.0-rc.6` for the qualified Elysia 2 RC.
+Pin `elysia@1.4.34` for Elysia 1, or `elysia@2.0.0-rc.13` for the qualified Elysia 2 RC.
 Elysia 2 routes use `.get(path, options, handler)`; Elysia 1 uses `.get(path, handler, options)`.
 See the [migration guide](https://mwillbanks.github.io/elysia-mcp-adapter/docs/getting-started/migration-elysia-2/) for versioned examples, companion plugin pins, and verification.
 
 ## Agent guidance
 
 The npm package includes an Agent Skill for integrating the adapter. Install TanStack Intent as
-a local development dependency in the consuming project. Intent 0.5.6 requires Node.js 20.12
+a local development dependency in the consuming project. Intent 0.5.7 requires Node.js 20.12
 or later.
 
 ```bash
-bun add --dev --exact @tanstack/intent@0.5.6
+bun add --dev --exact @tanstack/intent@0.5.7
 ```
 
 Set an explicit allowlist in the consuming project's `package.json`:
@@ -242,7 +242,7 @@ The exported `MCP_EXTENSION_LATEST_REVIEWED` manifest records reviewed upstream 
 
 Run the existing projects for Elysia 1. Run `bun run examples:elysia2` for every Elysia 2 project,
 or `bun run examples:elysia2 -- core` for one project. The runner stages an isolated workspace,
-applies [version-specific sources](./examples/elysia-2/), and uses the packed adapter with Elysia `2.0.0-rc.6`.
+applies [version-specific sources](./examples/elysia-2/), and uses the packed adapter with Elysia `2.0.0-rc.13`.
 Clients, providers, UI assets, and tests remain shared. The Tasks subprocess worker is version-specific and uses the Elysia 2 overlay.
 
 The repository includes tested, package-root examples for every extension:
@@ -265,7 +265,7 @@ Server Cards are a finalized MCP extension. They publish advisory discovery meta
 
 Experimental extensions are off by default. Enable each feature explicitly and pin its exported revision constant. Revision selectors are immutable reviewed commits, not semver ranges. Server variants require legacy `2025-11-25`; modern protocol configuration rejects them. Other experiments use modern transport methods where the draft defines them.
 
-Interceptors expose canonical `interceptors/list` and singular `interceptor/invoke`. Pass `sending` to `executeInterceptorChain()` to mutate before validation. Pass `receiving` to validate before mutation. Validators run in parallel against isolated payload clones. Mutators run sequentially and use the phase-specific `priorityHint`, then name ordering for ties. Only `severity: 'error'` blocks. Audit mode never blocks and returns completed or failed outcomes for observability. Failures close by default; `failOpen` is explicit, and timeouts abort the local handler. Every wire result includes its interceptor, type, and phase. The adapter never contacts external interceptor services.
+Use `interceptors/list` to discover interceptors and singular `interceptor/invoke` to call one directly. For a local chain, call `executeInterceptorChain()` with `sending` to mutate before validation or `receiving` to validate before mutation. Validators run in parallel against isolated payload clones. Mutators run sequentially by phase-specific `priorityHint`, with name order breaking ties. A validation result blocks only when `valid` is `false` and severity is `error`. Active validator and mutator failures close the chain by default unless `failOpen` permits continuation. Audit mode does not block. Timeouts abort the local handler. Every wire result includes its interceptor, type, and phase. The adapter never contacts external interceptor services.
 
 Legacy server variants bind discovery, selection, cursors, registries, subscriptions, and requests to the authenticated `MCP-Session-Id`. Metadata key `io.modelcontextprotocol/server-variant` takes precedence over `MCP-Server-Variant`. The first visible, ranked variant must be stable unless the client requests experimental results. Unsubscribe and session deletion close subscription iterators.
 
@@ -298,8 +298,8 @@ The full guides and API reference live at **[mwillbanks.github.io/elysia-mcp-ada
 
 ```bash
 bun link
-bun install
-bun install --cwd website
+bun ci
+bun ci --cwd website
 bun run lint
 bun run typecheck
 bun --bun run --cwd website typecheck
@@ -309,7 +309,7 @@ bun run fallow
 bun run build
 ```
 
-Documentation development runs independently from `website/` with `bun install` and `bun run dev`.
+After the dependency setup above, start the docs with `bun run --cwd website dev`. The site uses the locked root dependencies to generate API tables from workspace source.
 
 `bun run fallow` checks dependencies, duplication, and health for the adapter and website independently.
 Every finding fails the gate under the default thresholds. CI records measured Bun coverage separately
@@ -323,7 +323,9 @@ uses `bun check`. Fallow remains the static analysis gate. No standalone lint pa
 
 Skills preserves optional JSON `_meta` on registrations and provider sources. Extension-owned keys
 use `io.modelcontextprotocol.skills/`. Resource digests still cover exact published bytes.
-Interceptors use the current `07c89a24` proposal, including timestamped invocation context,
+See [interceptor configuration](https://mwillbanks.github.io/elysia-mcp-adapter/docs/extensions/experimental/interceptors/configuration/) for sink dispatch, audit mode, and failure handling.
+
+Replace the superseded `07c89a24` pin with `current`. Interceptors use the `5ce90487` proposal, including timestamped invocation context,
 optional span/session identifiers, and per-call configuration validation. See the separate HTTP
 service in `examples/experimental`; local chain helpers remain local utilities.
 Events retains accepted SEP-3415 revision `f77a5fe` and implements the published Beta contract at `537c03d`. The `current` selector uses the Beta pin, which includes errors `-32023` through `-32027`. Migrate older Events pins to `current` and discover Events on `server/discover`. Server Variants still uses legacy transport.

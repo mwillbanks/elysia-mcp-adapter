@@ -2,9 +2,11 @@ import type { McpInterceptorDefinition } from './types.js'
 
 export function assertInterceptorDefinition(value: McpInterceptorDefinition): void {
   if (!validIdentity(value)) throw new TypeError('Interceptor identity is invalid')
-  if (value.type !== 'validation' && value.type !== 'mutation') {
+  if (value.type !== 'validation' && value.type !== 'mutation' && value.type !== 'sink') {
     throw new TypeError('Interceptor type is invalid')
   }
+  if (value.type === 'sink' && value.mode === 'audit')
+    throw new TypeError('Sink interceptors cannot use audit mode')
   if (!validHooks(value.hooks)) throw new TypeError('Interceptor hooks are invalid')
   if (value.mode !== undefined && value.mode !== 'active' && value.mode !== 'audit') {
     throw new TypeError('Interceptor mode is invalid')

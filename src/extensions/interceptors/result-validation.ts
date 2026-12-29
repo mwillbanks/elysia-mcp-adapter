@@ -1,6 +1,11 @@
+import { requireSnapshotFields, cloneInterceptorSnapshot } from './snapshot.js'
 import type { McpInterceptorDefinition, McpInterceptorResult } from './types.js'
 
 const SEVERITIES = new Set(['info', 'warn', 'error'])
+const RESULT_FIELDS = ['interceptor', 'type', 'phase', 'durationMs', 'info']
+const VALIDATION_FIELDS = ['valid', 'suggestions', 'severity', 'messages', 'signature']
+const MUTATION_FIELDS = ['payload', 'modified']
+const NON_SINK_FIELDS = [...VALIDATION_FIELDS, ...MUTATION_FIELDS]
 
 export function normalizeInterceptorResult(
   definition: McpInterceptorDefinition,
@@ -8,17 +13,41 @@ export function normalizeInterceptorResult(
   result: unknown
 ): McpInterceptorResult {
   if (!result || typeof result !== 'object') throw new TypeError('Interceptor result is invalid')
-  const candidate = result as Record<string, unknown>
+  const fields = { validation: VALIDATION_FIELDS, mutation: MUTATION_FIELDS, sink: ['recorded'] }
+  const requireFields = requireSnapshotFields(result, [
+    ...RESULT_FIELDS,
+    ...fields[definition.type]
+  ])
+  if (definition.type === 'sink' && NON_SINK_FIELDS.some((field) => field in result)) {
+    throw new TypeError('Sink result is invalid')
+  }
+  const raw = { ...result } as Record<string, unknown>
+  const requireValidationFields =
+    definition.type === 'validation' ? captureValidationFields(raw) : undefined
+  const candidate = cloneInterceptorSnapshot(raw)
+  requireFields(candidate)
+  requireValidationFields?.(candidate)
   assertResultEnvelope(candidate, definition, phase)
   assertResultMetadata(candidate)
   if (definition.type === 'validation') assertValidationResult(candidate)
-  else assertMutationResult(candidate)
-  return structuredClone({
+  else if (definition.type === 'mutation') assertMutationResult(candidate)
+  else assertSinkResult(candidate)
+  return {
     ...candidate,
     interceptor: definition.name,
     type: definition.type,
     phase
-  }) as McpInterceptorResult
+  } as McpInterceptorResult
+}
+
+function assertSinkResult(candidate: Record<string, unknown>): void {
+  if (
+    !Object.hasOwn(candidate, 'recorded') ||
+    typeof candidate.recorded !== 'boolean' ||
+    NON_SINK_FIELDS.some((field) => Object.hasOwn(candidate, field))
+  ) {
+    throw new TypeError('Sink result is invalid')
+  }
 }
 
 function assertResultEnvelope(
@@ -52,6 +81,34 @@ function validDuration(value: unknown): boolean {
 
 function isPlainObject(value: unknown): boolean {
   return Boolean(value) && typeof value === 'object' && !Array.isArray(value)
+}
+
+function captureValidationFields(candidate: Record<string, unknown>) {
+  const messages = captureResultEntries(candidate, 'messages', ['message', 'severity', 'path'])
+  const suggestions = captureResultEntries(candidate, 'suggestions', ['path', 'value'])
+  const signature = requireSnapshotFields(candidate.signature, ['algorithm', 'publicKey', 'value'])
+  return (snapshot: Record<string, unknown>) => {
+    messages?.(snapshot.messages)
+    suggestions?.(snapshot.suggestions)
+    signature(snapshot.signature)
+  }
+}
+
+function captureResultEntries(
+  candidate: Record<string, unknown>,
+  field: string,
+  fields: readonly string[]
+) {
+  const entries = candidate[field]
+  if (!Array.isArray(entries)) return undefined
+  const checks: Array<(snapshot: unknown) => void> = []
+  candidate[field] = Array.prototype.map.call(entries, (entry: unknown, index: number) => {
+    checks[index] = requireSnapshotFields(entry, fields)
+    return entry
+  })
+  return (snapshot: unknown) => {
+    if (Array.isArray(snapshot)) checks.forEach((check, index) => check(snapshot[index]))
+  }
 }
 
 function assertValidationResult(candidate: Record<string, unknown>): void {
@@ -114,7 +171,7 @@ function validSignature(value: unknown): boolean {
 }
 
 function assertMutationResult(candidate: Record<string, unknown>): void {
-  if (typeof candidate.modified !== 'boolean' || !('payload' in candidate)) {
+  if (typeof candidate.modified !== 'boolean' || !Object.hasOwn(candidate, 'payload')) {
     throw new TypeError('Mutator result is invalid')
   }
 }

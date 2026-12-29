@@ -587,14 +587,12 @@ async function resolveDirectoryPage(
   const registry = getMcpRegistry(app, options)
   const owner = findSkillDirectoryOwner(registry.skills.values(), uri)
   const local = listStaticSkillDirectory(registry.skills.values(), uri)
-  if (owner?.entry.resources === 'dynamic') {
-    runtime.enforceAuthorization(owner.authorization, context.authorization, options)
-    const knownEntries = local?.skill === owner ? local.entries : []
-    return localDirectoryPage(owner, knownEntries, uri, offset, config, invocation, runtime)
-  }
-  if (owner && local?.skill === owner) {
-    runtime.enforceAuthorization(owner.authorization, context.authorization, options)
-    return localDirectoryPage(owner, local.entries, uri, offset, config, invocation, runtime)
+  if (owner) {
+    const knownEntries = local?.skill === owner ? local.entries : undefined
+    if (knownEntries || owner.entry.resources === 'dynamic') {
+      runtime.enforceAuthorization(owner.authorization, context.authorization, options)
+      return localDirectoryPage(owner, knownEntries ?? [], uri, offset, config, invocation, runtime)
+    }
   }
   if (!config.provider) return undefined
   const providerOwner = await providerSkillOwner(

@@ -768,6 +768,94 @@ describe('experimental server contracts', () => {
     expect(timeout.body.error).toMatchObject({ code: -32000, data: { interceptor: 'slow' } })
   })
 
+  test('dispatches isolated sinks only after enforcement without awaiting delivery', async () => {
+    const context = { request: new Request('http://localhost') }
+    const hooks = [{ events: ['tools/call'], phase: 'request' as const }]
+    const gate = Promise.withResolvers<void>()
+    const seen: unknown[] = []
+    const sink: McpInterceptorRegistration = {
+      definition: { name: 'record', type: 'sink', hooks },
+      handler: async ({ payload }) => {
+        seen.push(structuredClone(payload))
+        ;(payload as string[]).push('private')
+        await gate.promise
+        return { recorded: true }
+      }
+    }
+    const run = (registrations: McpInterceptorRegistration[]) =>
+      executeInterceptorChain(
+        registrations.map((registration) => ({ registration })),
+        'tools/call',
+        'request',
+        [],
+        context
+      )
+    let failedDeliveries = 0
+    const failed: McpInterceptorRegistration = {
+      ...sink,
+      handler: () => {
+        failedDeliveries++
+        throw new Error('offline')
+      }
+    }
+    await expect(
+      run([
+        sink,
+        failed,
+        {
+          definition: { name: 'deny', type: 'validation', hooks },
+          handler: () => ({ valid: false, severity: 'error' })
+        }
+      ])
+    ).rejects.toThrow('validation failed')
+    expect(seen).toEqual([])
+    expect(failedDeliveries).toBe(0)
+    const result = await run([
+      sink,
+      failed,
+      {
+        definition: { name: 'optional', type: 'validation', hooks, failOpen: true },
+        handler: () => {
+          throw new Error('offline')
+        }
+      },
+      {
+        definition: { name: 'clean', type: 'mutation', hooks },
+        handler: () => ({ modified: true, payload: ['safe'] })
+      }
+    ])
+    gate.resolve()
+    expect(seen).toEqual([['safe']])
+    expect(failedDeliveries).toBe(1)
+    expect(result.audit).toMatchObject([{ interceptor: 'optional', status: 'failed' }])
+    expect(result.payload).toEqual(['safe'])
+    const invocation = {
+      name: 'record',
+      event: 'tools/call',
+      phase: 'request' as const,
+      payload: []
+    }
+    expect(await invokeInterceptor(sink, invocation, context)).toEqual({
+      interceptor: 'record',
+      phase: 'request',
+      type: 'sink',
+      recorded: true
+    })
+    await expect(
+      invokeInterceptor(
+        { ...sink, handler: () => ({ recorded: true, payload: 'unsafe' }) },
+        invocation,
+        context
+      )
+    ).rejects.toMatchObject({
+      reason: 'Result invalid',
+      cause: new TypeError('Sink result is invalid')
+    })
+    await expect(
+      run([{ ...sink, definition: { ...sink.definition, mode: 'audit' } }])
+    ).rejects.toThrow('audit mode')
+  })
+
   test('runs mutators sequentially, validators in parallel, audit shadowed, and failures closed', async () => {
     const registration = (
       name: string,
@@ -1719,6 +1807,113 @@ describe('experimental server contracts', () => {
       message: 'Unknown resource subscription'
     })
     await reader?.cancel()
+  })
+
+  test('rejects variant subscriptions while the session is being deleted', async () => {
+    const opening = Promise.withResolvers<void>()
+    const cleanupStarted = Promise.withResolvers<void>()
+    const finishCleanup = Promise.withResolvers<void>()
+    const lateIterator = Promise.withResolvers<AsyncIterable<McpServerNotification>>()
+    const stopped = Promise.withResolvers<IteratorResult<McpServerNotification>>()
+    let openCalls = 0
+    let lateReads = 0
+    let lateReturns = 0
+    const app = new Elysia()
+      .use(
+        mcp({
+          allowedRoutes: [],
+          transport: {
+            protocolVersion: LEGACY_PROTOCOL_VERSION,
+            protocolVersions: [LEGACY_PROTOCOL_VERSION],
+            enableDeleteSession: true
+          },
+          core: {
+            subscriptions: {
+              resources: true,
+              provider: {
+                subscribe: () => {
+                  openCalls++
+                  if (openCalls > 1) {
+                    opening.resolve()
+                    return lateIterator.promise
+                  }
+                  const active: AsyncIterableIterator<McpServerNotification> = {
+                    [Symbol.asyncIterator]() {
+                      return this
+                    },
+                    next: () => stopped.promise,
+                    return: async () => {
+                      cleanupStarted.resolve()
+                      await finishCleanup.promise
+                      stopped.resolve({ done: true, value: undefined })
+                      return { done: true, value: undefined }
+                    }
+                  }
+                  return active
+                }
+              }
+            }
+          },
+          extensions: {
+            variants: {
+              variants: [
+                {
+                  id: 'stable',
+                  description: 'Stable',
+                  status: 'stable',
+                  resources: ['file:///item']
+                }
+              ]
+            }
+          }
+        })
+      )
+      .mcpResource('file:///item', () => 'item')
+    const initialized = await legacyRequest(app, 'initialize', {
+      protocolVersion: LEGACY_PROTOCOL_VERSION,
+      clientInfo: { name: 'test', version: '1' },
+      capabilities: { extensions: { [MCP_SERVER_VARIANTS_ID]: {} } }
+    })
+    const headers = {
+      'mcp-session-id': initialized.response.headers.get('mcp-session-id') as string
+    }
+    const subscribe = () =>
+      legacyRequest(app, 'resources/subscribe', { uri: 'file:///item' }, headers)
+    const existing = await subscribe()
+    expect(existing.body.result.subscriptionId).toBeString()
+    const late = subscribe()
+    await opening.promise
+    const deleted = app.handle(
+      new Request('http://localhost/mcp', {
+        method: 'DELETE',
+        headers: { ...headers, 'mcp-protocol-version': LEGACY_PROTOCOL_VERSION }
+      })
+    )
+    await cleanupStarted.promise
+    const duringCleanup = subscribe()
+    const iterator: AsyncIterableIterator<McpServerNotification> = {
+      [Symbol.asyncIterator]() {
+        return this
+      },
+      next: () => {
+        lateReads++
+        return stopped.promise
+      },
+      return: async () => {
+        lateReturns++
+        return { done: true, value: undefined }
+      }
+    }
+    lateIterator.resolve(iterator)
+    const [lateResponse, duringCleanupResponse] = await Promise.all([late, duringCleanup])
+    finishCleanup.resolve()
+    expect((await deleted).status).toBe(202)
+    const unknownSession = { code: -32602, message: 'Unknown MCP session' }
+    expect(lateResponse.body.error).toMatchObject(unknownSession)
+    expect(duringCleanupResponse.body.error).toMatchObject(unknownSession)
+    expect(openCalls).toBe(2)
+    expect(lateReads).toBe(0)
+    expect(lateReturns).toBe(1)
   })
 
   test('contains variant subscription setup, iterator, cleanup, and SSE abort failures', async () => {

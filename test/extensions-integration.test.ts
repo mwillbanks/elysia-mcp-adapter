@@ -691,29 +691,33 @@ describe('integrated Tasks', () => {
       streamDone = (await reader.read()).done
     }
     expect(streamDone).toBe(true)
+  })
 
+  test('closes task subscriptions when the incoming HTTP request aborts during setup', async () => {
     const racingProvider = new IntegrationTaskProvider()
-    let releaseListen: (() => void) | undefined
-    const listenBarrier = new Promise<void>((resolve) => {
-      releaseListen = resolve
-    })
+    const listenStarted = Promise.withResolvers<void>()
+    const releaseListen = Promise.withResolvers<void>()
     const originalListen = racingProvider.listen.bind(racingProvider)
     Object.defineProperty(racingProvider, 'listen', {
       value: async (...args: Parameters<IntegrationTaskProvider['listen']>) => {
-        await listenBarrier
+        listenStarted.resolve()
+        await releaseListen.promise
         return originalListen(...args)
       }
     })
     const racingApp = new Elysia().use(mcp({ extensions: { tasks: { provider: racingProvider } } }))
     const setupAbort = new AbortController()
     const pendingResponse = taskSubscriptionRequest(racingApp, ['observed'], setupAbort.signal)
+    await listenStarted.promise
     setupAbort.abort('HTTP client disconnected during setup')
-    releaseListen?.()
+    releaseListen.resolve()
     const setupResponse = await pendingResponse
     expect(racingProvider.subscriptionClosed).toBe(true)
     expect(racingProvider.subscriptionCloseCalls).toBe(1)
     expect((await setupResponse.body?.getReader().read())?.done).toBe(true)
+  })
 
+  test('closes task subscriptions when the incoming HTTP request is already aborted', async () => {
     const alreadyAbortedProvider = new IntegrationTaskProvider()
     const alreadyAborted = new AbortController()
     alreadyAborted.abort('HTTP client already disconnected')
@@ -725,6 +729,37 @@ describe('integrated Tasks', () => {
     expect(alreadyAbortedProvider.subscriptionClosed).toBe(true)
     expect(alreadyAbortedProvider.subscriptionCloseCalls).toBe(1)
     expect((await alreadyAbortedResponse.body?.getReader().read())?.done).toBe(true)
+  })
+
+  test('does not close a cancelled task stream again after provider cleanup', async () => {
+    const provider = new IntegrationTaskProvider()
+    const done = Promise.withResolvers<void>()
+    const closeStarted = Promise.withResolvers<void>()
+    const releaseClose = Promise.withResolvers<void>()
+    let closeCalls = 0
+    Object.defineProperty(provider, 'listen', {
+      value: () => ({
+        acceptedTaskIds: ['observed'],
+        done: done.promise,
+        close: async () => {
+          closeCalls++
+          closeStarted.resolve()
+          await releaseClose.promise
+        }
+      })
+    })
+    const app = new Elysia().use(mcp({ extensions: { tasks: { provider } } }))
+    const response = await taskSubscriptionRequest(app, ['observed'])
+    const reader = response.body?.getReader()
+    if (!reader) throw new Error('Missing subscription body')
+    await reader.read()
+    done.resolve()
+    await closeStarted.promise
+    const cancelled = reader.cancel()
+    releaseClose.resolve()
+    await cancelled
+    expect(closeCalls).toBe(1)
+    expect((await reader.read()).done).toBe(true)
   })
 
   test('cancels streams that receive notifications outside the accepted subset', async () => {

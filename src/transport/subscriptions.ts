@@ -971,6 +971,7 @@ class TaskSubscriptionSession {
       start: (controller) => this.start(controller),
       cancel: async () => {
         this.closed = true
+        this.controller = undefined
         this.abort.abort('MCP subscription stream closed')
         await this.close()
       }
@@ -979,6 +980,8 @@ class TaskSubscriptionSession {
 
   async close(): Promise<void> {
     this.unlinkIncomingAbort()
+    // An abort during setup must not memoize cleanup before listen returns its handle.
+    if (!this.subscription) return
     this.cleanupPromise ??= safelyCloseTaskSubscription(this.subscription)
     return this.cleanupPromise
   }

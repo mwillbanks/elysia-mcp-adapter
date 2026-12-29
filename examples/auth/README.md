@@ -2,7 +2,7 @@
 
 ## Elysia versions
 
-The existing project runs with Elysia `1.4.32`. Both versions use the shared [OAuth server](./oauth/app.ts) and [enterprise server](./enterprise/app.ts).
+The existing project runs with Elysia `1.4.34`. Both versions use the shared [OAuth server](./oauth/app.ts) and [enterprise server](./enterprise/app.ts).
 
 Run the Elysia 1 project from the repository root:
 
@@ -15,7 +15,7 @@ bun run --cwd examples/auth test
 bun run --cwd examples/auth smoke
 ```
 
-Run the same project with Elysia `2.0.0-rc.6`:
+Run the same project with Elysia `2.0.0-rc.13`:
 
 ```sh
 bun run examples:elysia2 -- auth
@@ -30,7 +30,7 @@ This independent Bun package contains two runnable integrations. Both use Bun SQ
 
 ## OAuth 2.1 (`oauth/`)
 
-The OAuth example uses Better Auth 1.7.29 and `@better-auth/oauth-provider` 1.7.29. Its tests execute both supported MCP client patterns against Better Auth's real endpoints:
+The OAuth example uses Better Auth 1.7.32 and `@better-auth/oauth-provider` 1.7.32. Its tests execute both supported MCP client patterns against Better Auth's real endpoints:
 
 - an authorization-code flow for a public native client with an S256 PKCE verifier;
 - a `client_credentials` flow for a confidential workload.
@@ -43,7 +43,7 @@ operator-managed client and scope authorization.
 
 ## Enterprise (`enterprise/`)
 
-The enterprise example combines `@better-auth/sso` 1.7.29 SAML with `@better-auth/oauth-provider` 1.7.29. It intentionally does not use the deprecated `oidcProvider` plugin. SAML is the interactive identity boundary; MCP still accepts only a final OAuth access token.
+The enterprise example combines `@better-auth/sso` 1.7.32 SAML with `@better-auth/oauth-provider` 1.7.32. It intentionally does not use the deprecated `oidcProvider` plugin. SAML is the interactive identity boundary; MCP still accepts only a final OAuth access token.
 
 The checked-in test IdP endpoint is deterministic and deliberately stops before login. The integration test proves that Better Auth publishes SP metadata, creates an AuthnRequest, routes it to that configured endpoint, and rejects an unsigned/unrelated response at its ACS. A real deployment replaces `TEST_IDP_ENTRY_POINT` and supplies its IdP certificate through `SAML_IDP_CERT`. The SAML configuration requires correlated SP-initiated responses, signed assertions, timestamps, and non-deprecated algorithms. Direct SAML assertions and ID-JAG strings are rejected at the MCP bearer boundary.
 
