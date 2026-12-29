@@ -1,0 +1,27 @@
+src/transport/legacy-sessions.ts
+  s_9b402779d78170::t_817994a78b66c5 122
+src/transport/variant-subscriptions.ts
+  s_9b402779d78170::t_817994a78b66c5 110,130-133,251
+test/experimental-wp6a.test.ts
+  s_9b402779d78170::t_3e8d622b9d987e 1839,1848,1851
+  s_9b402779d78170::t_817994a78b66c5 1876-1880
+  s_9b402779d78170::t_fe0b13a4a5ec5b 1811-1838,1840-1847,1849-1850,1852-1875,1881-1917
+CHANGELOG.md
+  s_9b402779d78170::t_b670c69d0b6e98 20
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "3b28ad6dfa2e1093c3ff36ad7e04dda70847cbd0",
+  "prompts": {},
+  "sessions": {
+    "s_9b402779d78170": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2be8f-eb8d-7503-9433-1b36aa48f118",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Mike Willbanks <me@mike.engineer>"
+    }
+  }
+}
